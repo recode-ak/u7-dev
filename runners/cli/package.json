@@ -8,7 +8,7 @@
   "dependencies": {
     "@u7-dev/assembly": "workspace:*",
     "@u7-dev/domain": "workspace:*",
-    "dmg-core": "^0.28.0",
+    "dmg-core": "^0.29.0",
     "valibot": "^1.5.0"
   }
 }
