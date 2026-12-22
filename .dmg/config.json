@@ -1,0 +1,17 @@
+{
+  "gen": {
+    "domain": "platform/domain/src/{m}",
+    "backend": "backend/{m}/src",
+    "kernel": "platform/kernel/src",
+    "domainImport": "@u7-dev/domain/{m}",
+    "package": "@u7-dev/be-{m}",
+    "assembly": "runners/assembly/src",
+    "appDef": "platform/domain/src/u7-dev.app.ts"
+  },
+  "graph": {
+    "app": "scripts/u7-dev.graph.ts"
+  },
+  "docs": {
+    "generated": ["docs/state/"]
+  }
+}

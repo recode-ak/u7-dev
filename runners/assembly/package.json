@@ -1,0 +1,16 @@
+{
+  "name": "@u7-dev/assembly",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test --pass-with-no-tests"
+  },
+  "dependencies": {
+    "@u7-dev/domain": "workspace:*",
+    "@u7-dev/kernel": "workspace:*",
+    "dmg-core": "^0.28.0"
+  }
+}
