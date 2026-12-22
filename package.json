@@ -14,7 +14,8 @@
   "scripts": {
     "arch:check": "bun scripts/arch-check.ts",
     "graph": "dmg-core graph scripts/u7-dev.graph.ts",
-    "check": "bun run --parallel --no-exit-on-error docs:check docs:gen:check lint tslint arch:check test",
+    "check": "bun run --parallel --no-exit-on-error docs:check docs:gen:check lock:check lint tslint arch:check test",
+    "lock:check": "bun install --frozen-lockfile --dry-run > /dev/null",
     "lint": "biome check .",
     "tslint": "tsc --noEmit",
     "test": "bun test",
