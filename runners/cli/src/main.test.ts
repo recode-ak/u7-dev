@@ -83,3 +83,17 @@ it('негодный адрес сервиса и production без него —
     expect(res.stderr.trim()).not.toContain('\n');
   }
 }, 30_000);
+
+it('копия людей испорчена — EXIT_CONFIG и путь к файлу, без стека и имён', async () => {
+  const copy = join(dir, 'users-copy-cli.json');
+  await Bun.write(copy, JSON.stringify([{ user: { name: 'Сауле' } }]));
+
+  const res = run({ APP_DATA_DIR: dir, USERS_URL: 'http://127.0.0.1:1' }, [
+    'whoami',
+  ]);
+
+  expect(res).toMatchObject({ code: EXIT_CONFIG, stdout: '' });
+  expect(res.stderr).toContain(copy);
+  expect(res.stderr).not.toContain('Сауле');
+  expect(res.stderr.trim()).not.toContain('\n');
+}, 30_000);

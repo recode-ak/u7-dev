@@ -19,6 +19,21 @@ describe('errorTrace', () => {
     expect(JSON.stringify(trace)).not.toContain('Сауле');
   });
 
+  it('код отказа из причины — есть, прочее из неё — нет', () => {
+    const cause = { code: 'ACCESS_DENIED', payload: { name: 'Сауле' } };
+
+    const trace = errorTrace(new Error('x', { cause }));
+
+    expect(trace.code).toBe('ACCESS_DENIED');
+    expect(JSON.stringify(trace)).not.toContain('Сауле');
+  });
+
+  it('код причины — не код отказа — не попадает', () => {
+    const cause = { code: 'Сауле, 7001' };
+
+    expect(errorTrace(new Error('x', { cause }))).not.toHaveProperty('code');
+  });
+
   it('стека нет — одно имя', () => {
     const error = new Error('x');
     error.stack = undefined;
