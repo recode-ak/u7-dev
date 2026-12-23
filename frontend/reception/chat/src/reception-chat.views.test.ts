@@ -5,6 +5,7 @@ import { AppCodeLoaders } from 'dmg-ui';
 import { AppChatViews, DialogRenderer, MessagePreview } from 'dmg-ui/chat-ui';
 import { ChatExamples, ExampleLimits } from 'dmg-ui/chat-ui/testing';
 import { ExamplePreview } from 'dmg-ui/testing';
+import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { TELEGRAM_CAPABILITIES } from 'dmg-ui/tg-bot';
 import { receptionChatViews } from './reception-chat.views';
 
@@ -181,6 +182,21 @@ describe('вид в Telegram', () => {
 
     expect(bold('newcomer')).toEqual(['u7-dev', 'О компании']);
     expect(bold('outsider')).toEqual(['Что о вас записано']);
+  });
+
+  it('запись не открывается — «позже», а не пустая запись', async () => {
+    const kit = new RuntimeKit(codes);
+    const screen = await kit.runtime.open(
+      MyRecordScreenDef.at({}),
+      RuntimeKit.options({ subject: undefined }),
+    );
+    const [message] = new MessagePreview(views, TELEGRAM_CAPABILITIES).screen(
+      screen.view(),
+    );
+
+    expect(message?.text.map(({ text }) => text).join('')).toBe(
+      'Сейчас не получается открыть вашу запись, попробуйте позже.',
+    );
   });
 
   it('примеры помещаются в сообщение (CH-01)', async () => {

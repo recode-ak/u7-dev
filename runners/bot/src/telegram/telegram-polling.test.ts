@@ -10,6 +10,8 @@ import { TelegramPolling } from './telegram-polling';
 // дальше держит запрос до отмены. Паузы — без настоящего ожидания.
 
 const TOKEN = '123456:secret-token';
+/** Пауза в тесте мгновенна: опрос, который не кончается, падает, а не крутится. */
+const MAX_PAUSES = 10;
 
 let server: FakeBotApi;
 afterEach(() => server.stop());
@@ -20,15 +22,15 @@ const updates =
   () =>
     FakeBotApi.result(ids.map((id) => ({ update_id: id })));
 
-/** `onIdle` — ответы кончились: бот ждёт новых апдейтов. */
-const connect = (answers: readonly Answer[], onIdle: () => void = () => {}) => {
+/** Ответы кончились — опрос остановлен: тест не ждёт вечно, если отказ пропущен. */
+const connect = (answers: readonly Answer[]) => {
   const queue = [...answers];
   server = new FakeBotApi({
     getMe: () => FakeBotApi.result({ id: 123456, username: 'u7_bot' }),
     getUpdates: (_call, signal) => {
       const answer = queue.shift();
       if (answer !== undefined) return answer();
-      onIdle();
+      polling.stop();
       return FakeBotApi.hang(signal);
     },
   });
@@ -39,6 +41,7 @@ const connect = (answers: readonly Answer[], onIdle: () => void = () => {}) => {
     logger,
     pause: async (ms) => {
       pauses.push(ms);
+      if (pauses.length > MAX_PAUSES) throw new Error('опрос зациклился');
     },
   });
   return { polling, logger, pauses };
@@ -50,7 +53,7 @@ async function drain(
   receive: (id: number) => void = () => {},
 ) {
   const received: number[] = [];
-  const { polling, logger, pauses } = connect(answers, () => polling.stop());
+  const { polling, logger, pauses } = connect(answers);
   await polling.start({
     receive: async (update) => {
       const { update_id } = update as { update_id: number };
@@ -152,6 +155,29 @@ describe('TelegramPolling', () => {
 
     expect(received).toHaveLength(2);
     expect(server.of('getUpdates')).toHaveLength(1);
+  });
+
+  it('пауза настоящая: до повтора ждём', async () => {
+    let polling: TelegramPolling | undefined;
+    const at: number[] = [];
+    server = new FakeBotApi({
+      getUpdates: () => {
+        at.push(performance.now());
+        if (at.length === 2) polling?.stop();
+        return FakeBotApi.refusal(429, 'x', {
+          parameters: { retry_after: 0.1 },
+        });
+      },
+    });
+    polling = new TelegramPolling({
+      api: new FetchBotApi(TOKEN, { root: server.root }),
+      logger: new MemoryLogger(),
+    });
+
+    await polling.start({ receive: async () => {} });
+
+    const [first = 0, second = 0] = at;
+    expect(second - first).toBeGreaterThan(80);
   });
 
   it('остановка в паузе — без ожидания', async () => {

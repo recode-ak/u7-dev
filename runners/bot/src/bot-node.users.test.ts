@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { inspect } from 'node:util';
 import { UserModuleDef } from '@u7-dev/domain/user/contract';
-import type { Identified } from 'dmg-core';
+import { CoreErrors, type Identified } from 'dmg-core';
 import { ApiApp, CommandEndpoint } from 'dmg-core/app';
 import { testAppContext } from 'dmg-core/testing';
 import { users } from 'open-users/connect';
@@ -21,17 +21,27 @@ const UNKNOWN = `Здравствуйте! Это бот компании u7-dev
 
 let world: BotWorld;
 let silent: boolean;
+let broken: boolean;
 let service: ReturnType<typeof Bun.serve>;
 beforeEach(async () => {
   silent = false;
+  broken = false;
   const { app } = testAppContext();
   const people = new ApiApp<Identified>(app, [users({ people: [] })]);
   const entry = new CommandEndpoint(people, [UserModuleDef], app.logger);
   service = Bun.serve({
     hostname: '127.0.0.1',
     port: 0,
-    fetch: (request) =>
-      silent ? new Response('', { status: 503 }) : entry.handle(request),
+    fetch: (request) => {
+      if (broken) {
+        const error = CoreErrors.ACCESS_DENIED.make({
+          rule: 'x',
+          denyMessage: 'x',
+        });
+        return Response.json({ ok: false, error });
+      }
+      return silent ? new Response('', { status: 503 }) : entry.handle(request);
+    },
   });
   world = await botWorld((dir) => ({
     url: `http://127.0.0.1:${service.port}`,
@@ -68,6 +78,17 @@ describe('open-users молчит', () => {
     expect(more).toEqual([]);
     expect(line?.text).toBe(UNKNOWN);
     expect(line?.keyboard).toEqual([]);
+  });
+
+  it('open-users отказал непредвиденно — тот же ответ и ошибка в журнале', async () => {
+    broken = true;
+
+    await sayAs(world, 'nurlan', { first_name: 'Нурлан' });
+
+    expect(world.person('nurlan').last().text).toBe(UNKNOWN);
+    expect(inspect(world.core.app.context.logger, { depth: 10 })).toContain(
+      'open-users не узнал человека',
+    );
   });
 
   it('нажатие того, кого не узнать, — короткий ответ, место не меняется', async () => {

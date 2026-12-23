@@ -97,6 +97,15 @@ describe('BotRunner', () => {
     );
   });
 
+  it('иной отказ Telegram — строка с кодом, код 1', async () => {
+    const { code, lines } = await run({
+      getMe: () => FakeBotApi.refusal(400, 'x'),
+    });
+
+    expect(code).toBe(1);
+    expect(lines).toEqual(['err: Telegram отказал боту: код 400.']);
+  });
+
   it('Telegram недоступен при запуске — строка без токена, код 1', async () => {
     const { code, lines } = await run({
       getMe: () => new Response('<html>', { status: 502 }),

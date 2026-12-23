@@ -58,7 +58,11 @@ export class FakeBotApi {
     return this.server.stop(true);
   }
 
+  /** Тело без признака JSON Telegram не прочтёт — и подделка тоже. */
   private async handle(request: Request): Promise<Response> {
+    if (request.headers.get('content-type') !== 'application/json') {
+      return FakeBotApi.refusal(400, 'Bad Request: message text is empty');
+    }
     const path = new URL(request.url).pathname;
     const method = path.split('/').at(-1) ?? '';
     const call = {
