@@ -1,0 +1,23 @@
+{
+  "name": "@u7-dev/bot",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./graph": "./src/bot.graph.ts"
+  },
+  "scripts": {
+    "test": "bun test --pass-with-no-tests"
+  },
+  "dependencies": {
+    "@u7-dev/assembly": "workspace:*",
+    "@u7-dev/domain": "workspace:*",
+    "@u7-dev/fe-reception": "workspace:*",
+    "@u7-dev/fe-reception-chat": "workspace:*",
+    "@u7-dev/kernel": "workspace:*",
+    "@u7-dev/ui": "workspace:*",
+    "dmg-core": "^0.30.0",
+    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.55.0",
+    "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.2.0",
+    "valibot": "^1.5.0"
+  }
+}

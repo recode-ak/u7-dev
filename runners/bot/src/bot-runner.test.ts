@@ -1,0 +1,108 @@
+import { afterEach, describe, expect, it } from 'bun:test';
+import { MemoryLogger, useTempDir } from 'dmg-core/testing';
+import { TestUpdates } from 'dmg-ui/tg-bot/testing';
+import { BotRunner } from './bot-runner';
+import { FakeBotApi } from './telegram/fake-bot-api.fixture';
+
+// Процесс бота от окружения до кода выхода, Telegram — поддельный, на проводе.
+
+const TOKEN = '7350007777:secret-token';
+const dir = useTempDir('bot-runner-');
+
+let server: FakeBotApi | undefined;
+afterEach(async () => {
+  await server?.stop();
+  server = undefined;
+});
+
+const ME = () => FakeBotApi.result({ id: 7350007777, username: 'u7_bot' });
+
+async function run(
+  responders: ConstructorParameters<typeof FakeBotApi>[0],
+  vars: Record<string, string> = {},
+  stop?: (runner: BotRunner) => void,
+) {
+  server = new FakeBotApi({ getMe: ME, ...responders });
+  const lines: string[] = [];
+  const logger = new MemoryLogger();
+  const runner = new BotRunner({
+    vars: { APP_DATA_DIR: dir().path, BOT_TOKEN: TOKEN, ...vars },
+    out: (line) => lines.push(`out: ${line}`),
+    err: (line) => lines.push(`err: ${line}`),
+    root: server.root,
+    logger,
+  });
+  stop?.(runner);
+  const code = await runner.run();
+  return { code, lines, logger };
+}
+
+describe('BotRunner', () => {
+  it('/start с провода — «Старт» в ответ; остановка — код 0', async () => {
+    const updates = [new TestUpdates().text(7001, '/start')];
+    let runner: BotRunner | undefined;
+
+    const { code, lines } = await run(
+      {
+        getUpdates: (_call, signal) => {
+          const next = updates.splice(0);
+          if (next.length > 0) return FakeBotApi.result(next);
+          runner?.stop();
+          return FakeBotApi.hang(signal);
+        },
+        sendMessage: () => FakeBotApi.result({ message_id: 2 }),
+      },
+      {},
+      (made) => {
+        runner = made;
+      },
+    );
+
+    expect(code).toBe(0);
+    expect(lines).toEqual(['out: Готов: @u7_bot']);
+    const [sent, ...more] = server?.of('sendMessage') ?? [];
+    expect(more).toEqual([]);
+    expect(sent?.body.chat_id).toBe(7001);
+    expect(sent?.body.text).toStartWith('Здравствуйте, Тест!');
+    expect(server?.of('setMyCommands')[0]?.body.commands).toMatchObject([
+      { command: 'start' },
+    ]);
+  });
+
+  it('негодное окружение — одна строка, код 3, в Telegram не ходили', async () => {
+    const { code, lines } = await run({}, { BOT_TOKEN: '' });
+
+    expect(code).toBe(3);
+    expect(lines).toEqual(['err: BOT_TOKEN: не задан токен бота']);
+    expect(server?.calls).toEqual([]);
+  });
+
+  it.each([401, 404])('Telegram не знает токена (%i) — код 3', async (code) => {
+    const res = await run({ getMe: () => FakeBotApi.refusal(code, 'x') });
+
+    expect(res.code).toBe(3);
+    expect(res.lines).toEqual([
+      'err: BOT_TOKEN: Telegram не принимает токен бота',
+    ]);
+  });
+
+  it('на токене работает другой процесс — понятная строка, код 1', async () => {
+    const { code, lines } = await run({
+      getUpdates: () => FakeBotApi.refusal(409, 'Conflict'),
+    });
+
+    expect(code).toBe(1);
+    expect(lines.at(-1)).toBe(
+      'err: На этом токене уже работает другой процесс бота (409): остановите его и запустите снова.',
+    );
+  });
+
+  it('Telegram недоступен при запуске — строка без токена, код 1', async () => {
+    const { code, lines } = await run({
+      getMe: () => new Response('<html>', { status: 502 }),
+    });
+
+    expect(code).toBe(1);
+    expect(lines).toEqual(['err: Telegram не отвечает: проверьте сеть.']);
+  });
+});

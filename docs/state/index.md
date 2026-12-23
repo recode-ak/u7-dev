@@ -31,3 +31,79 @@
 | Модуль | Файлы |
 |---|---|
 | [Пользователи](u7-dev/user/index.md) (внешний модуль) | [errors.md](u7-dev/user/errors.md) 2 |
+
+<a id="u7DevBot"></a>
+## Бот компании u7-dev
+
+Вид: Приложение UI (`uiApp`) · id: `u7DevBot`
+
+Знакомит с компанией в Telegram: узнаёт человека, записывает нового и показывает, что о нём записано.
+
+### Связи
+
+- → Вход: [Старт](u7DevUi/reception/welcome.md)
+- → Включает: [Знакомство с компанией](u7DevUi/reception/meetCompany.md)
+
+### Состав
+
+| Вид | Узлов |
+|---|---|
+| Мессенджер приложения | 1 |
+| Вход беседы | 1 |
+| Точка входа | 1 |
+
+### Мессенджер приложения
+
+| Узел | Описание | Свойства | Связи |
+|---|---|---|---|
+| <a id="u7DevBot/messenger"></a>telegram `u7DevBot/messenger` | Мессенджер приложения u7DevBot. | name: telegram; kinds: text; edit: true |  |
+
+### Вход беседы
+
+| Узел | Описание | Свойства | Связи |
+|---|---|---|---|
+| <a id="u7DevBot/enter-start"></a>В начало `u7DevBot/enter-start` | О компании и о том, что о вас записано | entry: start | → Открывает экран: [Старт](u7DevUi/reception/welcome.md)<br>← Открывает вход: [Точка входа start 1](index.md#u7DevBot/point-start-1) |
+
+### Точка входа
+
+| Узел | Описание | Свойства | Связи |
+|---|---|---|---|
+| <a id="u7DevBot/point-start-1"></a>Точка входа start 1 `u7DevBot/point-start-1` | Точка входа 1 на вход start приложения u7DevBot. | entry: start; via: menu; key: start | → Открывает вход: [В начало](index.md#u7DevBot/enter-start) |
+
+### Свойства
+
+- `set`: u7DevUi
+- `channel`: dmg-ui-dialog
+- `roots`: u7DevUi/reception/meetCompany
+
+#### `entries`
+
+```json
+[{"name":"start","label":"В начало","description":"О компании и о том, что о вас записано","screen":"u7DevUi/reception/welcome","params":{}}]
+```
+
+<a id="u7DevUi"></a>
+## UI u7-dev
+
+Вид: Набор UI (`uiSet`) · id: `u7DevUi`
+
+Разделы, с которыми человек встречается в канале компании.
+
+### Состав
+
+| Вид | Узлов |
+|---|---|
+| Сторис | 1 |
+| Экран | 2 |
+| Действие экрана | 1 |
+| UI-модуль | 1 |
+
+### UI-модуль
+
+| Узел | Описание | Свойства |
+|---|---|---|
+| [Приём](u7DevUi/reception/index.md) `reception` | Встречает человека: рассказывает о компании и показывает, что о нём записано. | section: true |
+
+### Свойства
+
+- `app`: u7-dev

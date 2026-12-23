@@ -1,0 +1,108 @@
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
+import { inspect } from 'node:util';
+import { UserModuleDef } from '@u7-dev/domain/user/contract';
+import type { Identified } from 'dmg-core';
+import { ApiApp, CommandEndpoint } from 'dmg-core/app';
+import { testAppContext } from 'dmg-core/testing';
+import { users } from 'open-users/connect';
+import { type BotWorld, botWorld, PERSONS, sayAs } from './bot-world.fixture';
+
+// open-users за настоящим HTTP, посреди пути он замолкает. Кого бот уже
+// видел — узнаёт по копии; кого нет — честно говорит, что узнать не вышло.
+
+const UNKNOWN = `Здравствуйте! Это бот компании u7-dev.
+
+Делаем IT для компаний и госаппарата Уральска.
+
+Сейчас не всё открывается, попробуйте позже.
+
+Мы только начинаем: заказать работу или прийти в команду через бота пока нельзя.
+Знакомство ничего не стоит и ни к чему не обязывает.`;
+
+let world: BotWorld;
+let silent: boolean;
+let service: ReturnType<typeof Bun.serve>;
+beforeEach(async () => {
+  silent = false;
+  const { app } = testAppContext();
+  const people = new ApiApp<Identified>(app, [users({ people: [] })]);
+  const entry = new CommandEndpoint(people, [UserModuleDef], app.logger);
+  service = Bun.serve({
+    hostname: '127.0.0.1',
+    port: 0,
+    fetch: (request) =>
+      silent ? new Response('', { status: 503 }) : entry.handle(request),
+  });
+  world = await botWorld((dir) => ({
+    url: `http://127.0.0.1:${service.port}`,
+    app: 'u7-dev',
+    copy: dir.file('users-copy.json'),
+    copyMaxAge: 0,
+  }));
+});
+afterEach(async () => {
+  await world.cleanup();
+  await service.stop(true);
+});
+
+describe('open-users молчит', () => {
+  it('человек в копии — обычный «Старт» и своя запись, о сбое ни слова', async () => {
+    await sayAs(world, 'saule', { first_name: 'Сауле' });
+    const saule = world.person('saule');
+    const usual = saule.last().text;
+    silent = true;
+
+    await sayAs(world, 'saule', { first_name: 'Сауле' });
+    expect(saule.last().text).toBe(usual);
+
+    await saule.press('Что обо мне записано');
+    expect(saule.last().text).toStartWith('Что о вас записано\nИмя: Сауле\n');
+  });
+
+  it('в копии нет — о боте и «позже», без кнопок и без «вы записаны»', async () => {
+    silent = true;
+
+    await sayAs(world, 'nurlan', { first_name: 'Нурлан' });
+
+    const [line, ...more] = world.person('nurlan').lines();
+    expect(more).toEqual([]);
+    expect(line?.text).toBe(UNKNOWN);
+    expect(line?.keyboard).toEqual([]);
+  });
+
+  it('нажатие того, кого не узнать, — короткий ответ, место не меняется', async () => {
+    const { telegram } = PERSONS.nurlan;
+    silent = true;
+
+    await world.receive(world.updates.press(telegram, 'abcde1', 1));
+
+    expect(world.telegram.journal.at(-1)).toMatchObject({
+      method: 'answerCallbackQuery',
+      params: { text: 'Сейчас не получается вас узнать, попробуйте позже.' },
+    });
+    expect(world.person('nurlan').lines()).toEqual([]);
+  });
+
+  it('сервис ожил — человек записан и встречен по имени', async () => {
+    silent = true;
+    await sayAs(world, 'nurlan', { first_name: 'Нурлан' });
+    silent = false;
+
+    await sayAs(world, 'nurlan', { first_name: 'Нурлан' });
+
+    expect(world.person('nurlan').last().text).toStartWith(
+      'Здравствуйте, Нурлан!',
+    );
+  });
+
+  it('в журнале нет ни имени, ни номера человека', async () => {
+    silent = true;
+
+    await sayAs(world, 'nurlan', { first_name: 'Нурлан' });
+
+    const seen = inspect(world.core.app.context.logger, { depth: 10 });
+    expect(seen).toContain('open-users молчит');
+    expect(seen).not.toContain('Нурлан');
+    expect(seen).not.toContain(String(PERSONS.nurlan.telegram));
+  });
+});

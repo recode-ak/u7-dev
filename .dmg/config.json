@@ -14,6 +14,14 @@
   },
   "layers": {
     "ui": { "dir": "platform/ui/src", "package": "@u7-dev/ui" },
+    "fe-app": {
+      "dir": "frontend/app/src",
+      "package": "@u7-dev/fe-app"
+    },
+    "chat-kit": {
+      "dir": "frontend/chat-kit/src",
+      "package": "@u7-dev/chat-kit"
+    },
     "fe-logic": {
       "dir": "frontend/{m}/logic/src",
       "package": "@u7-dev/fe-{m}"

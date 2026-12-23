@@ -1,0 +1,93 @@
+import { App } from '@u7-dev/assembly';
+import { ConsoleLogger } from 'dmg-core/app';
+import { BotEnv } from './bot-env';
+import type { BotEnvValue } from './bot-env.types';
+import { BotNode } from './bot-node';
+import type { BotRunnerSpec } from './bot-runner.types';
+import { FetchBotApi } from './telegram/fetch-bot-api';
+import { TelegramPolling } from './telegram/telegram-polling';
+import { TelegramRefusal } from './telegram/telegram-refusal';
+
+const EXIT_OK = 0;
+const EXIT_FAILED = 1;
+/** Негодное окружение — тот же код, что у CLI. */
+const EXIT_CONFIG = 3;
+
+const CONFLICT = 409;
+
+/**
+ * Процесс бота: окружение → приложение и узел → опрос до `stop` → код выхода.
+ * Ожидаемые отказы — одной строкой без стека; токена в них нет.
+ */
+export class BotRunner {
+  private readonly stopping = new AbortController();
+
+  constructor(private readonly spec: BotRunnerSpec) {}
+
+  async run(): Promise<number> {
+    let env: BotEnvValue;
+    try {
+      env = new BotEnv(this.spec.vars).read();
+    } catch (error) {
+      this.spec.err(error instanceof Error ? error.message : String(error));
+      return EXIT_CONFIG;
+    }
+    return this.serve(env);
+  }
+
+  /** Просит закончить: принятое дорабатывается, `run` возвращает 0. */
+  stop(): void {
+    this.stopping.abort();
+  }
+
+  private async serve({ app: env, token }: BotEnvValue) {
+    const { root, out } = this.spec;
+    const logger = this.spec.logger ?? new ConsoleLogger();
+    const api = new FetchBotApi(token, root === undefined ? {} : { root });
+    const polling = new TelegramPolling({ api, logger });
+    const { signal } = this.stopping;
+    signal.addEventListener('abort', () => polling.stop(), { once: true });
+    if (signal.aborted) polling.stop();
+    let me: Awaited<ReturnType<TelegramPolling['identify']>>;
+    try {
+      me = await polling.identify();
+    } catch (error) {
+      return this.refused(error);
+    }
+    const app = new App(env, { logger });
+    const node = new BotNode({ app, api, bot: me.id });
+    const unsubscribe = app.start();
+    try {
+      await node.start();
+      out(`Готов: @${me.username}`);
+      await polling.start(node);
+      await node.settled();
+      return EXIT_OK;
+    } catch (error) {
+      return this.refused(error);
+    } finally {
+      await node.close();
+      unsubscribe();
+    }
+  }
+
+  private refused(error: unknown): number {
+    const { err } = this.spec;
+    if (!(error instanceof TelegramRefusal)) {
+      err('Telegram не отвечает: проверьте сеть.');
+      return EXIT_FAILED;
+    }
+    if (error.code === CONFLICT) {
+      err(
+        'На этом токене уже работает другой процесс бота (409): остановите его и запустите снова.',
+      );
+      return EXIT_FAILED;
+    }
+    if (error.code === 401 || error.code === 404) {
+      err('BOT_TOKEN: Telegram не принимает токен бота');
+      return EXIT_CONFIG;
+    }
+    err(`Telegram отказал боту: код ${error.code}.`);
+    return EXIT_FAILED;
+  }
+}

@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import type { UserView } from '@u7-dev/domain/user/contract';
 import type { AppUser } from '@u7-dev/kernel';
 import {
   ApiApp,
@@ -12,7 +13,7 @@ import {
   type ModuleFactory,
   systemClock,
 } from 'dmg-core/app';
-import { users } from 'open-users/connect';
+import { users, Visitors } from 'open-users/connect';
 import type { AppEnv, AppPorts, CallerResolver } from './app.types';
 import { AppCallerResolver } from './app-caller-resolver';
 // gen:imports
@@ -20,12 +21,16 @@ import { AppCallerResolver } from './app-caller-resolver';
 /**
  * Приложение — корень сборки (D-50): по окружению строит контекст и модули
  * (раскладку фасадов по `dependsOn` делает `ApiApp`), отдаёт клиент `api`
- * и резолвер `callers`. Раннер передаёт окружение, строит `Trace` и
- * вызывает `start()`.
+ * и резолвер `callers`, каналу — ещё `visitors` и `context`. Раннер передаёт
+ * окружение, строит `Trace` и вызывает `start()`.
  */
 export class App {
   readonly api: ApiApp<AppUser>;
   readonly callers: CallerResolver;
+  /** Кто пришёл из канала: узнать и, если просят, записать в open-users. */
+  readonly visitors: Visitors<AppUser>;
+  /** Общее с каналом раннера: шина и журнал. */
+  readonly context: Pick<AppContext, 'bus' | 'logger'>;
 
   constructor(env: AppEnv, ports: AppPorts = {}) {
     const context = App.context(env, ports);
@@ -37,15 +42,31 @@ export class App {
       // gen:modules
     ];
     this.api = new ApiApp(context, modules);
-    this.callers = new AppCallerResolver({
+    this.context = { bus: context.bus, logger: context.logger };
+    this.visitors = new Visitors<AppUser>({
       api: this.api,
       logger: context.logger,
+      subject: App.subject,
     });
+    this.callers = new AppCallerResolver(this.visitors);
   }
 
   /** Подписывает реакции всех модулей; возвращает остановку. */
   start(): () => void {
     return this.api.subscribe();
+  }
+
+  /**
+   * Человек open-users → субъект приложения. Имя-заглушка сервиса
+   * (`nameSource: 'default'`) — не имя: у субъекта его нет. Ролей пока нет.
+   */
+  private static subject(user: UserView): AppUser {
+    const { uuid, name, nameSource } = user;
+    return {
+      uuid,
+      ...(nameSource === 'default' ? {} : { name }),
+      hasRole: () => false,
+    };
   }
 
   private static context(env: AppEnv, ports: AppPorts): AppContext {

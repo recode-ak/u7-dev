@@ -30,7 +30,7 @@
 
 ## Контракты
 
-**Экран `welcome`** — данные: `recognized`, `name?`, `company?`, `contact?`; действие `record` → `myRecord`, без субъекта скрыто.
+**Экран `welcome`** — данные: `recognized`, `name?`, `company?`; действие `record` → `myRecord`, без субъекта скрыто.
 
 **Экран `myRecord`** — читает `getUsersByIds` со своим uuid; данные: `name?`, `timeZone?`, `since`, `place?`.
 
@@ -42,11 +42,8 @@
 |---|---|
 | `BOT_TOKEN` нет или пустой | `BOT_TOKEN: не задан токен бота` |
 | `BOT_TOKEN` не вида `<число>:<знаки>` | `BOT_TOKEN: не похож на токен бота` |
-| `BOT_CONTACT` длиннее 100 знаков или с переводом строки | `BOT_CONTACT: одна строка до 100 знаков` |
 | `USERS_URL` не http(s); нет в production | `USERS_URL: …` |
 | `APP_DATA_DIR` нет; `APP_MODE` неизвестен | `APP_DATA_DIR: …`; `APP_MODE: …` |
-
-`BOT_CONTACT` не задан — не отказ: фразы «Напишите…» нет.
 
 **Адаптер Bot API:** отказ Telegram — значение; сбой сети — бросок «сбой транспорта Bot API» без причины: в причине бывает адрес с токеном.
 

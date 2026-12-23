@@ -8,7 +8,14 @@
 
 **Серия:** `C-DEBT-<n>`
 
-**Последний выданный ID:** C-DEBT-0
+**Последний выданный ID:** C-DEBT-1
+
+### C-DEBT-1: исключение UI-11 для двух операций open-users
+- **Место:** `scripts/arch-exception.ts`, `scripts/arch-exception.test.ts`, `scripts/arch-check.ts` — список допущенных строк, его проверка и вызов
+- **Признак:** `UI-11|reportWithException`
+- **Причина:** `renameUser` и `setTimeZone` открыты человеку в договоре open-users, а экранов под них у нас нет. UI-11 внешние модули не отличает, чужой договор мы не меняем: agora R-101, п. 2
+- **Триггер:** выпуск `dmg-ui`, где UI-11 не спрашивает операции внешнего модуля
+- **Критерий снятия:** `scripts/arch-exception.ts` с тестом удалены, `arch-check.ts` снова зовёт `reportArchCheck`
 
 ## Долг тестов
 

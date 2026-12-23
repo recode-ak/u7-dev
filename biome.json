@@ -257,6 +257,7 @@
       "includes": [
         "platform/*/src/**",
         "backend/*/src/**",
+        "frontend/*/*/src/**",
         "runners/*/src/**",
         "!runners/*/src/main.ts",
         "!**/*.test.ts",
@@ -269,6 +270,7 @@
       "includes": [
         "platform/*/src/**",
         "backend/*/src/**",
+        "frontend/*/*/src/**",
         "runners/*/src/**",
         "!**/*.test.ts",
         "!**/*.fixture.ts",
@@ -282,6 +284,7 @@
       "includes": [
         "platform/*/src/**",
         "backend/*/src/**",
+        "frontend/*/*/src/**",
         "runners/*/src/**",
         "!**/*.test.ts",
         "!**/*.fixture.ts",
@@ -295,6 +298,7 @@
       "includes": [
         "platform/*/src/**",
         "backend/*/src/**",
+        "frontend/*/*/src/**",
         "runners/*/src/**",
         "!**/*.repo.ts",
         "!**/*-repo.ts",
@@ -312,6 +316,7 @@
       "includes": [
         "platform/*/src/**",
         "backend/*/src/**",
+        "frontend/*/*/src/**",
         "runners/*/src/**",
         "!**/*.test.ts",
         "!**/*.fixture.ts",
@@ -389,6 +394,7 @@
       "includes": [
         "platform/*/src/**",
         "backend/*/src/**",
+        "frontend/*/*/src/**",
         "runners/*/src/**",
         "!**/*.test.ts",
         "!**/*.fixture.ts",

@@ -1,0 +1,20 @@
+{
+  "name": "@u7-dev/fe-reception-chat",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test --pass-with-no-tests"
+  },
+  "dependencies": {
+    "@u7-dev/domain": "workspace:*",
+    "@u7-dev/ui": "workspace:*",
+    "dmg-core": "^0.30.0",
+    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.55.0"
+  },
+  "devDependencies": {
+    "@u7-dev/fe-reception": "workspace:*"
+  }
+}

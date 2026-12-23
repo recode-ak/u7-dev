@@ -11,10 +11,34 @@
       "devDependencies": {
         "@biomejs/biome": "2.5.13",
         "@types/bun": "latest",
+        "@u7-dev/bot": "workspace:*",
         "@u7-dev/domain": "workspace:*",
+        "@u7-dev/ui": "workspace:*",
         "@valibot/to-json-schema": "^1.8.0",
         "typescript": "^7.0.2",
         "valibot": "^1.5.0",
+      },
+    },
+    "frontend/reception/chat": {
+      "name": "@u7-dev/fe-reception-chat",
+      "dependencies": {
+        "@u7-dev/domain": "workspace:*",
+        "@u7-dev/ui": "workspace:*",
+        "dmg-core": "^0.30.0",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.55.0",
+      },
+      "devDependencies": {
+        "@u7-dev/fe-reception": "workspace:*",
+      },
+    },
+    "frontend/reception/logic": {
+      "name": "@u7-dev/fe-reception",
+      "dependencies": {
+        "@u7-dev/domain": "workspace:*",
+        "@u7-dev/kernel": "workspace:*",
+        "@u7-dev/ui": "workspace:*",
+        "dmg-core": "^0.30.0",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.55.0",
       },
     },
     "platform/domain": {
@@ -32,6 +56,15 @@
         "valibot": "^1.5.0",
       },
     },
+    "platform/ui": {
+      "name": "@u7-dev/ui",
+      "dependencies": {
+        "@u7-dev/domain": "workspace:*",
+        "dmg-core": "^0.30.0",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.55.0",
+        "valibot": "^1.5.0",
+      },
+    },
     "runners/assembly": {
       "name": "@u7-dev/assembly",
       "dependencies": {
@@ -39,6 +72,21 @@
         "@u7-dev/kernel": "workspace:*",
         "dmg-core": "^0.30.0",
         "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.2.0",
+      },
+    },
+    "runners/bot": {
+      "name": "@u7-dev/bot",
+      "dependencies": {
+        "@u7-dev/assembly": "workspace:*",
+        "@u7-dev/domain": "workspace:*",
+        "@u7-dev/fe-reception": "workspace:*",
+        "@u7-dev/fe-reception-chat": "workspace:*",
+        "@u7-dev/kernel": "workspace:*",
+        "@u7-dev/ui": "workspace:*",
+        "dmg-core": "^0.30.0",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.55.0",
+        "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.2.0",
+        "valibot": "^1.5.0",
       },
     },
     "runners/cli": {
@@ -122,11 +170,19 @@
 
     "@u7-dev/assembly": ["@u7-dev/assembly@workspace:runners/assembly"],
 
+    "@u7-dev/bot": ["@u7-dev/bot@workspace:runners/bot"],
+
     "@u7-dev/cli": ["@u7-dev/cli@workspace:runners/cli"],
 
     "@u7-dev/domain": ["@u7-dev/domain@workspace:platform/domain"],
 
+    "@u7-dev/fe-reception": ["@u7-dev/fe-reception@workspace:frontend/reception/logic"],
+
+    "@u7-dev/fe-reception-chat": ["@u7-dev/fe-reception-chat@workspace:frontend/reception/chat"],
+
     "@u7-dev/kernel": ["@u7-dev/kernel@workspace:platform/kernel"],
+
+    "@u7-dev/ui": ["@u7-dev/ui@workspace:platform/ui"],
 
     "@valibot/to-json-schema": ["@valibot/to-json-schema@1.8.1", "", { "peerDependencies": { "valibot": "^1.5.0" } }, "sha512-7/3ZZ22mE29z7Y+TPg0xW5/KhvZtTEhgRDBwA4PfxUKRaJBXH+01UO5yJci7YdSlN4Pkej4sehQPaZgEnoDq+A=="],
 
