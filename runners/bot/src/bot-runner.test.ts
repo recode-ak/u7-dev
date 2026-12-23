@@ -3,6 +3,8 @@ import { inspect } from 'node:util';
 import { MemoryLogger, useTempDir } from 'dmg-core/testing';
 import { TestUpdates } from 'dmg-ui/tg-bot/testing';
 import { BotRunner } from './bot-runner';
+import { COMPANY, POLIS_ID } from './bot-world.fixture';
+import { PolisService } from './polis-service.fixture';
 import { FakeBotApi } from './telegram/fake-bot-api.fixture';
 
 // Процесс бота от окружения до кода выхода, Telegram — поддельный, на проводе.
@@ -38,38 +40,56 @@ async function run(
   return { code, lines, logger };
 }
 
+/** Бот принял с провода один `/start`, ответил и остановлен. */
+async function answerStart(vars: Record<string, string> = {}) {
+  const updates = [new TestUpdates().text(7001, '/start')];
+  let runner: BotRunner | undefined;
+  const res = await run(
+    {
+      getUpdates: (_call, signal) => {
+        const next = updates.splice(0);
+        if (next.length > 0) return FakeBotApi.result(next);
+        runner?.stop();
+        return FakeBotApi.hang(signal);
+      },
+      sendMessage: () => FakeBotApi.result({ message_id: 2 }),
+    },
+    vars,
+    (made) => {
+      runner = made;
+    },
+  );
+  return { ...res, sent: server?.of('sendMessage') ?? [] };
+}
+
 describe('BotRunner', () => {
   it('/start с провода — «Старт» в ответ; остановка — код 0', async () => {
-    const updates = [new TestUpdates().text(7001, '/start')];
-    let runner: BotRunner | undefined;
-
-    const { code, lines } = await run(
-      {
-        getUpdates: (_call, signal) => {
-          const next = updates.splice(0);
-          if (next.length > 0) return FakeBotApi.result(next);
-          runner?.stop();
-          return FakeBotApi.hang(signal);
-        },
-        sendMessage: () => FakeBotApi.result({ message_id: 2 }),
-      },
-      {},
-      (made) => {
-        runner = made;
-      },
-    );
+    const { code, lines, sent } = await answerStart();
 
     expect(code).toBe(0);
     expect(lines).toEqual(['out: Готов: @u7_bot']);
-    const [sent, ...more] = server?.of('sendMessage') ?? [];
-    expect(more).toEqual([]);
-    expect(sent?.body.chat_id).toBe(7001);
-    expect(sent?.body.text).toStartWith('Здравствуйте, Тест!');
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.body.chat_id).toBe(7001);
+    expect(sent[0]?.body.text).toStartWith('Здравствуйте, Тест!');
     // Без адреса open-polis — компания для разработки.
-    expect(sent?.body.text).toContain('\nРуководитель: Нурболат\n');
+    expect(sent[0]?.body.text).toContain('\nРуководитель: Нурболат\n');
     expect(server?.of('setMyCommands')[0]?.body.commands).toMatchObject([
       { command: 'start' },
     ]);
+  });
+
+  it('POLIS_URL и POLIS_ID заданы — компания из сервиса', async () => {
+    const service = new PolisService([COMPANY]);
+    try {
+      const { sent } = await answerStart({
+        POLIS_URL: service.url,
+        POLIS_ID,
+      });
+
+      expect(sent[0]?.body.text).toContain('\nВ компании: 2 человека\n');
+    } finally {
+      await service.stop();
+    }
   });
 
   it('негодное окружение — одна строка, код 3, в Telegram не ходили', async () => {

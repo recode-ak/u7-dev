@@ -8,3 +8,6 @@
 | 2026-12-23 | f3fbc68 | e1d7bd7 | 87 | 64 | 19 | 4 | 11 | пропущено: runners/bot/src/bot-texts.const.ts — нет тестов; пропущено: runners/bot/src/bot.graph.ts — нет тестов; пропущено: runners/bot/src/guest-reply.ts — нет тестов; пропущено: runners/bot/src/personal-update.ts — нет тестов; пропущено: runners/bot/src/u7-dev-bot.ui-app.ts — нет тестов | 109.5 | 0.30.0 |
 | 2026-12-23 | 36ea1de | e1d7bd7 | 58 | 44 | 9 | 5 | 9 |  | 43.8 | 0.30.0 |
 | 2026-12-23 | 36ea1de | e1d7bd7 | 60 | 46 | 12 | 2 | 10 | пропущено: runners/bot/src/telegram/telegram-polling.types.ts — нет тестов | 51.7 | 0.30.0 |
+| 2026-12-23 | 6217d08 | d0c8441 | 116 | 87 | 19 | 10 | 19 | пропущено: frontend/reception/logic/src/shared/company-facts.ts — нет тестов (прогнан отдельно, строкой ниже); пропущено: frontend/reception/logic/src/shared/company-facts.types.ts — одни типы | 161.0 | 0.30.0 |
+| 2026-12-23 | 6217d08 | d0c8441 | 16 | 15 | 1 | 0 | 0 | выжившая охрана лишняя — удалена из кода | 5.6 | 0.30.0 |
+| 2026-12-23 | 6217d08 | d0c8441 | 2 | 2 | 0 | 0 | 0 |  | 0.6 | 0.30.0 |

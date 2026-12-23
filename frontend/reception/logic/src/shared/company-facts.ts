@@ -10,7 +10,6 @@ const placeOf = (
   { leader, members }: Polis,
   personId: string | undefined,
 ): CompanyPlace => {
-  if (personId === undefined) return 'none';
   if (leader.personId === personId) return 'leader';
   const isMember = members.some(({ person }) => person.personId === personId);
   return isMember ? 'member' : 'none';
