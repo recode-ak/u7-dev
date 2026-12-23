@@ -1,6 +1,6 @@
 # Общий блок специалистов — дополнение u7-dev
 
-**Основа:** [общий блок](../../../node_modules/dmg-core/docs/product/people/common.md)
+**Основа:** [общий блок](../../../node_modules/dmg-ui/docs/product/people/common.md)
 
 ## Знания проекта
 
