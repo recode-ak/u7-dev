@@ -97,9 +97,11 @@ describe('open-users молчит', () => {
     await sayAs(world, 'nurlan', { first_name: 'Нурлан' });
 
     expect(world.person('nurlan').last().text).toBe(UNKNOWN);
-    expect(inspect(world.core.app.context.logger, { depth: 10 })).toContain(
-      'open-users не узнал человека',
-    );
+    const seen = inspect(world.core.app.context.logger, { depth: 10 });
+    expect(seen).toContain('open-users не узнал человека');
+    expect(seen).toContain('stack');
+    expect(seen).not.toContain('Нурлан');
+    expect(seen).not.toContain(String(PERSONS.nurlan.telegram));
   });
 
   it('нажатие того, кого не узнать, — короткий ответ, место не меняется', async () => {

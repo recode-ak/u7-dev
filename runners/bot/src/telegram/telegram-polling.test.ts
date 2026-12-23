@@ -155,14 +155,14 @@ describe('TelegramPolling', () => {
     return { received, logger };
   }
 
-  it('остановка посреди пачки — пачка дообработана и подтверждена Telegram', async () => {
-    // Новое не берём: придёт после перезапуска.
+  it('остановка посреди пачки — следующего не берём, обработанное подтверждено', async () => {
+    // Остальное Telegram отдаст после перезапуска.
     const { received, logger } = await stopInBatch(updates(3));
 
-    expect(received).toHaveLength(2);
+    expect(received).toHaveLength(1);
     expect(server.of('getUpdates').map(({ body }) => body)).toMatchObject([
       { offset: 0 },
-      { offset: 3, timeout: 0, limit: 1 },
+      { offset: 2, timeout: 0, limit: 1 },
     ]);
     expect(logger.records).toEqual([]);
   });

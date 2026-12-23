@@ -137,8 +137,10 @@ export class TelegramPolling {
     return undefined;
   }
 
+  /** После `stop` следующего не берём: Telegram отдаст его снова. */
   private async feed(target: UpdateTarget, result: unknown): Promise<void> {
     for (const update of v.parse(Updates, result)) {
+      if (this.stopping.signal.aborted) return;
       this.offset = update.update_id + 1;
       this.unconfirmed = true;
       try {
