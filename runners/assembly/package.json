@@ -11,6 +11,6 @@
   "dependencies": {
     "@u7-dev/domain": "workspace:*",
     "@u7-dev/kernel": "workspace:*",
-    "dmg-core": "^0.29.0"
+    "dmg-core": "^0.30.0"
   }
 }
