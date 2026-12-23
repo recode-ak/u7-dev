@@ -46,7 +46,7 @@
       "dependencies": {
         "dmg-core": "^0.30.0",
         "open-polis": "git+ssh://git@github.com/recode-ak/polis.git#v0.2.0",
-        "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.2.0",
+        "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.3.2",
         "valibot": "^1.5.0",
       },
     },
@@ -73,7 +73,7 @@
         "@u7-dev/kernel": "workspace:*",
         "dmg-core": "^0.30.0",
         "open-polis": "git+ssh://git@github.com/recode-ak/polis.git#v0.2.0",
-        "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.2.0",
+        "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.3.2",
         "valibot": "^1.5.0",
       },
     },
@@ -88,7 +88,7 @@
         "@u7-dev/ui": "workspace:*",
         "dmg-core": "^0.30.0",
         "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.55.0",
-        "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.2.0",
+        "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.3.2",
         "valibot": "^1.5.0",
       },
       "devDependencies": {
@@ -101,7 +101,7 @@
         "@u7-dev/assembly": "workspace:*",
         "@u7-dev/domain": "workspace:*",
         "dmg-core": "^0.30.0",
-        "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.2.0",
+        "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.3.2",
         "valibot": "^1.5.0",
       },
     },
@@ -200,7 +200,7 @@
 
     "open-polis": ["open-polis@git+ssh://git@github.com/recode-ak/polis.git#4e57012c3e522c97fe35a165b8beaa95f7416992", { "dependencies": { "@polis/be-polis": "file:./backend/polis", "@polis/domain": "file:./platform/domain", "@polis/kernel": "file:./platform/kernel", "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.3.1" }, "peerDependencies": { "dmg-core": ">=0.30.0", "valibot": "^1.5.0" } }, "4e57012c3e522c97fe35a165b8beaa95f7416992"],
 
-    "open-users": ["open-users@git+ssh://git@github.com/recode-ak/open-users.git#ad4c09a2824348bb8aee8dff7b1af03cb8e5d794", { "peerDependencies": { "dmg-core": ">=0.30.0", "valibot": "^1.5.0" } }, "ad4c09a2824348bb8aee8dff7b1af03cb8e5d794"],
+    "open-users": ["open-users@git+ssh://git@github.com/recode-ak/open-users.git#1a998f36c4474f9f40aa87b5b0f59dba1be72724", { "peerDependencies": { "dmg-core": ">=0.30.0", "valibot": "^1.5.0" } }, "1a998f36c4474f9f40aa87b5b0f59dba1be72724"],
 
     "typescript": ["typescript@7.1.2", "", { "optionalDependencies": { "@typescript/typescript-aix-ppc64": "7.1.2", "@typescript/typescript-android-arm64": "7.1.2", "@typescript/typescript-darwin-arm64": "7.1.2", "@typescript/typescript-darwin-x64": "7.1.2", "@typescript/typescript-freebsd-arm64": "7.1.2", "@typescript/typescript-freebsd-x64": "7.1.2", "@typescript/typescript-linux-arm": "7.1.2", "@typescript/typescript-linux-arm64": "7.1.2", "@typescript/typescript-linux-loong64": "7.1.2", "@typescript/typescript-linux-mips64el": "7.1.2", "@typescript/typescript-linux-ppc64": "7.1.2", "@typescript/typescript-linux-riscv64": "7.1.2", "@typescript/typescript-linux-s390x": "7.1.2", "@typescript/typescript-linux-x64": "7.1.2", "@typescript/typescript-netbsd-arm64": "7.1.2", "@typescript/typescript-netbsd-x64": "7.1.2", "@typescript/typescript-openbsd-arm64": "7.1.2", "@typescript/typescript-openbsd-x64": "7.1.2", "@typescript/typescript-sunos-x64": "7.1.2", "@typescript/typescript-win32-arm64": "7.1.2", "@typescript/typescript-win32-x64": "7.1.2" }, "bin": { "tsc": "bin/tsc" } }, "sha512-cdQgy9zeZD9/O33DgeCRmRCC2Krndfwy28I/iE3smiIe94nXIxVHOHTWDa/uVFOXVjsUlc6IWAgtn7cGAVIEog=="],
 

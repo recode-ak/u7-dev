@@ -100,6 +100,26 @@ describe('BotRunner', () => {
     expect(server?.calls).toEqual([]);
   });
 
+  it('копия людей испорчена — строка с файлом, код 3, в Telegram не ходили', async () => {
+    const copy = dir().file('users-copy-bot.json');
+    await Bun.write(copy, JSON.stringify([{ user: { name: 'Сауле' } }]));
+
+    const { code, lines } = await run(
+      {},
+      {
+        USERS_URL: 'http://127.0.0.1:1',
+        POLIS_URL: 'http://127.0.0.1:1',
+        POLIS_ID: '3f0c8a52-6d1e-4b7a-9c35-2e8f41d07b96',
+      },
+    );
+
+    expect(code).toBe(3);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain(copy);
+    expect(lines[0]).not.toContain('Сауле');
+    expect(server?.calls).toEqual([]);
+  });
+
   it.each([401, 404])('Telegram не знает токена (%i) — код 3', async (code) => {
     const res = await run({ getMe: () => FakeBotApi.refusal(code, 'x') });
 

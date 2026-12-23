@@ -9,7 +9,7 @@
     "@u7-dev/assembly": "workspace:*",
     "@u7-dev/domain": "workspace:*",
     "dmg-core": "^0.30.0",
-    "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.2.0",
+    "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.3.2",
     "valibot": "^1.5.0"
   }
 }

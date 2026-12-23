@@ -29,14 +29,18 @@ export class BotRunner {
   constructor(private readonly spec: BotRunnerSpec) {}
 
   async run(): Promise<number> {
+    const logger = this.spec.logger ?? new ConsoleLogger();
     let env: BotEnvValue;
+    let app: App;
     try {
       env = new BotEnv(this.spec.vars).read();
+      // До Telegram: негодный файл каталога данных — та же негодная настройка.
+      app = new App(env.app, { logger });
     } catch (error) {
       this.spec.err(error instanceof Error ? error.message : String(error));
       return EXIT_CONFIG;
     }
-    return this.serve(env);
+    return this.serve(env, app, logger);
   }
 
   /** Просит закончить: текущий апдейт дорабатывается, `run` возвращает 0. */
@@ -44,9 +48,12 @@ export class BotRunner {
     this.stopping.abort();
   }
 
-  private async serve({ app: env, token, polisId }: BotEnvValue) {
+  private async serve(
+    { token, polisId }: BotEnvValue,
+    app: App,
+    logger: Logger,
+  ) {
     const { root, out } = this.spec;
-    const logger = this.spec.logger ?? new ConsoleLogger();
     const api = new FetchBotApi(token, root === undefined ? {} : { root });
     const polling = new TelegramPolling({ api, logger });
     const { signal } = this.stopping;
@@ -58,7 +65,6 @@ export class BotRunner {
     } catch (error) {
       return this.refused(error, logger);
     }
-    const app = new App(env, { logger });
     const node = new BotNode({ app, api, bot: me.id, polisId });
     const unsubscribe = app.start();
     try {
