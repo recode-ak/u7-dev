@@ -19,6 +19,7 @@ import {
 import { ENTRY_POINTS } from './bot-entries.const';
 import type { BotNodeSpec } from './bot-node.types';
 import { BOT_TEXTS } from './bot-texts.const';
+import { errorTrace } from './error-trace';
 import { GuestReply } from './guest-reply';
 import { type PersonalUpdate, personalUpdate } from './personal-update';
 import { U7DevBotUiAppDef } from './u7-dev-bot.ui-app';
@@ -166,8 +167,6 @@ export class BotNode {
   }
 
   private failed(message: string, error: unknown): void {
-    this.app.context.logger.error(SOURCE, message, {
-      error: error instanceof Error ? error.name : typeof error,
-    });
+    this.app.context.logger.error(SOURCE, message, errorTrace(error));
   }
 }

@@ -1,6 +1,7 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { TELEGRAM_ALLOWED_UPDATES } from 'dmg-ui/tg-bot';
 import * as v from 'valibot';
+import { errorTrace } from '../error-trace';
 import type {
   TelegramPollingSpec,
   UpdateTarget,
@@ -11,6 +12,8 @@ const SOURCE = 'TelegramPolling';
 /** Сколько Telegram держит пустой ответ, секунды. */
 const HOLD = 25;
 const RETRY = 3_000;
+/** Сколько ждём Telegram при остановке, мс. */
+const FAREWELL = 5_000;
 
 /** Повтор не поможет: токен не тот (401, 404) или опрос ведёт другой процесс (409). */
 const FATAL = [401, 404, 409];
@@ -31,6 +34,8 @@ const pause = async (ms: number, signal: AbortSignal): Promise<void> => {
 export class TelegramPolling {
   private readonly stopping = new AbortController();
   private offset = 0;
+  /** Есть обработанное, о котором Telegram ещё не знает. */
+  private unconfirmed = false;
 
   constructor(private readonly spec: TelegramPollingSpec) {}
 
@@ -45,7 +50,7 @@ export class TelegramPolling {
     return v.parse(Me, res.result);
   }
 
-  /** До `stop`: разрешается, когда принятое обработано. */
+  /** До `stop`: разрешается, когда принятое обработано и подтверждено. */
   async start(target: UpdateTarget): Promise<void> {
     const { signal } = this.stopping;
     // Висящий вебхук не даёт опрашивать.
@@ -58,6 +63,7 @@ export class TelegramPolling {
       if (ready) await this.feed(target, res.result);
       ready = true;
     }
+    if (this.unconfirmed) await this.confirm();
   }
 
   /** Прекращает опрос; безопасно до `start` и повторно. */
@@ -73,6 +79,27 @@ export class TelegramPolling {
     };
   }
 
+  /**
+   * Обработанное Telegram забывает по следующему запросу, а его при остановке
+   * нет: без этого после перезапуска люди получили бы ответ второй раз. Новое
+   * из ответа не берём — оно придёт снова.
+   */
+  private async confirm(): Promise<void> {
+    const { api, logger, farewell = FAREWELL } = this.spec;
+    const params = { offset: this.offset, timeout: 0, limit: 1 };
+    const signal = AbortSignal.timeout(farewell);
+    const confirmed = await api.call('getUpdates', params, { signal }).then(
+      ({ ok }) => ok,
+      () => false,
+    );
+    if (!confirmed) {
+      logger.warn(
+        SOURCE,
+        'Telegram не подтвердил последнее: после запуска ответим на него ещё раз',
+      );
+    }
+  }
+
   /** Ответ Telegram; не вышло — пауза и `undefined`. */
   private async ask(
     method: string,
@@ -84,7 +111,10 @@ export class TelegramPolling {
     const wait = this.spec.pause ?? pause;
     try {
       const res = await api.call(method, params, { signal, hold });
-      if (res.ok) return { result: res.result };
+      if (res.ok) {
+        this.unconfirmed = false;
+        return { result: res.result };
+      }
       if (FATAL.includes(res.error_code)) {
         throw new TelegramRefusal(res.error_code);
       }
@@ -96,7 +126,11 @@ export class TelegramPolling {
       await wait(after === undefined ? RETRY : after * 1_000, signal);
     } catch (error) {
       if (error instanceof TelegramRefusal) throw error;
-      if (signal.aborted) return undefined;
+      if (signal.aborted) {
+        // Запрос с новым сдвигом уже ушёл: оборвано только ожидание ответа.
+        this.unconfirmed = false;
+        return undefined;
+      }
       logger.warn(SOURCE, 'Telegram не ответил, повторим', { method });
       await wait(RETRY, signal);
     }
@@ -106,12 +140,15 @@ export class TelegramPolling {
   private async feed(target: UpdateTarget, result: unknown): Promise<void> {
     for (const update of v.parse(Updates, result)) {
       this.offset = update.update_id + 1;
+      this.unconfirmed = true;
       try {
         await target.receive(update);
       } catch (error) {
-        this.spec.logger.error(SOURCE, 'сбой обработки апдейта', {
-          error: error instanceof Error ? error.name : typeof error,
-        });
+        this.spec.logger.error(
+          SOURCE,
+          'сбой обработки апдейта',
+          errorTrace(error),
+        );
       }
     }
   }

@@ -6,6 +6,8 @@ export type TelegramPollingSpec = {
   readonly logger: Pick<Logger, 'warn' | 'error'>;
   /** Ожидание перед повтором; кончается и по `signal`. Подменяет тест. */
   readonly pause?: (ms: number, signal: AbortSignal) => Promise<void>;
+  /** Срок последнего запроса при остановке, мс. Подменяет тест. */
+  readonly farewell?: number;
 };
 
 /** Приёмник апдейтов — узел бота. */

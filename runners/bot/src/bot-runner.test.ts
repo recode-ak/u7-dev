@@ -128,6 +128,7 @@ describe('BotRunner', () => {
     const seen = inspect(logger, { depth: 10 });
     expect(seen).toContain('бот остановился');
     expect(seen).toContain('ValiError');
+    expect(seen).toContain('telegram-polling.ts');
     expect(seen).not.toContain('secret-token');
   });
 

@@ -142,19 +142,88 @@ describe('TelegramPolling', () => {
     },
   );
 
-  it('остановка посреди пачки — пачка дообработана, нового запроса нет', async () => {
-    const { polling } = connect([updates(1, 2)]);
+  /** Опрос, который останавливают посреди первой пачки; `confirm` — ответ на второй запрос. */
+  async function stopInBatch(confirm: Answer) {
+    const { polling, logger } = connect([updates(1, 2), confirm]);
     const received: unknown[] = [];
-
     await polling.start({
       receive: async (update) => {
         received.push(update);
         polling.stop();
       },
     });
+    return { received, logger };
+  }
+
+  it('остановка посреди пачки — пачка дообработана и подтверждена Telegram', async () => {
+    // Новое не берём: придёт после перезапуска.
+    const { received, logger } = await stopInBatch(updates(3));
 
     expect(received).toHaveLength(2);
-    expect(server.of('getUpdates')).toHaveLength(1);
+    expect(server.of('getUpdates').map(({ body }) => body)).toMatchObject([
+      { offset: 0 },
+      { offset: 3, timeout: 0, limit: 1 },
+    ]);
+    expect(logger.records).toEqual([]);
+  });
+
+  it.each<[string, Answer]>([
+    ['отказал', () => FakeBotApi.refusal(500, 'Internal')],
+    ['не ответил', () => new Response('<html>', { status: 502 })],
+  ])(
+    'подтверждения нет, Telegram %s — предупреждение, остановка обычная',
+    async (_title, confirm) => {
+      const { logger } = await stopInBatch(confirm);
+
+      expect(server.of('getUpdates')).toHaveLength(2);
+      expect(logger.records.map(({ level }) => level)).toEqual(['warn']);
+      expect(inspect(logger.records)).not.toContain('secret-token');
+    },
+  );
+
+  it('остановка после сбоя — обработанное до него тоже подтверждено', async () => {
+    let polling: TelegramPolling | undefined;
+    const answers = [
+      updates(1),
+      () => new Response('<html>', { status: 502 }),
+      updates(),
+    ];
+    server = new FakeBotApi({
+      getUpdates: () => answers.shift()?.() ?? FakeBotApi.result([]),
+    });
+    polling = new TelegramPolling({
+      api: new FetchBotApi(TOKEN, { root: server.root }),
+      logger: new MemoryLogger(),
+      pause: async () => polling?.stop(),
+    });
+
+    await polling.start({ receive: async () => {} });
+
+    expect(offsets()).toEqual([0, 2, 2]);
+  });
+
+  it('Telegram завис при остановке — ждём не дольше срока', async () => {
+    let polling: TelegramPolling | undefined;
+    const answers = [updates(1)];
+    server = new FakeBotApi({
+      getUpdates: (_call, signal) =>
+        answers.shift()?.() ?? FakeBotApi.hang(signal),
+    });
+    polling = new TelegramPolling({
+      api: new FetchBotApi(TOKEN, { root: server.root }),
+      logger: new MemoryLogger(),
+      farewell: 50,
+    });
+
+    await polling.start({ receive: async () => polling?.stop() });
+
+    expect(offsets()).toEqual([0, 2]);
+  });
+
+  it('остановка в ожидании нового — подтверждать нечего', async () => {
+    await drain([updates(1)]);
+
+    expect(offsets()).toEqual([0, 2]);
   });
 
   it('пауза настоящая: до повтора ждём', async () => {

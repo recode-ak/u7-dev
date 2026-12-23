@@ -4,6 +4,7 @@ import { BotEnv } from './bot-env';
 import type { BotEnvValue } from './bot-env.types';
 import { BotNode } from './bot-node';
 import type { BotRunnerSpec } from './bot-runner.types';
+import { errorTrace } from './error-trace';
 import { FetchBotApi } from './telegram/fetch-bot-api';
 import { TelegramPolling } from './telegram/telegram-polling';
 import { TelegramRefusal } from './telegram/telegram-refusal';
@@ -82,10 +83,7 @@ export class BotRunner {
       return EXIT_FAILED;
     }
     if (!(error instanceof TelegramRefusal)) {
-      // Имя без текста: в тексте бывают данные человека.
-      logger.error(SOURCE, 'бот остановился', {
-        error: error instanceof Error ? error.name : typeof error,
-      });
+      logger.error(SOURCE, 'бот остановился', errorTrace(error));
       err('Бот остановился из-за внутренней ошибки: подробности в журнале.');
       return EXIT_FAILED;
     }
