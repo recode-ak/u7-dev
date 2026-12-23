@@ -45,7 +45,7 @@
       "name": "@u7-dev/domain",
       "dependencies": {
         "dmg-core": "^0.30.0",
-        "open-polis": "git+ssh://git@github.com/recode-ak/polis.git#v0.1.0",
+        "open-polis": "git+ssh://git@github.com/recode-ak/polis.git#v0.2.0",
         "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.2.0",
         "valibot": "^1.5.0",
       },
@@ -72,7 +72,7 @@
         "@u7-dev/domain": "workspace:*",
         "@u7-dev/kernel": "workspace:*",
         "dmg-core": "^0.30.0",
-        "open-polis": "git+ssh://git@github.com/recode-ak/polis.git#v0.1.0",
+        "open-polis": "git+ssh://git@github.com/recode-ak/polis.git#v0.2.0",
         "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.2.0",
         "valibot": "^1.5.0",
       },
@@ -92,7 +92,7 @@
         "valibot": "^1.5.0",
       },
       "devDependencies": {
-        "open-polis": "git+ssh://git@github.com/recode-ak/polis.git#v0.1.0",
+        "open-polis": "git+ssh://git@github.com/recode-ak/polis.git#v0.2.0",
       },
     },
     "runners/cli": {
@@ -198,7 +198,7 @@
 
     "dmg-ui": ["dmg-ui@git+ssh://git@github.com/recode-ak/dmg-ui.git#f17da9888e63e81b8a4e44a146773f4b49f2745c", { "peerDependencies": { "dmg-core": ">=0.30.0 <0.31.0", "valibot": "^1.5.0" }, "hasInstallScript": true }, "f17da9888e63e81b8a4e44a146773f4b49f2745c"],
 
-    "open-polis": ["open-polis@git+ssh://git@github.com/recode-ak/polis.git#fe759e0889181da20ca0d8315c1d5c91a19400f6", { "dependencies": { "@polis/be-polis": "file:./backend/polis", "@polis/domain": "file:./platform/domain", "@polis/kernel": "file:./platform/kernel", "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.3.1" }, "peerDependencies": { "dmg-core": ">=0.30.0", "valibot": "^1.5.0" } }, "fe759e0889181da20ca0d8315c1d5c91a19400f6"],
+    "open-polis": ["open-polis@git+ssh://git@github.com/recode-ak/polis.git#4e57012c3e522c97fe35a165b8beaa95f7416992", { "dependencies": { "@polis/be-polis": "file:./backend/polis", "@polis/domain": "file:./platform/domain", "@polis/kernel": "file:./platform/kernel", "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.3.1" }, "peerDependencies": { "dmg-core": ">=0.30.0", "valibot": "^1.5.0" } }, "4e57012c3e522c97fe35a165b8beaa95f7416992"],
 
     "open-users": ["open-users@git+ssh://git@github.com/recode-ak/open-users.git#ad4c09a2824348bb8aee8dff7b1af03cb8e5d794", { "peerDependencies": { "dmg-core": ">=0.30.0", "valibot": "^1.5.0" } }, "ad4c09a2824348bb8aee8dff7b1af03cb8e5d794"],
 
