@@ -38,14 +38,14 @@ const place = (at: number, locale: string, timeZone: string): string =>
 export const MyRecordView = ScreenPresenter.of(MyRecordScreenDef, {
   render: ({ data, context }, kit) => {
     if (data === undefined) return kit.message(MyRecordScreenDef.label);
-    const { name, timeZone, since } = data;
+    const { name, telegramId, nick, timeZone, since } = data;
     const { locale } = context;
     const text = new TextBuilder()
       .bold(MyRecordScreenDef.label)
       .line()
-      .text(`Имя: ${name ?? 'не указано'}`)
-      .line()
-      .text('Telegram: ваш номер и ник, если он есть');
+      .text(`Имя: ${name ?? 'не указано'}`);
+    if (nick !== undefined) text.line().text(`Ник в Telegram: @${nick}`);
+    text.line().text(`Номер в Telegram: ${telegramId}`);
     if (timeZone !== undefined) {
       text.line().text(`Часовой пояс: ${place(since, locale, timeZone)}`);
     }

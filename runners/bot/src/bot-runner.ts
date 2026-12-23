@@ -1,5 +1,5 @@
 import { App } from '@u7-dev/assembly';
-import { ConsoleLogger } from 'dmg-core/app';
+import { ConsoleLogger, type Logger } from 'dmg-core/app';
 import { BotEnv } from './bot-env';
 import type { BotEnvValue } from './bot-env.types';
 import { BotNode } from './bot-node';
@@ -7,6 +7,9 @@ import type { BotRunnerSpec } from './bot-runner.types';
 import { FetchBotApi } from './telegram/fetch-bot-api';
 import { TelegramPolling } from './telegram/telegram-polling';
 import { TelegramRefusal } from './telegram/telegram-refusal';
+import { TelegramSilence } from './telegram/telegram-silence';
+
+const SOURCE = 'BotRunner';
 
 const EXIT_OK = 0;
 const EXIT_FAILED = 1;
@@ -52,7 +55,7 @@ export class BotRunner {
     try {
       me = await polling.identify();
     } catch (error) {
-      return this.refused(error);
+      return this.refused(error, logger);
     }
     const app = new App(env, { logger });
     const node = new BotNode({ app, api, bot: me.id });
@@ -64,17 +67,26 @@ export class BotRunner {
       await node.settled();
       return EXIT_OK;
     } catch (error) {
-      return this.refused(error);
+      return this.refused(error, logger);
     } finally {
       await node.close();
       unsubscribe();
     }
   }
 
-  private refused(error: unknown): number {
+  private refused(error: unknown, logger: Logger): number {
     const { err } = this.spec;
-    if (!(error instanceof TelegramRefusal)) {
+    if (error instanceof TelegramSilence) {
+      if (this.stopping.signal.aborted) return EXIT_OK;
       err('Telegram не отвечает: проверьте сеть.');
+      return EXIT_FAILED;
+    }
+    if (!(error instanceof TelegramRefusal)) {
+      // Имя без текста: в тексте бывают данные человека.
+      logger.error(SOURCE, 'бот остановился', {
+        error: error instanceof Error ? error.name : typeof error,
+      });
+      err('Бот остановился из-за внутренней ошибки: подробности в журнале.');
       return EXIT_FAILED;
     }
     if (error.code === CONFLICT) {

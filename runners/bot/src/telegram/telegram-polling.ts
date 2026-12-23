@@ -34,9 +34,13 @@ export class TelegramPolling {
 
   constructor(private readonly spec: TelegramPollingSpec) {}
 
-  /** Номер и имя бота. */
+  /** Номер и имя бота; `stop` обрывает ожидание. */
   async identify(): Promise<v.InferOutput<typeof Me>> {
-    const res = await this.spec.api.call('getMe', {});
+    const res = await this.spec.api.call(
+      'getMe',
+      {},
+      { signal: this.stopping.signal },
+    );
     if (!res.ok) throw new TelegramRefusal(res.error_code);
     return v.parse(Me, res.result);
   }

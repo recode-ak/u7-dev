@@ -66,16 +66,29 @@ describe('FetchBotApi', () => {
   it.each([
     ['не JSON', () => new Response('<html>502</html>', { status: 502 })],
     ['JSON не той формы', () => Response.json({ hello: 1 })],
-    [
-      'перенаправление',
-      () => Response.redirect('http://127.0.0.1:1/elsewhere', 302),
-    ],
   ])('%s — сбой транспорта', async (_title, answer) => {
     const api = connect({ sendMessage: answer });
 
     await expect(api.sendMessage({ chat_id: 7, text: 'x' })).rejects.toThrow(
       /^сбой транспорта Bot API$/,
     );
+  });
+
+  it('перенаправление — сбой транспорта, по новому адресу не идём', async () => {
+    const elsewhere = new FakeBotApi();
+    try {
+      const api = connect({
+        sendMessage: () =>
+          Response.redirect(`${elsewhere.root}/bot/sendMessage`, 307),
+      });
+
+      await expect(api.sendMessage({ chat_id: 7, text: 'x' })).rejects.toThrow(
+        /^сбой транспорта Bot API$/,
+      );
+      expect(elsewhere.calls).toEqual([]);
+    } finally {
+      await elsewhere.stop();
+    }
   });
 
   it('сети нет — сбой транспорта; ни токена, ни текста в ошибке', async () => {

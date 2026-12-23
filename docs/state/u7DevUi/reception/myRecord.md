@@ -17,7 +17,7 @@
 
 ## Свойства
 
-- `examples`: outsider, member, placeUnknown
+- `examples`: outsider, member, placeUnknown, farAway
 
 ### `params`
 
@@ -28,6 +28,8 @@ _Полей нет._
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `name` | string | нет | Имя; нет — человек не назвался |
+| `telegramId` | integer | да | Номер человека в Telegram |
+| `nick` | string | нет | Ник в Telegram без «@»; нет — ника нет |
 | `timeZone` | string | нет | Часовой пояс; нет — не задан |
 | `since` | integer | да | Время Когда человека записали |
 | `place` | "leader" \| "member" \| "none" | нет | Место в компании; нет — сейчас не узнать |

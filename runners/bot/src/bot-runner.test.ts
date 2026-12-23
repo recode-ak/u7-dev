@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'bun:test';
+import { inspect } from 'node:util';
 import { MemoryLogger, useTempDir } from 'dmg-core/testing';
 import { TestUpdates } from 'dmg-ui/tg-bot/testing';
 import { BotRunner } from './bot-runner';
@@ -113,5 +114,39 @@ describe('BotRunner', () => {
 
     expect(code).toBe(1);
     expect(lines).toEqual(['err: Telegram не отвечает: проверьте сеть.']);
+  });
+
+  it('сбой не в сети — так и сказано, ошибка в журнале, код 1', async () => {
+    const { code, lines, logger } = await run({
+      getUpdates: () => FakeBotApi.result('не список'),
+    });
+
+    expect(code).toBe(1);
+    expect(lines.at(-1)).toBe(
+      'err: Бот остановился из-за внутренней ошибки: подробности в журнале.',
+    );
+    const seen = inspect(logger, { depth: 10 });
+    expect(seen).toContain('бот остановился');
+    expect(seen).toContain('ValiError');
+    expect(seen).not.toContain('secret-token');
+  });
+
+  it('остановка, пока Telegram молчит при запуске, — сразу код 0', async () => {
+    let runner: BotRunner | undefined;
+    const { code, lines } = await run(
+      {
+        getMe: (_call, signal) => {
+          runner?.stop();
+          return FakeBotApi.hang(signal);
+        },
+      },
+      {},
+      (made) => {
+        runner = made;
+      },
+    );
+
+    expect(code).toBe(0);
+    expect(lines).toEqual([]);
   });
 });

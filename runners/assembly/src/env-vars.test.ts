@@ -73,9 +73,9 @@ describe('AppEnvVars.toAppEnv', () => {
     expect(parse({ APP_DATA_DIR: DIR, APP_MODE: '' }).mode).toBe('development');
   });
 
-  it('неизвестный режим — исключение с перечнем допустимых', () => {
+  it('неизвестный режим — исключение с перечнем допустимых, без значения', () => {
     expect(() => parse({ APP_DATA_DIR: DIR, APP_MODE: 'prod' })).toThrow(
-      'APP_MODE: «prod» — ожидается test | development | production',
+      /^APP_MODE: ожидается test \| development \| production$/,
     );
   });
 });

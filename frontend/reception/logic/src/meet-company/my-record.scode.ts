@@ -32,8 +32,10 @@ export class MyRecordScreenCode extends ScreenCode<Screen, AppUser> {
     if (record === undefined) return CoreErrors.SERVICE_UNAVAILABLE.err(silent);
     const company = await companyFacts();
     return ok({
+      telegramId: record.telegramId,
       since: record.createdAt,
       ...(record.nameSource === 'default' ? {} : { name: record.name }),
+      ...(record.nick === undefined ? {} : { nick: record.nick }),
       ...(record.timeZone === undefined ? {} : { timeZone: record.timeZone }),
       ...(company === undefined ? {} : { place: company.place }),
     });

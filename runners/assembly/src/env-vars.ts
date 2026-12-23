@@ -56,7 +56,7 @@ export class AppEnvVars {
     if (raw === undefined || raw === '') return 'development';
     const mode = MODES.find((m) => m === raw);
     if (mode === undefined) {
-      throw new Error(`APP_MODE: «${raw}» — ожидается ${MODES.join(' | ')}`);
+      throw new Error(`APP_MODE: ожидается ${MODES.join(' | ')}`);
     }
     return mode;
   }

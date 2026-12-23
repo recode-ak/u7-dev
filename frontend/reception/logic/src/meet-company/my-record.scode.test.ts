@@ -51,18 +51,21 @@ describe('экран myRecord', () => {
     ]);
     expect(view.data).toEqual({
       name: 'Сауле',
+      telegramId: 1001,
+      nick: 'saule',
       timeZone: 'Asia/Oral',
       since: SINCE,
     });
   });
 
-  it('имя-заглушка и незаданный пояс — полей нет', async () => {
+  it('имя-заглушка, нет ника и пояса — полей нет', async () => {
+    const { nick: _none, ...bare } = RECORD;
     const { view } = await open({
-      users: [{ ...RECORD, name: USER_NAME_DEFAULT, nameSource: 'default' }],
+      users: [{ ...bare, name: USER_NAME_DEFAULT, nameSource: 'default' }],
       unavailable: [],
     });
 
-    expect(view.data).toEqual({ since: SINCE });
+    expect(view.data).toEqual({ telegramId: 1001, since: SINCE });
   });
 
   it('open-users молчит, в копии записи нет — отказ «позже»', async () => {

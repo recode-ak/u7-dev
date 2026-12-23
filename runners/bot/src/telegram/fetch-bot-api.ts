@@ -17,6 +17,7 @@ import type {
 } from 'dmg-ui/tg-bot';
 import * as v from 'valibot';
 import type { FetchBotApiOptions } from './fetch-bot-api.types';
+import { TelegramSilence } from './telegram-silence';
 
 const ROOT = 'https://api.telegram.org';
 const TIMEOUT = 30_000;
@@ -39,8 +40,7 @@ const Reply = v.variant('ok', [
 
 /**
  * Порт Bot API на `fetch`, без библиотеки. Отказ Telegram — значение; сбой
- * сети, срока или формы ответа — бросок с постоянным текстом и без причины: в
- * ней бывает адрес, а в адресе — токен.
+ * сети, срока или формы ответа — `TelegramSilence`.
  */
 export class FetchBotApi implements BotApi {
   private readonly base: string;
@@ -124,7 +124,7 @@ export class FetchBotApi implements BotApi {
       });
       return v.parse(Reply, await response.json());
     } catch {
-      throw new Error('сбой транспорта Bot API');
+      throw new TelegramSilence();
     }
   }
 }

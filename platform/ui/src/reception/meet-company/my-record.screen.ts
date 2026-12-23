@@ -22,6 +22,11 @@ export const MyRecordScreenDef = ScreenDef.define({
       v.optional(v.string()),
       v.description('Имя; нет — человек не назвался'),
     ),
+    telegramId: F.int('Номер человека в Telegram'),
+    nick: v.pipe(
+      v.optional(v.string()),
+      v.description('Ник в Telegram без «@»; нет — ника нет'),
+    ),
     timeZone: v.pipe(
       v.optional(TimeZoneVo),
       v.description('Часовой пояс; нет — не задан'),
@@ -40,6 +45,8 @@ export const MyRecordScreenDef = ScreenDef.define({
       params: {},
       data: {
         name: 'Сауле',
+        telegramId: 7350001001,
+        nick: 'saule',
         timeZone: 'Asia/Oral',
         since: SINCE,
         place: 'none',
@@ -49,13 +56,29 @@ export const MyRecordScreenDef = ScreenDef.define({
       label: 'Член компании',
       description: 'Состоящему о компании ничего не говорим.',
       params: {},
-      data: { name: 'Нурлан', since: SINCE, place: 'member' },
+      data: {
+        name: 'Нурлан',
+        telegramId: 7350001002,
+        since: SINCE,
+        place: 'member',
+      },
     },
     placeUnknown: {
       label: 'Место в компании неизвестно',
       description: 'open-polis молчит, имени и пояса нет.',
       params: {},
-      data: { since: SINCE },
+      data: { telegramId: 7350001003, since: SINCE },
+    },
+    farAway: {
+      label: 'Живёт в другом поясе',
+      description: 'День записи — по поясу человека: в Уральске уже следующий.',
+      params: {},
+      data: {
+        name: 'Алия',
+        telegramId: 7350001004,
+        timeZone: 'America/New_York',
+        since: SINCE,
+      },
     },
   },
 });

@@ -28,7 +28,7 @@
 
 | Узел | Описание | Свойства |
 |---|---|---|
-| [Что о вас записано](myRecord.md) `myRecord` | Имя, Telegram, часовой пояс и день записи — всё, что общий список людей хранит о человеке. | examples: outsider, member, placeUnknown |
+| [Что о вас записано](myRecord.md) `myRecord` | Имя, Telegram, часовой пояс и день записи — всё, что общий список людей хранит о человеке. | examples: outsider, member, placeUnknown, farAway |
 | [Старт](welcome.md) `welcome` | Приветствие по имени, рассказ о компании и о том, чего через бота пока нельзя. | examples: newcomer, leader, member, bareCompany, companySilent, nameless, unrecognized, allSilent |
 
 ## Свойства

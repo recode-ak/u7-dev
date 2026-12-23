@@ -117,7 +117,7 @@ describe('«Что обо мне записано»', () => {
     await saule.press('Что обо мне записано');
 
     expect(saule.last().text).toMatch(
-      /^Что о вас записано\nИмя: Сауле\nTelegram: ваш номер и ник, если он есть\nЗаписаны с \d{1,2} [а-я]+ \d{4}\n\n/,
+      /^Что о вас записано\nИмя: Сауле\nНомер в Telegram: 7001\nЗаписаны с \d{1,2} [а-я]+ \d{4}\n\n/,
     );
     expect(saule.last().text).toEndWith(NOT_STATED);
 
