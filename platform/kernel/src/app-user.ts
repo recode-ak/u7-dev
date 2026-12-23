@@ -5,6 +5,8 @@
  */
 export type AppUser = {
   readonly uuid: string;
+  /** Имя из сервиса людей; нет — человек не назвался. */
+  readonly name?: string;
   /** TODO: сузить `role` до ролей приложения (union строк). */
   hasRole(role: string): boolean;
 };

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { USER_NAME_DEFAULT } from '@u7-dev/domain/user/contract';
 import { GuestCaller, UserCaller } from 'dmg-core';
 import { Trace } from 'dmg-core/app';
 import {
@@ -12,6 +13,7 @@ import {
   TestWorld,
   testUuid,
 } from 'dmg-core/testing';
+import { person } from 'open-users/connect';
 import { App } from './app';
 
 // Приложение целиком: окружение → контекст, резолвер Caller, запуск и
@@ -31,9 +33,20 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
+/** Кого знает сервис людей: у второй имени нет — только заглушка. */
+const people = [
+  person({ uuid: USER, name: 'Сауле', telegramId: 1001 }),
+  person({
+    uuid: PRINCIPAL,
+    name: USER_NAME_DEFAULT,
+    telegramId: 1002,
+    nameSource: 'default',
+  }),
+];
+
 function makeApp(): App {
   return new App(
-    { mode: 'test', dataDir: dir },
+    { mode: 'test', dataDir: dir, users: { people } },
     { bus: new AwaitingBus(), logger: new MemoryLogger() },
   );
 }
@@ -55,23 +68,28 @@ describe('App.callers', () => {
     ).toBeInstanceOf(GuestCaller);
   });
 
-  it('модуля пользователей нет, канал cli — по uuid UserCaller без ролей', async () => {
-    const caller = expectOk(await makeApp().callers.resolve(USER, CLI));
+  it('сервис людей знает — с любого канала UserCaller с именем, без ролей', async () => {
+    const app = makeApp();
+    for (const trace of [CLI, REQ, HTTP]) {
+      const caller = expectOk(await app.callers.resolve(USER, trace));
 
-    expect(caller).toBeInstanceOf(UserCaller);
-    expect(caller.toLog()).toEqual({ kind: 'user', subjectId: USER });
-    expect(caller instanceof UserCaller && caller.user.hasRole('admin')).toBe(
-      false,
-    );
+      expect(caller.toLog()).toEqual({ kind: 'user', subjectId: USER });
+      const user = caller instanceof UserCaller ? caller.user : undefined;
+      expect(user?.name).toBe('Сауле');
+      expect(user?.hasRole('admin')).toBe(false);
+    }
   });
 
-  it('модуля пользователей нет, uuid не с канала cli — исключение конфигурации', async () => {
-    const app = makeApp();
-    for (const trace of [REQ, HTTP]) {
-      await expect(app.callers.resolve(USER, trace)).rejects.toThrow(
-        'Резолвер Caller: uuid принимается только с канала cli',
-      );
-    }
+  it('имя-заглушка сервиса людей — не имя: у человека его нет', async () => {
+    const caller = expectOk(await makeApp().callers.resolve(PRINCIPAL, CLI));
+
+    expect(caller).toBeInstanceOf(UserCaller);
+    expect(caller instanceof UserCaller && 'name' in caller.user).toBe(false);
+  });
+
+  it('сервис людей не знает — GuestCaller, а не человек на веру', async () => {
+    const res = await makeApp().callers.resolve(testUuid('stranger'), CLI);
+    expect(expectOk(res)).toBeInstanceOf(GuestCaller);
   });
 
   it('заявка на делегирование — DELEGATION_DENIED disabled, не UserCaller', async () => {
@@ -91,8 +109,14 @@ describe('App.callers', () => {
 
 describe('App на мире тестов', () => {
   it('сборка встаёт в мир: start и stop — через мир, человек по ключу — Caller резолвера', async () => {
+    const uuid = testUuid('olga');
+    const known = person({ uuid, name: 'Ольга', telegramId: 1003 });
     const world = await TestWorld.create({
-      app: (ports) => new App({ mode: 'test', dataDir: dir }, ports),
+      app: (ports) =>
+        new App(
+          { mode: 'test', dataDir: dir, users: { people: [known] } },
+          ports,
+        ),
       persons: { olga: {} },
       start: (app) => app.start(),
       caller: async (app, uuid) =>
@@ -101,10 +125,7 @@ describe('App на мире тестов', () => {
     try {
       const olga = await world.as('olga');
 
-      expect(olga.toLog()).toEqual({
-        kind: 'user',
-        subjectId: testUuid('olga'),
-      });
+      expect(olga.toLog()).toEqual({ kind: 'user', subjectId: uuid });
       expect(() => world.app.start()).toThrow();
     } finally {
       await world.stop();

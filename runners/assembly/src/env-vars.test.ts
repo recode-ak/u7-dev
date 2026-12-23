@@ -1,19 +1,62 @@
 import { describe, expect, it } from 'bun:test';
-import { RunnerEnv } from './runner-env';
-import type { EnvVars } from './runner-env.types';
+import { AppEnvVars } from './env-vars';
+import type { EnvVars, RunnerName } from './env-vars.types';
 
-// Разбор переменных окружения раннера в AppEnv (ARC-09: читает только
-// точка входа, класс получает их словарём).
+// Разбор общих переменных раннеров в AppEnv (ARC-09: окружение процесса
+// читает только точка входа, класс получает его словарём).
 
 const DIR = '/tmp/app';
 
-const parse = (vars: EnvVars) => new RunnerEnv(vars).toAppEnv();
+const parse = (vars: EnvVars, runner: RunnerName = 'cli') =>
+  new AppEnvVars(vars, runner).toAppEnv();
 
-describe('RunnerEnv.toAppEnv', () => {
-  it('все переменные заданы', () => {
-    expect(parse({ APP_MODE: 'production', APP_DATA_DIR: DIR })).toEqual({
+describe('AppEnvVars.toAppEnv', () => {
+  it('все переменные заданы: люди — из сервиса, копия на сбой — в каталоге данных', () => {
+    const vars = { APP_MODE: 'production', APP_DATA_DIR: DIR };
+    expect(parse({ ...vars, USERS_URL: 'http://127.0.0.1:4100' })).toEqual({
       mode: 'production',
       dataDir: DIR,
+      users: {
+        url: 'http://127.0.0.1:4100',
+        app: 'u7-dev',
+        copy: '/tmp/app/users-copy-cli.json',
+        copyMaxAge: 0,
+      },
+    });
+  });
+
+  it('нет USERS_URL (или пустой) — люди из файла каталога данных, без примеров', () => {
+    const users = { people: [], file: '/tmp/app/users-cli.json' };
+    expect(parse({ APP_DATA_DIR: DIR }).users).toEqual(users);
+    expect(parse({ APP_DATA_DIR: DIR, USERS_URL: '' }).users).toEqual(users);
+  });
+
+  it('файлы людей у каждого раннера свои', () => {
+    const url = 'http://127.0.0.1:4100';
+    expect(parse({ APP_DATA_DIR: DIR }, 'bot').users).toMatchObject({
+      file: '/tmp/app/users-bot.json',
+    });
+    expect(
+      parse({ APP_DATA_DIR: DIR, USERS_URL: url }, 'bot').users,
+    ).toMatchObject({ copy: '/tmp/app/users-copy-bot.json' });
+  });
+
+  it('нет USERS_URL (или пустой) в production — исключение конфигурации', () => {
+    const vars = { APP_MODE: 'production', APP_DATA_DIR: DIR };
+    const reason = 'USERS_URL: в production нужен адрес сервиса людей';
+    expect(() => parse(vars)).toThrow(reason);
+    expect(() => parse({ ...vars, USERS_URL: '' })).toThrow(reason);
+  });
+
+  it('USERS_URL — не адрес http(s) — исключение с именем переменной, без значения', () => {
+    for (const url of ['люди', 'localhost:4100', 'ftp://127.0.0.1']) {
+      expect(() => parse({ APP_DATA_DIR: DIR, USERS_URL: url })).toThrow(
+        /^USERS_URL: ожидается адрес http:\/\/ или https:\/\/$/,
+      );
+    }
+    const url = 'https://people.example';
+    expect(parse({ APP_DATA_DIR: DIR, USERS_URL: url }).users).toMatchObject({
+      url,
     });
   });
 

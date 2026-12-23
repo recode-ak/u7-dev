@@ -12,6 +12,7 @@ import {
   type ModuleFactory,
   systemClock,
 } from 'dmg-core/app';
+import { users } from 'open-users/connect';
 import type { AppEnv, AppPorts, CallerResolver } from './app.types';
 import { AppCallerResolver } from './app-caller-resolver';
 // gen:imports
@@ -32,10 +33,14 @@ export class App {
     // с замыканием на репозитории. Вставляет `dmg-core gen module`
     // (Def — и в состав `AppDef`, `gen.appDef`), репозитории — `gen aggregate`.
     const modules: ModuleFactory<AppUser>[] = [
+      users(env.users),
       // gen:modules
     ];
     this.api = new ApiApp(context, modules);
-    this.callers = new AppCallerResolver();
+    this.callers = new AppCallerResolver({
+      api: this.api,
+      logger: context.logger,
+    });
   }
 
   /** Подписывает реакции всех модулей; возвращает остановку. */
