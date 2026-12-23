@@ -50,7 +50,7 @@ export class TelegramPolling {
     return v.parse(Me, res.result);
   }
 
-  /** До `stop`: разрешается, когда принятое обработано и подтверждено. */
+  /** До `stop`: разрешается, когда текущий апдейт обработан и подтверждён. */
   async start(target: UpdateTarget): Promise<void> {
     const { signal } = this.stopping;
     // Висящий вебхук не даёт опрашивать.

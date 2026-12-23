@@ -39,7 +39,7 @@ export class BotRunner {
     return this.serve(env);
   }
 
-  /** Просит закончить: принятое дорабатывается, `run` возвращает 0. */
+  /** Просит закончить: текущий апдейт дорабатывается, `run` возвращает 0. */
   stop(): void {
     this.stopping.abort();
   }
