@@ -6,24 +6,20 @@ import {
 } from '@u7-dev/domain/user/contract';
 import { SystemCaller } from 'dmg-core';
 import { Trace } from 'dmg-core/app';
-import { type BotWorld, botWorld, PERSONS, sayAs } from './bot-world.fixture';
+import {
+  type BotWorld,
+  botWorld,
+  HELLO,
+  PERSONS,
+  sayAs,
+} from './bot-world.fixture';
 
-// Путь первого бота на мире Telegram, люди — в памяти: первый вход, повторный,
-// без имени, своя запись и «Назад»; кого бот не записывает.
+// Путь первого бота на мире Telegram, люди и компания — в памяти: первый
+// вход, повторный, без имени, своя запись и «Назад»; кого бот не записывает.
+// Компания и её сбои — bot-node.polis.test.ts.
 
-const HELLO = (greeting: string) => `${greeting} Это бот компании u7-dev.
-
-Делаем IT для компаний и госаппарата Уральска.
-
-Сведения о компании сейчас не открываются, попробуйте позже.
-
-Мы только начинаем: заказать работу или прийти в команду через бота пока нельзя.
-Знакомство ничего не стоит и ни к чему не обязывает.
-
-Вы записаны, чтобы я узнавал вас при встрече.`;
-
-const NOT_STATED =
-  'Это общий список людей: им пользуются и соседние проекты, например школа программирования.';
+const OUTSIDER =
+  'Это общий список людей: им пользуются и соседние проекты, например школа программирования. В самой компании вы от этого не состоите.';
 
 let world: BotWorld;
 afterEach(() => world.cleanup());
@@ -54,7 +50,7 @@ const recorded = async (telegramId: number) => {
 const { telegram: SAULE } = PERSONS.saule;
 
 describe('первый вход', () => {
-  it('записан в open-users и встречен по имени, open-polis молчит', async () => {
+  it('записан в open-users и встречен по имени, компания показана', async () => {
     await start();
 
     await sayAs(world, 'saule', { first_name: 'Сауле', username: 'saule' });
@@ -119,7 +115,7 @@ describe('«Что обо мне записано»', () => {
     expect(saule.last().text).toMatch(
       /^Что о вас записано\nИмя: Сауле\nНомер в Telegram: 7001\nЗаписаны с \d{1,2} [а-я]+ \d{4}\n\n/,
     );
-    expect(saule.last().text).toEndWith(NOT_STATED);
+    expect(saule.last().text).toEndWith(OUTSIDER);
 
     await saule.press('Назад');
 

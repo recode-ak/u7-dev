@@ -39,7 +39,7 @@ const run = (...argv: string[]) => runWith({ people }, ...argv);
 async function runWith(users: UsersSource, ...argv: string[]) {
   const io = new BufferIo();
   const app = new App(
-    { mode: 'test', dataDir: dir, users },
+    { mode: 'test', dataDir: dir, users, openPolis: { companies: [] } },
     { logger: new MemoryLogger() },
   );
   const code = await new RunnerCli(app).run(argv, io);

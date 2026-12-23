@@ -45,6 +45,7 @@
       "name": "@u7-dev/domain",
       "dependencies": {
         "dmg-core": "^0.30.0",
+        "open-polis": "git+ssh://git@github.com/recode-ak/polis.git#v0.1.0",
         "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.2.0",
         "valibot": "^1.5.0",
       },
@@ -71,7 +72,9 @@
         "@u7-dev/domain": "workspace:*",
         "@u7-dev/kernel": "workspace:*",
         "dmg-core": "^0.30.0",
+        "open-polis": "git+ssh://git@github.com/recode-ak/polis.git#v0.1.0",
         "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.2.0",
+        "valibot": "^1.5.0",
       },
     },
     "runners/bot": {
@@ -87,6 +90,9 @@
         "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.55.0",
         "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.2.0",
         "valibot": "^1.5.0",
+      },
+      "devDependencies": {
+        "open-polis": "git+ssh://git@github.com/recode-ak/polis.git#v0.1.0",
       },
     },
     "runners/cli": {
@@ -192,6 +198,8 @@
 
     "dmg-ui": ["dmg-ui@git+ssh://git@github.com/recode-ak/dmg-ui.git#f17da9888e63e81b8a4e44a146773f4b49f2745c", { "peerDependencies": { "dmg-core": ">=0.30.0 <0.31.0", "valibot": "^1.5.0" }, "hasInstallScript": true }, "f17da9888e63e81b8a4e44a146773f4b49f2745c"],
 
+    "open-polis": ["open-polis@git+ssh://git@github.com/recode-ak/polis.git#fe759e0889181da20ca0d8315c1d5c91a19400f6", { "dependencies": { "@polis/be-polis": "file:./backend/polis", "@polis/domain": "file:./platform/domain", "@polis/kernel": "file:./platform/kernel", "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.3.1" }, "peerDependencies": { "dmg-core": ">=0.30.0", "valibot": "^1.5.0" } }, "fe759e0889181da20ca0d8315c1d5c91a19400f6"],
+
     "open-users": ["open-users@git+ssh://git@github.com/recode-ak/open-users.git#ad4c09a2824348bb8aee8dff7b1af03cb8e5d794", { "peerDependencies": { "dmg-core": ">=0.30.0", "valibot": "^1.5.0" } }, "ad4c09a2824348bb8aee8dff7b1af03cb8e5d794"],
 
     "typescript": ["typescript@7.1.2", "", { "optionalDependencies": { "@typescript/typescript-aix-ppc64": "7.1.2", "@typescript/typescript-android-arm64": "7.1.2", "@typescript/typescript-darwin-arm64": "7.1.2", "@typescript/typescript-darwin-x64": "7.1.2", "@typescript/typescript-freebsd-arm64": "7.1.2", "@typescript/typescript-freebsd-x64": "7.1.2", "@typescript/typescript-linux-arm": "7.1.2", "@typescript/typescript-linux-arm64": "7.1.2", "@typescript/typescript-linux-loong64": "7.1.2", "@typescript/typescript-linux-mips64el": "7.1.2", "@typescript/typescript-linux-ppc64": "7.1.2", "@typescript/typescript-linux-riscv64": "7.1.2", "@typescript/typescript-linux-s390x": "7.1.2", "@typescript/typescript-linux-x64": "7.1.2", "@typescript/typescript-netbsd-arm64": "7.1.2", "@typescript/typescript-netbsd-x64": "7.1.2", "@typescript/typescript-openbsd-arm64": "7.1.2", "@typescript/typescript-openbsd-x64": "7.1.2", "@typescript/typescript-sunos-x64": "7.1.2", "@typescript/typescript-win32-arm64": "7.1.2", "@typescript/typescript-win32-x64": "7.1.2" }, "bin": { "tsc": "bin/tsc" } }, "sha512-cdQgy9zeZD9/O33DgeCRmRCC2Krndfwy28I/iE3smiIe94nXIxVHOHTWDa/uVFOXVjsUlc6IWAgtn7cGAVIEog=="],
@@ -199,5 +207,13 @@
     "undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
 
     "valibot": ["valibot@1.6.0", "", { "peerDependencies": { "typescript": ">=5" }, "optionalPeers": ["typescript"] }, "sha512-r8Cpu38zehdfONp8KbtWDDAFR3S3sklmSm0hAn61yC5WUKJvMr4LTds+c3kQqkjw4bKliHlo29doqZk0mbiTXQ=="],
+
+    "open-polis/@polis/be-polis": ["@polis/be-polis@file:./backend/polis", {}],
+
+    "open-polis/@polis/domain": ["@polis/domain@file:./platform/domain", {}],
+
+    "open-polis/@polis/kernel": ["@polis/kernel@file:./platform/kernel", {}],
+
+    "open-polis/open-users": ["open-users@git+ssh://git@github.com/recode-ak/open-users.git#1ba865239cbbee828212eb1dd8bdd7e8a2b74150", { "peerDependencies": { "dmg-core": ">=0.30.0", "valibot": "^1.5.0" } }, "1ba865239cbbee828212eb1dd8bdd7e8a2b74150"],
   }
 }

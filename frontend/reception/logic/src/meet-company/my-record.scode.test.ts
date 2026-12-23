@@ -1,33 +1,42 @@
 import { describe, expect, it } from 'bun:test';
+import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import {
   GetUsersByIdsUcDef,
   USER_NAME_DEFAULT,
 } from '@u7-dev/domain/user/contract';
-import { MyRecordScreenDef, U7DevUiSetDef } from '@u7-dev/ui';
-import { ok } from 'dmg-core';
-import { AppCodeLoaders } from 'dmg-ui';
+import { MyRecordScreenDef } from '@u7-dev/ui';
+import { CoreErrors, ErrorDef, err, ok } from 'dmg-core';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
-import { receptionCodes } from '../reception-codes';
+import {
+  MEMBER,
+  OUTSIDER,
+  receptionKit,
+  subjectOf,
+} from '../reception-kit.fixture';
 
-// Код «Что обо мне записано»: читает только свою запись — uuid у субъекта.
+// Код «Что обо мне записано»: читает только свою запись — uuid у субъекта — и
+// место в компании. Ветки чтения компании — в welcome.scode.test.ts.
 
-const SAULE = '1b2c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d';
 const SINCE = Date.UTC(2026, 11, 24, 21);
 const RECORD = {
-  uuid: SAULE,
+  uuid: OUTSIDER,
   createdAt: SINCE,
   name: 'Сауле',
   telegramId: 1001,
   nick: 'saule',
 };
 
-const subject = { uuid: SAULE, hasRole: () => false };
-
-async function open(answer: object, context: object = { subject }) {
-  const kit = new RuntimeKit(
-    AppCodeLoaders.ofSet(U7DevUiSetDef, [receptionCodes]),
-  );
+async function open(
+  answer: object,
+  context: object = { subject: subjectOf(OUTSIDER) },
+  silent = false,
+) {
+  const { kit } = receptionKit();
   kit.ucs.answer(GetUsersByIdsUcDef, ok({ users: [], ...answer } as never));
+  if (silent) {
+    const error = CoreErrors.SERVICE_UNAVAILABLE.make({ service: 'polis' });
+    kit.ucs.answer(GetPolisUcDef, err(ErrorDef.serialize(error)));
+  }
   const screen = await kit.runtime.open(
     MyRecordScreenDef.at({}),
     RuntimeKit.options(context),
@@ -36,26 +45,45 @@ async function open(answer: object, context: object = { subject }) {
 }
 
 describe('экран myRecord', () => {
-  it('своя запись: спрашиваем только себя, места в компании не знаем', async () => {
+  it('своя запись: спрашиваем только себя; в компании не состоит', async () => {
     const { kit, view } = await open({
       users: [{ ...RECORD, timeZone: 'Asia/Oral' }],
       unavailable: [],
     });
 
-    expect(kit.ucs.calls).toEqual([
-      expect.objectContaining({
-        module: 'user',
-        uc: 'getUsersByIds',
-        input: { userIds: [SAULE] },
-      }),
-    ]);
+    expect(kit.ucs.names()).toEqual(['getUsersByIds', 'getPolis']);
+    expect(kit.ucs.calls[0]).toMatchObject({
+      module: 'user',
+      input: { userIds: [OUTSIDER] },
+    });
     expect(view.data).toEqual({
       name: 'Сауле',
       telegramId: 1001,
       nick: 'saule',
       timeZone: 'Asia/Oral',
       since: SINCE,
+      place: 'none',
     });
+  });
+
+  it('состоит в компании — место есть', async () => {
+    const { view } = await open(
+      { users: [{ ...RECORD, uuid: MEMBER }], unavailable: [] },
+      { subject: subjectOf(MEMBER) },
+    );
+
+    expect(view.data).toMatchObject({ place: 'member' });
+  });
+
+  it('open-polis молчит — запись есть, места не знаем', async () => {
+    const { view } = await open(
+      { users: [RECORD], unavailable: [] },
+      undefined,
+      true,
+    );
+
+    expect(view.data).toMatchObject({ name: 'Сауле' });
+    expect(view.data).not.toHaveProperty('place');
   });
 
   it('имя-заглушка, нет ника и пояса — полей нет', async () => {
@@ -65,11 +93,17 @@ describe('экран myRecord', () => {
       unavailable: [],
     });
 
-    expect(view.data).toEqual({ telegramId: 1001, since: SINCE });
+    expect(view.data).toEqual({
+      telegramId: 1001,
+      since: SINCE,
+      place: 'none',
+    });
   });
 
-  it('open-users молчит, в копии записи нет — отказ «позже»', async () => {
-    const { view } = await open({ unavailable: [SAULE] });
+  it('open-users молчит, в копии записи нет — отказ «позже», компанию не спрашиваем', async () => {
+    const { kit, view } = await open({ unavailable: [OUTSIDER] });
+
+    expect(kit.ucs.names()).toEqual(['getUsersByIds']);
 
     expect(view).toMatchObject({
       status: 'refused',

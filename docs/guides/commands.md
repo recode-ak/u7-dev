@@ -29,9 +29,21 @@
 | `BOT_TOKEN` | токен бота; обязателен |
 | `APP_DATA_DIR` | каталог данных; обязателен |
 | `USERS_URL` | адрес сервиса open-users; обязателен в `production`, без него люди — в файле `users-bot.json` каталога данных |
+| `POLIS_URL` | адрес сервиса open-polis; обязателен в `production`, без него — компания для разработки в памяти |
+| `POLIS_ID` | uuid нашей компании в open-polis; обязателен, когда задан `POLIS_URL` |
 | `APP_MODE` | `development` (по умолчанию), `test` или `production` |
 
-Неверная переменная — одна строка с её именем и код выхода 3. Нет связи с Telegram при запуске, прочий его отказ, второй процесс на том же токене, внутренняя ошибка — код 1. Остановка — код 0.
+Неверная переменная — одна строка с её именем и код выхода 3. Нет связи с Telegram при запуске, прочий его отказ, второй процесс на том же токене, внутренняя ошибка — код 1. Остановка — код 0; обработанное бот перед выходом подтверждает Telegram, на это — до 5 секунд.
+
+**open-polis.** Живого сервиса ещё нет, поэтому пока запускаем без `POLIS_URL`. Компания для разработки — `runners/assembly/src/dev-company.ts`; uuid в ней выдуманные, себя в ней не увидишь. Без `APP_MODE=production` бот на сервере показал бы её людям как настоящую.
+
+**«Сведения о компании сейчас не открываются»** — смотри журнал:
+
+| В журнале | Что это |
+|---|---|
+| `companyFacts: компания не прочитана`, код `POLIS_NOT_FOUND` | такой компании в open-polis нет: проверь `POLIS_ID` |
+| то же, другой код | ответ сервиса разошёлся с нашей версией пакета: подними `open-polis` |
+| `polis.getPolis: Сервис недоступен` | open-polis не ответил: проверь сервис и `POLIS_URL`; с `HTTP_PROXY` в окружении нужен `NO_PROXY=127.0.0.1` |
 
 ## Подъём `dmg-core`
 
@@ -40,11 +52,13 @@
 3. `bun install`, `bun run check`, `bunx dmg-core launch --check project`.
 4. Коммит: тег и SHA пакета, гейт до и после.
 
-## Подъём `dmg-ui` и `open-users`
+## Подъём `dmg-ui`, `open-users` и `open-polis`
 
 1. Прочитай «Что сломано» выпуска пакета; `dmg-ui` поднимают в паре с нужным ему `dmg-core`.
-2. Новый тег — во всех `package.json`, где пакет назван: `grep -rln "dmg-ui.git\|open-users.git" --include=package.json . --exclude-dir=node_modules`.
+2. Новый тег — во всех `package.json`, где пакет назван: `grep -rln "dmg-ui.git\|open-users.git\|polis.git" --include=package.json . --exclude-dir=node_modules`.
 3. `bun install`, `bun run docs:gen`, `bun run check`.
+
+Свой `open-users` пакет `open-polis` держит внутри; версия у него другая, и это не мешает: с нашей она не встречается.
 
 ## Выпуск
 

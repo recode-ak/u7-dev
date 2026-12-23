@@ -1,26 +1,64 @@
 import type { AppEnv } from '@u7-dev/assembly';
 import { App } from '@u7-dev/assembly';
-import { TempDir } from 'dmg-core/testing';
+import { TempDir, testUuid } from 'dmg-core/testing';
 import { TelegramWorld } from 'dmg-ui/tg-bot/testing';
+import { company, type OpenPolisSource } from 'open-polis/connect';
 import { BotNode } from './bot-node';
 
 /** Люди мира: номера Telegram; имя в Telegram задаёт сам апдейт. */
 export const PERSONS = {
   saule: { telegram: 7001, name: 'Сауле' },
   nurlan: { telegram: 7002, name: 'Нурлан' },
+  nurbolat: { telegram: 7003, name: 'Нурболат' },
 };
 
-/** Мир бота; `users` — откуда люди: в памяти или сервис за HTTP. */
-export const botWorld = (users: (dir: TempDir) => AppEnv['users']) => {
+export const POLIS_ID = testUuid('u7-dev');
+
+/** Компания мира: Нурболат руководит, Нурлан — член, Сауле не состоит. */
+export const COMPANY = company({
+  polisId: POLIS_ID,
+  name: 'u7-dev',
+  description: 'Делаем приложения для Уральска.\nЖивём как полис.',
+  leader: { personId: testUuid('nurbolat'), name: 'Нурболат' },
+  members: [{ personId: testUuid('nurlan'), name: 'Нурлан', voice: false }],
+});
+
+/** «Старт» узнанного, когда всё открывается; `place` — строка о его месте. */
+export const HELLO = (
+  greeting: string,
+  place = '',
+) => `${greeting} Это бот компании u7-dev.
+
+Делаем приложения для Уральска.
+Живём как полис.
+
+О компании
+Руководитель: Нурболат
+В компании: 2 человека${place}
+
+Мы только начинаем: заказать работу или прийти в команду через бота пока нельзя.
+Знакомство ничего не стоит и ни к чему не обязывает.
+
+Вы записаны, чтобы я узнавал вас при встрече.`;
+
+/** Мир бота; откуда люди и компания: в памяти или сервис за HTTP. */
+export const botWorld = (
+  users: (dir: TempDir) => AppEnv['users'],
+  openPolis: OpenPolisSource = { companies: [COMPANY] },
+) => {
   const dir = TempDir.create('u7-bot-');
   return TelegramWorld.create({
     app: (ports) =>
-      new App({ mode: 'test', dataDir: dir.path, users: users(dir) }, ports),
+      new App(
+        { mode: 'test', dataDir: dir.path, users: users(dir), openPolis },
+        ports,
+      ),
     bot: (app, { telegram, observer, ids }) =>
       new BotNode({
         app,
         api: telegram,
         bot: 7350007777,
+        polisId: POLIS_ID,
         observer,
         ids,
       }),

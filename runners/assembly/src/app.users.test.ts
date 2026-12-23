@@ -52,6 +52,7 @@ const makeApp = () =>
         copy: dir().file('users-copy.json'),
         copyMaxAge: 0,
       },
+      openPolis: { companies: [] },
     },
     { bus: new AwaitingBus(), logger },
   );

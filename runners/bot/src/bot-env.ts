@@ -13,9 +13,11 @@ export class BotEnv {
   constructor(private readonly vars: EnvVars) {}
 
   read(): BotEnvValue {
-    const app = new AppEnvVars(this.vars, 'bot').toAppEnv();
+    const vars = new AppEnvVars(this.vars, 'bot');
+    const app = vars.toAppEnv();
+    const polisId = vars.polisId();
     const token = this.token();
-    return { app, token };
+    return { app, token, polisId };
   }
 
   private token(): string {

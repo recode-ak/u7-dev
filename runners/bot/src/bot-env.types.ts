@@ -1,7 +1,9 @@
 import type { AppEnv } from '@u7-dev/assembly';
 
-/** Окружение бота: приложение и токен. */
+/** Окружение бота: приложение, токен и какая компания наша. */
 export type BotEnvValue = {
   readonly app: AppEnv;
   readonly token: string;
+  /** Uuid нашей компании в open-polis. */
+  readonly polisId: string;
 };

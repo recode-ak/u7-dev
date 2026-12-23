@@ -13,7 +13,10 @@ import { receptionChatViews } from './reception-chat.views';
 // человек. Тексты утвердил владелец продукта (первый бот, SC-1, SC-2, SC-3).
 
 const views = AppChatViews.ofSet(U7DevUiSetDef, [receptionChatViews]);
-const codes = AppCodeLoaders.ofSet(U7DevUiSetDef, [receptionCodes]);
+// Примеры несут готовые данные: компанию никто не читает.
+const codes = AppCodeLoaders.ofSet(U7DevUiSetDef, [
+  receptionCodes({ polisId: '', logger: { error: () => {} } }),
+]);
 const preview = new ExamplePreview({
   set: U7DevUiSetDef,
   codes,

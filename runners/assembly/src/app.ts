@@ -13,6 +13,7 @@ import {
   type ModuleFactory,
   systemClock,
 } from 'dmg-core/app';
+import { polis } from 'open-polis/connect';
 import { users, Visitors } from 'open-users/connect';
 import type { AppEnv, AppPorts, CallerResolver } from './app.types';
 import { AppCallerResolver } from './app-caller-resolver';
@@ -39,6 +40,7 @@ export class App {
     // (Def — и в состав `AppDef`, `gen.appDef`), репозитории — `gen aggregate`.
     const modules: ModuleFactory<AppUser>[] = [
       users(env.users),
+      polis(env.openPolis),
       // gen:modules
     ];
     this.api = new ApiApp(context, modules);

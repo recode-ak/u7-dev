@@ -1,3 +1,4 @@
+import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import { GetUsersByIdsUcDef, TimeZoneVo } from '@u7-dev/domain/user/contract';
 import { CoreErrors, F } from 'dmg-core';
 import { ScreenDef } from 'dmg-ui';
@@ -16,7 +17,7 @@ export const MyRecordScreenDef = ScreenDef.define({
   label: 'Что о вас записано',
   description:
     'Имя, Telegram, часовой пояс и день записи — всё, что общий список людей хранит о человеке.',
-  reads: [GetUsersByIdsUcDef],
+  reads: [GetUsersByIdsUcDef, GetPolisUcDef],
   data: v.object({
     name: v.pipe(
       v.optional(v.string()),

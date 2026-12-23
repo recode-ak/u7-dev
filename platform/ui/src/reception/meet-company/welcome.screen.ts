@@ -1,3 +1,4 @@
+import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { CompanySummary } from '../shared/company-summary';
@@ -12,15 +13,15 @@ const COMPANY = {
 } as const;
 
 /**
- * «Старт»: кто мы, что пока нельзя и что человек записан. Операций экран не
- * читает: имя — у субъекта беседы. Нет `company` — сведения сейчас не прочитать.
+ * «Старт»: кто мы, что пока нельзя и что человек записан. Имя — у субъекта
+ * беседы, компания — из open-polis. Нет `company` — сведения сейчас не прочитать.
  */
 export const WelcomeScreenDef = ScreenDef.define({
   name: 'welcome',
   label: 'Старт',
   description:
     'Приветствие по имени, рассказ о компании и о том, чего через бота пока нельзя.',
-  reads: [],
+  reads: [GetPolisUcDef],
   data: v.object({
     recognized: v.pipe(
       v.boolean(),

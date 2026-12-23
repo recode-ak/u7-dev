@@ -1,4 +1,5 @@
 import { AppDef } from 'dmg-core';
+import { PolisModuleDef } from './polis/contract';
 import { UserModuleDef } from './user/contract';
 // gen:imports
 
@@ -10,6 +11,7 @@ export const U7DevAppDef = AppDef.define({
     'Компания разработки приложений в Уральске: люди приходят через бота компании',
   modules: [
     UserModuleDef,
+    PolisModuleDef,
     // gen:modules
   ],
 });

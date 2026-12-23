@@ -44,9 +44,12 @@ const people = [
   }),
 ];
 
+/** Компания этим тестам не нужна. */
+const openPolis = { companies: [] };
+
 function makeApp(): App {
   return new App(
-    { mode: 'test', dataDir: dir, users: { people } },
+    { mode: 'test', dataDir: dir, users: { people }, openPolis },
     { bus: new AwaitingBus(), logger: new MemoryLogger() },
   );
 }
@@ -114,7 +117,7 @@ describe('App на мире тестов', () => {
     const world = await TestWorld.create({
       app: (ports) =>
         new App(
-          { mode: 'test', dataDir: dir, users: { people: [known] } },
+          { mode: 'test', dataDir: dir, users: { people: [known] }, openPolis },
           ports,
         ),
       persons: { olga: {} },

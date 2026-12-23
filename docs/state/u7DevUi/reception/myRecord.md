@@ -11,7 +11,7 @@
 ## Связи
 
 - → Перехватывает ошибку: `dmg-core/SERVICE_UNAVAILABLE`
-- → Читает UC: [Люди по списку uuid](../../u7-dev/user/getUsersByIds.md) (внешний модуль)
+- → Читает UC: [Компания](../../u7-dev/polis/getPolis.md) (внешний модуль), [Люди по списку uuid](../../u7-dev/user/getUsersByIds.md) (внешний модуль)
 - ← Включает: [Знакомство с компанией](meetCompany.md)
 - ← Ведёт на экран: [Что обо мне записано](welcome.md#record)
 

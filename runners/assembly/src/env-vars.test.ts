@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+import { testUuid } from 'dmg-core/testing';
 import { AppEnvVars } from './env-vars';
 import type { EnvVars, RunnerName } from './env-vars.types';
 
@@ -7,12 +8,17 @@ import type { EnvVars, RunnerName } from './env-vars.types';
 
 const DIR = '/tmp/app';
 
+const POLIS_URL = 'http://127.0.0.1:4200';
+const POLIS_ID = testUuid('u7-dev');
+
 const parse = (vars: EnvVars, runner: RunnerName = 'cli') =>
   new AppEnvVars(vars, runner).toAppEnv();
 
+const polisId = (vars: EnvVars) => new AppEnvVars(vars, 'bot').polisId();
+
 describe('AppEnvVars.toAppEnv', () => {
-  it('все переменные заданы: люди — из сервиса, копия на сбой — в каталоге данных', () => {
-    const vars = { APP_MODE: 'production', APP_DATA_DIR: DIR };
+  it('все переменные заданы: люди и компания — из сервисов, копия людей — в каталоге данных', () => {
+    const vars = { APP_MODE: 'production', APP_DATA_DIR: DIR, POLIS_URL };
     expect(parse({ ...vars, USERS_URL: 'http://127.0.0.1:4100' })).toEqual({
       mode: 'production',
       dataDir: DIR,
@@ -22,6 +28,7 @@ describe('AppEnvVars.toAppEnv', () => {
         copy: '/tmp/app/users-copy-cli.json',
         copyMaxAge: 0,
       },
+      openPolis: { url: POLIS_URL, app: 'u7-dev' },
     });
   });
 
@@ -76,6 +83,67 @@ describe('AppEnvVars.toAppEnv', () => {
   it('неизвестный режим — исключение с перечнем допустимых, без значения', () => {
     expect(() => parse({ APP_DATA_DIR: DIR, APP_MODE: 'prod' })).toThrow(
       /^APP_MODE: ожидается test \| development \| production$/,
+    );
+  });
+
+  it('нет POLIS_URL (или пустой) — компания для разработки, одна', () => {
+    for (const vars of [{}, { POLIS_URL: '' }]) {
+      const { openPolis } = parse({ APP_DATA_DIR: DIR, ...vars });
+
+      expect(openPolis).toMatchObject({
+        companies: [{ name: 'u7-dev', leader: { name: 'Нурболат' } }],
+      });
+    }
+  });
+
+  it('нет POLIS_URL (или пустой) в production — исключение конфигурации', () => {
+    const vars = {
+      APP_MODE: 'production',
+      APP_DATA_DIR: DIR,
+      USERS_URL: 'http://127.0.0.1:4100',
+    };
+    const reason = 'POLIS_URL: в production нужен адрес сервиса компаний';
+    expect(() => parse(vars)).toThrow(reason);
+    expect(() => parse({ ...vars, POLIS_URL: '' })).toThrow(reason);
+  });
+
+  it('POLIS_URL — не адрес http(s) — исключение с именем переменной, без значения', () => {
+    expect(() =>
+      parse({ APP_DATA_DIR: DIR, POLIS_URL: 'localhost:4200' }),
+    ).toThrow(/^POLIS_URL: ожидается адрес http:\/\/ или https:\/\/$/);
+  });
+
+  it('uuid компании нужен не всем: адрес есть, POLIS_ID нет — окружение годное', () => {
+    expect(parse({ APP_DATA_DIR: DIR, POLIS_URL }).openPolis).toEqual({
+      url: POLIS_URL,
+      app: 'u7-dev',
+    });
+  });
+});
+
+describe('AppEnvVars.polisId', () => {
+  it('uuid из настройки — с сервисом и без', () => {
+    expect(polisId({ POLIS_ID })).toBe(POLIS_ID);
+    expect(polisId({ POLIS_ID, POLIS_URL })).toBe(POLIS_ID);
+  });
+
+  it('под тем же uuid — и компания для разработки', () => {
+    for (const vars of [{}, { POLIS_ID }, { POLIS_ID: '' }]) {
+      expect(parse({ APP_DATA_DIR: DIR, ...vars }).openPolis).toMatchObject({
+        companies: [{ polisId: polisId(vars) }],
+      });
+    }
+  });
+
+  it('адрес есть, а uuid нет (или пустой) — исключение', () => {
+    const reason = /^POLIS_ID: не задан uuid компании$/;
+    expect(() => polisId({ POLIS_URL })).toThrow(reason);
+    expect(() => polisId({ POLIS_URL, POLIS_ID: '' })).toThrow(reason);
+  });
+
+  it('не uuid — исключение без значения', () => {
+    expect(() => polisId({ POLIS_ID: 'u7-dev' })).toThrow(
+      /^POLIS_ID: ожидается uuid компании$/,
     );
   });
 });

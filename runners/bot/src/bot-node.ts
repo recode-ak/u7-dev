@@ -46,7 +46,7 @@ export class BotNode {
   private readonly guests: GuestReply;
 
   constructor(spec: BotNodeSpec) {
-    const { app, api, bot } = spec;
+    const { app, api, bot, polisId } = spec;
     const { logger } = app.context;
     this.app = app;
     this.requestIds = spec.ids?.requestIds ?? (() => crypto.randomUUID());
@@ -55,7 +55,9 @@ export class BotNode {
       dispatch: new ApiAppDispatch(app.api),
       context: app.context,
     });
-    const codes = AppCodeLoaders.of(U7DevBotUiAppDef, [receptionCodes]);
+    const codes = AppCodeLoaders.of(U7DevBotUiAppDef, [
+      receptionCodes({ polisId, logger }),
+    ]);
     const views = AppChatViews.of(U7DevBotUiAppDef, [receptionChatViews]);
     const messenger = new TelegramMessenger({ api, logger });
     const logged = new LoggedUiObserver(logger);

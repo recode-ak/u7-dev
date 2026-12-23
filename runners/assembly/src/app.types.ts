@@ -9,6 +9,7 @@ import type {
   Logger,
   Trace,
 } from 'dmg-core/app';
+import type { OpenPolisSource } from 'open-polis/connect';
 import type { UsersSource, UsersUnavailable } from 'open-users/connect';
 
 /**
@@ -21,6 +22,8 @@ export type AppEnv = {
   readonly dataDir: string;
   /** Откуда люди: сервис с копией на сбой или список в памяти. */
   readonly users: UsersSource;
+  /** Откуда компании: сервис open-polis или примеры в памяти. */
+  readonly openPolis: OpenPolisSource;
 };
 
 /**

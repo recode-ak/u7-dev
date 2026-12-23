@@ -10,6 +10,7 @@ import {
   ScreenCode,
 } from 'dmg-ui';
 import { companyFacts } from '../shared/company-facts';
+import type { OwnCompany } from '../shared/company-facts.types';
 
 type Screen = typeof WelcomeScreenDef;
 
@@ -18,6 +19,10 @@ type Screen = typeof WelcomeScreenDef;
  * человека. Субъекта нет — не узнали: ни имени, ни кнопки своей записи.
  */
 export class WelcomeScreenCode extends ScreenCode<Screen, AppUser> {
+  constructor(private readonly company: OwnCompany) {
+    super();
+  }
+
   override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
     record: { done: () => MyRecordScreenDef.at({}) },
   };
@@ -28,11 +33,12 @@ export class WelcomeScreenCode extends ScreenCode<Screen, AppUser> {
   };
 
   override async load({
+    read,
     context: { subject },
   }: LoadContext<Screen, AppUser>): Promise<
     Result<DataOf<Screen>, DomainError>
   > {
-    const company = await companyFacts();
+    const company = await companyFacts(this.company, read, subject?.uuid);
     return ok({
       recognized: subject !== undefined,
       ...(subject?.name === undefined ? {} : { name: subject.name }),

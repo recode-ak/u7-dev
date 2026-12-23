@@ -107,9 +107,10 @@
                       "!./**",
                       "!../**",
                       "!@u7-dev/kernel",
-                      "!open-users"
+                      "!open-users",
+                      "!open-polis/polis"
                     ],
-                    "message": "ARC-02: домен импортирует только корень dmg-core (ядро и Def-классы), valibot, kernel приложения и договор open-users"
+                    "message": "ARC-02: домен импортирует только корень dmg-core (ядро и Def-классы), valibot, kernel приложения и договоры open-users и open-polis"
                   }
                 ]
               }
@@ -144,9 +145,10 @@
                       "!./**",
                       "!../**",
                       "!@u7-dev/kernel",
-                      "!open-users"
+                      "!open-users",
+                      "!open-polis/polis"
                     ],
-                    "message": "ARC-02: домен импортирует только корень dmg-core (ядро и Def-классы), valibot, kernel приложения и договор open-users"
+                    "message": "ARC-02: домен импортирует только корень dmg-core (ядро и Def-классы), valibot, kernel приложения и договоры open-users и open-polis"
                   },
                   {
                     "group": ["**/*.state", "**/state"],

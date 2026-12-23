@@ -65,6 +65,8 @@ describe('BotRunner', () => {
     expect(more).toEqual([]);
     expect(sent?.body.chat_id).toBe(7001);
     expect(sent?.body.text).toStartWith('Здравствуйте, Тест!');
+    // Без адреса open-polis — компания для разработки.
+    expect(sent?.body.text).toContain('\nРуководитель: Нурболат\n');
     expect(server?.of('setMyCommands')[0]?.body.commands).toMatchObject([
       { command: 'start' },
     ]);

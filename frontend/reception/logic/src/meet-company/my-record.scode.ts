@@ -7,15 +7,21 @@ import type { MyRecordScreenDef } from '@u7-dev/ui';
 import { CoreErrors, type DomainError, ok, type Result } from 'dmg-core';
 import { type DataOf, type LoadContext, ScreenCode } from 'dmg-ui';
 import { companyFacts } from '../shared/company-facts';
+import type { OwnCompany } from '../shared/company-facts.types';
 
 type Screen = typeof MyRecordScreenDef;
 
 /**
  * Код «Что обо мне записано»: своя запись из open-users — uuid берётся у
  * субъекта. Прочитать её нельзя (сервис молчит, запись пропала, человека не
- * узнали) — отказ «позже», а не пустая запись.
+ * узнали) — отказ «позже», а не пустая запись. Компания не прочитана — запись
+ * есть, места в компании нет.
  */
 export class MyRecordScreenCode extends ScreenCode<Screen, AppUser> {
+  constructor(private readonly company: OwnCompany) {
+    super();
+  }
+
   override async load({
     read,
     context: { subject },
@@ -30,7 +36,7 @@ export class MyRecordScreenCode extends ScreenCode<Screen, AppUser> {
     if (!found.ok) return found;
     const [record] = found.value.users;
     if (record === undefined) return CoreErrors.SERVICE_UNAVAILABLE.err(silent);
-    const company = await companyFacts();
+    const company = await companyFacts(this.company, read, uuid);
     return ok({
       telegramId: record.telegramId,
       since: record.createdAt,

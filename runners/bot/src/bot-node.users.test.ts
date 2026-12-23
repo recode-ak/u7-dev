@@ -5,16 +5,26 @@ import { CoreErrors, type Identified } from 'dmg-core';
 import { ApiApp, CommandEndpoint } from 'dmg-core/app';
 import { testAppContext } from 'dmg-core/testing';
 import { users } from 'open-users/connect';
-import { type BotWorld, botWorld, PERSONS, sayAs } from './bot-world.fixture';
+import {
+  type BotWorld,
+  botWorld,
+  HELLO,
+  PERSONS,
+  sayAs,
+} from './bot-world.fixture';
 
 // open-users за настоящим HTTP, посреди пути он замолкает. Кого бот уже
-// видел — узнаёт по копии; кого нет — честно говорит, что узнать не вышло.
+// видел — узнаёт по копии; кого нет — честно говорит, что узнать не вышло, а
+// компанию показывает. Оба сервиса молчат — bot-node.polis.test.ts.
 
-const UNKNOWN = `Здравствуйте! Это бот компании u7-dev.
+const UNKNOWN = `Здравствуйте! Сейчас не получается вас узнать, попробуйте позже.
 
-Делаем IT для компаний и госаппарата Уральска.
+Делаем приложения для Уральска.
+Живём как полис.
 
-Сейчас не всё открывается, попробуйте позже.
+О компании
+Руководитель: Нурболат
+В компании: 2 человека
 
 Мы только начинаем: заказать работу или прийти в команду через бота пока нельзя.
 Знакомство ничего не стоит и ни к чему не обязывает.`;
@@ -64,12 +74,13 @@ describe('open-users молчит', () => {
 
     await sayAs(world, 'saule', { first_name: 'Сауле' });
     expect(saule.last().text).toBe(usual);
+    expect(usual).toBe(HELLO('Здравствуйте, Сауле!'));
 
     await saule.press('Что обо мне записано');
     expect(saule.last().text).toStartWith('Что о вас записано\nИмя: Сауле\n');
   });
 
-  it('в копии нет — о боте и «позже», без кнопок и без «вы записаны»', async () => {
+  it('в копии нет — компания и «позже», без кнопок и без «вы записаны»', async () => {
     silent = true;
 
     await sayAs(world, 'nurlan', { first_name: 'Нурлан' });

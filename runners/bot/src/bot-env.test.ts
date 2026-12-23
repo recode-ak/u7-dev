@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'bun:test';
 import type { EnvVars } from '@u7-dev/assembly';
+import { testUuid } from 'dmg-core/testing';
 import { BotEnv } from './bot-env';
 
 // Переменные бота. Отказ называет переменную и никогда не повторяет значения:
 // среди них токен.
 
 const TOKEN = '123456:AAbb-cc_dd';
+const POLIS_ID = testUuid('u7-dev');
 const VARS = { APP_DATA_DIR: '/tmp/app', BOT_TOKEN: TOKEN };
 
 const parse = (vars: EnvVars) => new BotEnv(vars).read();
@@ -20,14 +22,17 @@ const refusal = (vars: EnvVars): string => {
 };
 
 describe('BotEnv.read', () => {
-  it('токен и приложение; люди — в файле бота', () => {
-    expect(parse(VARS)).toEqual({
+  it('токен, приложение и своя компания; люди — в файле бота', () => {
+    const vars = { POLIS_URL: 'http://127.0.0.1:4200', POLIS_ID };
+    expect(parse({ ...VARS, ...vars })).toEqual({
       app: {
         mode: 'development',
         dataDir: '/tmp/app',
         users: { people: [], file: '/tmp/app/users-bot.json' },
+        openPolis: { url: 'http://127.0.0.1:4200', app: 'u7-dev' },
       },
       token: TOKEN,
+      polisId: POLIS_ID,
     });
   });
 
@@ -53,6 +58,11 @@ describe('BotEnv.read', () => {
       'адрес людей негодный',
       { USERS_URL: 'localhost:4100' },
       'USERS_URL: ожидается адрес http:// или https://',
+    ],
+    [
+      'адрес open-polis без uuid компании',
+      { POLIS_URL: 'http://127.0.0.1:4200' },
+      'POLIS_ID: не задан uuid компании',
     ],
   ])('%s — отказ с именем переменной', (_title, vars, text) => {
     expect(refusal({ ...VARS, ...vars })).toBe(text);

@@ -44,7 +44,7 @@ export class BotRunner {
     this.stopping.abort();
   }
 
-  private async serve({ app: env, token }: BotEnvValue) {
+  private async serve({ app: env, token, polisId }: BotEnvValue) {
     const { root, out } = this.spec;
     const logger = this.spec.logger ?? new ConsoleLogger();
     const api = new FetchBotApi(token, root === undefined ? {} : { root });
@@ -59,7 +59,7 @@ export class BotRunner {
       return this.refused(error, logger);
     }
     const app = new App(env, { logger });
-    const node = new BotNode({ app, api, bot: me.id });
+    const node = new BotNode({ app, api, bot: me.id, polisId });
     const unsubscribe = app.start();
     try {
       await node.start();

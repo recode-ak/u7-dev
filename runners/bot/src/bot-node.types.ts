@@ -8,6 +8,8 @@ export type BotNodeSpec = {
   readonly api: BotApi;
   /** Номер бота из `getMe`. */
   readonly bot: number;
+  /** Uuid нашей компании в open-polis. */
+  readonly polisId: string;
   /** Наблюдатель сверх журнала. */
   readonly observer?: UiObserver;
   /** Счётчики вместо случайных id — у теста. */
