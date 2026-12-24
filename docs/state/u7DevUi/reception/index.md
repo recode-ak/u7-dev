@@ -29,7 +29,7 @@
 | Узел | Описание | Свойства |
 |---|---|---|
 | [О компании](aboutCompany.md) `aboutCompany` | Чем занимается компания, кто в ней и как получают голос в общих решениях. | examples: alone, crowded, bare, silent |
-| [Есть задача](haveTask.md) `haveTask` | Заказчику: рассказать о задаче своими словами и чего ждать в ответ. | examples: text |
+| [Хочу заказать](haveTask.md) `haveTask` | Заказчику: рассказать о задаче своими словами и чего ждать в ответ. | examples: text |
 | [Как мы работаем](howWeWork.md) `howWeWork` | Работа небольшими частями, оплата и когда договариваются о сумме. | examples: text |
 | [Руководитель](leader.md) `leader` | Кто руководит компанией, его приглашение и как ему написать. | examples: author, noNick, silent, another, anotherUnnamed, anotherLater |
 | [Что о тебе записано](myRecord.md) `myRecord` | Имя, Telegram, часовой пояс и день записи — всё, что общий список людей хранит о человеке. | examples: outsider, member, placeUnknown, farAway |

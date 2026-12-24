@@ -48,7 +48,7 @@ export const WelcomeScreenDef = ScreenDef.define({
       to: (): readonly AnyScreenDef[] => [AboutCompanyScreenDef],
     },
     task: {
-      label: 'Есть задача',
+      label: 'Хочу заказать',
       description: 'Тому, кому нужна работа компании.',
       to: (): readonly AnyScreenDef[] => [HaveTaskScreenDef],
     },

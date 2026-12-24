@@ -29,7 +29,7 @@
 | <a id="howWeWork"></a>Как мы работаем `u7DevUi/reception/welcome/howWeWork` | Работа частями и оплата. |  | → Ведёт на экран: [Как мы работаем](howWeWork.md) |
 | <a id="leader"></a>Руководитель `u7DevUi/reception/welcome/leader` | Приглашение руководителя и как ему написать. |  | → Ведёт на экран: [Руководитель](leader.md) |
 | <a id="record"></a>Что обо мне записано `u7DevUi/reception/welcome/record` | Своя запись; видна тому, кого узнали. |  | → Ведёт на экран: [Что о тебе записано](myRecord.md) |
-| <a id="task"></a>Есть задача `u7DevUi/reception/welcome/task` | Тому, кому нужна работа компании. |  | → Ведёт на экран: [Есть задача](haveTask.md) |
+| <a id="task"></a>Хочу заказать `u7DevUi/reception/welcome/task` | Тому, кому нужна работа компании. |  | → Ведёт на экран: [Хочу заказать](haveTask.md) |
 | <a id="work"></a>Работать у нас `u7DevUi/reception/welcome/work` | Тому, кто хочет работать в компании. |  | → Ведёт на экран: [Работать у нас](workWithUs.md) |
 
 ## Свойства

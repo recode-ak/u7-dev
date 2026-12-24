@@ -3,10 +3,10 @@ import * as v from 'valibot';
 import { HowWeWorkScreenDef } from './how-we-work.screen';
 import { LeaderScreenDef } from './leader.screen';
 
-/** «Есть задача»: что рассказать о своём деле. Ничего не читает. */
+/** «Хочу заказать»: что рассказать о своём деле. Ничего не читает. */
 export const HaveTaskScreenDef = ScreenDef.define({
   name: 'haveTask',
-  label: 'Есть задача',
+  label: 'Хочу заказать',
   description:
     'Заказчику: рассказать о задаче своими словами и чего ждать в ответ.',
   reads: [],

@@ -8,7 +8,7 @@ const EXAMPLES =
 const ANSWER =
   'Скажем, можно ли помочь и как. Хватит простого и дешёвого — так и скажем. Не нужно ничего — тоже.';
 
-/** «Есть задача» в беседе. */
+/** «Хочу заказать» в беседе. */
 export const HaveTaskView = ScreenPresenter.of(HaveTaskScreenDef, {
   render: (_view, kit) =>
     kit.message(

@@ -9,7 +9,7 @@ import { type ActionSteps, ScreenCode } from 'dmg-ui';
 
 type Screen = typeof HaveTaskScreenDef;
 
-/** Код «Есть задача»: читать нечего, только переходы. */
+/** Код «Хочу заказать»: читать нечего, только переходы. */
 export class HaveTaskScreenCode extends ScreenCode<Screen, AppUser> {
   override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
     howWeWork: { done: () => HowWeWorkScreenDef.at({}) },
