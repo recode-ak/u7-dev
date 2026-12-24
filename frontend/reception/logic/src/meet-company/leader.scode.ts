@@ -1,8 +1,13 @@
 import { GetUsersByIdsUcDef } from '@u7-dev/domain/user/contract';
 import type { AppUser } from '@u7-dev/kernel';
-import type { LeaderScreenDef } from '@u7-dev/ui';
+import { HaveTaskScreenDef, type LeaderScreenDef } from '@u7-dev/ui';
 import { CoreErrors, type DomainError, ok, type Result } from 'dmg-core';
-import { type DataOf, type LoadContext, ScreenCode } from 'dmg-ui';
+import {
+  type ActionSteps,
+  type DataOf,
+  type LoadContext,
+  ScreenCode,
+} from 'dmg-ui';
 import type { OwnCompany } from '../shared/company-facts.types';
 import { readCompany } from '../shared/read-company';
 
@@ -21,6 +26,10 @@ export class LeaderScreenCode extends ScreenCode<Screen, AppUser> {
   constructor(private readonly company: OwnCompany) {
     super();
   }
+
+  override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
+    task: { done: () => HaveTaskScreenDef.at({}) },
+  };
 
   override async load({
     read,

@@ -9,7 +9,7 @@ import type { ChatCase } from 'dmg-ui/tg-bot/testing';
  */
 export const receptionCase: ChatCase = {
   title: 'Приёмная',
-  version: 1,
+  version: 2,
   steps: [
     {
       who: 'saule',
@@ -34,7 +34,7 @@ export const receptionCase: ChatCase = {
     {
       who: 'saule',
       press: 'Как мы работаем',
-      expect: ['Заказчик платит помесячно', 'в самом начале, до работы'],
+      expect: ['«водопад»', 'agile', 'Платишь помесячно'],
       expectBtn: ['Руководитель', 'Назад'],
     },
     {
@@ -46,13 +46,12 @@ export const receptionCase: ChatCase = {
         'Телефон: +',
         'Обычно отвечаю в тот же день.',
       ],
-      expectBtn: 'Назад',
-      absentBtn: 'Написать',
+      expectBtn: ['Хочу заказать', 'Назад'],
     },
     {
       who: 'saule',
       press: 'Назад',
-      expect: 'Заказчик платит помесячно',
+      expect: 'Платишь помесячно',
     },
     {
       who: 'saule',

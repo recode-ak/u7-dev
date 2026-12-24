@@ -14,6 +14,18 @@
 - ← Включает: [Знакомство с компанией](meetCompany.md)
 - ← Ведёт на экран: [Руководитель](aboutCompany.md#leader), [Руководитель](haveTask.md#leader), [Руководитель](howWeWork.md#leader), [Руководитель](welcome.md#leader), [Руководитель](workWithUs.md#leader)
 
+## Состав
+
+| Вид | Узлов |
+|---|---|
+| Действие экрана | 1 |
+
+## Действие экрана
+
+| Узел | Описание | Свойства | Связи |
+|---|---|---|---|
+| <a id="task"></a>Хочу заказать `u7DevUi/reception/leader/task` | Тому, кому нужна работа компании. |  | → Ведёт на экран: [Хочу заказать](haveTask.md) |
+
 ## Свойства
 
 - `examples`: author, noNick, noPhone, silent, another, anotherUnnamed, anotherNoNick, anotherLater

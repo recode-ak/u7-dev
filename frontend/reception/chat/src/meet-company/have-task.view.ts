@@ -5,8 +5,8 @@ const TELL =
   'Расскажи о своей задаче так, как рассказал бы знакомому: что мешает, что теряется, на что уходит время. Знать IT не нужно.';
 const EXAMPLES =
   'Например: теряются заказы в переписке, запись ведётся в тетради, люди стоят в очереди.';
-const ANSWER =
-  'Скажем, можно ли помочь и как. Хватит простого и дешёвого — так и скажем. Не нужно ничего — тоже.';
+const WRITE =
+  'Нажми «Руководитель», перейди к нему в личку и напиши. Туда можно отправить и файлы, и голосовые.';
 
 /** «Хочу заказать» в беседе. */
 export const HaveTaskView = ScreenPresenter.of(HaveTaskScreenDef, {
@@ -14,12 +14,12 @@ export const HaveTaskView = ScreenPresenter.of(HaveTaskScreenDef, {
     kit.message(
       new TextBuilder()
         .bold(HaveTaskScreenDef.label)
-        .line()
+        .paragraph()
         .text(TELL)
         .paragraph()
         .text(EXAMPLES)
         .paragraph()
-        .text(ANSWER)
+        .text(WRITE)
         .build(),
     ),
 });

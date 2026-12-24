@@ -24,14 +24,14 @@ describe('написать руководителю', () => {
     const saule = world.person('saule');
 
     await saule.press('Хочу заказать');
-    expect(saule.last().text).toStartWith('Хочу заказать\nРасскажи о своей');
+    expect(saule.last().text).toStartWith('Хочу заказать\n\nРасскажи о своей');
 
     await saule.press('Руководитель');
     expect(saule.last().text).toStartWith('Здравствуй! Я Нурболат,');
     expect(saule.last().text).toContain(
       'Telegram: @0_nurbolat\nТелефон: +70000000000',
     );
-    expect(saule.labels()).toEqual(['Назад']);
+    expect(saule.labels()).toEqual(['Хочу заказать', 'Назад']);
 
     await saule.press('Назад');
     expect(saule.last().text).toStartWith('Хочу заказать\n');

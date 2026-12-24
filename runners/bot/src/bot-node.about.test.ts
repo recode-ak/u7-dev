@@ -32,7 +32,7 @@ describe('страницы «Приёмной»', () => {
 
     await saule.press('Работать у нас');
     expect(saule.last().text).toStartWith(
-      'Работать у нас\nОпыта нет — это не помеха.',
+      'Работать у нас\n\nОпыта нет — это не помеха.',
     );
     await saule.press('О компании');
     expect(saule.last().text).toStartWith('u7-dev\nДелаем приложения');
@@ -43,7 +43,7 @@ describe('страницы «Приёмной»', () => {
     await saule.press('Назад');
     expect(saule.last().text).toStartWith('u7-dev\n');
     await saule.press('Назад');
-    expect(saule.last().text).toStartWith('Работать у нас\n');
+    expect(saule.last().text).toStartWith('Работать у нас\n\n');
   });
 
   it('«Хочу заказать» → «Как мы работаем»: как платят и когда называют сумму', async () => {
@@ -52,8 +52,8 @@ describe('страницы «Приёмной»', () => {
     await saule.press('Хочу заказать');
     await saule.press('Как мы работаем');
 
-    expect(saule.last().text).toContain('Заказчик платит помесячно');
-    expect(saule.last().text).toContain('в самом начале, до работы');
+    expect(saule.last().text).toContain('Платишь помесячно');
+    expect(saule.last().text).toContain('договоримся о ней до начала работы');
     expect(saule.labels()).toEqual(['Руководитель', 'Назад']);
   });
 });

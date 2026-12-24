@@ -14,7 +14,7 @@ export const WorkWithUsView = ScreenPresenter.of(WorkWithUsScreenDef, {
     kit.message(
       new TextBuilder()
         .bold(WorkWithUsScreenDef.label)
-        .line()
+        .paragraph()
         .text(WELCOME)
         .paragraph()
         .text(WAYS)
