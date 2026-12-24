@@ -18,6 +18,9 @@ export class LeaderScreenCode extends ScreenCode<Screen, AppUser> {
   }: LoadContext<Screen, AppUser>): Promise<
     Result<DataOf<Screen>, DomainError>
   > {
-    return ok(await leaderCard(this.company, read));
+    const card = await leaderCard(this.company, read);
+    if (!card.ok) return card;
+    const { order: _order, ...leader } = card.value;
+    return ok(leader);
   }
 }

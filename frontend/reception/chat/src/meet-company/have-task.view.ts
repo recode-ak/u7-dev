@@ -1,11 +1,7 @@
 import { HaveTaskScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
-
-const TELL =
-  'Расскажи о своей задаче, как рассказал бы знакомому: что мешает, что теряется, на что уходит время. Разбираться в IT не нужно.';
-const EXAMPLES =
-  'Например: заказы теряются в переписке, запись ведётся в тетради, люди стоят в очереди.';
+import { marked } from '../shared/marked';
 
 const BOTH = `Хочешь поговорить о своём заказе — есть два пути:
 1. Перейди по нику в личку и пиши прямо в Telegram, отправляй документы и голосовые.
@@ -16,7 +12,7 @@ const CALL = 'Хочешь поговорить о своём заказе — �
 /** Ни ника, ни телефона: как связаться, скажет страница руководителя. */
 const NOTHING = 'Как написать руководителю — нажми «Руководитель».';
 
-type Contacts = DataOf<typeof HaveTaskScreenDef>;
+type Contacts = Pick<DataOf<typeof HaveTaskScreenDef>, 'nick' | 'phone'>;
 
 const ways = ({ nick, phone }: Contacts): string => {
   if (nick === undefined) return CALL;
@@ -25,14 +21,10 @@ const ways = ({ nick, phone }: Contacts): string => {
 
 /** «Хочу заказать» в беседе. Ник — ссылка в личную переписку. */
 export const HaveTaskView = ScreenPresenter.of(HaveTaskScreenDef, {
-  render: ({ data = {} }, kit) => {
-    const text = new TextBuilder()
-      .bold(HaveTaskScreenDef.label)
-      .paragraph()
-      .text(TELL)
-      .paragraph()
-      .text(EXAMPLES)
-      .paragraph();
+  render: ({ data }, kit) => {
+    if (data === undefined) return kit.message(HaveTaskScreenDef.label);
+    const text = new TextBuilder().bold(HaveTaskScreenDef.label).paragraph();
+    marked(text, data.text).paragraph();
     const { nick, phone } = data;
     if (nick === undefined && phone === undefined) {
       return kit.message(text.text(NOTHING).build());

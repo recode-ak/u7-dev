@@ -13,17 +13,18 @@
 | процесс | один, `u7-dev-bot` под `pm2`: `pm2.config.cjs`; порт не открывает |
 | каталог | `/srv/u7-dev` |
 | сервисы | `open-users` и `open-polis` на `127.0.0.1`; молчат — бот работает и говорит об этом сам |
-| данные | `data/`: копия людей и журнал операций |
-| бэкап | `.env.production` — в зашифрованном выносе server-ops: строка в `EXTRA_SOURCES`, `~/server-ops/state/offsite-backup/config.sh`. Данных — нет: копия людей наберётся из `open-users` заново |
+| данные | `data/`: тексты компании (`company.company.json`), копия людей и журнал операций |
+| бэкап | `.env.production` — в зашифрованном выносе server-ops: строка в `EXTRA_SOURCES`, `~/server-ops/state/offsite-backup/config.sh`. `data/company.company.json` — туда же, **до первой выкатки версии с «Править тексты»**: другого места у этих текстов нет. Копия людей наберётся из `open-users` заново |
 | наблюдение | server-ops, `health-check` раз в 5 минут: `u7-dev-bot` online под `pm2`; нет — тревога в Telegram |
 
 ## Первая установка
 
 1. `git clone` в `/srv/u7-dev`.
-2. Агент заводит `.env.production`, права 600, и заполняет всё, кроме токена: `APP_MODE=production`, `APP_DATA_DIR=data`, `USERS_URL`, `POLIS_URL`, `POLIS_ID`, `INVITATION_AUTHOR_ID`, `INVITATION_PHONE`; строка `BOT_TOKEN=` пустая. Заготовка без токена — такой же файл на ноутбуке. `pm2` подхватывает его сам. Без `APP_MODE=production` бот показал бы учебную компанию как настоящую.
+2. Агент заводит `.env.production`, права 600, и заполняет всё, кроме токена: `APP_MODE=production`, `APP_DATA_DIR=data`, `USERS_URL`, `POLIS_URL`, `POLIS_ID`; строка `BOT_TOKEN=` пустая. Заготовка без токена — такой же файл на ноутбуке. `pm2` подхватывает его сам. Без `APP_MODE=production` бот показал бы учебную компанию как настоящую.
 3. Агент даёт Нурболату команду, которой открыть файл, и ждёт. Нурболат вписывает токен основного бота — не того, что в `.env.development`, — и говорит «готово».
 4. Агент проверяет, что токен вписан, не выводя его, и выкатывает: ниже.
 5. Агент регистрирует бота в server-ops: строка `"4530:u7-dev-bot:бот u7-dev (bun)"` в `HEALTH_INTERNAL_SERVICES`, `~/server-ops/config/common.env`. Своего порта у бота нет, указан порт open-polis. Проверка — `bash services/health-check/checks.d/20-internal.sh` в `~/server-ops`.
+6. Руководитель заполняет в боте приглашение, телефон и срок ответа: «Приёмная» → «Править тексты».
 
 ## Новая версия и возврат
 

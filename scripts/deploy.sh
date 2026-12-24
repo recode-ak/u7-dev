@@ -24,7 +24,6 @@ print(*(a["pm2_env"][sys.argv[2]] for a in apps if a["name"] == sys.argv[1]))' "
 COMMIT="${1:-}"
 [[ "$COMMIT" =~ ^[0-9a-f]{7,40}$ ]] || fail "нужен хеш коммита main: «$COMMIT»"
 grep -qE '^BOT_TOKEN=[0-9]+:[A-Za-z0-9_-]+$' .env.production || fail "в .env.production нет токена — бот не тронут"
-grep -qE '^INVITATION_AUTHOR_ID=[0-9a-fA-F-]{36}$' .env.production || fail "в .env.production нет INVITATION_AUTHOR_ID — бот не тронут"
 git fetch -q origin main || fail "GitHub не ответил — бот не тронут"
 git merge-base --is-ancestor "$COMMIT" origin/main || fail "коммит не из main: $COMMIT"
 

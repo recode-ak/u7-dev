@@ -16,7 +16,7 @@ import { leaderCard } from '../shared/leader-card';
 
 type Screen = typeof HaveTaskScreenDef;
 
-/** Код «Хочу заказать»: ник и телефон руководителя, чтобы связаться прямо отсюда. */
+/** Код «Хочу заказать»: текст страницы, ник и телефон руководителя, чтобы связаться прямо отсюда. */
 export class HaveTaskScreenCode extends ScreenCode<Screen, AppUser> {
   constructor(private readonly company: OwnCompany) {
     super();
@@ -32,8 +32,11 @@ export class HaveTaskScreenCode extends ScreenCode<Screen, AppUser> {
   }: LoadContext<Screen, AppUser>): Promise<
     Result<DataOf<Screen>, DomainError>
   > {
-    const { nick, phone } = await leaderCard(this.company, read);
+    const card = await leaderCard(this.company, read);
+    if (!card.ok) return card;
+    const { order, nick, phone } = card.value;
     return ok({
+      text: order,
       ...(nick === undefined ? {} : { nick }),
       ...(phone === undefined ? {} : { phone }),
     });

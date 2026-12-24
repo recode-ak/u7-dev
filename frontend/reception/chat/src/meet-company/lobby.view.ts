@@ -14,6 +14,13 @@ const COME_IN = [
   'Знакомство ничего не стоит и ни к чему не обязывает.',
 ];
 
+/** Руководителю, пока он о себе не всё написал. */
+const UNWRITTEN = {
+  invitation: 'приглашения',
+  phone: 'телефона',
+  replyTime: 'срока ответа',
+} as const;
+
 const facts = (text: TextBuilder, company: CompanySummary) => {
   if (company.leader !== undefined) {
     text.text(`Руководитель: ${company.leader}`).line();
@@ -34,6 +41,16 @@ export const LobbyView = ScreenPresenter.of(LobbyScreenDef, {
       .paragraph();
     if (data?.company === undefined) text.text(SILENT);
     else facts(text, data.company);
+    const missing = Object.entries(UNWRITTEN)
+      .filter(([part]) => data?.unwritten.some((name) => name === part))
+      .map(([, what]) => what);
+    if (missing.length > 0) {
+      text
+        .paragraph()
+        .text(
+          `Люди пока не видят твоего: ${missing.join(', ')}. Заполни в «Править тексты».`,
+        );
+    }
     for (const paragraph of COME_IN) text.paragraph().text(paragraph);
     const { options } = ViewRows.of(kit.options)
       .join('company', ['about', 'task'])

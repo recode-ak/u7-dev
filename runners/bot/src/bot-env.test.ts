@@ -8,7 +8,6 @@ import { BotEnv } from './bot-env';
 
 const TOKEN = '123456:AAbb-cc_dd';
 const POLIS_ID = testUuid('u7-dev');
-const INVITATION_AUTHOR_ID = testUuid('nurbolat');
 const VARS = { APP_DATA_DIR: '/tmp/app', BOT_TOKEN: TOKEN };
 
 const parse = (vars: EnvVars) => new BotEnv(vars).read();
@@ -27,8 +26,6 @@ describe('BotEnv.read', () => {
     const vars = {
       POLIS_URL: 'http://127.0.0.1:4200',
       POLIS_ID,
-      INVITATION_AUTHOR_ID,
-      INVITATION_PHONE: '+70000000000',
     };
     expect(parse({ ...VARS, ...vars })).toEqual({
       app: {
@@ -39,25 +36,11 @@ describe('BotEnv.read', () => {
       },
       token: TOKEN,
       polisId: POLIS_ID,
-      invitationAuthorId: INVITATION_AUTHOR_ID,
-      invitationPhone: '+70000000000',
     });
   });
 
-  it.each([{}, { INVITATION_PHONE: '' }])(
-    'телефона нет: %j — бот работает без него',
-    (vars) => {
-      expect(parse({ ...VARS, ...vars }).invitationPhone).toBeUndefined();
-    },
-  );
-
   it.each([
     ['нет токена', { BOT_TOKEN: undefined }, 'BOT_TOKEN: не задан токен бота'],
-    [
-      'телефон не той формы',
-      { INVITATION_PHONE: '8 700 секрет' },
-      'INVITATION_PHONE: ожидается номер вида «плюс и цифры», без пробелов',
-    ],
     ['токен пустой', { BOT_TOKEN: '' }, 'BOT_TOKEN: не задан токен бота'],
     [
       'токен не той формы',
@@ -83,11 +66,6 @@ describe('BotEnv.read', () => {
       'адрес open-polis без uuid компании',
       { POLIS_URL: 'http://127.0.0.1:4200' },
       'POLIS_ID: не задан uuid компании',
-    ],
-    [
-      'адрес open-polis без автора приглашения',
-      { POLIS_URL: 'http://127.0.0.1:4200', POLIS_ID },
-      'INVITATION_AUTHOR_ID: не задан uuid автора приглашения',
     ],
   ])('%s — отказ с именем переменной', (_title, vars, text) => {
     expect(refusal({ ...VARS, ...vars })).toBe(text);

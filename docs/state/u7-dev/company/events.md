@@ -1,0 +1,8 @@
+<!-- dmg-core docs gen — не править -->
+
+# События — [Компания](index.md)
+
+| Узел | Описание | Свойства | Связи |
+|---|---|---|---|
+| <a id="company/textEdited"></a>Текст изменён `u7-dev/company/company/textEdited` | Руководитель записал новый текст части «Приёмной». | name: company.company.textEdited; payload: { companyId: string (uuid) — Идентификатор компании; part: "invitation" \| "phone" \| "replyTime" \| "order" \| "work" \| "howWeWork" — Часть «Приёмной»; authorId: string (uuid) — Идентификатор того, кто правил } | ← Публикует: [Изменить текст](editText.md) |
+| <a id="company/textRestored"></a>Возвращён прежний текст `u7-dev/company/company/textRestored` | Руководитель вернул прежний текст части «Приёмной». | name: company.company.textRestored; payload: { companyId: string (uuid) — Идентификатор компании; part: "invitation" \| "phone" \| "replyTime" \| "order" \| "work" \| "howWeWork" — Часть «Приёмной»; authorId: string (uuid) — Идентификатор того, кто правил } | ← Публикует: [Вернуть прежний текст](restoreText.md) |

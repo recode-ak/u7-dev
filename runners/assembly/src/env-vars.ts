@@ -12,7 +12,6 @@ import type { EnvVars, RunnerName } from './env-vars.types';
 const APP = 'u7-dev';
 
 const PolisId = F.uuid('компании');
-const PersonId = F.uuid('человека');
 
 const MODES: readonly AppMode[] = ['test', 'development', 'production'];
 
@@ -22,8 +21,7 @@ const MODES: readonly AppMode[] = ['test', 'development', 'production'];
  * умолчанию `development`), `APP_DATA_DIR` (обязателен), `USERS_URL` — адрес
  * сервиса людей (обязателен в `production`; нет — люди из файла каталога
  * данных), `POLIS_URL` — адрес open-polis (обязателен в `production`; нет —
- * компания для разработки), `POLIS_ID` — какая компания наша,
- * `INVITATION_AUTHOR_ID` — чьё приглашение руководителя. Негодное
+ * компания для разработки), `POLIS_ID` — какая компания наша. Негодное
  * значение — исключение (ошибка конфигурации, ERR-01).
  */
 export class AppEnvVars {
@@ -44,38 +42,13 @@ export class AppEnvVars {
    * uuid примера сервис не знает. Нужен тому, кто показывает компанию.
    */
   polisId(): string {
-    const dev = devCompany().polisId;
-    return this.uuid('POLIS_ID', PolisId, 'компании', dev);
-  }
-
-  /**
-   * Uuid того, кто написал приглашение руководителя: руководит другой —
-   * приглашения не показываем. Обязателен там же, где `POLIS_ID`.
-   */
-  invitationAuthorId(): string {
-    const dev = devCompany().leader.personId;
-    return this.uuid(
-      'INVITATION_AUTHOR_ID',
-      PersonId,
-      'автора приглашения',
-      dev,
-    );
-  }
-
-  /** Uuid из настройки; нет — `dev`, а с адресом open-polis отказ. */
-  private uuid(
-    name: string,
-    schema: typeof PolisId,
-    whose: string,
-    dev: string,
-  ): string {
-    const id = this.optional(name);
+    const id = this.optional('POLIS_ID');
     if (id === undefined) {
-      if (this.optional('POLIS_URL') === undefined) return dev;
-      throw new Error(`${name}: не задан uuid ${whose}`);
+      if (this.optional('POLIS_URL') === undefined) return devCompany().polisId;
+      throw new Error('POLIS_ID: не задан uuid компании');
     }
-    const parsed = v.safeParse(schema, id);
-    if (!parsed.success) throw new Error(`${name}: ожидается uuid ${whose}`);
+    const parsed = v.safeParse(PolisId, id);
+    if (!parsed.success) throw new Error('POLIS_ID: ожидается uuid компании');
     return parsed.output;
   }
 

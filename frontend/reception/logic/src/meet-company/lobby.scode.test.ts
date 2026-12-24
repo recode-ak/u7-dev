@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+import { GetCompanyTextsUcDef } from '@u7-dev/domain/company/contract';
 import { GetPolisUcDef, PolisErrors } from '@u7-dev/domain/polis/contract';
 import { LobbyScreenDef } from '@u7-dev/ui';
 import {
@@ -18,6 +19,7 @@ import {
   POLIS_ID,
   receptionKit,
   subjectOf,
+  TEXTS,
 } from '../reception-kit.fixture';
 
 // Код «Приёмной»: компания и место в ней. Здесь же все ветки чтения компании:
@@ -43,7 +45,10 @@ describe('экран lobby', () => {
   it('постороннему — сводка целиком: ни членов, ни их uuid, ни голосов', async () => {
     const { view } = await open(SAULE);
 
-    expect(view.data).toEqual({ company: { ...SUMMARY, place: 'none' } });
+    expect(view.data).toEqual({
+      company: { ...SUMMARY, place: 'none' },
+      unwritten: [],
+    });
   });
 
   it.each([
@@ -55,6 +60,30 @@ describe('экран lobby', () => {
     expect(view.data).toMatchObject({ company: { ...SUMMARY, place } });
   });
 
+  it('руководитель написал о себе не всё — чего нет; кнопка правки у него одного', async () => {
+    const { kit } = receptionKit();
+    const { phone: _phone, ...texts } = TEXTS;
+    kit.ucs.answer(GetCompanyTextsUcDef, ok(texts));
+    const see = async (uuid: string) =>
+      (
+        await kit.runtime.open(
+          LobbyScreenDef.at({}),
+          RuntimeKit.options({ subject: subjectOf(uuid) }),
+        )
+      ).view();
+    const editable = (view: Awaited<ReturnType<typeof see>>) =>
+      view.actions.some(({ name }) => name === 'editTexts');
+
+    const leader = await see(LEADER);
+    expect(leader.data).toMatchObject({ unwritten: ['phone'] });
+    expect(editable(leader)).toBe(true);
+    for (const other of [MEMBER, OUTSIDER]) {
+      const view = await see(other);
+      expect(view.data).toMatchObject({ unwritten: [] });
+      expect(editable(view)).toBe(false);
+    }
+  });
+
   it('имени руководителя open-polis не знает — поля нет', async () => {
     const { view } = await open(
       SAULE,
@@ -63,6 +92,7 @@ describe('экран lobby', () => {
 
     expect(view.data).toEqual({
       company: { name: 'u7-dev', members: 3, place: 'none' },
+      unwritten: [],
     });
   });
 
@@ -76,7 +106,7 @@ describe('экран lobby', () => {
       ),
     );
 
-    expect(view.data).toEqual({});
+    expect(view.data).toEqual({ unwritten: [] });
     expect(logger.records).toEqual([]);
   });
 
@@ -91,7 +121,7 @@ describe('экран lobby', () => {
         err(ErrorDef.serialize(error)),
       );
 
-      expect(view.data).toEqual({});
+      expect(view.data).toEqual({ unwritten: [] });
       expect(logger.records).toEqual([
         {
           level: 'error',

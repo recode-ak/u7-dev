@@ -1,3 +1,4 @@
+import { GetCompanyTextsUcDef } from '@u7-dev/domain/company/contract';
 import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import { GetUsersByIdsUcDef } from '@u7-dev/domain/user/contract';
 import { ScreenDef } from 'dmg-ui';
@@ -6,20 +7,23 @@ import * as v from 'valibot';
 // С цифры ник не начинается: в примерах — заведомо ничей. Номер — тоже.
 const NICK = '0_nurbolat';
 const PHONE = '+70000000000';
+const INVITATION =
+  'Я Нурболат, руководитель u7-dev.\n\nЕсть задача — напиши в личку, перейдя по ссылке ниже.';
+const REPLY_TIME = 'Обычно отвечаю в тот же день.';
 
 /**
- * «Руководитель»: личное приглашение, ник и телефон. Приглашение
- * и телефон — одного человека: руководит другой — их нет, ник есть.
+ * «Руководитель»: личное приглашение, ник, телефон и срок ответа.
+ * Чего руководитель о себе не написал, того на странице нет.
  */
 export const LeaderScreenDef = ScreenDef.define({
   name: 'leader',
   label: 'Руководитель',
   description: 'Кто руководит компанией, его приглашение и как ему написать.',
-  reads: [GetPolisUcDef, GetUsersByIdsUcDef],
+  reads: [GetPolisUcDef, GetUsersByIdsUcDef, GetCompanyTextsUcDef],
   data: v.object({
     invitation: v.pipe(
-      v.boolean(),
-      v.description('Показывать ли приглашение: руководит его автор'),
+      v.optional(v.string()),
+      v.description('Приглашение руководителя; нет — не написал'),
     ),
     leader: v.pipe(
       v.optional(v.string()),
@@ -37,20 +41,25 @@ export const LeaderScreenDef = ScreenDef.define({
     ),
     phone: v.pipe(
       v.optional(v.string()),
-      v.description('Телефон автора приглашения; нет — не показываем'),
+      v.description('Телефон руководителя; нет — не показываем'),
+    ),
+    replyTime: v.pipe(
+      v.optional(v.string()),
+      v.description('Как скоро отвечает; нет — не обещаем'),
     ),
   }),
   examples: {
     author: {
-      label: 'Руководит автор приглашения',
-      description: 'Приглашение, ник и телефон.',
+      label: 'Руководитель всё о себе написал',
+      description: 'Приглашение, ник, телефон и срок ответа.',
       params: {},
       data: {
-        invitation: true,
+        invitation: INVITATION,
         leader: 'Нурболат',
         contact: 'open',
         nick: NICK,
         phone: PHONE,
+        replyTime: REPLY_TIME,
       },
     },
     noNick: {
@@ -58,7 +67,7 @@ export const LeaderScreenDef = ScreenDef.define({
       description: 'Приглашение есть, написать нельзя.',
       params: {},
       data: {
-        invitation: true,
+        invitation: INVITATION,
         leader: 'Нурболат',
         contact: 'noNick',
         phone: PHONE,
@@ -69,46 +78,46 @@ export const LeaderScreenDef = ScreenDef.define({
       description: 'Телефон не задан, ник есть.',
       params: {},
       data: {
-        invitation: true,
+        invitation: INVITATION,
         leader: 'Нурболат',
         contact: 'open',
         nick: NICK,
+        replyTime: REPLY_TIME,
       },
     },
     silent: {
       label: 'Сервис молчит',
       description: 'Кто руководит или его ник, сейчас не узнать.',
       params: {},
-      data: { invitation: true, contact: 'later' },
+      data: { invitation: INVITATION, contact: 'later' },
     },
     another: {
-      label: 'Руководит другой человек',
-      description: 'Чужого приглашения и телефона нет, ник есть.',
+      label: 'Руководитель о себе не написал',
+      description: 'Приглашения и телефона нет, ник есть.',
       params: {},
       data: {
-        invitation: false,
         leader: 'Алия',
         contact: 'open',
         nick: '0_aliya',
       },
     },
     anotherUnnamed: {
-      label: 'Руководит другой, имени нет',
+      label: 'Не написал, и имени нет',
       description: 'Имени open-polis не знает, написать можно.',
       params: {},
-      data: { invitation: false, contact: 'open', nick: '0_aliya' },
+      data: { contact: 'open', nick: '0_aliya' },
     },
     anotherNoNick: {
-      label: 'Руководит другой, ника нет',
-      description: 'Чужого приглашения нет, написать нельзя.',
+      label: 'Не написал, и ника нет',
+      description: 'Приглашения нет, написать нельзя.',
       params: {},
-      data: { invitation: false, leader: 'Алия', contact: 'noNick' },
+      data: { leader: 'Алия', contact: 'noNick' },
     },
     anotherLater: {
-      label: 'Руководит другой, написать нельзя',
+      label: 'Не написал, сейчас не связаться',
       description: 'open-users молчит.',
       params: {},
-      data: { invitation: false, leader: 'Алия', contact: 'later' },
+      data: { leader: 'Алия', contact: 'later' },
     },
   },
 });

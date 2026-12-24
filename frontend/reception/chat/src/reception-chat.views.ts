@@ -1,5 +1,7 @@
 import { ReceptionUiModuleDef } from '@u7-dev/ui';
 import { ChatViews } from 'dmg-ui/chat-ui';
+import { TextListView } from './edit-texts/text-list.view';
+import { TextPartView } from './edit-texts/text-part.view';
 import { AboutCompanyView } from './meet-company/about-company.view';
 import { HaveTaskView } from './meet-company/have-task.view';
 import { HelpView } from './meet-company/help.view';
@@ -20,5 +22,7 @@ export const receptionChatViews = ChatViews.of(ReceptionUiModuleDef, [
   HowWeWorkView,
   LeaderView,
   HelpView,
+  TextListView,
+  TextPartView,
   // gen:views
 ]);

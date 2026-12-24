@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'bun:test';
+import {
+  GetCompanyTextsUcDef,
+  STARTING_TEXTS,
+} from '@u7-dev/domain/company/contract';
 import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import { GetUsersByIdsUcDef } from '@u7-dev/domain/user/contract';
 import { LeaderScreenDef } from '@u7-dev/ui';
@@ -9,12 +13,12 @@ import {
   LEADER,
   MEMBER,
   OUTSIDER,
-  PHONE,
   receptionKit,
   subjectOf,
+  TEXTS,
 } from '../reception-kit.fixture';
 
-// Код «Руководителя»: чьё приглашение и можно ли написать. Ветки чтения
+// Код «Руководителя»: что он о себе написал и можно ли написать. Ветки чтения
 // компании — в welcome.scode.test.ts, тексты — у представления.
 
 const RECORD = {
@@ -26,15 +30,24 @@ const RECORD = {
 };
 const SILENT = CoreErrors.SERVICE_UNAVAILABLE.make({ service: 'user' });
 
+/** Что руководитель написал о себе. */
+const { invitation, phone, replyTime } = TEXTS;
+const OWN = { invitation, phone, replyTime };
+
 const refused = (error: DomainError) => err(ErrorDef.serialize(error));
 const people = (...users: object[]) => ok({ users, unavailable: [] }) as never;
 
-type Answers = { readonly users?: unknown; readonly polis?: unknown };
+type Answers = {
+  readonly users?: unknown;
+  readonly polis?: unknown;
+  readonly texts?: unknown;
+};
 
-async function open({ users = people(RECORD), polis }: Answers = {}) {
+async function open({ users = people(RECORD), polis, texts }: Answers = {}) {
   const { kit, logger } = receptionKit();
   kit.ucs.answer(GetUsersByIdsUcDef, users as never);
   if (polis !== undefined) kit.ucs.answer(GetPolisUcDef, polis as never);
+  if (texts !== undefined) kit.ucs.answer(GetCompanyTextsUcDef, texts as never);
   const screen = await kit.runtime.open(
     LeaderScreenDef.at({}),
     RuntimeKit.options({ subject: subjectOf(OUTSIDER) }),
@@ -43,17 +56,20 @@ async function open({ users = people(RECORD), polis }: Answers = {}) {
 }
 
 describe('экран leader', () => {
-  it('руководит автор — приглашение, ник и телефон; спрашиваем только его ник', async () => {
+  it('руководитель написал о себе всё; спрашиваем только его ник', async () => {
     const { kit, view } = await open();
 
-    expect(kit.ucs.names()).toEqual(['getPolis', 'getUsersByIds']);
-    expect(kit.ucs.calls[1]).toMatchObject({ input: { userIds: [LEADER] } });
+    expect(kit.ucs.names()).toEqual([
+      'getCompanyTexts',
+      'getPolis',
+      'getUsersByIds',
+    ]);
+    expect(kit.ucs.calls[2]).toMatchObject({ input: { userIds: [LEADER] } });
     expect(view.data).toEqual({
-      invitation: true,
+      ...OWN,
       leader: 'Нурболат',
       contact: 'open',
       nick: '0_nurbolat',
-      phone: PHONE,
     });
   });
 
@@ -61,15 +77,15 @@ describe('экран leader', () => {
     ['с именем', { personId: MEMBER, name: 'Алия' }, { leader: 'Алия' }],
     ['без имени', { personId: MEMBER }, {}],
   ])(
-    'руководит другой, %s — чужих приглашения и телефона нет, ник его',
+    'новый руководитель, %s, о себе не написал — есть только ник',
     async (_title, leader, named) => {
       const { view } = await open({
         polis: ok({ ...COMPANY, leader }),
         users: people({ ...RECORD, uuid: MEMBER, nick: '0_aliya' }),
+        texts: ok({ ...STARTING_TEXTS, restorable: [], canEdit: false }),
       });
 
       expect(view.data).toEqual({
-        invitation: false,
         ...named,
         contact: 'open',
         nick: '0_aliya',
@@ -88,10 +104,9 @@ describe('экран leader', () => {
     const { view } = await open({ users: people({ ...RECORD, nick }) });
 
     expect(view.data).toEqual({
-      invitation: true,
+      ...OWN,
       leader: 'Нурболат',
       contact: 'noNick',
-      phone: PHONE,
     });
   });
 
@@ -106,10 +121,9 @@ describe('экран leader', () => {
     const { view, logger } = await open({ users });
 
     expect(view.data).toEqual({
-      invitation: true,
+      ...OWN,
       leader: 'Нурболат',
       contact: 'later',
-      phone: PHONE,
     });
     expect(logger.records).toEqual([]);
   });
@@ -132,11 +146,10 @@ describe('экран leader', () => {
   it('open-polis молчит — приглашение и телефон есть, людей не спрашиваем', async () => {
     const { kit, view } = await open({ polis: refused(SILENT) });
 
-    expect(kit.ucs.names()).toEqual(['getPolis']);
+    expect(kit.ucs.names()).toEqual(['getCompanyTexts', 'getPolis']);
     expect(view.data).toEqual({
-      invitation: true,
+      ...OWN,
       contact: 'later',
-      phone: PHONE,
     });
   });
 });

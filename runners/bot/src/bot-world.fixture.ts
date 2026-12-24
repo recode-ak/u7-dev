@@ -3,6 +3,7 @@ import { App } from '@u7-dev/assembly';
 import { TempDir, testUuid } from 'dmg-core/testing';
 import { TelegramWorld } from 'dmg-ui/tg-bot/testing';
 import { company, type OpenPolisSource } from 'open-polis/connect';
+import { person } from 'open-users/connect';
 import { BotNode } from './bot-node';
 import { PERSONS } from './dev/dev-persons.const';
 
@@ -45,8 +46,6 @@ export const botWorld = (
         api: telegram,
         bot: 7350007777,
         polisId: POLIS_ID,
-        invitationAuthorId: testUuid('nurbolat'),
-        invitationPhone: '+70000000000',
         observer,
         ids,
       }),
@@ -70,4 +69,30 @@ export const sayAs = (
     ...update,
     message: { ...message, from: { ...message.from, ...from } },
   });
+};
+
+/** Руководитель мира в open-users: узнают по номеру Telegram. */
+export const LEADER = person({
+  uuid: testUuid('nurbolat'),
+  name: 'Нурболат',
+  telegramId: PERSONS.nurbolat.telegram,
+  nick: '0_nurbolat',
+});
+
+/** Нурболат пишет о себе и о компании в «Править тексты»: кнопка → текст. */
+export const leaderWrites = async (
+  world: BotWorld,
+  texts: Readonly<Record<string, string>>,
+) => {
+  const from = { first_name: 'Нурболат', username: '0_nurbolat' };
+  const leader = world.person('nurbolat');
+  for (const [part, text] of Object.entries(texts)) {
+    await sayAs(world, 'nurbolat', from);
+    await leader.press('Приёмная');
+    await leader.press('Править тексты');
+    await leader.press(part);
+    await leader.press('Изменить');
+    await sayAs(world, 'nurbolat', from, text);
+  }
+  return leader;
 };

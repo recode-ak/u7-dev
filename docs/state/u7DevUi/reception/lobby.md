@@ -10,7 +10,7 @@
 
 ## Связи
 
-- → Читает UC: [Компания](../../u7-dev/polis/getPolis.md) (внешний модуль)
+- → Читает UC: [Тексты компании](../../u7-dev/company/getCompanyTexts.md), [Компания](../../u7-dev/polis/getPolis.md) (внешний модуль)
 - ← Включает: [Знакомство с компанией](meetCompany.md)
 - ← Ведёт на экран: [Приёмная](welcome.md#lobby)
 
@@ -18,13 +18,14 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 5 |
+| Действие экрана | 6 |
 
 ## Действие экрана
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
 | <a id="about"></a>О компании `u7DevUi/reception/lobby/about` | Чем занимается компания, кто в ней и как получают голос. |  | → Ведёт на экран: [О компании](aboutCompany.md) |
+| <a id="editTexts"></a>Править тексты `u7DevUi/reception/lobby/editTexts` | Только руководителю: поменять слова бота о компании. |  | → Ведёт на экран: [Править тексты](textList.md) |
 | <a id="howWeWork"></a>Как мы работаем `u7DevUi/reception/lobby/howWeWork` | Работа частями и оплата. |  | → Ведёт на экран: [Как мы работаем](howWeWork.md) |
 | <a id="leader"></a>Руководитель `u7DevUi/reception/lobby/leader` | Приглашение руководителя и как ему написать. |  | → Ведёт на экран: [Руководитель](leader.md) |
 | <a id="task"></a>Хочу заказать `u7DevUi/reception/lobby/task` | Тому, кому нужна работа компании. |  | → Ведёт на экран: [Хочу заказать](haveTask.md) |
@@ -32,7 +33,7 @@
 
 ## Свойства
 
-- `examples`: outsider, leader, member, bareCompany, companySilent
+- `examples`: outsider, leader, newLeader, member, bareCompany, companySilent
 
 ### `params`
 
@@ -45,3 +46,4 @@ _Полей нет._
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `company` | object (поля — в Def, отпечаток eb9e) | нет | Сведения о компании; нет — сейчас не прочитать |
+| `unwritten` | "invitation" \| "phone" \| "replyTime" \| "order" \| "work" \| "howWeWork"[] | да | Чего руководитель о себе не написал; прочим — пусто |

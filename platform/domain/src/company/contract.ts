@@ -1,0 +1,17 @@
+/**
+ * Контракт модуля company (D-45) — вход для остального кода: паспорт модуля,
+ * Def внешних операций, события и ошибки. Ar, Policy, DCS/DQS, ArDef и
+ * схемы entity сюда не входят.
+ */
+
+/** Кто: экраны «Приёмной». Зачем: показать и править тексты. */
+export { CompanyErrors } from './company/company.errors';
+export { CompanyPart } from './company/company.parts';
+export { CompanyText } from './company/company.state';
+/** Кто: примеры экранов. Зачем: тексты страниц до первой правки. */
+export { STARTING_TEXTS } from './company/starting-texts.const';
+export { EditTextUcDef } from './company/uc/edit-text.uc';
+export { GetCompanyTextsUcDef } from './company/uc/get-company-texts.uc';
+export { RestoreTextUcDef } from './company/uc/restore-text.uc';
+/** Кто: сборка приложения и `dependsOn` других модулей. Зачем: паспорт модуля. */
+export { CompanyModuleDef } from './company.module';

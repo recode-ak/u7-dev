@@ -1,15 +1,21 @@
+import {
+  GetCompanyTextsUcDef,
+  STARTING_TEXTS,
+} from '@u7-dev/domain/company/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { LeaderScreenDef } from './leader.screen';
 
-/** «Как мы работаем»: небольшими частями и как за это платят. Ничего не читает. */
+/** «Как мы работаем»: небольшими частями и как за это платят. */
 export const HowWeWorkScreenDef = ScreenDef.define({
   name: 'howWeWork',
   label: 'Как мы работаем',
   description:
     'Работа небольшими частями, оплата и когда договариваются о сумме.',
-  reads: [],
-  data: v.object({}),
+  reads: [GetCompanyTextsUcDef],
+  data: v.object({
+    text: v.pipe(v.string(), v.description('Текст страницы')),
+  }),
   actions: {
     leader: {
       label: 'Руководитель',
@@ -20,9 +26,9 @@ export const HowWeWorkScreenDef = ScreenDef.define({
   examples: {
     text: {
       label: 'Текст страницы',
-      description: 'Данных нет: страница всем одна.',
+      description: 'Правок не было: начальный текст.',
       params: {},
-      data: {},
+      data: { text: STARTING_TEXTS.howWeWork },
     },
   },
 });

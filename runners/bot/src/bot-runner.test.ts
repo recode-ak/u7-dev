@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 import { inspect } from 'node:util';
-import { MemoryLogger, testUuid, useTempDir } from 'dmg-core/testing';
+import { MemoryLogger, useTempDir } from 'dmg-core/testing';
 import { TestUpdates } from 'dmg-ui/tg-bot/testing';
 import { BotRunner } from './bot-runner';
 import { COMPANY, POLIS_ID } from './bot-world.fixture';
@@ -109,7 +109,6 @@ describe('BotRunner', () => {
       const { sent } = await answerStart({
         POLIS_URL: service.url,
         POLIS_ID,
-        INVITATION_AUTHOR_ID: POLIS_ID,
       });
 
       expect(sent[0]?.body.text).toContain('\nЖивём как полис.\n');
@@ -118,26 +117,12 @@ describe('BotRunner', () => {
     }
   });
 
-  it('INVITATION_AUTHOR_ID — руководитель компании: приглашение доходит до человека', async () => {
-    const service = new PolisService([COMPANY]);
-    try {
-      await answerStart(
-        {
-          POLIS_URL: service.url,
-          POLIS_ID,
-          INVITATION_AUTHOR_ID: testUuid('nurbolat'),
-          INVITATION_PHONE: '+70000000000',
-        },
-        'Приёмная',
-        'Руководитель',
-      );
+  it('кнопки с провода ведут до «Руководителя»', async () => {
+    await answerStart({}, 'Приёмная', 'Руководитель');
 
-      const text = server?.of('editMessageText').at(-1)?.body.text;
-      expect(text).toStartWith('Я Нурболат,');
-      expect(text).toContain('Телефон: +70000000000');
-    } finally {
-      await service.stop();
-    }
+    expect(server?.of('editMessageText').at(-1)?.body.text).toStartWith(
+      'Руководитель: Нурболат\n',
+    );
   });
 
   it('негодное окружение — одна строка, код 3, в Telegram не ходили', async () => {
@@ -158,7 +143,6 @@ describe('BotRunner', () => {
         USERS_URL: 'http://127.0.0.1:1',
         POLIS_URL: 'http://127.0.0.1:1',
         POLIS_ID: '3f0c8a52-6d1e-4b7a-9c35-2e8f41d07b96',
-        INVITATION_AUTHOR_ID: '3f0c8a52-6d1e-4b7a-9c35-2e8f41d07b96',
       },
     );
 

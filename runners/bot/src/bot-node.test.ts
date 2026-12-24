@@ -140,7 +140,7 @@ describe('текст вместо кнопки', () => {
     expect(saule.labels()).toEqual(['Приёмная', 'Помощь']);
   });
 
-  it('справка не называет того, чего в боте нет: «Ещё» и /cancel', async () => {
+  it('справка называет ввод и /cancel, но не то, чего в боте нет: номера и сообщения первым', async () => {
     await start();
     await sayAs(world, 'saule', { first_name: 'Сауле' });
     const saule = world.person('saule');
@@ -149,12 +149,14 @@ describe('текст вместо кнопки', () => {
 
     const help = () => `${saule.last().text}\n${saule.labels().join('\n')}`;
     expect(help()).toContain('Как со мной работать:');
-    expect(help()).not.toContain('Ещё');
+    expect(help()).toContain('Ввод и отмена');
+    expect(help()).not.toContain('номера');
+    expect(help()).not.toContain('Сообщения от меня');
 
     await saule.press('Команды');
 
     expect(help()).toContain('/help — эта справка.');
-    expect(help()).not.toContain('/cancel');
+    expect(help()).toContain('/cancel — бросить ввод.');
   });
 });
 

@@ -1,18 +1,15 @@
 import { afterEach, describe, expect, it } from 'bun:test';
-import { testUuid } from 'dmg-core/testing';
-import { person } from 'open-users/connect';
-import { type BotWorld, botWorld, PERSONS, sayAs } from './bot-world.fixture';
+import {
+  type BotWorld,
+  botWorld,
+  LEADER,
+  leaderWrites,
+  sayAs,
+} from './bot-world.fixture';
 
 // Путь Сауле до переписки с руководителем: «Старт» → «Приёмная» →
 // «Хочу заказать» → «Руководитель» → ник и телефон, и «Назад» до «Старта». Строки сбоев —
 // leader.scode.test.ts, тексты — reception-chat.views.test.ts.
-
-const LEADER = person({
-  uuid: testUuid('nurbolat'),
-  name: 'Нурболат',
-  telegramId: PERSONS.nurbolat.telegram,
-  nick: '0_nurbolat',
-});
 
 let world: BotWorld;
 afterEach(() => world.cleanup());
@@ -20,6 +17,10 @@ afterEach(() => world.cleanup());
 describe('написать руководителю', () => {
   it('со «Старта» через «Хочу заказать»; «Назад» — тем же путём', async () => {
     world = await botWorld(() => ({ people: [LEADER] }));
+    await leaderWrites(world, {
+      Приглашение: 'Я Нурболат, пиши мне.',
+      Телефон: '+70000000000',
+    });
     await sayAs(world, 'saule', { first_name: 'Сауле' });
     const saule = world.person('saule');
 

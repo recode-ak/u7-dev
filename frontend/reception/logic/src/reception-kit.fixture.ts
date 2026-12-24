@@ -1,3 +1,7 @@
+import {
+  GetCompanyTextsUcDef,
+  STARTING_TEXTS,
+} from '@u7-dev/domain/company/contract';
 import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import { U7DevUiSetDef } from '@u7-dev/ui';
 import { type OutputOf, ok } from 'dmg-core';
@@ -43,17 +47,27 @@ export const COMPANY: OutputOf<typeof GetPolisUcDef> = {
   ],
 };
 
-/** Коды раздела на заглушках: open-polis отвечает `COMPANY`, журнал — в памяти. */
+/** Ответ `getCompanyTexts` постороннему: руководитель написал о себе всё. */
+export const TEXTS: OutputOf<typeof GetCompanyTextsUcDef> = {
+  ...STARTING_TEXTS,
+  invitation: 'Я Нурболат',
+  phone: PHONE,
+  replyTime: 'Отвечаю в тот же день.',
+  restorable: ['order'],
+  canEdit: false,
+};
+
+/** Коды раздела на заглушках: open-polis отвечает `COMPANY`, модуль `company` —
+ * `TEXTS`, журнал — в памяти. */
 export const receptionKit = () => {
   const logger = new MemoryLogger();
   const codes = receptionCodes({
     polisId: POLIS_ID,
-    invitationAuthorId: LEADER,
-    invitationPhone: PHONE,
     logger,
   });
   const kit = new RuntimeKit(AppCodeLoaders.ofSet(U7DevUiSetDef, [codes]));
   kit.ucs.answer(GetPolisUcDef, ok(COMPANY));
+  kit.ucs.answer(GetCompanyTextsUcDef, ok(TEXTS));
   return { kit, logger };
 };
 

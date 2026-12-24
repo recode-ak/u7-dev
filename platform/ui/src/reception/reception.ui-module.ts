@@ -1,4 +1,7 @@
 import { UiModuleDef } from 'dmg-ui';
+import { EditTextsStoryDef } from './edit-texts/edit-texts.story';
+import { TextListScreenDef } from './edit-texts/text-list.screen';
+import { TextPartScreenDef } from './edit-texts/text-part.screen';
 import { AboutCompanyScreenDef } from './meet-company/about-company.screen';
 import { HaveTaskScreenDef } from './meet-company/have-task.screen';
 import { HelpScreenDef } from './meet-company/help.screen';
@@ -11,8 +14,8 @@ import { WorkWithUsScreenDef } from './meet-company/work-with-us.screen';
 // gen:imports
 
 /**
- * Раздел «Приёмная»: с чего начинается знакомство с компанией. Своих записей нет —
- * экраны читают операции внешних модулей.
+ * Раздел «Приёмная»: с чего начинается знакомство с компанией. Тексты
+ * хранит модуль `company`, людей и компанию — внешние модули.
  */
 export const ReceptionUiModuleDef = UiModuleDef.define({
   name: 'reception',
@@ -28,10 +31,13 @@ export const ReceptionUiModuleDef = UiModuleDef.define({
     HowWeWorkScreenDef,
     LeaderScreenDef,
     HelpScreenDef,
+    TextListScreenDef,
+    TextPartScreenDef,
     // gen:screens
   ],
   stories: [
     MeetCompanyStoryDef,
+    EditTextsStoryDef,
     // gen:stories
   ],
   notifications: [

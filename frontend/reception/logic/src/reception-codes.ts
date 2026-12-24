@@ -6,6 +6,8 @@ import {
   LeaderScreenDef,
   LobbyScreenDef,
   ReceptionUiModuleDef,
+  TextListScreenDef,
+  TextPartScreenDef,
   WelcomeScreenDef,
   WorkWithUsScreenDef,
 } from '@u7-dev/ui';
@@ -15,7 +17,7 @@ import type { OwnCompany } from './shared/company-facts.types';
 
 /**
  * Реестр кода раздела «Приёмная». Функция, а не константа: какая компания
- * наша, чьё приглашение, его телефон и куда писать об ошибке настройки, знает
+ * наша и куда писать об ошибке настройки, знает
  * раннер, а платформа коду экрана этого не передаёт.
  */
 export const receptionCodes = (company: OwnCompany): CodeLoaders =>
@@ -39,14 +41,14 @@ export const receptionCodes = (company: OwnCompany): CodeLoaders =>
       async () =>
         new (
           await import('./meet-company/work-with-us.scode')
-        ).WorkWithUsScreenCode(),
+        ).WorkWithUsScreenCode(company),
     ),
     CodeLoader.screen(
       HowWeWorkScreenDef,
       async () =>
         new (
           await import('./meet-company/how-we-work.scode')
-        ).HowWeWorkScreenCode(),
+        ).HowWeWorkScreenCode(company),
     ),
     CodeLoader.screen(
       HaveTaskScreenDef,
@@ -73,6 +75,20 @@ export const receptionCodes = (company: OwnCompany): CodeLoaders =>
       HelpScreenDef,
       async () =>
         new (await import('./meet-company/help.scode')).HelpScreenCode(),
+    ),
+    CodeLoader.screen(
+      TextListScreenDef,
+      async () =>
+        new (await import('./edit-texts/text-list.scode')).TextListScreenCode(
+          company,
+        ),
+    ),
+    CodeLoader.screen(
+      TextPartScreenDef,
+      async () =>
+        new (await import('./edit-texts/text-part.scode')).TextPartScreenCode(
+          company,
+        ),
     ),
     // gen:codes
   ]);

@@ -1,3 +1,6 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { AppEnv, EnvVars } from '@u7-dev/assembly';
 import type { Logger } from 'dmg-core/app';
 import type { BotApi } from 'dmg-ui/tg-bot';
@@ -10,14 +13,13 @@ import { PERSONS } from './dev-persons.const';
 
 /** Выдуман: настоящих uuid людей в коде нет. */
 const NURLAN = '5b0f6f0e-3a55-4c0e-9d53-0f0f8f1f7002';
-/** Номер для показа, когда настоящий не задан. */
-const PHONE = '+70000000000';
 /** С цифры ник не начинается: заведомо ничей. */
 const NICK = '0_nurbolat';
 
 /**
  * Dev-режим тестового бота: один аккаунт (`BOT_DEV_ACCOUNT`) играет людей
- * кейса. Люди и компания — в памяти: каждый запуск с чистого листа.
+ * кейса. Люди и компания — в памяти, данные — в новом
+ * временном каталоге: каждый запуск с чистого листа.
  * `BOT_DEV_NICK` — ник на странице «Руководитель», чтобы проверить переход.
  */
 export class DevMode implements BotDevMode {
@@ -40,15 +42,17 @@ export class DevMode implements BotDevMode {
       throw new Error('dev-режим — только для тестового бота без open-polis');
     }
     const { nurbolat, nurlan } = PERSONS;
+    const leader = openPolis.companies[0]?.leader.personId;
+    if (leader === undefined) throw new Error('dev-режим: компании нет');
     return {
       ...env,
-      invitationPhone: env.invitationPhone ?? PHONE,
       app: {
         ...env.app,
+        dataDir: mkdtempSync(join(tmpdir(), 'u7-bot-dev-')),
         users: {
           people: [
             person({
-              uuid: env.invitationAuthorId,
+              uuid: leader,
               name: nurbolat.name,
               telegramId: nurbolat.telegram,
               nick: this.vars.BOT_DEV_NICK || NICK,

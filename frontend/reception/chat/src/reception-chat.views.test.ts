@@ -7,6 +7,8 @@ import {
   HowWeWorkScreenDef,
   LeaderScreenDef,
   LobbyScreenDef,
+  TextListScreenDef,
+  TextPartScreenDef,
   U7DevUiSetDef,
   WelcomeScreenDef,
   WorkWithUsScreenDef,
@@ -26,7 +28,6 @@ const views = AppChatViews.ofSet(U7DevUiSetDef, [receptionChatViews]);
 const codes = AppCodeLoaders.ofSet(U7DevUiSetDef, [
   receptionCodes({
     polisId: '',
-    invitationAuthorId: '',
     logger: { error: () => {} },
   }),
 ]);
@@ -88,7 +89,7 @@ ${FALLBACK}
 ${COME_LATER}`,
 };
 
-const lobby = (facts: string) => `Приёмная
+const lobby = (facts: string, ...own: string[]) => `Приёмная
 
 Здесь всё о нас: кто мы, как работаем и кому написать.
 
@@ -104,12 +105,21 @@ ${facts}
 
 [О компании] [Хочу заказать]
 [Работать у нас] [Как мы работаем]
-[Руководитель]`;
+${['[Руководитель]', ...own].join('\n')}`;
 
 const LOBBY: Record<keyof typeof LobbyScreenDef.examples, string> = {
   outsider: lobby('Руководитель: Нурболат\nВ компании: 1 человек'),
   leader: lobby(
     'Руководитель: Нурболат\nВ компании: 2 человека\nТы в компании: руководитель',
+    '[Править тексты]',
+  ),
+  newLeader: lobby(
+    `Руководитель: Нурболат
+В компании: 1 человек
+Ты в компании: руководитель
+
+Люди пока не видят твоего: приглашения, телефона, срока ответа. Заполни в «Править тексты».`,
+    '[Править тексты]',
   ),
   member: lobby(
     'Руководитель: Нурболат\nВ компании: 5 человек\nТы в компании: член компании',
@@ -118,6 +128,19 @@ const LOBBY: Record<keyof typeof LobbyScreenDef.examples, string> = {
   companySilent: lobby(
     'Сведения о компании сейчас не открываются, загляни чуть позже.',
   ),
+};
+
+const TEXT_LIST: Record<keyof typeof TextListScreenDef.examples, string> = {
+  leaderEdits: `Править тексты
+
+Что меняем?
+
+[Приглашение] [Телефон] [Срок ответа]
+[Хочу заказать] [Работать у нас]
+[Как мы работаем]`,
+  notLeader: `Править тексты
+
+Править может только руководитель. Если это ты — загляни чуть позже.`,
 };
 
 const HELP = `Помощь
@@ -134,15 +157,7 @@ const HELP = `Помощь
 
 const INVITATION = `Я Нурболат, руководитель u7-dev.
 
-Раньше у меня был свой бизнес. В 2018 году я продал его и перешёл в IT, чтобы больше влиять на наш город. Развивал стартапы, накопил большой опыт работы.
-
-Сейчас открыл и развиваю u7-dev. Уверен, в нашем городе есть и могут быть отличные IT-специалисты. Наша компания хочет объединять и воспитывать таких, чтобы они помогали развитию местного (в первую очередь) бизнеса.
-
-u7-dev сводит бизнес и специалистов: мы вместе делаем коммерческие проекты, и для нас это не столько способ заработать, сколько возможность внести свой вклад в развитие города.
-
-Есть задача — напиши в личку, перейдя по ссылке ниже.
-
-Если ты ищешь работу — напиши, что умеешь, чего хочешь и чем можешь быть полезен.`;
+Есть задача — напиши в личку, перейдя по ссылке ниже.`;
 
 const LEADER: Record<keyof typeof LeaderScreenDef.examples, string> = {
   author: `${INVITATION}
@@ -242,6 +257,26 @@ const HOW_WE_WORK = `Как мы работаем
 
 [Руководитель]`;
 
+const TEXT_PART: Record<keyof typeof TextPartScreenDef.examples, string> = {
+  page: `Хочу заказать
+
+Расскажи о своей задаче, как рассказал бы знакомому: что мешает, что теряется, на что уходит время. Разбираться в IT не нужно.
+
+Например: заказы теряются в переписке, запись ведётся в тетради, люди стоят в очереди.
+
+[Изменить]
+[Вернуть прежний]`,
+  empty: `Телефон
+
+Пока пусто. Нажми «Изменить» и пришли номер с плюсом, например +70000000000.
+
+[Изменить]`,
+  closed: WORK_WITH_US.replace(
+    '[О компании]\n[Руководитель]',
+    'Править может только руководитель. Если это ты — загляни чуть позже.',
+  ),
+};
+
 const ASK = `Остался вопрос — напиши руководителю, он ответит сам.
 
 [Руководитель]`;
@@ -329,6 +364,17 @@ describe('тексты раздела «Приёмная»', () => {
 
   it('«Помощь»', async () => {
     expect(await preview.screen(HelpScreenDef, 'text')).toBe(HELP);
+  });
+
+  it.each(Object.entries(TEXT_LIST))(
+    '«Править тексты»: %s',
+    async (example, text) => {
+      expect(await preview.screen(TextListScreenDef, example)).toBe(text);
+    },
+  );
+
+  it.each(Object.entries(TEXT_PART))('Правка: %s', async (example, text) => {
+    expect(await preview.screen(TextPartScreenDef, example)).toBe(text);
   });
 
   it.each(Object.entries(LOBBY))('«Приёмная»: %s', async (example, text) => {

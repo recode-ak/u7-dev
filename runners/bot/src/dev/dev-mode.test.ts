@@ -31,10 +31,10 @@ describe('DevMode', () => {
     ]);
   });
 
-  it('люди кейса — в памяти, ник и телефон есть и без настроек', () => {
+  it('люди кейса — в памяти, ник есть и без настроек, данные — не в общем каталоге', () => {
     const env = make().env(new BotEnv(VARS).read());
 
-    expect(env.invitationPhone).toBe('+70000000000');
+    expect(env.app.dataDir).not.toBe(VARS.APP_DATA_DIR);
     expect(env.app.users).toMatchObject({
       people: [{ name: 'Нурболат', nick: '0_nurbolat' }, { name: 'Нурлан' }],
     });

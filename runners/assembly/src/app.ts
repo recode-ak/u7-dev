@@ -1,4 +1,6 @@
 import { join } from 'node:path';
+import { CompanyJsonRepo, createCompanyModule } from '@u7-dev/be-company';
+import { CompanyModuleDef } from '@u7-dev/domain/company/contract';
 import type { UserView } from '@u7-dev/domain/user/contract';
 import type { AppUser } from '@u7-dev/kernel';
 import {
@@ -41,6 +43,17 @@ export class App {
     const modules: ModuleFactory<AppUser>[] = [
       users(env.users),
       polis(env.openPolis),
+      {
+        def: CompanyModuleDef,
+        create: (deps) =>
+          createCompanyModule({
+            ...deps,
+            companyRepo: new CompanyJsonRepo(
+              join(env.dataDir, 'company.company.json'),
+            ),
+            // gen:repos:company
+          }),
+      },
       // gen:modules
     ];
     this.api = new ApiApp(context, modules);

@@ -1,4 +1,7 @@
 /** Вход UI u7-dev: набор, разделы, сторис и экраны. */
+export { EditTextsStoryDef } from './reception/edit-texts/edit-texts.story';
+export { TextListScreenDef } from './reception/edit-texts/text-list.screen';
+export { TextPartScreenDef } from './reception/edit-texts/text-part.screen';
 export { AboutCompanyScreenDef } from './reception/meet-company/about-company.screen';
 export { HaveTaskScreenDef } from './reception/meet-company/have-task.screen';
 export { HelpScreenDef } from './reception/meet-company/help.screen';

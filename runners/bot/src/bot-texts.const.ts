@@ -30,7 +30,7 @@ export const BOT_TEXTS: ConversationTextOverrides = {
     },
     more: {
       revision: 1,
-      label: 'Ещё и номера',
+      label: 'Кнопка «Ещё»',
       more: 'Кнопок больше, чем помещается, — «{more}» покажет следующие.',
       numbers: 'Строки с номерами можно выбрать, написав номер.',
     },
