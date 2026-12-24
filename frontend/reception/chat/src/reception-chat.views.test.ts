@@ -333,6 +333,15 @@ describe('вид в Telegram', () => {
         .map(({ text }) => text);
 
     expect(bold('newcomer')).toEqual(['u7-dev', 'О компании']);
+    expect(bold('alone')).toEqual([
+      'u7-dev',
+      'Как получить голос в общих решениях',
+    ]);
+    expect(bold('text').toSorted()).toEqual([
+      'Как мы работаем',
+      'Работать у нас',
+      'Хочу заказать',
+    ]);
     expect(bold('outsider')).toEqual(['Что о тебе записано']);
   });
 

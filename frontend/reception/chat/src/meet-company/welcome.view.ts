@@ -2,6 +2,7 @@ import { type CompanySummary, WelcomeScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { people } from '../shared/people';
+import { whole } from '../shared/whole';
 
 type Welcome = DataOf<typeof WelcomeScreenDef>;
 
@@ -67,6 +68,6 @@ export const WelcomeView = ScreenPresenter.of(WelcomeScreenDef, {
       .join('company', ['about', 'task'])
       .join('work', ['work', 'howWeWork'])
       .join('people', ['leader', 'record']);
-    return kit.message(text.build(), options);
+    return whole(kit, text.build(), options);
   },
 });
