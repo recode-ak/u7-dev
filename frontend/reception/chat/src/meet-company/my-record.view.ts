@@ -53,9 +53,7 @@ export const MyRecordView = ScreenPresenter.of(MyRecordScreenDef, {
       .line()
       .text(`В списке с ${day(since, locale, timeZone ?? context.timeZone)}`)
       .paragraph()
-      .text(
-        'Это общий список людей: им пользуются и соседние проекты, например школа программирования.',
-      );
+      .text('Это общий список людей: им пользуются и соседние проекты.');
     if (data.place === 'none') {
       text.text(' В самой компании ты от этого не состоишь.');
     }

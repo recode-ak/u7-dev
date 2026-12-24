@@ -30,8 +30,7 @@ const ONLY_STARTING =
 const FREE = 'Знакомство ничего не стоит и ни к чему не обязывает.';
 const RECORDED = 'Я записал тебя, чтобы узнавать при встрече.';
 const BUTTON = '[Что обо мне записано]';
-const SHARED =
-  'Это общий список людей: им пользуются и соседние проекты, например школа программирования.';
+const SHARED = 'Это общий список людей: им пользуются и соседние проекты.';
 
 const WELCOME: Record<keyof typeof WelcomeScreenDef.examples, string> = {
   newcomer: `Здравствуй, Сауле! Это бот компании u7-dev.
