@@ -1,13 +1,13 @@
 /**
  * Процесс бота под pm2; ставит его scripts/deploy.sh (порядок —
- * docs/guides/deploy.md). Переменные Bun читает из `.env` каталога сам.
+ * docs/guides/deploy.md). Переменные — в `.env.production` каталога.
  */
 module.exports = {
   apps: [
     {
       name: 'u7-dev-bot',
       script: `${process.env.HOME}/.bun/bin/bun`,
-      args: 'runners/bot/src/main.ts',
+      args: '--env-file=.env.production runners/bot/src/main.ts',
       interpreter: 'none',
       cwd: __dirname,
       instances: 1,

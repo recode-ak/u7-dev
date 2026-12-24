@@ -23,14 +23,14 @@ print(*(a["pm2_env"][sys.argv[2]] for a in apps if a["name"] == sys.argv[1]))' "
 
 COMMIT="${1:-}"
 [[ "$COMMIT" =~ ^[0-9a-f]{7,40}$ ]] || fail "нужен хеш коммита main: «$COMMIT»"
-grep -qE '^BOT_TOKEN=[0-9]+:[A-Za-z0-9_-]+$' .env || fail "в .env нет токена — бот не тронут"
+grep -qE '^BOT_TOKEN=[0-9]+:[A-Za-z0-9_-]+$' .env.production || fail "в .env.production нет токена — бот не тронут"
 git fetch -q origin main || fail "GitHub не ответил — бот не тронут"
 git merge-base --is-ancestor "$COMMIT" origin/main || fail "коммит не из main: $COMMIT"
 
 echo "Было: $(git rev-parse --short HEAD)"
 git checkout -q --detach "$COMMIT"
 "$BUN" install --frozen-lockfile
-mkdir -p data && chmod 700 data && chmod 600 .env
+mkdir -p data && chmod 700 data && chmod 600 .env.production
 pm2 startOrRestart pm2.config.cjs >/dev/null
 
 # Нет связи или занят токен — бот вышел бы за эти секунды, и pm2 начал бы заново.
