@@ -196,7 +196,7 @@ const LEADER: Record<keyof typeof LeaderScreenDef.examples, string> = {
 
 Обычно отвечаю в тот же день.
 
-Написать (https://t.me/nurbolat_u7)`,
+Написать (https://t.me/0_nurbolat)`,
   noNick: `${INVITATION}
 
 Написать отсюда пока нельзя: у руководителя нет ника в Telegram.`,
@@ -207,12 +207,15 @@ const LEADER: Record<keyof typeof LeaderScreenDef.examples, string> = {
 
 Напиши своими словами, что нужно.
 
-Написать (https://t.me/aliya)`,
+Написать (https://t.me/0_aliya)`,
   anotherUnnamed: `Руководитель
 
 Напиши своими словами, что нужно.
 
-Написать (https://t.me/aliya)`,
+Написать (https://t.me/0_aliya)`,
+  anotherNoNick: `Руководитель: Алия
+
+Написать отсюда пока нельзя: у руководителя нет ника в Telegram.`,
   anotherLater: `Руководитель: Алия
 
 Написать сейчас не получается, попробуй позже.`,

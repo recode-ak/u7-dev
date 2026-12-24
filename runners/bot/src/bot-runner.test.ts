@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 import { inspect } from 'node:util';
-import { MemoryLogger, useTempDir } from 'dmg-core/testing';
+import { MemoryLogger, testUuid, useTempDir } from 'dmg-core/testing';
 import { TestUpdates } from 'dmg-ui/tg-bot/testing';
 import { BotRunner } from './bot-runner';
 import { COMPANY, POLIS_ID } from './bot-world.fixture';
@@ -40,15 +40,36 @@ async function run(
   return { code, lines, logger };
 }
 
-/** Бот принял с провода один `/start`, ответил и остановлен. */
-async function answerStart(vars: Record<string, string> = {}) {
-  const updates = [new TestUpdates().text(7001, '/start')];
+type Keyboard = {
+  readonly inline_keyboard: readonly (readonly {
+    readonly text: string;
+    readonly callback_data?: string;
+  }[])[];
+};
+
+/** Нажатие кнопки `label` под показанным сообщением — её же данными. */
+const pressed = (updates: TestUpdates, label: string) => {
+  const shown = server?.of('sendMessage')[0]?.body.reply_markup;
+  const button = (shown as Keyboard | undefined)?.inline_keyboard
+    .flat()
+    .find(({ text }) => text === label);
+  if (button?.callback_data === undefined) throw new Error(`нет «${label}»`);
+  return updates.press(7001, button.callback_data, 2);
+};
+
+/** Бот принял с провода `/start`, затем нажатие `press`, и остановлен. */
+async function answerStart(vars: Record<string, string> = {}, press?: string) {
+  const updates = new TestUpdates();
+  const queue: (() => unknown)[] = [() => updates.text(7001, '/start')];
+  if (press !== undefined) {
+    queue.push(() => pressed(updates, press));
+  }
   let runner: BotRunner | undefined;
   const res = await run(
     {
       getUpdates: (_call, signal) => {
-        const next = updates.splice(0);
-        if (next.length > 0) return FakeBotApi.result(next);
+        const next = queue.shift();
+        if (next !== undefined) return FakeBotApi.result([next()]);
         runner?.stop();
         return FakeBotApi.hang(signal);
       },
@@ -88,6 +109,26 @@ describe('BotRunner', () => {
       });
 
       expect(sent[0]?.body.text).toContain('\nВ компании: 2 человека\n');
+    } finally {
+      await service.stop();
+    }
+  });
+
+  it('INVITATION_AUTHOR_ID — руководитель компании: приглашение доходит до человека', async () => {
+    const service = new PolisService([COMPANY]);
+    try {
+      await answerStart(
+        {
+          POLIS_URL: service.url,
+          POLIS_ID,
+          INVITATION_AUTHOR_ID: testUuid('nurbolat'),
+        },
+        'Руководитель',
+      );
+
+      expect(server?.of('editMessageText')[0]?.body.text).toStartWith(
+        'Здравствуй! Я Нурболат,',
+      );
     } finally {
       await service.stop();
     }

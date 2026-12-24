@@ -3,7 +3,8 @@ import { GetUsersByIdsUcDef } from '@u7-dev/domain/user/contract';
 import { ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 
-const URL = 'https://t.me/nurbolat_u7';
+// С цифры ник не начинается: в примерах — заведомо ничей.
+const URL = 'https://t.me/0_nurbolat';
 
 /**
  * «Руководитель»: личное приглашение и кнопка в переписку. Приглашение
@@ -73,14 +74,20 @@ export const LeaderScreenDef = ScreenDef.define({
         invitation: false,
         leader: 'Алия',
         contact: 'open',
-        url: 'https://t.me/aliya',
+        url: 'https://t.me/0_aliya',
       },
     },
     anotherUnnamed: {
       label: 'Руководит другой, имени нет',
       description: 'Имени open-polis не знает, написать можно.',
       params: {},
-      data: { invitation: false, contact: 'open', url: 'https://t.me/aliya' },
+      data: { invitation: false, contact: 'open', url: 'https://t.me/0_aliya' },
+    },
+    anotherNoNick: {
+      label: 'Руководит другой, ника нет',
+      description: 'Чужого приглашения нет, написать нельзя.',
+      params: {},
+      data: { invitation: false, leader: 'Алия', contact: 'noNick' },
     },
     anotherLater: {
       label: 'Руководит другой, написать нельзя',

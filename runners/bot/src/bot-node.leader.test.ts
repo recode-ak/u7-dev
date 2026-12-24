@@ -11,7 +11,7 @@ const LEADER = person({
   uuid: testUuid('nurbolat'),
   name: 'Нурболат',
   telegramId: PERSONS.nurbolat.telegram,
-  nick: 'nurbolat_u7',
+  nick: '0_nurbolat',
 });
 
 let world: BotWorld;
@@ -30,7 +30,7 @@ describe('написать руководителю', () => {
     expect(saule.last().text).toStartWith('Здравствуй! Я Нурболат,');
     expect(saule.last().keyboard.flat()).toContainEqual({
       text: 'Написать',
-      url: 'https://t.me/nurbolat_u7',
+      url: 'https://t.me/0_nurbolat',
     });
 
     await saule.press('Назад');

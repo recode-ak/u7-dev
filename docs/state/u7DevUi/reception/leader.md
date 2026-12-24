@@ -28,7 +28,7 @@
 
 ## Свойства
 
-- `examples`: author, noNick, silent, another, anotherUnnamed, anotherLater
+- `examples`: author, noNick, silent, another, anotherUnnamed, anotherNoNick, anotherLater
 
 ### `params`
 

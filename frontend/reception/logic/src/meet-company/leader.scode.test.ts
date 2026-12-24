@@ -21,7 +21,7 @@ const RECORD = {
   createdAt: 1,
   name: 'Нурболат',
   telegramId: 1003,
-  nick: 'nurbolat_u7',
+  nick: '0_nurbolat',
 };
 const SILENT = CoreErrors.SERVICE_UNAVAILABLE.make({ service: 'user' });
 
@@ -51,7 +51,7 @@ describe('экран leader', () => {
       invitation: true,
       leader: 'Нурболат',
       contact: 'open',
-      url: 'https://t.me/nurbolat_u7',
+      url: 'https://t.me/0_nurbolat',
     });
   });
 
@@ -63,21 +63,25 @@ describe('экран leader', () => {
     async (_title, leader, named) => {
       const { view } = await open({
         polis: ok({ ...COMPANY, leader }),
-        users: people({ ...RECORD, uuid: MEMBER, nick: 'aliya' }),
+        users: people({ ...RECORD, uuid: MEMBER, nick: '0_aliya' }),
       });
 
       expect(view.data).toEqual({
         invitation: false,
         ...named,
         contact: 'open',
-        url: 'https://t.me/aliya',
+        url: 'https://t.me/0_aliya',
       });
     },
   );
 
   it.each([
     ['ника нет', undefined],
-    ['из ника вышел бы чужой адрес', '../evil.kz?x='],
+    ['в нике выход к другому адресу', '../evil.kz?x='],
+    ['в нике параметр', 'aliya?x=1'],
+    ['в нике путь', 'a/b'],
+    ['в нике точка', 'a.b'],
+    ['в нике кириллица', 'алия'],
   ])('%s — написать нельзя, адреса нет', async (_title, nick) => {
     const { view } = await open({ users: people({ ...RECORD, nick }) });
 
