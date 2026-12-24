@@ -1,10 +1,11 @@
 /** Вход UI u7-dev: набор, разделы, сторис и экраны. */
 export { AboutCompanyScreenDef } from './reception/meet-company/about-company.screen';
 export { HaveTaskScreenDef } from './reception/meet-company/have-task.screen';
+export { HelpScreenDef } from './reception/meet-company/help.screen';
 export { HowWeWorkScreenDef } from './reception/meet-company/how-we-work.screen';
 export { LeaderScreenDef } from './reception/meet-company/leader.screen';
+export { LobbyScreenDef } from './reception/meet-company/lobby.screen';
 export { MeetCompanyStoryDef } from './reception/meet-company/meet-company.story';
-export { MyRecordScreenDef } from './reception/meet-company/my-record.screen';
 export { WelcomeScreenDef } from './reception/meet-company/welcome.screen';
 export { WorkWithUsScreenDef } from './reception/meet-company/work-with-us.screen';
 export { ReceptionUiModuleDef } from './reception/reception.ui-module';

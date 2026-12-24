@@ -65,7 +65,7 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="u7DevBot/enter-start"></a>В начало `u7DevBot/enter-start` | О компании и о том, что о тебе записано | entry: start | → Открывает экран: [Старт](u7DevUi/reception/welcome.md)<br>← Открывает вход: [Точка входа start 1](index.md#u7DevBot/point-start-1) |
+| <a id="u7DevBot/enter-start"></a>В начало `u7DevBot/enter-start` | Приёмная и помощь | entry: start | → Открывает экран: [Старт](u7DevUi/reception/welcome.md)<br>← Открывает вход: [Точка входа start 1](index.md#u7DevBot/point-start-1) |
 
 ### Точка входа
 
@@ -82,7 +82,7 @@
 #### `entries`
 
 ```json
-[{"name":"start","label":"В начало","description":"О компании и о том, что о тебе записано","screen":"u7DevUi/reception/welcome","params":{}}]
+[{"name":"start","label":"В начало","description":"Приёмная и помощь","screen":"u7DevUi/reception/welcome","params":{}}]
 ```
 
 <a id="u7DevUi"></a>
@@ -97,15 +97,15 @@
 | Вид | Узлов |
 |---|---|
 | Сторис | 1 |
-| Экран | 7 |
-| Действие экрана | 13 |
+| Экран | 8 |
+| Действие экрана | 15 |
 | UI-модуль | 1 |
 
 ### UI-модуль
 
 | Узел | Описание | Свойства |
 |---|---|---|
-| [Приёмная](u7DevUi/reception/index.md) `reception` | Встречает человека: рассказывает о компании, помогает написать руководителю и показывает, что о человеке записано. | section: true |
+| [Приёмная](u7DevUi/reception/index.md) `reception` | Встречает человека: рассказывает о компании и помогает написать руководителю. | section: true |
 
 ### Свойства
 

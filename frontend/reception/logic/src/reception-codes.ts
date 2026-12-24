@@ -1,9 +1,10 @@
 import {
   AboutCompanyScreenDef,
   HaveTaskScreenDef,
+  HelpScreenDef,
   HowWeWorkScreenDef,
   LeaderScreenDef,
-  MyRecordScreenDef,
+  LobbyScreenDef,
   ReceptionUiModuleDef,
   WelcomeScreenDef,
   WorkWithUsScreenDef,
@@ -50,9 +51,9 @@ export const receptionCodes = (company: OwnCompany): CodeLoaders =>
     CodeLoader.screen(
       HaveTaskScreenDef,
       async () =>
-        new (
-          await import('./meet-company/have-task.scode')
-        ).HaveTaskScreenCode(),
+        new (await import('./meet-company/have-task.scode')).HaveTaskScreenCode(
+          company,
+        ),
     ),
     CodeLoader.screen(
       LeaderScreenDef,
@@ -62,11 +63,16 @@ export const receptionCodes = (company: OwnCompany): CodeLoaders =>
         ),
     ),
     CodeLoader.screen(
-      MyRecordScreenDef,
+      LobbyScreenDef,
       async () =>
-        new (await import('./meet-company/my-record.scode')).MyRecordScreenCode(
+        new (await import('./meet-company/lobby.scode')).LobbyScreenCode(
           company,
         ),
+    ),
+    CodeLoader.screen(
+      HelpScreenDef,
+      async () =>
+        new (await import('./meet-company/help.scode')).HelpScreenCode(),
     ),
     // gen:codes
   ]);

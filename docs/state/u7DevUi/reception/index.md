@@ -6,7 +6,7 @@
 
 Вид: UI-модуль (`uiModule`) · id: `u7DevUi/reception`
 
-Встречает человека: рассказывает о компании, помогает написать руководителю и показывает, что о человеке записано.
+Встречает человека: рассказывает о компании и помогает написать руководителю.
 
 Код: `platform/ui/src/reception/reception.ui-module.ts`
 
@@ -15,25 +15,26 @@
 | Вид | Узлов |
 |---|---|
 | Сторис | 1 |
-| Экран | 7 |
-| Действие экрана | 13 |
+| Экран | 8 |
+| Действие экрана | 15 |
 
 ## Сторис
 
 | Узел | Описание | Свойства |
 |---|---|---|
-| [Знакомство с компанией](meetCompany.md) `meetCompany` | Человек узнаёт, что это за компания, что о нём записано и как написать руководителю. | callers: guest, user; goal: чтобы понять, кто эти люди и можно ли к ним идти; start: u7DevUi/reception/welcome |
+| [Знакомство с компанией](meetCompany.md) `meetCompany` | Человек узнаёт, что это за компания, как она работает и как написать руководителю. | callers: guest, user; goal: чтобы понять, кто эти люди и можно ли к ним идти; start: u7DevUi/reception/welcome |
 
 ## Экран
 
 | Узел | Описание | Свойства |
 |---|---|---|
 | [О компании](aboutCompany.md) `aboutCompany` | Чем занимается компания, кто в ней и как получают голос в общих решениях. | examples: alone, crowded, bare, silent |
-| [Хочу заказать](haveTask.md) `haveTask` | Заказчику: рассказать о задаче своими словами и чего ждать в ответ. | examples: text |
+| [Хочу заказать](haveTask.md) `haveTask` | Заказчику: рассказать о задаче своими словами и написать руководителю. | examples: text, noNick |
+| [Помощь](help.md) `help` | Что умеет бот, как им пользоваться, что он хранит о человеке и кого спросить. | examples: text |
 | [Как мы работаем](howWeWork.md) `howWeWork` | Работа небольшими частями, оплата и когда договариваются о сумме. | examples: text |
 | [Руководитель](leader.md) `leader` | Кто руководит компанией, его приглашение и как ему написать. | examples: author, noNick, noPhone, silent, another, anotherUnnamed, anotherNoNick, anotherLater |
-| [Что о тебе записано](myRecord.md) `myRecord` | Имя, Telegram, часовой пояс и день записи — всё, что общий список людей хранит о человеке. | examples: outsider, member, placeUnknown, farAway |
-| [Старт](welcome.md) `welcome` | Приветствие по имени, рассказ о компании и вход на страницы раздела. | examples: newcomer, leader, member, bareCompany, companySilent, nameless, unrecognized, allSilent |
+| [Приёмная](lobby.md) `lobby` | Коротко о компании и вход на страницы о ней. | examples: outsider, leader, member, bareCompany, companySilent |
+| [Старт](welcome.md) `welcome` | Приветствие по имени, чей это бот и вход в разделы. | examples: newcomer, bareCompany, companySilent, nameless, unrecognized, allSilent |
 | [Работать у нас](workWithUs.md) `workWithUs` | Тому, кто ищет работу: нужен ли опыт, как здесь работают и что написать о себе. | examples: text |
 
 ## Свойства

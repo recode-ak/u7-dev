@@ -3,9 +3,10 @@ import { receptionCodes } from '@u7-dev/fe-reception';
 import {
   AboutCompanyScreenDef,
   HaveTaskScreenDef,
+  HelpScreenDef,
   HowWeWorkScreenDef,
   LeaderScreenDef,
-  MyRecordScreenDef,
+  LobbyScreenDef,
   U7DevUiSetDef,
   WelcomeScreenDef,
   WorkWithUsScreenDef,
@@ -14,7 +15,6 @@ import { AppCodeLoaders } from 'dmg-ui';
 import { AppChatViews, DialogRenderer, MessagePreview } from 'dmg-ui/chat-ui';
 import { ChatExamples, ExampleLimits } from 'dmg-ui/chat-ui/testing';
 import { ExamplePreview } from 'dmg-ui/testing';
-import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { TELEGRAM_CAPABILITIES } from 'dmg-ui/tg-bot';
 import { receptionChatViews } from './reception-chat.views';
 
@@ -39,147 +39,101 @@ const preview = new ExamplePreview({
 const DESCRIPTION = 'Делаем приложения для компаний Уральска. Живём как полис.';
 const FALLBACK = 'Делаем IT для компаний и госаппарата Уральска.';
 const COME_IN =
-  'Есть задача для нас или хочешь здесь работать — загляни ниже и напиши руководителю.';
+  'Есть задача или хочешь работать с нами — заходи в «Приёмную»: там всё о нас и как написать руководителю.';
 const COME_LATER =
-  'Есть задача для нас или хочешь здесь работать — загляни чуть позже, расскажу, как написать руководителю.';
-const FREE = 'Знакомство ничего не стоит и ни к чему не обязывает.';
-const RECORDED = 'Я записал тебя, чтобы узнавать при встрече.';
-const BUTTON = `[О компании] [Хочу заказать]
-[Работать у нас] [Как мы работаем]
-[Руководитель] [Что обо мне записано]`;
-const SHARED = 'Это общий список людей: им пользуются и соседние проекты.';
+  'Есть задача или хочешь работать с нами — загляни чуть позже, расскажу, как написать руководителю.';
+const RECORDED = 'Я тебя записал, чтобы узнавать при встрече.';
+const BUTTONS = '[Приёмная] [Помощь]';
 
 const WELCOME: Record<keyof typeof WelcomeScreenDef.examples, string> = {
-  newcomer: `Здравствуй, Сауле! Это бот компании u7-dev.
+  newcomer: `Привет, Сауле! Это бот компании u7-dev.
 
 ${DESCRIPTION}
 
-О компании
-Руководитель: Нурболат
-В компании: 1 человек
-
 ${COME_IN}
-${FREE}
 
 ${RECORDED}
 
-${BUTTON}`,
-  leader: `Здравствуй, Нурболат! Это бот компании u7-dev.
+${BUTTONS}`,
+  bareCompany: `Привет, Сауле! Это бот компании u7-dev.
+
+${FALLBACK}
+
+${COME_IN}
+
+${RECORDED}
+
+${BUTTONS}`,
+  companySilent: `Привет, Сауле! Это бот компании u7-dev.
+
+${FALLBACK}
+
+${COME_IN}
+
+${RECORDED}
+
+${BUTTONS}`,
+  nameless: `Привет! Это бот компании u7-dev.
+
+${FALLBACK}
+
+${COME_IN}
+
+${RECORDED}
+
+${BUTTONS}`,
+  unrecognized: `Привет! Сейчас не получается тебя узнать, попробуй чуть позже.
 
 ${DESCRIPTION}
 
-О компании
-Руководитель: Нурболат
-В компании: 2 человека
-Ты в компании: руководитель
-
-${COME_IN}
-${FREE}
-
-${RECORDED}
-
-${BUTTON}`,
-  member: `Здравствуй, Нурлан! Это бот компании u7-dev.
-
-${DESCRIPTION}
-
-О компании
-Руководитель: Нурболат
-В компании: 5 человек
-Ты в компании: член компании
-
-${COME_IN}
-${FREE}
-
-${RECORDED}
-
-${BUTTON}`,
-  bareCompany: `Здравствуй, Сауле! Это бот компании u7-dev.
+${COME_LATER}`,
+  allSilent: `Привет! Это бот компании u7-dev.
 
 ${FALLBACK}
 
-О компании
-В компании: 21 человек
+Сейчас не всё открывается, попробуй чуть позже.
 
-${COME_IN}
-${FREE}
-
-${RECORDED}
-
-${BUTTON}`,
-  companySilent: `Здравствуй, Сауле! Это бот компании u7-dev.
-
-${FALLBACK}
-
-Сведения о компании сейчас не открываются, попробуй позже.
-
-${COME_IN}
-${FREE}
-
-${RECORDED}
-
-${BUTTON}`,
-  nameless: `Здравствуй! Это бот компании u7-dev.
-
-${FALLBACK}
-
-Сведения о компании сейчас не открываются, попробуй позже.
-
-${COME_IN}
-${FREE}
-
-${RECORDED}
-
-${BUTTON}`,
-  unrecognized: `Здравствуй! Сейчас не получается тебя узнать, попробуй позже.
-
-${DESCRIPTION}
-
-О компании
-Руководитель: Нурболат
-В компании: 1 человек
-
-${COME_LATER}
-${FREE}`,
-  allSilent: `Здравствуй! Это бот компании u7-dev.
-
-${FALLBACK}
-
-Сейчас не всё открывается, попробуй позже.
-
-${COME_LATER}
-${FREE}`,
+${COME_LATER}`,
 };
 
-const RECORD: Record<keyof typeof MyRecordScreenDef.examples, string> = {
-  outsider: `Что о тебе записано
-Имя: Сауле
-Ник в Telegram: @saule
-Telegram ID: 7350001001
-Часовой пояс: Уральск
-В списке с 25 декабря 2026
+const lobby = (facts: string) => `Приёмная
 
-${SHARED} В самой компании ты от этого не состоишь.`,
-  member: `Что о тебе записано
-Имя: Нурлан
-Telegram ID: 7350001002
-В списке с 25 декабря 2026
+Здесь всё о нас: кто мы, как работаем и кому написать.
 
-${SHARED}`,
-  placeUnknown: `Что о тебе записано
-Имя: не указано
-Telegram ID: 7350001003
-В списке с 25 декабря 2026
+${facts}
 
-${SHARED}`,
-  farAway: `Что о тебе записано
-Имя: Алия
-Telegram ID: 7350001004
-Часовой пояс: Нью-Йорк
-В списке с 24 декабря 2026
+Есть задача — загляни в «Хочу заказать». Хочешь к нам — в «Работать у нас».
+Знакомство ничего не стоит и ни к чему не обязывает.
 
-${SHARED}`,
+[О компании] [Хочу заказать]
+[Работать у нас] [Как мы работаем]
+[Руководитель]`;
+
+const LOBBY: Record<keyof typeof LobbyScreenDef.examples, string> = {
+  outsider: lobby('Руководитель: Нурболат\nВ компании: 1 человек'),
+  leader: lobby(
+    'Руководитель: Нурболат\nВ компании: 2 человека\nТы в компании: руководитель',
+  ),
+  member: lobby(
+    'Руководитель: Нурболат\nВ компании: 5 человек\nТы в компании: член компании',
+  ),
+  bareCompany: lobby('В компании: 21 человек'),
+  companySilent: lobby(
+    'Сведения о компании сейчас не открываются, загляни чуть позже.',
+  ),
 };
+
+const HELP = `Помощь
+
+Я бот компании u7-dev: рассказываю о нас и помогаю связаться с руководителем.
+
+Жми кнопки под сообщением. «Назад» вернёт на прошлую страницу, /start — в самое начало. Текст я не разбираю, так что пиши сразу руководителю.
+
+О тебе я храню имя, ник и Telegram ID, чтобы узнавать при встрече. Этот список людей общий с нашими соседними проектами.
+
+Остался вопрос — спроси руководителя, он ответит сам.
+
+[Руководитель]`;
 
 const INVITATION = `Здравствуй! Я Нурболат, руководитель u7-dev.
 
@@ -204,7 +158,7 @@ Telegram: @0_nurbolat
 [Хочу заказать]`,
   noNick: `${INVITATION}
 
-Написать отсюда пока нельзя: у руководителя нет ника в Telegram.
+Написать отсюда пока не получится: у руководителя нет ника в Telegram.
 Телефон: +70000000000
 
 [Хочу заказать]`,
@@ -217,53 +171,60 @@ Telegram: @0_nurbolat
 [Хочу заказать]`,
   silent: `${INVITATION}
 
-Написать сейчас не получается, попробуй позже.
+Написать сейчас не получается, попробуй чуть позже.
 
 [Хочу заказать]`,
   another: `Руководитель: Алия
 
-Напиши своими словами, что нужно.
+Напиши своими словами, что тебе нужно.
 
 Telegram: @0_aliya
 
 [Хочу заказать]`,
   anotherUnnamed: `Руководитель
 
-Напиши своими словами, что нужно.
+Напиши своими словами, что тебе нужно.
 
 Telegram: @0_aliya
 
 [Хочу заказать]`,
   anotherNoNick: `Руководитель: Алия
 
-Написать отсюда пока нельзя: у руководителя нет ника в Telegram.
+Написать отсюда пока не получится: у руководителя нет ника в Telegram.
 
 [Хочу заказать]`,
   anotherLater: `Руководитель: Алия
 
-Написать сейчас не получается, попробуй позже.
+Написать сейчас не получается, попробуй чуть позже.
 
 [Хочу заказать]`,
 };
 
-const HAVE_TASK = `Хочу заказать
+const haveTask = (write: string) => `Хочу заказать
 
-Расскажи о своей задаче так, как рассказал бы знакомому: что мешает, что теряется, на что уходит время. Знать IT не нужно.
+Расскажи о своей задаче, как рассказал бы знакомому: что мешает, что теряется, на что уходит время. Разбираться в IT не нужно.
 
-Например: теряются заказы в переписке, запись ведётся в тетради, люди стоят в очереди.
+Например: заказы теряются в переписке, запись ведётся в тетради, люди стоят в очереди.
 
-Нажми «Руководитель», перейди к нему в личку и напиши. Туда можно отправить и файлы, и голосовые.
+${write}
 
 [Как мы работаем]
 [Руководитель]`;
 
+const HAVE_TASK: Record<keyof typeof HaveTaskScreenDef.examples, string> = {
+  text: haveTask(
+    'Перейди в личку к руководителю — @0_nurbolat — и напиши, что ты хочешь. Туда можно отправить и файлы, и голосовые.',
+  ),
+  noNick: haveTask('Как написать руководителю — нажми «Руководитель».'),
+};
+
 const WORK_WITH_US = `Работать у нас
 
-Опыта нет — это не помеха. Заказы здесь настоящие. Компания только начинает свой путь: можно встать у истоков и работать напрямую с руководителем. Нужны не только айтишники, но и те, кто организует работу и держит порядок.
+Нет опыта? Не страшно. Заказы у нас настоящие, а компания только начинает свой путь: можно встать у истоков и работать напрямую с руководителем. Нужны не только айтишники, но и те, кто умеет организовать работу и держать порядок.
 
-Работать можно по-разному: зарабатывать на заказах, сделать что-то бесплатно, как стажировку, или совмещать. Выбираешь ты, об условиях и оплате договоримся до начала работы.
+Работать можно по-разному: зарабатывать на заказах, сделать что-то бесплатно, как стажировку, или совмещать. Как удобнее, решаешь ты, а об условиях и оплате договоримся заранее, до начала работы.
 
-Напиши, что умеешь и чего хочешь. Заказов ещё не было — так и скажи.
+Напиши руководителю, что умеешь и чего хочешь. Заказов ещё не было — так и скажи, это нормально.
 
 [О компании]
 [Руководитель]`;
@@ -284,7 +245,7 @@ const HOW_WE_WORK = `Как мы работаем
 
 [Руководитель]`;
 
-const ASK = `Есть вопрос — напиши руководителю, он ответит сам.
+const ASK = `Остался вопрос — напиши руководителю, он ответит сам.
 
 [Руководитель]`;
 
@@ -310,7 +271,7 @@ ${ASK}`,
 В компании 5 человек
 
 ${ASK}`,
-  silent: `Сведения о компании сейчас не открываются, попробуй позже.
+  silent: `Сведения о компании сейчас не открываются, загляни чуть позже.
 
 [Руководитель]`,
 };
@@ -341,29 +302,41 @@ describe('тексты раздела «Приёмная»', () => {
     expect(await preview.screen(HowWeWorkScreenDef, 'text')).toBe(HOW_WE_WORK);
   });
 
-  it('ник руководителя — ссылка в его личную переписку', async () => {
-    const examples = await ChatExamples.collect({ set: U7DevUiSetDef, codes });
-    const messages = new MessagePreview(views, TELEGRAM_CAPABILITIES);
-    const links = examples
-      .screens()
-      .filter(({ name }) => name === 'author')
-      .flatMap(({ view }) => messages.screen(view))
-      .flatMap(({ text }) => text)
-      .flatMap(({ text, link }) => (link === undefined ? [] : [[text, link]]));
+  it.each(['author', 'text'])(
+    'ник руководителя — ссылка в его личную переписку: %s',
+    async (example) => {
+      const examples = await ChatExamples.collect({
+        set: U7DevUiSetDef,
+        codes,
+      });
+      const messages = new MessagePreview(views, TELEGRAM_CAPABILITIES);
+      const links = examples
+        .screens()
+        .filter(({ name }) => name === example)
+        .flatMap(({ view }) => messages.screen(view))
+        .flatMap(({ text }) => text)
+        .flatMap(({ text, link }) =>
+          link === undefined ? [] : [[text, link]],
+        );
 
-    expect(links).toEqual([['@0_nurbolat', 'https://t.me/0_nurbolat']]);
-  });
-
-  it('«Хочу заказать»', async () => {
-    expect(await preview.screen(HaveTaskScreenDef, 'text')).toBe(HAVE_TASK);
-  });
-
-  it.each(Object.entries(RECORD))(
-    '«Что о тебе записано»: %s',
-    async (example, text) => {
-      expect(await preview.screen(MyRecordScreenDef, example)).toBe(text);
+      expect(links).toEqual([['@0_nurbolat', 'https://t.me/0_nurbolat']]);
     },
   );
+
+  it.each(Object.entries(HAVE_TASK))(
+    '«Хочу заказать»: %s',
+    async (example, text) => {
+      expect(await preview.screen(HaveTaskScreenDef, example)).toBe(text);
+    },
+  );
+
+  it('«Помощь»', async () => {
+    expect(await preview.screen(HelpScreenDef, 'text')).toBe(HELP);
+  });
+
+  it.each(Object.entries(LOBBY))('«Приёмная»: %s', async (example, text) => {
+    expect(await preview.screen(LobbyScreenDef, example)).toBe(text);
+  });
 });
 
 describe('вид в Telegram', () => {
@@ -379,32 +352,18 @@ describe('вид в Telegram', () => {
         .filter(({ styles }) => styles.includes('bold'))
         .map(({ text }) => text);
 
-    expect(bold('newcomer')).toEqual(['u7-dev', 'О компании']);
+    expect(bold('newcomer')).toEqual(['u7-dev']);
     expect(bold('alone')).toEqual([
       'u7-dev',
       'Как получить голос в общих решениях',
     ]);
     expect(bold('text').toSorted()).toEqual([
       'Как мы работаем',
+      'Помощь',
       'Работать у нас',
       'Хочу заказать',
     ]);
-    expect(bold('outsider')).toEqual(['Что о тебе записано']);
-  });
-
-  it('запись не открывается — «позже», а не пустая запись', async () => {
-    const kit = new RuntimeKit(codes);
-    const screen = await kit.runtime.open(
-      MyRecordScreenDef.at({}),
-      RuntimeKit.options({ subject: undefined }),
-    );
-    const [message] = new MessagePreview(views, TELEGRAM_CAPABILITIES).screen(
-      screen.view(),
-    );
-
-    expect(message?.text.map(({ text }) => text).join('')).toBe(
-      'Сейчас не получается открыть твою запись, попробуй позже.',
-    );
+    expect(bold('outsider')).toEqual(['Приёмная']);
   });
 
   it('примеры помещаются в сообщение (CH-01)', async () => {

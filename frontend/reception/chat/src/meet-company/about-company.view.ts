@@ -3,8 +3,8 @@ import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 import { people } from '../shared/people';
 import { whole } from '../shared/whole';
 
-const SILENT = 'Сведения о компании сейчас не открываются, попробуй позже.';
-const ASK = 'Есть вопрос — напиши руководителю, он ответит сам.';
+const SILENT = 'Сведения о компании сейчас не открываются, загляни чуть позже.';
+const ASK = 'Остался вопрос — напиши руководителю, он ответит сам.';
 
 /** «: Нурболат, Нурлан и ещё 3»; никого не назвали — пусто. */
 const named = ({ names, more }: CompanyCard): string => {

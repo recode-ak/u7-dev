@@ -12,7 +12,7 @@ const placeOf = (
 };
 
 /**
- * Сведения о компании для «Старта» и своей записи; `personId` — чьё место в
+ * Сведения о компании для «Приёмной»; `personId` — чьё место в
  * компании назвать, нет — гость. Не прочитать — `undefined`. Дальше уходит
  * только то, что видит человек: членов с uuid и голосом экран не получает.
  */
@@ -23,10 +23,9 @@ export const companyFacts = async (
 ): Promise<CompanySummary | undefined> => {
   const polis = await readCompany(company, read);
   if (polis === undefined) return undefined;
-  const { name, description, leader, members } = polis;
+  const { name, leader, members } = polis;
   return {
     name,
-    ...(description === undefined ? {} : { description: description.text }),
     ...(leader.name === undefined ? {} : { leader: leader.name }),
     members: members.length,
     place: placeOf(polis, personId),

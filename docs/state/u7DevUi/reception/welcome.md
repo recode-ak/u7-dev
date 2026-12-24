@@ -4,7 +4,7 @@
 
 Вид: Экран (`screen`) · id: `u7DevUi/reception/welcome`
 
-Приветствие по имени, рассказ о компании и вход на страницы раздела.
+Приветствие по имени, чей это бот и вход в разделы.
 
 Код: `platform/ui/src/reception/meet-company/welcome.screen.ts`, `frontend/reception/logic/src/meet-company/welcome.scode.ts`, `frontend/reception/chat/src/meet-company/welcome.view.ts`
 
@@ -19,22 +19,18 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 6 |
+| Действие экрана | 2 |
 
 ## Действие экрана
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="about"></a>О компании `u7DevUi/reception/welcome/about` | Чем занимается компания, кто в ней и как получают голос. |  | → Ведёт на экран: [О компании](aboutCompany.md) |
-| <a id="howWeWork"></a>Как мы работаем `u7DevUi/reception/welcome/howWeWork` | Работа частями и оплата. |  | → Ведёт на экран: [Как мы работаем](howWeWork.md) |
-| <a id="leader"></a>Руководитель `u7DevUi/reception/welcome/leader` | Приглашение руководителя и как ему написать. |  | → Ведёт на экран: [Руководитель](leader.md) |
-| <a id="record"></a>Что обо мне записано `u7DevUi/reception/welcome/record` | Своя запись; видна тому, кого узнали. |  | → Ведёт на экран: [Что о тебе записано](myRecord.md) |
-| <a id="task"></a>Хочу заказать `u7DevUi/reception/welcome/task` | Тому, кому нужна работа компании. |  | → Ведёт на экран: [Хочу заказать](haveTask.md) |
-| <a id="work"></a>Работать у нас `u7DevUi/reception/welcome/work` | Тому, кто хочет работать в компании. |  | → Ведёт на экран: [Работать у нас](workWithUs.md) |
+| <a id="help"></a>Помощь `u7DevUi/reception/welcome/help` | Как пользоваться ботом и что он хранит о человеке. |  | → Ведёт на экран: [Помощь](help.md) |
+| <a id="lobby"></a>Приёмная `u7DevUi/reception/welcome/lobby` | Всё о компании: страницы для заказчика и для специалиста. |  | → Ведёт на экран: [Приёмная](lobby.md) |
 
 ## Свойства
 
-- `examples`: newcomer, leader, member, bareCompany, companySilent, nameless, unrecognized, allSilent
+- `examples`: newcomer, bareCompany, companySilent, nameless, unrecognized, allSilent
 
 ### `params`
 
@@ -48,4 +44,4 @@ _Полей нет._
 |---|---|---|---|
 | `recognized` | boolean | да | Человека узнали; нет — о записи ни слова |
 | `name` | string | нет | Имя для приветствия; нет — человек не назвался |
-| `company` | object (поля — в Def, отпечаток be99) | нет | Сведения о компании; нет — сейчас не прочитать |
+| `company` | object (поля — в Def, отпечаток 06da) | нет | Имя и описание компании; нет — сейчас не прочитать |

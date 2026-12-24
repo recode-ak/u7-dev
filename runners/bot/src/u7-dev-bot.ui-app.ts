@@ -19,7 +19,7 @@ export const U7DevBotUiAppDef = UiAppDef.define({
   entries: {
     start: {
       label: 'В начало',
-      description: 'О компании и о том, что о тебе записано',
+      description: 'Приёмная и помощь',
       address: WelcomeScreenDef.at({}),
     },
   },

@@ -11,7 +11,7 @@
 ## Связи
 
 - ← Включает: [Знакомство с компанией](meetCompany.md)
-- ← Ведёт на экран: [Как мы работаем](haveTask.md#howWeWork), [Как мы работаем](welcome.md#howWeWork)
+- ← Ведёт на экран: [Как мы работаем](haveTask.md#howWeWork), [Как мы работаем](lobby.md#howWeWork)
 
 ## Состав
 

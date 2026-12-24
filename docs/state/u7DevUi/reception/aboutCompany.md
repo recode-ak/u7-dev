@@ -12,7 +12,7 @@
 
 - → Читает UC: [Компания](../../u7-dev/polis/getPolis.md) (внешний модуль)
 - ← Включает: [Знакомство с компанией](meetCompany.md)
-- ← Ведёт на экран: [О компании](welcome.md#about), [О компании](workWithUs.md#about)
+- ← Ведёт на экран: [О компании](lobby.md#about), [О компании](workWithUs.md#about)
 
 ## Состав
 

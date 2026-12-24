@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'bun:test';
 import { type BotWorld, botWorld, sayAs } from './bot-world.fixture';
 
 // Путь Нурлана: что за компания, как здесь работают и зовут ли его. Каждая
-// страница «Старта» открывается, «Назад» возвращает туда, откуда ушли.
+// страница «Приёмной» открывается, «Назад» возвращает туда, откуда ушли.
 
 let world: BotWorld;
 afterEach(() => world.cleanup());
@@ -10,11 +10,13 @@ afterEach(() => world.cleanup());
 const start = async () => {
   world = await botWorld(() => ({ people: [] }));
   await sayAs(world, 'saule', { first_name: 'Сауле' });
-  return world.person('saule');
+  const saule = world.person('saule');
+  await saule.press('Приёмная');
+  return saule;
 };
 
 describe('страницы «Приёмной»', () => {
-  it('«Старт» ведёт на все страницы, по две кнопки в ряд', async () => {
+  it('«Приёмная» ведёт на все страницы, по две кнопки в ряд', async () => {
     const saule = await start();
 
     const rows = saule
@@ -23,7 +25,8 @@ describe('страницы «Приёмной»', () => {
     expect(rows).toEqual([
       ['О компании', 'Хочу заказать'],
       ['Работать у нас', 'Как мы работаем'],
-      ['Руководитель', 'Что обо мне записано'],
+      ['Руководитель'],
+      ['Назад'],
     ]);
   });
 
@@ -32,7 +35,7 @@ describe('страницы «Приёмной»', () => {
 
     await saule.press('Работать у нас');
     expect(saule.last().text).toStartWith(
-      'Работать у нас\n\nОпыта нет — это не помеха.',
+      'Работать у нас\n\nНет опыта? Не страшно.',
     );
     await saule.press('О компании');
     expect(saule.last().text).toStartWith('u7-dev\nДелаем приложения');

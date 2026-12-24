@@ -4,14 +4,15 @@
 
 Вид: Экран (`screen`) · id: `u7DevUi/reception/haveTask`
 
-Заказчику: рассказать о задаче своими словами и чего ждать в ответ.
+Заказчику: рассказать о задаче своими словами и написать руководителю.
 
 Код: `platform/ui/src/reception/meet-company/have-task.screen.ts`, `frontend/reception/logic/src/meet-company/have-task.scode.ts`, `frontend/reception/chat/src/meet-company/have-task.view.ts`
 
 ## Связи
 
+- → Читает UC: [Компания](../../u7-dev/polis/getPolis.md) (внешний модуль), [Люди по списку uuid](../../u7-dev/user/getUsersByIds.md) (внешний модуль)
 - ← Включает: [Знакомство с компанией](meetCompany.md)
-- ← Ведёт на экран: [Хочу заказать](leader.md#task), [Хочу заказать](welcome.md#task)
+- ← Ведёт на экран: [Хочу заказать](leader.md#task), [Хочу заказать](lobby.md#task)
 
 ## Состав
 
@@ -28,7 +29,7 @@
 
 ## Свойства
 
-- `examples`: text
+- `examples`: text, noNick
 
 ### `params`
 
@@ -38,4 +39,6 @@ _Полей нет._
 
 ### `data`
 
-_Полей нет._
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `nick` | string | нет | Ник руководителя без @; нет — сейчас не написать |

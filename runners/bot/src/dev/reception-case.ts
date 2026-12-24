@@ -9,26 +9,32 @@ import type { ChatCase } from 'dmg-ui/tg-bot/testing';
  */
 export const receptionCase: ChatCase = {
   title: 'Приёмная',
-  version: 2,
+  version: 3,
   steps: [
     {
       who: 'saule',
       say: '/start',
-      expect: ['Здравствуй, Сауле!', 'Руководитель: Нурболат'],
+      expect: ['Привет, Сауле!', 'заходи в «Приёмную»'],
+      expectBtn: ['Приёмная', 'Помощь'],
+    },
+    {
+      who: 'saule',
+      press: 'Приёмная',
+      expect: 'Руководитель: Нурболат',
       expectBtn: [
         'О компании',
         'Хочу заказать',
         'Работать у нас',
         'Как мы работаем',
         'Руководитель',
-        'Что обо мне записано',
+        'Назад',
       ],
       absent: 'Ты в компании',
     },
     {
       who: 'saule',
       press: 'Хочу заказать',
-      expect: 'Расскажи о своей задаче',
+      expect: ['Расскажи о своей задаче', 'Перейди в личку к руководителю — @'],
       expectBtn: ['Как мы работаем', 'Руководитель', 'Назад'],
     },
     {
@@ -55,8 +61,9 @@ export const receptionCase: ChatCase = {
     },
     {
       who: 'saule',
-      path: ['/start', 'Что обо мне записано'],
-      expect: ['Имя: Сауле', 'В самой компании ты от этого не состоишь.'],
+      path: ['/start', 'Помощь'],
+      expect: 'О тебе я храню имя, ник и Telegram ID',
+      expectBtn: ['Руководитель', 'Назад'],
     },
     {
       who: 'saule',
@@ -66,12 +73,17 @@ export const receptionCase: ChatCase = {
     {
       who: 'nurlan',
       say: '/start',
-      expect: ['Здравствуй, Нурлан!', 'Ты в компании: член компании'],
+      expect: 'Привет, Нурлан!',
+    },
+    {
+      who: 'nurlan',
+      press: 'Приёмная',
+      expect: 'Ты в компании: член компании',
     },
     {
       who: 'nurlan',
       press: 'Работать у нас',
-      expect: 'Опыта нет — это не помеха.',
+      expect: 'Нет опыта? Не страшно.',
       expectBtn: ['О компании', 'Руководитель'],
     },
     {
@@ -83,7 +95,12 @@ export const receptionCase: ChatCase = {
     {
       who: 'nurbolat',
       say: '/start',
-      expect: ['Здравствуй, Нурболат!', 'Ты в компании: руководитель'],
+      expect: 'Привет, Нурболат!',
+    },
+    {
+      who: 'nurbolat',
+      press: 'Приёмная',
+      expect: 'Ты в компании: руководитель',
     },
   ],
 };

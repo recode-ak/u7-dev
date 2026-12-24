@@ -1,12 +1,8 @@
 import type { AppUser } from '@u7-dev/kernel';
 import {
-  AboutCompanyScreenDef,
-  HaveTaskScreenDef,
-  HowWeWorkScreenDef,
-  LeaderScreenDef,
-  MyRecordScreenDef,
+  HelpScreenDef,
+  LobbyScreenDef,
   type WelcomeScreenDef,
-  WorkWithUsScreenDef,
 } from '@u7-dev/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -17,10 +13,15 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import { companyFacts } from '../shared/company-facts';
 import type { OwnCompany } from '../shared/company-facts.types';
+import { type Polis, readCompany } from '../shared/read-company';
 
 type Screen = typeof WelcomeScreenDef;
+
+const brief = ({ name, description }: Polis) => ({
+  name,
+  ...(description === undefined ? {} : { description: description.text }),
+});
 
 /** Неузнанному отвечает раннер разовым сообщением: кнопки бы не сработали. */
 const recognizedOnly = ({ data }: { readonly data: DataOf<Screen> }) =>
@@ -36,21 +37,13 @@ export class WelcomeScreenCode extends ScreenCode<Screen, AppUser> {
   }
 
   override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
-    about: { done: () => AboutCompanyScreenDef.at({}) },
-    work: { done: () => WorkWithUsScreenDef.at({}) },
-    howWeWork: { done: () => HowWeWorkScreenDef.at({}) },
-    task: { done: () => HaveTaskScreenDef.at({}) },
-    leader: { done: () => LeaderScreenDef.at({}) },
-    record: { done: () => MyRecordScreenDef.at({}) },
+    lobby: { done: () => LobbyScreenDef.at({}) },
+    help: { done: () => HelpScreenDef.at({}) },
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {
-    about: recognizedOnly,
-    task: recognizedOnly,
-    work: recognizedOnly,
-    howWeWork: recognizedOnly,
-    leader: recognizedOnly,
-    record: recognizedOnly,
+    lobby: recognizedOnly,
+    help: recognizedOnly,
   };
 
   override async load({
@@ -59,11 +52,11 @@ export class WelcomeScreenCode extends ScreenCode<Screen, AppUser> {
   }: LoadContext<Screen, AppUser>): Promise<
     Result<DataOf<Screen>, DomainError>
   > {
-    const company = await companyFacts(this.company, read, subject?.uuid);
+    const polis = await readCompany(this.company, read);
     return ok({
       recognized: subject !== undefined,
       ...(subject?.name === undefined ? {} : { name: subject.name }),
-      ...(company === undefined ? {} : { company }),
+      ...(polis === undefined ? {} : { company: brief(polis) }),
     });
   }
 }

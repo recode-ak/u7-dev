@@ -47,9 +47,12 @@ type Keyboard = {
   }[])[];
 };
 
-/** Нажатие кнопки `label` под показанным сообщением — её же данными. */
+/** Нажатие кнопки `label` под последним видом сообщения — её же данными. */
 const pressed = (updates: TestUpdates, label: string) => {
-  const shown = server?.of('sendMessage')[0]?.body.reply_markup;
+  const shown = [
+    ...(server?.of('sendMessage') ?? []),
+    ...(server?.of('editMessageText') ?? []),
+  ].at(-1)?.body.reply_markup;
   const button = (shown as Keyboard | undefined)?.inline_keyboard
     .flat()
     .find(({ text }) => text === label);
@@ -57,13 +60,14 @@ const pressed = (updates: TestUpdates, label: string) => {
   return updates.press(7001, button.callback_data, 2);
 };
 
-/** Бот принял с провода `/start`, затем нажатие `press`, и остановлен. */
-async function answerStart(vars: Record<string, string> = {}, press?: string) {
+/** Бот принял с провода `/start`, затем нажатия `presses`, и остановлен. */
+async function answerStart(
+  vars: Record<string, string> = {},
+  ...presses: string[]
+) {
   const updates = new TestUpdates();
   const queue: (() => unknown)[] = [() => updates.text(7001, '/start')];
-  if (press !== undefined) {
-    queue.push(() => pressed(updates, press));
-  }
+  for (const press of presses) queue.push(() => pressed(updates, press));
   let runner: BotRunner | undefined;
   const res = await run(
     {
@@ -91,9 +95,9 @@ describe('BotRunner', () => {
     expect(lines).toEqual(['out: Готов: @u7_bot']);
     expect(sent).toHaveLength(1);
     expect(sent[0]?.body.chat_id).toBe(7001);
-    expect(sent[0]?.body.text).toStartWith('Здравствуй, Тест!');
+    expect(sent[0]?.body.text).toStartWith('Привет, Тест!');
     // Без адреса open-polis — компания для разработки.
-    expect(sent[0]?.body.text).toContain('\nРуководитель: Нурболат\n');
+    expect(sent[0]?.body.text).toContain('\nМы делаем приложения');
     expect(server?.of('setMyCommands')[0]?.body.commands).toMatchObject([
       { command: 'start' },
     ]);
@@ -108,7 +112,7 @@ describe('BotRunner', () => {
         INVITATION_AUTHOR_ID: POLIS_ID,
       });
 
-      expect(sent[0]?.body.text).toContain('\nВ компании: 2 человека\n');
+      expect(sent[0]?.body.text).toContain('\nЖивём как полис.\n');
     } finally {
       await service.stop();
     }
@@ -124,10 +128,11 @@ describe('BotRunner', () => {
           INVITATION_AUTHOR_ID: testUuid('nurbolat'),
           INVITATION_PHONE: '+70000000000',
         },
+        'Приёмная',
         'Руководитель',
       );
 
-      const text = server?.of('editMessageText')[0]?.body.text;
+      const text = server?.of('editMessageText').at(-1)?.body.text;
       expect(text).toStartWith('Здравствуй! Я Нурболат,');
       expect(text).toContain('Телефон: +70000000000');
     } finally {

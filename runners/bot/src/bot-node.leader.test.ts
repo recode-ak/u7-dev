@@ -3,8 +3,8 @@ import { testUuid } from 'dmg-core/testing';
 import { person } from 'open-users/connect';
 import { type BotWorld, botWorld, PERSONS, sayAs } from './bot-world.fixture';
 
-// Путь Сауле до переписки с руководителем: «Старт» → «Хочу заказать» →
-// «Руководитель» → ник и телефон, и «Назад» до «Старта». Строки сбоев —
+// Путь Сауле до переписки с руководителем: «Старт» → «Приёмная» →
+// «Хочу заказать» → «Руководитель» → ник и телефон, и «Назад» до «Старта». Строки сбоев —
 // leader.scode.test.ts, тексты — reception-chat.views.test.ts.
 
 const LEADER = person({
@@ -23,8 +23,10 @@ describe('написать руководителю', () => {
     await sayAs(world, 'saule', { first_name: 'Сауле' });
     const saule = world.person('saule');
 
+    await saule.press('Приёмная');
     await saule.press('Хочу заказать');
     expect(saule.last().text).toStartWith('Хочу заказать\n\nРасскажи о своей');
+    expect(saule.last().text).toContain('в личку к руководителю — @0_nurbolat');
 
     await saule.press('Руководитель');
     expect(saule.last().text).toStartWith('Здравствуй! Я Нурболат,');
@@ -36,6 +38,8 @@ describe('написать руководителю', () => {
     await saule.press('Назад');
     expect(saule.last().text).toStartWith('Хочу заказать\n');
     await saule.press('Назад');
-    expect(saule.last().text).toStartWith('Здравствуй, Сауле!');
+    expect(saule.last().text).toStartWith('Приёмная\n');
+    await saule.press('Назад');
+    expect(saule.last().text).toStartWith('Привет, Сауле!');
   });
 });

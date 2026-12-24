@@ -1,0 +1,40 @@
+import { type CompanySummary, LobbyScreenDef } from '@u7-dev/ui';
+import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
+import { people } from '../shared/people';
+import { whole } from '../shared/whole';
+
+const PLACES = { leader: 'руководитель', member: 'член компании' } as const;
+
+const HERE = 'Здесь всё о нас: кто мы, как работаем и кому написать.';
+const SILENT = 'Сведения о компании сейчас не открываются, загляни чуть позже.';
+const COME_IN =
+  'Есть задача — загляни в «Хочу заказать». Хочешь к нам — в «Работать у нас».';
+const FREE = 'Знакомство ничего не стоит и ни к чему не обязывает.';
+
+const facts = (text: TextBuilder, company: CompanySummary) => {
+  if (company.leader !== undefined) {
+    text.text(`Руководитель: ${company.leader}`).line();
+  }
+  text.text(`В компании: ${people(company.members)}`);
+  if (company.place !== 'none') {
+    text.line().text(`Ты в компании: ${PLACES[company.place]}`);
+  }
+};
+
+/** «Приёмная» в беседе. */
+export const LobbyView = ScreenPresenter.of(LobbyScreenDef, {
+  render: ({ data }, kit) => {
+    const text = new TextBuilder()
+      .bold(LobbyScreenDef.label)
+      .paragraph()
+      .text(HERE)
+      .paragraph();
+    if (data?.company === undefined) text.text(SILENT);
+    else facts(text, data.company);
+    text.paragraph().text(COME_IN).line().text(FREE);
+    const { options } = ViewRows.of(kit.options)
+      .join('company', ['about', 'task'])
+      .join('work', ['work', 'howWeWork']);
+    return whole(kit, text.build(), options);
+  },
+});

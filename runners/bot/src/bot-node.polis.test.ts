@@ -16,28 +16,23 @@ import { PolisService } from './polis-service.fixture';
 // компанией, и все строки сбоя. Люди — в памяти; сбой open-users при живой
 // компании — bot-node.users.test.ts.
 
-const NO_COMPANY = `Здравствуй, Сауле! Это бот компании u7-dev.
+const NO_COMPANY = `Привет, Сауле! Это бот компании u7-dev.
 
 Делаем IT для компаний и госаппарата Уральска.
 
-Сведения о компании сейчас не открываются, попробуй позже.
+Есть задача или хочешь работать с нами — заходи в «Приёмную»: там всё о нас и как написать руководителю.
 
-Есть задача для нас или хочешь здесь работать — загляни ниже и напиши руководителю.
-Знакомство ничего не стоит и ни к чему не обязывает.
+Я тебя записал, чтобы узнавать при встрече.`;
 
-Я записал тебя, чтобы узнавать при встрече.`;
-
-const NOTHING = `Здравствуй! Это бот компании u7-dev.
+const NOTHING = `Привет! Это бот компании u7-dev.
 
 Делаем IT для компаний и госаппарата Уральска.
 
-Сейчас не всё открывается, попробуй позже.
+Сейчас не всё открывается, попробуй чуть позже.
 
-Есть задача для нас или хочешь здесь работать — загляни чуть позже, расскажу, как написать руководителю.
-Знакомство ничего не стоит и ни к чему не обязывает.`;
+Есть задача или хочешь работать с нами — загляни чуть позже, расскажу, как написать руководителю.`;
 
-const SHARED = 'им пользуются и соседние проекты.';
-const OUTSIDER = `${SHARED} В самой компании ты от этого не состоишь.`;
+const CLOSED = 'Сведения о компании сейчас не открываются, загляни чуть позже.';
 
 type Key = keyof typeof PERSONS;
 
@@ -69,10 +64,10 @@ const start = async (key: Key): Promise<string> => {
   return world.person(key).last().text;
 };
 
-/** Человек нажал «Что обо мне записано» — что ему пришло. */
-const record = async (key: Key): Promise<string> => {
+/** Человек зашёл в «Приёмную» — что ему пришло. */
+const lobby = async (key: Key): Promise<string> => {
   await start(key);
-  await world.person(key).press('Что обо мне записано');
+  await world.person(key).press('Приёмная');
   return world.person(key).last().text;
 };
 
@@ -83,21 +78,18 @@ const records = () => {
 };
 const errors = () => records().filter(({ level }) => level === 'error');
 
-describe('компания в «Старте»', () => {
-  it('не состоит — полный вид без строки о месте', async () => {
-    expect(await start('saule')).toBe(HELLO('Здравствуй, Сауле!'));
+describe('компания в «Старте» и в «Приёмной»', () => {
+  it('«Старт» — описание из open-polis', async () => {
+    expect(await start('saule')).toBe(HELLO('Привет, Сауле!'));
   });
 
-  it('руководитель и член компании видят своё место', async () => {
-    expect(await start('nurbolat')).toBe(
-      HELLO('Здравствуй, Нурболат!', '\nТы в компании: руководитель'),
-    );
-    expect(await start('nurlan')).toBe(
-      HELLO('Здравствуй, Нурлан!', '\nТы в компании: член компании'),
-    );
+  it('в «Приёмной» руководитель и член компании видят своё место, посторонний — нет', async () => {
+    expect(await lobby('nurbolat')).toContain('\nТы в компании: руководитель');
+    expect(await lobby('nurlan')).toContain('\nТы в компании: член компании');
+    expect(await lobby('saule')).not.toContain('Ты в компании');
   });
 
-  it('в open-polis изменилось — следующий «Старт» показывает новое', async () => {
+  it('в open-polis изменилось — следующий вход показывает новое', async () => {
     await start('saule');
     service.replace([
       {
@@ -110,34 +102,19 @@ describe('компания в «Старте»', () => {
 
     const text = await start('saule');
 
-    expect(text).toStartWith('Здравствуй, Сауле! Это бот компании u8-dev.');
+    expect(text).toStartWith('Привет, Сауле! Это бот компании u8-dev.');
     expect(text).toContain('\nНовое описание.\n');
-    expect(text).toContain('\nВ компании: 1 человек\n');
+    expect(await lobby('saule')).toContain('\nВ компании: 1 человек\n');
   });
 
   it('руководителя open-polis по имени не знает — строки о нём нет', async () => {
     const { leader } = COMPANY;
     service.replace([{ ...COMPANY, leader: { personId: leader.personId } }]);
 
-    expect(await start('saule')).toBe(
-      HELLO('Здравствуй, Сауле!').replace('Руководитель: Нурболат\n', ''),
-    );
-  });
-});
+    const text = await lobby('saule');
 
-describe('«Что обо мне записано»', () => {
-  it('не состоит — так и сказано; состоит — ни слова', async () => {
-    expect(await record('saule')).toEndWith(OUTSIDER);
-    expect(await record('nurlan')).toEndWith(SHARED);
-  });
-
-  it('open-polis молчит — запись есть, о месте в компании ни слова', async () => {
-    service.state = 'silent';
-
-    const text = await record('saule');
-
-    expect(text).toStartWith('Что о тебе записано\nИмя: Сауле\n');
-    expect(text).toEndWith(SHARED);
+    expect(text).toContain('\n\nВ компании: 2 человека\n');
+    expect(text).not.toContain('Руководитель:');
   });
 });
 
@@ -146,19 +123,12 @@ describe('open-polis не ответил', () => {
     service.state = 'silent';
 
     expect(await start('saule')).toBe(NO_COMPANY);
-    expect(world.person('saule').labels()).toEqual([
-      'О компании',
-      'Хочу заказать',
-      'Работать у нас',
-      'Как мы работаем',
-      'Руководитель',
-      'Что обо мне записано',
-    ]);
+    expect(await lobby('saule')).toContain(CLOSED);
     expect(errors()).toEqual([]);
 
     service.state = 'alive';
 
-    expect(await start('saule')).toBe(HELLO('Здравствуй, Сауле!'));
+    expect(await start('saule')).toBe(HELLO('Привет, Сауле!'));
   });
 
   it('завис — ждём срок подключения и отвечаем без компании', async () => {
@@ -176,11 +146,11 @@ describe('open-polis не ответил', () => {
   });
 
   it('ни имён, ни uuid людей в журнале нет', async () => {
-    await record('nurlan');
+    await lobby('nurlan');
     service.replace([]);
-    await record('nurlan');
+    await lobby('nurlan');
     service.state = 'silent';
-    await record('nurlan');
+    await lobby('nurlan');
 
     const seen = inspect(records(), { depth: 10 });
     expect(seen).toContain('Сервис недоступен');
