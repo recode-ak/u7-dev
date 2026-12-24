@@ -3,12 +3,13 @@ import { GetUsersByIdsUcDef } from '@u7-dev/domain/user/contract';
 import { ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 
-// С цифры ник не начинается: в примерах — заведомо ничей.
-const URL = 'https://t.me/0_nurbolat';
+// С цифры ник не начинается: в примерах — заведомо ничей. Номер — тоже.
+const NICK = '0_nurbolat';
+const PHONE = '+70000000000';
 
 /**
- * «Руководитель»: личное приглашение и кнопка в переписку. Приглашение
- * написано одним человеком: руководит другой — текста нет, кнопка есть.
+ * «Руководитель»: личное приглашение, ник и телефон. Приглашение
+ * и телефон — одного человека: руководит другой — их нет, ник есть.
  */
 export const LeaderScreenDef = ScreenDef.define({
   name: 'leader',
@@ -30,35 +31,49 @@ export const LeaderScreenDef = ScreenDef.define({
         'Можно ли написать: open — да, noNick — у руководителя нет ника, later — сейчас не узнать',
       ),
     ),
-    url: v.pipe(
+    nick: v.pipe(
       v.optional(v.string()),
-      v.description('Адрес переписки в Telegram; нет — написать нельзя'),
+      v.description('Ник в Telegram без @; нет — написать нельзя'),
+    ),
+    phone: v.pipe(
+      v.optional(v.string()),
+      v.description('Телефон автора приглашения; нет — не показываем'),
     ),
   }),
-  actions: {
-    write: {
-      label: 'Написать',
-      description: 'Открывает личную переписку с руководителем в Telegram.',
-      link: 'url',
-    },
-  },
   examples: {
     author: {
       label: 'Руководит автор приглашения',
-      description: 'Приглашение и кнопка.',
+      description: 'Приглашение, ник и телефон.',
       params: {},
       data: {
         invitation: true,
         leader: 'Нурболат',
         contact: 'open',
-        url: URL,
+        nick: NICK,
+        phone: PHONE,
       },
     },
     noNick: {
       label: 'Ника нет',
       description: 'Приглашение есть, написать нельзя.',
       params: {},
-      data: { invitation: true, leader: 'Нурболат', contact: 'noNick' },
+      data: {
+        invitation: true,
+        leader: 'Нурболат',
+        contact: 'noNick',
+        phone: PHONE,
+      },
+    },
+    noPhone: {
+      label: 'Телефона нет',
+      description: 'Телефон не задан, ник есть.',
+      params: {},
+      data: {
+        invitation: true,
+        leader: 'Нурболат',
+        contact: 'open',
+        nick: NICK,
+      },
     },
     silent: {
       label: 'Сервис молчит',
@@ -68,20 +83,20 @@ export const LeaderScreenDef = ScreenDef.define({
     },
     another: {
       label: 'Руководит другой человек',
-      description: 'Чужого приглашения нет, кнопка есть.',
+      description: 'Чужого приглашения и телефона нет, ник есть.',
       params: {},
       data: {
         invitation: false,
         leader: 'Алия',
         contact: 'open',
-        url: 'https://t.me/0_aliya',
+        nick: '0_aliya',
       },
     },
     anotherUnnamed: {
       label: 'Руководит другой, имени нет',
       description: 'Имени open-polis не знает, написать можно.',
       params: {},
-      data: { invitation: false, contact: 'open', url: 'https://t.me/0_aliya' },
+      data: { invitation: false, contact: 'open', nick: '0_aliya' },
     },
     anotherNoNick: {
       label: 'Руководит другой, ника нет',

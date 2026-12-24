@@ -28,6 +28,7 @@ describe('BotEnv.read', () => {
       POLIS_URL: 'http://127.0.0.1:4200',
       POLIS_ID,
       INVITATION_AUTHOR_ID,
+      INVITATION_PHONE: '+70000000000',
     };
     expect(parse({ ...VARS, ...vars })).toEqual({
       app: {
@@ -39,11 +40,24 @@ describe('BotEnv.read', () => {
       token: TOKEN,
       polisId: POLIS_ID,
       invitationAuthorId: INVITATION_AUTHOR_ID,
+      invitationPhone: '+70000000000',
     });
   });
 
+  it.each([{}, { INVITATION_PHONE: '' }])(
+    'телефона нет: %j — бот работает без него',
+    (vars) => {
+      expect(parse({ ...VARS, ...vars }).invitationPhone).toBeUndefined();
+    },
+  );
+
   it.each([
     ['нет токена', { BOT_TOKEN: undefined }, 'BOT_TOKEN: не задан токен бота'],
+    [
+      'телефон не той формы',
+      { INVITATION_PHONE: '8 700 секрет' },
+      'INVITATION_PHONE: ожидается номер вида «плюс и цифры», без пробелов',
+    ],
     ['токен пустой', { BOT_TOKEN: '' }, 'BOT_TOKEN: не задан токен бота'],
     [
       'токен не той формы',

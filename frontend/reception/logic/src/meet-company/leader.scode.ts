@@ -8,14 +8,14 @@ import { readCompany } from '../shared/read-company';
 
 type Screen = typeof LeaderScreenDef;
 type Read = LoadContext<Screen, AppUser>['read'];
-type Contact = Pick<DataOf<Screen>, 'contact' | 'url'>;
+type Contact = Pick<DataOf<Screen>, 'contact' | 'nick'>;
 
-/** Ник, из которого выходит адрес Telegram, а не чужая ссылка. */
+/** Ник Telegram, а не чужая ссылка: представление строит из него адрес. */
 const NICK = /^\w+$/;
 
 /**
  * Код «Руководителя»: кто руководит — из open-polis, ник — из open-users.
- * Молчит open-polis — приглашение остаётся: другого автора у бота нет.
+ * Молчит open-polis — приглашение и телефон остаются: другого автора у бота нет.
  */
 export class LeaderScreenCode extends ScreenCode<Screen, AppUser> {
   constructor(private readonly company: OwnCompany) {
@@ -28,12 +28,19 @@ export class LeaderScreenCode extends ScreenCode<Screen, AppUser> {
     Result<DataOf<Screen>, DomainError>
   > {
     const polis = await readCompany(this.company, read);
-    if (polis === undefined) return ok({ invitation: true, contact: 'later' });
+    const { invitationAuthorId, invitationPhone } = this.company;
+    const phone =
+      invitationPhone === undefined ? {} : { phone: invitationPhone };
+    if (polis === undefined) {
+      return ok({ invitation: true, contact: 'later', ...phone });
+    }
     const { personId, name } = polis.leader;
+    const invitation = personId === invitationAuthorId;
     return ok({
-      invitation: personId === this.company.invitationAuthorId,
+      invitation,
       ...(name === undefined ? {} : { leader: name }),
       ...(await this.contact(read, personId)),
+      ...(invitation ? phone : {}),
     });
   }
 
@@ -52,6 +59,6 @@ export class LeaderScreenCode extends ScreenCode<Screen, AppUser> {
     if (record === undefined) return { contact: 'later' };
     const { nick } = record;
     if (nick === undefined || !NICK.test(nick)) return { contact: 'noNick' };
-    return { contact: 'open', url: `https://t.me/${nick}` };
+    return { contact: 'open', nick };
   }
 }

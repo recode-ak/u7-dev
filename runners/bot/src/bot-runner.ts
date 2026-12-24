@@ -49,7 +49,7 @@ export class BotRunner {
   }
 
   private async serve(
-    { token, polisId, invitationAuthorId }: BotEnvValue,
+    { token, polisId, invitationAuthorId, invitationPhone }: BotEnvValue,
     app: App,
     logger: Logger,
   ) {
@@ -71,6 +71,7 @@ export class BotRunner {
       bot: me.id,
       polisId,
       invitationAuthorId,
+      invitationPhone,
     });
     const unsubscribe = app.start();
     try {

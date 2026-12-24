@@ -4,9 +4,12 @@ import type { BotEnvValue } from './bot-env.types';
 /** Токен Bot API: номер бота и секрет; прочее в адрес запроса не пускаем. */
 const TOKEN = /^\d+:[\w-]+$/;
 
+/** Международный номер без пробелов: Telegram сам делает его нажимаемым. */
+const PHONE = /^\+\d{11,15}$/;
+
 /**
  * Окружение бота (ARC-09: словарь передаёт точка входа): общие переменные
- * раннеров и `BOT_TOKEN` (обязателен). Негодное значение — исключение с именем
+ * раннеров, `BOT_TOKEN` (обязателен) и `INVITATION_PHONE`. Негодное значение — исключение с именем
  * переменной и без самого значения.
  */
 export class BotEnv {
@@ -18,7 +21,8 @@ export class BotEnv {
     const polisId = vars.polisId();
     const invitationAuthorId = vars.invitationAuthorId();
     const token = this.token();
-    return { app, token, polisId, invitationAuthorId };
+    const invitationPhone = this.phone();
+    return { app, token, polisId, invitationAuthorId, invitationPhone };
   }
 
   private token(): string {
@@ -27,6 +31,17 @@ export class BotEnv {
       throw new Error('BOT_TOKEN: не задан токен бота');
     }
     if (!TOKEN.test(raw)) throw new Error('BOT_TOKEN: не похож на токен бота');
+    return raw;
+  }
+
+  private phone(): string | undefined {
+    const raw = this.vars.INVITATION_PHONE;
+    if (raw === undefined || raw === '') return undefined;
+    if (!PHONE.test(raw)) {
+      throw new Error(
+        'INVITATION_PHONE: ожидается номер вида «плюс и цифры», без пробелов',
+      );
+    }
     return raw;
   }
 }

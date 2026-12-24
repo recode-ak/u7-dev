@@ -19,11 +19,14 @@ const CLOSED = {
   later: 'Написать сейчас не получается, попробуй позже.',
 } as const;
 
-/** «Руководитель» в беседе; кнопку «Написать» ставит беседа по адресу. */
+/**
+ * «Руководитель» в беседе. Ник — ссылка в личную переписку, номер нажимаемым
+ * делает сам Telegram.
+ */
 export const LeaderView = ScreenPresenter.of(LeaderScreenDef, {
   render: ({ data }, kit) => {
     if (data === undefined) return kit.message(LeaderScreenDef.label);
-    const { invitation, leader, contact } = data;
+    const { invitation, leader, contact, nick, phone } = data;
     const text = new TextBuilder();
     if (invitation) {
       for (const paragraph of INVITATION) text.text(paragraph).paragraph();
@@ -31,9 +34,14 @@ export const LeaderView = ScreenPresenter.of(LeaderScreenDef, {
       text.bold(LeaderScreenDef.label);
       if (leader !== undefined) text.text(`: ${leader}`);
       text.paragraph();
+      if (nick !== undefined) text.text(WRITE).paragraph();
     }
-    if (contact === 'open') text.text(invitation ? SOON : WRITE);
-    else text.text(CLOSED[contact]);
+    if (contact !== 'open') text.text(CLOSED[contact]);
+    else if (nick !== undefined) {
+      text.text('Telegram: ').link(`@${nick}`, `https://t.me/${nick}`);
+    }
+    if (phone !== undefined) text.line().text(`Телефон: ${phone}`);
+    if (invitation && contact === 'open') text.paragraph().text(SOON);
     return kit.message(text.build());
   },
 });

@@ -4,7 +4,7 @@ import { person } from 'open-users/connect';
 import { type BotWorld, botWorld, PERSONS, sayAs } from './bot-world.fixture';
 
 // Путь Сауле до переписки с руководителем: «Старт» → «Хочу заказать» →
-// «Руководитель» → ссылка наружу, и «Назад» до «Старта». Строки сбоев —
+// «Руководитель» → ник и телефон, и «Назад» до «Старта». Строки сбоев —
 // leader.scode.test.ts, тексты — reception-chat.views.test.ts.
 
 const LEADER = person({
@@ -28,10 +28,10 @@ describe('написать руководителю', () => {
 
     await saule.press('Руководитель');
     expect(saule.last().text).toStartWith('Здравствуй! Я Нурболат,');
-    expect(saule.last().keyboard.flat()).toContainEqual({
-      text: 'Написать',
-      url: 'https://t.me/0_nurbolat',
-    });
+    expect(saule.last().text).toContain(
+      'Telegram: @0_nurbolat\nТелефон: +70000000000',
+    );
+    expect(saule.labels()).toEqual(['Назад']);
 
     await saule.press('Назад');
     expect(saule.last().text).toStartWith('Хочу заказать\n');

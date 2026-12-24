@@ -60,6 +60,7 @@ export const botWorld = (
         bot: 7350007777,
         polisId: POLIS_ID,
         invitationAuthorId: testUuid('nurbolat'),
+        invitationPhone: '+70000000000',
         observer,
         ids,
       }),

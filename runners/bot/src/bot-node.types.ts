@@ -12,6 +12,8 @@ export type BotNodeSpec = {
   readonly polisId: string;
   /** Uuid того, кто написал приглашение руководителя. */
   readonly invitationAuthorId: string;
+  /** Телефон автора приглашения для страницы «Руководитель»; нет — строки нет. */
+  readonly invitationPhone?: string | undefined;
   /** Наблюдатель сверх журнала. */
   readonly observer?: UiObserver;
   /** Счётчики вместо случайных id — у теста. */

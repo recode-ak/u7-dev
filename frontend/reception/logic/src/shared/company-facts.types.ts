@@ -6,5 +6,7 @@ export type OwnCompany = {
   readonly polisId: string;
   /** Uuid того, кто написал приглашение руководителя. */
   readonly invitationAuthorId: string;
+  /** Телефон автора приглашения для страницы «Руководитель»; нет — строки нет. */
+  readonly invitationPhone?: string | undefined;
   readonly logger: Pick<Logger, 'error'>;
 };

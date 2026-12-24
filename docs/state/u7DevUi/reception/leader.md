@@ -14,21 +14,9 @@
 - ← Включает: [Знакомство с компанией](meetCompany.md)
 - ← Ведёт на экран: [Руководитель](aboutCompany.md#leader), [Руководитель](haveTask.md#leader), [Руководитель](howWeWork.md#leader), [Руководитель](welcome.md#leader), [Руководитель](workWithUs.md#leader)
 
-## Состав
-
-| Вид | Узлов |
-|---|---|
-| Действие экрана | 1 |
-
-## Действие экрана
-
-| Узел | Описание | Свойства | Связи |
-|---|---|---|---|
-| <a id="write"></a>Написать `u7DevUi/reception/leader/write` | Открывает личную переписку с руководителем в Telegram. | link: url |  |
-
 ## Свойства
 
-- `examples`: author, noNick, silent, another, anotherUnnamed, anotherNoNick, anotherLater
+- `examples`: author, noNick, noPhone, silent, another, anotherUnnamed, anotherNoNick, anotherLater
 
 ### `params`
 
@@ -43,4 +31,5 @@ _Полей нет._
 | `invitation` | boolean | да | Показывать ли приглашение: руководит его автор |
 | `leader` | string | нет | Имя руководителя; нет — имя неизвестно |
 | `contact` | "open" \| "noNick" \| "later" | да | Можно ли написать: open — да, noNick — у руководителя нет ника, later — сейчас не узнать |
-| `url` | string | нет | Адрес переписки в Telegram; нет — написать нельзя |
+| `nick` | string | нет | Ник в Telegram без @; нет — написать нельзя |
+| `phone` | string | нет | Телефон автора приглашения; нет — не показываем |

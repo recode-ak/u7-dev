@@ -194,12 +194,19 @@ u7-dev сводит бизнес и специалистов: мы вместе 
 const LEADER: Record<keyof typeof LeaderScreenDef.examples, string> = {
   author: `${INVITATION}
 
-Обычно отвечаю в тот же день.
+Telegram: @0_nurbolat
+Телефон: +70000000000
 
-Написать (https://t.me/0_nurbolat)`,
+Обычно отвечаю в тот же день.`,
   noNick: `${INVITATION}
 
-Написать отсюда пока нельзя: у руководителя нет ника в Telegram.`,
+Написать отсюда пока нельзя: у руководителя нет ника в Telegram.
+Телефон: +70000000000`,
+  noPhone: `${INVITATION}
+
+Telegram: @0_nurbolat
+
+Обычно отвечаю в тот же день.`,
   silent: `${INVITATION}
 
 Написать сейчас не получается, попробуй позже.`,
@@ -207,12 +214,12 @@ const LEADER: Record<keyof typeof LeaderScreenDef.examples, string> = {
 
 Напиши своими словами, что нужно.
 
-Написать (https://t.me/0_aliya)`,
+Telegram: @0_aliya`,
   anotherUnnamed: `Руководитель
 
 Напиши своими словами, что нужно.
 
-Написать (https://t.me/0_aliya)`,
+Telegram: @0_aliya`,
   anotherNoNick: `Руководитель: Алия
 
 Написать отсюда пока нельзя: у руководителя нет ника в Telegram.`,
@@ -305,6 +312,19 @@ describe('тексты раздела «Приёмная»', () => {
 
   it('«Как мы работаем»', async () => {
     expect(await preview.screen(HowWeWorkScreenDef, 'text')).toBe(HOW_WE_WORK);
+  });
+
+  it('ник руководителя — ссылка в его личную переписку', async () => {
+    const examples = await ChatExamples.collect({ set: U7DevUiSetDef, codes });
+    const messages = new MessagePreview(views, TELEGRAM_CAPABILITIES);
+    const links = examples
+      .screens()
+      .filter(({ name }) => name === 'author')
+      .flatMap(({ view }) => messages.screen(view))
+      .flatMap(({ text }) => text)
+      .flatMap(({ text, link }) => (link === undefined ? [] : [[text, link]]));
+
+    expect(links).toEqual([['@0_nurbolat', 'https://t.me/0_nurbolat']]);
   });
 
   it('«Хочу заказать»', async () => {

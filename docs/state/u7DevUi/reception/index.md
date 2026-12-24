@@ -16,7 +16,7 @@
 |---|---|
 | Сторис | 1 |
 | Экран | 7 |
-| Действие экрана | 13 |
+| Действие экрана | 12 |
 
 ## Сторис
 
@@ -31,7 +31,7 @@
 | [О компании](aboutCompany.md) `aboutCompany` | Чем занимается компания, кто в ней и как получают голос в общих решениях. | examples: alone, crowded, bare, silent |
 | [Хочу заказать](haveTask.md) `haveTask` | Заказчику: рассказать о задаче своими словами и чего ждать в ответ. | examples: text |
 | [Как мы работаем](howWeWork.md) `howWeWork` | Работа небольшими частями, оплата и когда договариваются о сумме. | examples: text |
-| [Руководитель](leader.md) `leader` | Кто руководит компанией, его приглашение и как ему написать. | examples: author, noNick, silent, another, anotherUnnamed, anotherNoNick, anotherLater |
+| [Руководитель](leader.md) `leader` | Кто руководит компанией, его приглашение и как ему написать. | examples: author, noNick, noPhone, silent, another, anotherUnnamed, anotherNoNick, anotherLater |
 | [Что о тебе записано](myRecord.md) `myRecord` | Имя, Telegram, часовой пояс и день записи — всё, что общий список людей хранит о человеке. | examples: outsider, member, placeUnknown, farAway |
 | [Старт](welcome.md) `welcome` | Приветствие по имени, рассказ о компании и вход на страницы раздела. | examples: newcomer, leader, member, bareCompany, companySilent, nameless, unrecognized, allSilent |
 | [Работать у нас](workWithUs.md) `workWithUs` | Тому, кто ищет работу: нужен ли опыт, как здесь работают и что написать о себе. | examples: text |

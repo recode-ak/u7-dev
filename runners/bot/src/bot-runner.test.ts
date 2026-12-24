@@ -122,13 +122,14 @@ describe('BotRunner', () => {
           POLIS_URL: service.url,
           POLIS_ID,
           INVITATION_AUTHOR_ID: testUuid('nurbolat'),
+          INVITATION_PHONE: '+70000000000',
         },
         'Руководитель',
       );
 
-      expect(server?.of('editMessageText')[0]?.body.text).toStartWith(
-        'Здравствуй! Я Нурболат,',
-      );
+      const text = server?.of('editMessageText')[0]?.body.text;
+      expect(text).toStartWith('Здравствуй! Я Нурболат,');
+      expect(text).toContain('Телефон: +70000000000');
     } finally {
       await service.stop();
     }

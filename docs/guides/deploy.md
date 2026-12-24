@@ -20,7 +20,7 @@
 ## Первая установка
 
 1. `git clone` в `/srv/u7-dev`.
-2. Агент заводит `.env.production`, права 600, и заполняет всё, кроме токена: `APP_MODE=production`, `APP_DATA_DIR=data`, `USERS_URL`, `POLIS_URL`, `POLIS_ID`, `INVITATION_AUTHOR_ID`; строка `BOT_TOKEN=` пустая. Заготовка без токена — такой же файл на ноутбуке. `pm2` подхватывает его сам. Без `APP_MODE=production` бот показал бы учебную компанию как настоящую.
+2. Агент заводит `.env.production`, права 600, и заполняет всё, кроме токена: `APP_MODE=production`, `APP_DATA_DIR=data`, `USERS_URL`, `POLIS_URL`, `POLIS_ID`, `INVITATION_AUTHOR_ID`, `INVITATION_PHONE`; строка `BOT_TOKEN=` пустая. Заготовка без токена — такой же файл на ноутбуке. `pm2` подхватывает его сам. Без `APP_MODE=production` бот показал бы учебную компанию как настоящую.
 3. Агент даёт Нурболату команду, которой открыть файл, и ждёт. Нурболат вписывает токен основного бота — не того, что в `.env.development`, — и говорит «готово».
 4. Агент проверяет, что токен вписан, не выводя его, и выкатывает: ниже.
 5. Агент регистрирует бота в server-ops: строка `"4530:u7-dev-bot:бот u7-dev (bun)"` в `HEALTH_INTERNAL_SERVICES`, `~/server-ops/config/common.env`. Своего порта у бота нет, указан порт open-polis. Проверка — `bash services/health-check/checks.d/20-internal.sh` в `~/server-ops`.

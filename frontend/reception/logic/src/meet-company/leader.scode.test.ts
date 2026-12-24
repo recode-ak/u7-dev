@@ -9,6 +9,7 @@ import {
   LEADER,
   MEMBER,
   OUTSIDER,
+  PHONE,
   receptionKit,
   subjectOf,
 } from '../reception-kit.fixture';
@@ -42,7 +43,7 @@ async function open({ users = people(RECORD), polis }: Answers = {}) {
 }
 
 describe('экран leader', () => {
-  it('руководит автор — приглашение и адрес; спрашиваем только его ник', async () => {
+  it('руководит автор — приглашение, ник и телефон; спрашиваем только его ник', async () => {
     const { kit, view } = await open();
 
     expect(kit.ucs.names()).toEqual(['getPolis', 'getUsersByIds']);
@@ -51,7 +52,8 @@ describe('экран leader', () => {
       invitation: true,
       leader: 'Нурболат',
       contact: 'open',
-      url: 'https://t.me/0_nurbolat',
+      nick: '0_nurbolat',
+      phone: PHONE,
     });
   });
 
@@ -59,7 +61,7 @@ describe('экран leader', () => {
     ['с именем', { personId: MEMBER, name: 'Алия' }, { leader: 'Алия' }],
     ['без имени', { personId: MEMBER }, {}],
   ])(
-    'руководит другой, %s — чужого приглашения нет, адрес его',
+    'руководит другой, %s — чужих приглашения и телефона нет, ник его',
     async (_title, leader, named) => {
       const { view } = await open({
         polis: ok({ ...COMPANY, leader }),
@@ -70,7 +72,7 @@ describe('экран leader', () => {
         invitation: false,
         ...named,
         contact: 'open',
-        url: 'https://t.me/0_aliya',
+        nick: '0_aliya',
       });
     },
   );
@@ -82,13 +84,14 @@ describe('экран leader', () => {
     ['в нике путь', 'a/b'],
     ['в нике точка', 'a.b'],
     ['в нике кириллица', 'алия'],
-  ])('%s — написать нельзя, адреса нет', async (_title, nick) => {
+  ])('%s — написать нельзя, ника на экране нет', async (_title, nick) => {
     const { view } = await open({ users: people({ ...RECORD, nick }) });
 
     expect(view.data).toEqual({
       invitation: true,
       leader: 'Нурболат',
       contact: 'noNick',
+      phone: PHONE,
     });
   });
 
@@ -106,6 +109,7 @@ describe('экран leader', () => {
       invitation: true,
       leader: 'Нурболат',
       contact: 'later',
+      phone: PHONE,
     });
     expect(logger.records).toEqual([]);
   });
@@ -125,10 +129,14 @@ describe('экран leader', () => {
     ]);
   });
 
-  it('open-polis молчит — приглашение есть, людей не спрашиваем', async () => {
+  it('open-polis молчит — приглашение и телефон есть, людей не спрашиваем', async () => {
     const { kit, view } = await open({ polis: refused(SILENT) });
 
     expect(kit.ucs.names()).toEqual(['getPolis']);
-    expect(view.data).toEqual({ invitation: true, contact: 'later' });
+    expect(view.data).toEqual({
+      invitation: true,
+      contact: 'later',
+      phone: PHONE,
+    });
   });
 });
