@@ -9,6 +9,7 @@
     "test": "bun test --pass-with-no-tests"
   },
   "dependencies": {
+    "@u7-dev/chat-kit": "workspace:*",
     "@u7-dev/domain": "workspace:*",
     "@u7-dev/ui": "workspace:*",
     "dmg-core": "^0.30.3",

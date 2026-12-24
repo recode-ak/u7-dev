@@ -15,18 +15,20 @@
 
 | Вид | Узлов |
 |---|---|
-| Модуль | 3 |
-| Агрегат | 3 |
-| UC | 12 |
-| Событие | 8 |
-| Ошибка | 19 |
+| Модуль | 5 |
+| Агрегат | 5 |
+| UC | 18 |
+| Событие | 11 |
+| Ошибка | 34 |
 
 ### Модуль
 
 | Узел | Описание | Свойства |
 |---|---|---|
 | [Компания](u7-dev/company/index.md) `company` | Хранит, что компания говорит о себе в «Приёмной», и даёт руководителю это править. |  |
+| [Труд (open-polis)](u7-dev/labor/index.md) (внешний модуль) `labor` | Что сделано по проекту: сводка, записи работы, время людей и агентов — для чтения. Записи появляются в open-polis сами, по сессиям агентов. |  |
 | [Полис (open-polis)](u7-dev/polis/index.md) (внешний модуль) `polis` | Компания, её руководитель, члены, голос, путь к нему и история — для чтения. Заводят и правят компании в open-polis. |  |
+| [Проекты (open-polis)](u7-dev/projects/index.md) (внешний модуль) `projects` | Проекты компании, их стадии, приёмка и история — для чтения. Всё заведённое сейчас — цели: ими управляет руководитель компании. Проект как автономная команда появится позже новыми необязательными полями. Заводят и ведут их в open-polis. |  |
 | [Пользователи](u7-dev/user/index.md) (внешний модуль) `user` | Кто этот человек: uuid, имя, Telegram, часовой пояс. Ролей и прав здесь нет — их ведёт приложение. |  |
 
 ### Каталоги
@@ -34,7 +36,9 @@
 | Модуль | Файлы |
 |---|---|
 | [Компания](u7-dev/company/index.md) | [events.md](u7-dev/company/events.md) 2 · [errors.md](u7-dev/company/errors.md) 2 |
+| [Труд (open-polis)](u7-dev/labor/index.md) (внешний модуль) | [errors.md](u7-dev/labor/errors.md) 1 |
 | [Полис (open-polis)](u7-dev/polis/index.md) (внешний модуль) | [events.md](u7-dev/polis/events.md) 6 · [errors.md](u7-dev/polis/errors.md) 15 |
+| [Проекты (open-polis)](u7-dev/projects/index.md) (внешний модуль) | [events.md](u7-dev/projects/events.md) 3 · [errors.md](u7-dev/projects/errors.md) 14 |
 | [Пользователи](u7-dev/user/index.md) (внешний модуль) | [errors.md](u7-dev/user/errors.md) 2 |
 
 <a id="u7DevBot"></a>
@@ -47,7 +51,7 @@
 ### Связи
 
 - → Вход: [Старт](u7DevUi/reception/welcome.md)
-- → Включает: [Правка текстов](u7DevUi/reception/editTexts.md), [Знакомство с компанией](u7DevUi/reception/meetCompany.md)
+- → Включает: [Проекты компании](u7DevUi/projects/seeProjects.md), [Правка текстов](u7DevUi/reception/editTexts.md), [Знакомство с компанией](u7DevUi/reception/meetCompany.md)
 
 ### Состав
 
@@ -67,7 +71,7 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="u7DevBot/enter-start"></a>В начало `u7DevBot/enter-start` | Приёмная и помощь | entry: start | → Открывает экран: [Старт](u7DevUi/reception/welcome.md)<br>← Открывает вход: [Точка входа start 1](index.md#u7DevBot/point-start-1) |
+| <a id="u7DevBot/enter-start"></a>В начало `u7DevBot/enter-start` | Приёмная, проекты и помощь | entry: start | → Открывает экран: [Старт](u7DevUi/reception/welcome.md)<br>← Открывает вход: [Точка входа start 1](index.md#u7DevBot/point-start-1) |
 
 ### Точка входа
 
@@ -84,7 +88,7 @@
 #### `entries`
 
 ```json
-[{"name":"start","label":"В начало","description":"Приёмная и помощь","screen":"u7DevUi/reception/welcome","params":{}}]
+[{"name":"start","label":"В начало","description":"Приёмная, проекты и помощь","screen":"u7DevUi/reception/welcome","params":{}}]
 ```
 
 <a id="u7DevUi"></a>
@@ -98,15 +102,16 @@
 
 | Вид | Узлов |
 |---|---|
-| Сторис | 2 |
-| Экран | 10 |
-| Действие экрана | 24 |
-| UI-модуль | 1 |
+| Сторис | 3 |
+| Экран | 13 |
+| Действие экрана | 29 |
+| UI-модуль | 2 |
 
 ### UI-модуль
 
 | Узел | Описание | Свойства |
 |---|---|---|
+| [Проекты](u7DevUi/projects/index.md) `projects` | Показывает, чем компания занята и что уже сделано. | section: true |
 | [Приёмная](u7DevUi/reception/index.md) `reception` | Встречает человека: рассказывает о компании и помогает написать руководителю. | section: true |
 
 ### Свойства

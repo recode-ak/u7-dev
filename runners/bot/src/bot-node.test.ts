@@ -54,7 +54,7 @@ describe('первый вход', () => {
 
     const saule = world.person('saule');
     expect(saule.last().text).toBe(HELLO('Привет, Сауле!'));
-    expect(saule.labels()).toEqual(['Приёмная', 'Помощь']);
+    expect(saule.labels()).toEqual(['Приёмная', 'Проекты', 'Помощь']);
     expect(await recorded(SAULE)).toMatchObject({
       name: 'Сауле',
       nick: 'saule',
@@ -137,7 +137,7 @@ describe('текст вместо кнопки', () => {
     expect(saule.last().text).toBe(
       `Текст я здесь не разбираю — нажми кнопку ниже.\n\n${HELLO('Привет, Сауле!')}`,
     );
-    expect(saule.labels()).toEqual(['Приёмная', 'Помощь']);
+    expect(saule.labels()).toEqual(['Приёмная', 'Проекты', 'Помощь']);
   });
 
   it('справка называет ввод и /cancel, но не то, чего в боте нет: номера и сообщения первым', async () => {

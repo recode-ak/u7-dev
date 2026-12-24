@@ -2,6 +2,7 @@ import type { AppUser } from '@u7-dev/kernel';
 import {
   HelpScreenDef,
   LobbyScreenDef,
+  ProjectListScreenDef,
   type WelcomeScreenDef,
 } from '@u7-dev/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
@@ -38,11 +39,13 @@ export class WelcomeScreenCode extends ScreenCode<Screen, AppUser> {
 
   override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
     lobby: { done: () => LobbyScreenDef.at({}) },
+    projects: { done: () => ProjectListScreenDef.at({}) },
     help: { done: () => HelpScreenDef.at({}) },
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {
     lobby: recognizedOnly,
+    projects: recognizedOnly,
     help: recognizedOnly,
   };
 

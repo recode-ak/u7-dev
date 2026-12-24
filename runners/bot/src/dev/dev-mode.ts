@@ -10,6 +10,7 @@ import type { BotEnvValue } from '../bot-env.types';
 import type { UpdateTarget } from '../telegram/telegram-polling.types';
 import type { BotDevMode } from './dev-mode.types';
 import { PERSONS } from './dev-persons.const';
+import { devProjects } from './dev-projects';
 
 /** Выдуман: настоящих uuid людей в коде нет. */
 const NURLAN = '5b0f6f0e-3a55-4c0e-9d53-0f0f8f1f7002';
@@ -64,7 +65,7 @@ export class DevMode implements BotDevMode {
             }),
           ],
         },
-        openPolis: DevMode.withNurlan(openPolis),
+        openPolis: DevMode.staged(openPolis, leader),
       },
     };
   }
@@ -86,9 +87,10 @@ export class DevMode implements BotDevMode {
     };
   }
 
-  /** Компания для разработки, где есть ещё и член. */
-  private static withNurlan(
+  /** Компания для разработки, где есть ещё и член, и учебные проекты. */
+  private static staged(
     source: Extract<AppEnv['openPolis'], { companies: unknown }>,
+    leader: string,
   ): AppEnv['openPolis'] {
     const member = {
       personId: NURLAN,
@@ -97,6 +99,9 @@ export class DevMode implements BotDevMode {
     };
     return {
       companies: source.companies.map((one) => ({ ...one, members: [member] })),
+      projects: source.companies.flatMap(({ polisId }) =>
+        devProjects({ polisId, leader, member: NURLAN }, Date.now()),
+      ),
     };
   }
 }

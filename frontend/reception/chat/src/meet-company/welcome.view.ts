@@ -1,7 +1,7 @@
+import { whole } from '@u7-dev/chat-kit';
 import { WelcomeScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
-import { whole } from '../shared/whole';
 
 type Welcome = DataOf<typeof WelcomeScreenDef>;
 

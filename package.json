@@ -10,6 +10,7 @@
   "workspaces": [
     "platform/*",
     "backend/*",
+    "frontend/chat-kit",
     "frontend/*/*",
     "runners/*"
   ],

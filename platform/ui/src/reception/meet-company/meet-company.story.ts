@@ -1,4 +1,5 @@
 import { StoryDef } from 'dmg-ui';
+import { SeeProjectsStoryDef } from '../../projects/see-projects/see-projects.story';
 import { EditTextsStoryDef } from '../edit-texts/edit-texts.story';
 import { AboutCompanyScreenDef } from './about-company.screen';
 import { HaveTaskScreenDef } from './have-task.screen';
@@ -33,6 +34,6 @@ export const MeetCompanyStoryDef = StoryDef.define({
     HelpScreenDef,
     // gen:screens
   ],
-  leads: () => [EditTextsStoryDef],
+  leads: () => [EditTextsStoryDef, SeeProjectsStoryDef],
   outcomes: {},
 });

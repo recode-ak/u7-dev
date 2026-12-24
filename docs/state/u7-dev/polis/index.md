@@ -10,7 +10,7 @@
 
 ## Связи
 
-- ← Зависит от: [Компания](../company/index.md)
+- ← Зависит от: [Компания](../company/index.md), [Труд (open-polis)](../labor/index.md) (внешний модуль), [Проекты (open-polis)](../projects/index.md) (внешний модуль)
 
 ## Состав
 

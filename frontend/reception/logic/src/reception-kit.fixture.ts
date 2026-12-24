@@ -3,7 +3,8 @@ import {
   STARTING_TEXTS,
 } from '@u7-dev/domain/company/contract';
 import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
-import { U7DevUiSetDef } from '@u7-dev/ui';
+import { ProjectsUiModuleDef, U7DevUiSetDef } from '@u7-dev/ui';
+import { neighbourCodes } from '@u7-dev/ui/testing';
 import { type OutputOf, ok } from 'dmg-core';
 import { MemoryLogger, testUuid } from 'dmg-core/testing';
 import { AppCodeLoaders } from 'dmg-ui';
@@ -65,7 +66,12 @@ export const receptionKit = () => {
     polisId: POLIS_ID,
     logger,
   });
-  const kit = new RuntimeKit(AppCodeLoaders.ofSet(U7DevUiSetDef, [codes]));
+  const kit = new RuntimeKit(
+    AppCodeLoaders.ofSet(U7DevUiSetDef, [
+      codes,
+      neighbourCodes(ProjectsUiModuleDef),
+    ]),
+  );
   kit.ucs.answer(GetPolisUcDef, ok(COMPANY));
   kit.ucs.answer(GetCompanyTextsUcDef, ok(TEXTS));
   return { kit, logger };

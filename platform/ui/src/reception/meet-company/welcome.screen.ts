@@ -1,6 +1,7 @@
 import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { ProjectListScreenDef } from '../../projects/see-projects/project-list.screen';
 import { CompanyCard } from '../shared/company-card';
 import { HelpScreenDef } from './help.screen';
 import { LobbyScreenDef } from './lobby.screen';
@@ -38,6 +39,11 @@ export const WelcomeScreenDef = ScreenDef.define({
       label: 'Приёмная',
       description: 'Всё о компании: страницы для заказчика и для специалиста.',
       to: (): readonly AnyScreenDef[] => [LobbyScreenDef],
+    },
+    projects: {
+      label: 'Проекты',
+      description: 'Чем компания занята и что уже сделано.',
+      to: (): readonly AnyScreenDef[] => [ProjectListScreenDef],
     },
     help: {
       label: 'Помощь',

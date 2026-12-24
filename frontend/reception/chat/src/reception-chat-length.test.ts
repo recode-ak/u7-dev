@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 import type { ViewMessage, ViewOption } from 'dmg-ui/chat-ui';
 import { TELEGRAM_CAPABILITIES } from 'dmg-ui/tg-bot';
-import { AboutCompanyView } from '../meet-company/about-company.view';
-import { WelcomeView } from '../meet-company/welcome.view';
+import { AboutCompanyView } from './meet-company/about-company.view';
+import { WelcomeView } from './meet-company/welcome.view';
 
 // Предела у слов компании нет, у Telegram — есть. Обычные тексты страниц — в
 // reception-chat.views.test.ts.

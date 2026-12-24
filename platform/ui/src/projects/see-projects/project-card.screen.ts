@@ -1,0 +1,164 @@
+import { GetProjectUcDef } from '@u7-dev/domain/projects/contract';
+import { F } from 'dmg-core';
+import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
+import * as v from 'valibot';
+import { ProjectFacts } from '../shared/project-facts';
+import { ProjectWorkScreenDef } from './project-work.screen';
+
+const Part = v.object({
+  name: v.pipe(v.string(), v.description('Имя части')),
+  state: v.pipe(
+    v.picklist(['next', 'started', 'submitted', 'accepted']),
+    v.description('Впереди, идёт, сдана и ждёт приёмки, принята'),
+  ),
+  due: v.pipe(
+    v.optional(v.string()),
+    v.description('Срок части, день словами; нет — не называли'),
+  ),
+});
+
+const PROJECT = {
+  name: 'Сайт пекарни',
+  result: 'Заказы приходят с сайта, а не по телефону.',
+  customer: 'Пекарня',
+  manager: 'Нурлан',
+  managerLeft: false,
+  state: 'open',
+  due: '1 июня',
+  dueMoves: 0,
+  accepted: 1,
+  total: 3,
+  parts: [
+    { name: 'Форма заказа', state: 'accepted' },
+    { name: 'Оплата', state: 'started', due: '1 марта' },
+    { name: 'Доставка', state: 'next' },
+  ],
+} as const;
+
+/** Проект: что получится, для кого, кто ведёт и что уже принято. */
+export const ProjectCardScreenDef = ScreenDef.define({
+  name: 'projectCard',
+  label: 'Проект',
+  description: 'Результат, заказчик, кто ведёт, срок и части проекта.',
+  params: v.strictObject({ projectId: F.uuid('проекта') }),
+  reads: [GetProjectUcDef],
+  data: v.object({
+    project: v.pipe(
+      v.optional(
+        v.object({
+          ...ProjectFacts,
+          result: v.pipe(v.string(), v.description('Что получится')),
+          manager: v.pipe(
+            v.optional(v.string()),
+            v.description('Кто ведёт; нет — имени не прочитать'),
+          ),
+          managerLeft: v.pipe(
+            v.boolean(),
+            v.description('Ведущий вышел из компании'),
+          ),
+          dueMoves: v.pipe(
+            v.number(),
+            v.description('Сколько раз переносили срок проекта'),
+          ),
+          closed: v.pipe(
+            v.optional(v.string()),
+            v.description('Когда закрыли, день словами; нет — открыт'),
+          ),
+          reason: v.pipe(
+            v.optional(v.string()),
+            v.description('Почему остановили; нет — не останавливали'),
+          ),
+          parts: v.pipe(
+            v.array(Part),
+            v.description('Части по порядку; пусто — на части не делили'),
+          ),
+        }),
+      ),
+      v.description('Проект; нет — сейчас не прочитать'),
+    ),
+  }),
+  actions: {
+    work: {
+      label: 'Что сделано',
+      description: 'Работа по проекту за неделю.',
+      to: (): readonly AnyScreenDef[] => [ProjectWorkScreenDef],
+    },
+  },
+  examples: {
+    going: {
+      label: 'Проект идёт',
+      description: 'Часть принята, часть в работе.',
+      params: { projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b' },
+      data: { project: PROJECT },
+    },
+    moved: {
+      label: 'Срок переносили, ведущий ушёл',
+      description: 'Часть сдана и ждёт приёмки.',
+      params: { projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b' },
+      data: {
+        project: {
+          ...PROJECT,
+          managerLeft: true,
+          dueMoves: 2,
+          accepted: 0,
+          total: 1,
+          parts: [{ name: 'Форма заказа', state: 'submitted' }],
+        },
+      },
+    },
+    fresh: {
+      label: 'Только завели',
+      description: 'Проект для себя: ни частей, ни срока, имени не прочитать.',
+      params: { projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02' },
+      data: {
+        project: {
+          name: 'Бот компании',
+          result: 'Люди приходят к нам через бота.',
+          managerLeft: false,
+          state: 'open',
+          dueMoves: 0,
+          accepted: 0,
+          total: 0,
+          parts: [],
+        },
+      },
+    },
+    completed: {
+      label: 'Проект выполнен',
+      description: 'Всё принято.',
+      params: { projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02' },
+      data: {
+        project: {
+          ...PROJECT,
+          state: 'completed',
+          closed: '20 мая',
+          accepted: 1,
+          total: 1,
+          parts: [{ name: 'Форма заказа', state: 'accepted' }],
+        },
+      },
+    },
+    stopped: {
+      label: 'Проект остановлен',
+      description: 'Причина названа.',
+      params: { projectId: '7a1c2e64-1b5d-4f0e-9c1a-2d8e6b4f3c03' },
+      data: {
+        project: {
+          ...PROJECT,
+          state: 'stopped',
+          closed: '20 мая',
+          reason: 'Заказчик передумал.',
+          parts: [],
+          accepted: 0,
+          total: 0,
+        },
+      },
+    },
+    projectSilent: {
+      label: 'Проект не прочитать',
+      description: 'open-polis молчит.',
+      params: { projectId: '7a1c2e64-1b5d-4f0e-9c1a-2d8e6b4f3c03' },
+      data: {},
+    },
+  },
+});

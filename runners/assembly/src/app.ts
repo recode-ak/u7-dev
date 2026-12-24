@@ -15,7 +15,7 @@ import {
   type ModuleFactory,
   systemClock,
 } from 'dmg-core/app';
-import { polis } from 'open-polis/connect';
+import { labor, polis, projects } from 'open-polis/connect';
 import { users, Visitors } from 'open-users/connect';
 import type { AppEnv, AppPorts, CallerResolver } from './app.types';
 import { AppCallerResolver } from './app-caller-resolver';
@@ -32,8 +32,8 @@ export class App {
   readonly callers: CallerResolver;
   /** Кто пришёл из канала: узнать и, если просят, записать в open-users. */
   readonly visitors: Visitors<AppUser>;
-  /** Общее с каналом раннера: шина и журнал. */
-  readonly context: Pick<AppContext, 'bus' | 'logger'>;
+  /** Общее с каналом раннера: шина, журнал и часы. */
+  readonly context: Pick<AppContext, 'bus' | 'logger' | 'clock'>;
 
   constructor(env: AppEnv, ports: AppPorts = {}) {
     const context = App.context(env, ports);
@@ -43,6 +43,8 @@ export class App {
     const modules: ModuleFactory<AppUser>[] = [
       users(env.users),
       polis(env.openPolis),
+      projects(env.openPolis),
+      labor(env.openPolis),
       {
         def: CompanyModuleDef,
         create: (deps) =>
@@ -57,7 +59,8 @@ export class App {
       // gen:modules
     ];
     this.api = new ApiApp(context, modules);
-    this.context = { bus: context.bus, logger: context.logger };
+    const { bus, logger, clock } = context;
+    this.context = { bus, logger, clock };
     this.visitors = new Visitors<AppUser>({
       api: this.api,
       logger: context.logger,

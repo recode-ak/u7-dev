@@ -1,7 +1,7 @@
+import { whole } from '@u7-dev/chat-kit';
 import { LeaderScreenDef } from '@u7-dev/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 import { marked } from '../shared/marked';
-import { whole } from '../shared/whole';
 
 const WRITE = 'Напиши своими словами, что тебе нужно.';
 

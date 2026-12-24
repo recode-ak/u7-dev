@@ -1,7 +1,7 @@
+import { whole } from '@u7-dev/chat-kit';
 import { AboutCompanyScreenDef, type CompanyCard } from '@u7-dev/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 import { people } from '../shared/people';
-import { whole } from '../shared/whole';
 
 const SILENT = 'Сведения о компании сейчас не открываются, загляни чуть позже.';
 const ASK = 'Остался вопрос — напиши руководителю, он ответит сам.';

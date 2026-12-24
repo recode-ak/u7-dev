@@ -1,0 +1,74 @@
+import { whole } from '@u7-dev/chat-kit';
+import { ProjectCardScreenDef } from '@u7-dev/ui';
+import type { DataOf } from 'dmg-ui';
+import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+
+type Project = NonNullable<DataOf<typeof ProjectCardScreenDef>['project']>;
+
+const SILENT = 'Проект сейчас не открывается, загляни чуть позже.';
+const NO_PARTS = 'На части проект пока не делили.';
+
+const STATES = {
+  next: 'впереди',
+  started: 'в работе',
+  submitted: 'сделана, ждёт приёмки',
+  accepted: 'принята',
+} as const;
+
+const CLOSED = {
+  completed: 'Проект выполнен',
+  stopped: 'Проект остановлен',
+} as const;
+
+const facts = (text: TextBuilder, project: Project) => {
+  const { customer, manager, managerLeft, state, due, dueMoves } = project;
+  text.text(customer === undefined ? 'Свой проект' : `Заказчик: ${customer}`);
+  if (manager !== undefined) {
+    const left = managerLeft ? ', уже не в компании' : '';
+    text.line().text(`Ведёт: ${manager}${left}`);
+  }
+  if (state === 'open' && due !== undefined) text.line().text(`Срок: ${due}`);
+  if (dueMoves > 0) text.line().text(`Срок меняли, раз: ${dueMoves}`);
+};
+
+const closing = (text: TextBuilder, { state, closed, reason }: Project) => {
+  if (state === 'open') return;
+  const when = closed === undefined ? '' : ` ${closed}`;
+  text.paragraph().text(`${CLOSED[state]}${when}.`);
+  if (reason !== undefined) text.line().text(`Причина: ${reason}`);
+};
+
+const plan = (text: TextBuilder, project: Project) => {
+  const { state, parts, accepted, total } = project;
+  if (parts.length === 0) {
+    if (state === 'open') text.paragraph().text(NO_PARTS);
+    return;
+  }
+  text.paragraph().bold(`Принято частей: ${accepted} из ${total}`);
+  for (const [index, part] of parts.entries()) {
+    const due =
+      part.due === undefined || part.state === 'accepted'
+        ? ''
+        : `, срок ${part.due}`;
+    text
+      .line()
+      .text(`${index + 1}. ${part.name} — ${STATES[part.state]}${due}`);
+  }
+};
+
+/** Страница проекта в беседе. */
+export const ProjectCardView = ScreenPresenter.of(ProjectCardScreenDef, {
+  render: ({ data }, kit) => {
+    if (data?.project === undefined) return kit.message(SILENT);
+    const { project } = data;
+    const text = new TextBuilder()
+      .bold(project.name)
+      .paragraph()
+      .text(project.result)
+      .paragraph();
+    facts(text, project);
+    closing(text, project);
+    plan(text, project);
+    return whole(kit, text.build());
+  },
+});

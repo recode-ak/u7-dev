@@ -1,3 +1,5 @@
+import { projectsCodes } from '@u7-dev/fe-projects';
+import { projectsChatViews } from '@u7-dev/fe-projects-chat';
 import { receptionCodes } from '@u7-dev/fe-reception';
 import { receptionChatViews } from '@u7-dev/fe-reception-chat';
 import type { AppUser } from '@u7-dev/kernel';
@@ -47,7 +49,7 @@ export class BotNode {
 
   constructor(spec: BotNodeSpec) {
     const { app, api, bot, polisId } = spec;
-    const { logger } = app.context;
+    const { logger, clock } = app.context;
     this.app = app;
     this.requestIds = spec.ids?.requestIds ?? (() => crypto.randomUUID());
     const server = new UiServer<AppUser>({
@@ -57,8 +59,12 @@ export class BotNode {
     });
     const codes = AppCodeLoaders.of(U7DevBotUiAppDef, [
       receptionCodes({ polisId, logger }),
+      projectsCodes({ polisId, clock, logger }),
     ]);
-    const views = AppChatViews.of(U7DevBotUiAppDef, [receptionChatViews]);
+    const views = AppChatViews.of(U7DevBotUiAppDef, [
+      receptionChatViews,
+      projectsChatViews,
+    ]);
     const messenger = new TelegramMessenger({ api, logger });
     const logged = new LoggedUiObserver(logger);
     const observer: UiObserver = {

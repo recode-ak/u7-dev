@@ -1,0 +1,209 @@
+import { describe, expect, it } from 'bun:test';
+import { GetProjectWorkUcDef } from '@u7-dev/domain/labor/contract';
+import {
+  GetProjectUcDef,
+  ListProjectsUcDef,
+  ProjectErrors,
+} from '@u7-dev/domain/projects/contract';
+import {
+  ProjectCardScreenDef,
+  ProjectListScreenDef,
+  ProjectWorkScreenDef,
+} from '@u7-dev/ui';
+import { CoreErrors, ErrorDef, err, ok } from 'dmg-core';
+import { testUuid } from 'dmg-core/testing';
+import { RuntimeKit } from 'dmg-ui/testing/fixtures';
+import {
+  MANAGER,
+  NOW,
+  PROJECT,
+  PROJECT_ID,
+  projectsKit,
+  SUMMARY,
+  WORK,
+} from './projects-kit.fixture';
+
+const SILENT = err(
+  ErrorDef.serialize(CoreErrors.SERVICE_UNAVAILABLE.make({ service: 'polis' })),
+);
+const MINUTE = 60_000;
+const DAY = 24 * 60 * MINUTE;
+/** Полночь 24 декабря в Уральске. */
+const TODAY = NOW - 60 * MINUTE;
+
+type Kit = ReturnType<typeof projectsKit>['kit'];
+type Address = Parameters<Kit['runtime']['open']>[0];
+
+const view = async (kit: Kit, address: Address) =>
+  (await kit.runtime.open(address, RuntimeKit.options({}))).view();
+
+const card = ProjectCardScreenDef.at({ projectId: PROJECT_ID });
+const week = ProjectWorkScreenDef.at({ projectId: PROJECT_ID, period: 'week' });
+const yesterday = ProjectWorkScreenDef.at({
+  projectId: PROJECT_ID,
+  period: 'yesterday',
+});
+
+describe('список', () => {
+  it('открытые сверху, порядок внутри прежний', async () => {
+    const { kit } = projectsKit();
+    const one = (name: string, state: 'open' | 'completed') => ({
+      ...SUMMARY,
+      projectId: testUuid(name),
+      name,
+      state,
+    });
+    kit.ucs.answer(
+      ListProjectsUcDef,
+      ok([one('а', 'completed'), one('б', 'open'), one('в', 'open')]),
+    );
+
+    const { data } = await view(kit, ProjectListScreenDef.at({}));
+
+    expect(data).toMatchObject({
+      readable: true,
+      projects: [{ name: 'б' }, { name: 'в' }, { name: 'а' }],
+    });
+  });
+
+  it('молчание сервиса — не ошибка, прочий отказ — в журнал', async () => {
+    const quiet = projectsKit();
+    quiet.kit.ucs.answer(ListProjectsUcDef, SILENT);
+    const { data } = await view(quiet.kit, ProjectListScreenDef.at({}));
+    expect(data).toEqual({ readable: false, projects: [] });
+    expect(quiet.logger.records).toEqual([]);
+
+    const broken = projectsKit();
+    broken.kit.ucs.answer(
+      GetProjectUcDef,
+      err(
+        ErrorDef.serialize(
+          ProjectErrors.NOT_FOUND.make({ projectId: PROJECT_ID }),
+        ),
+      ),
+    );
+    const gone = await view(broken.kit, card);
+    expect(gone.data).toEqual({});
+    expect(gone.actions).toEqual([]);
+    expect(broken.logger.records).toHaveLength(1);
+  });
+});
+
+describe('страница проекта', () => {
+  it('дни — словами, uuid людей нет', async () => {
+    const { data } = await view(projectsKit().kit, card);
+
+    expect(data).toEqual({
+      project: {
+        name: 'Сайт пекарни',
+        customer: 'Пекарня',
+        state: 'open',
+        due: '1 июня',
+        accepted: 1,
+        total: 2,
+        result: 'Заказы приходят с сайта.',
+        manager: 'Нурлан',
+        managerLeft: false,
+        dueMoves: 1,
+        parts: [{ name: 'Форма', state: 'started', due: '1 марта' }],
+      },
+    });
+  });
+
+  it('остановлен — когда и почему', async () => {
+    const { kit } = projectsKit();
+    kit.ucs.answer(
+      GetProjectUcDef,
+      ok({
+        ...PROJECT,
+        state: 'stopped',
+        closed: {
+          by: { personId: MANAGER },
+          at: TODAY,
+          reason: { text: 'Передумали', at: TODAY },
+        },
+      }),
+    );
+
+    const { data } = await view(kit, card);
+
+    expect(data).toMatchObject({
+      project: { closed: '24 декабря', reason: 'Передумали' },
+    });
+  });
+});
+
+describe('что сделано', () => {
+  it.each([
+    ['неделя', week, { from: TODAY - 6 * DAY }],
+    ['вчера', yesterday, { from: TODAY - DAY, to: TODAY }],
+  ])('%s — с полуночи Уральска', async (_name, address, span) => {
+    const { kit } = projectsKit();
+
+    await view(kit, address);
+
+    expect(kit.ucs.calls).toContainEqual(
+      expect.objectContaining({
+        uc: 'getProjectWork',
+        input: { projectId: PROJECT_ID, ...span },
+      }),
+    );
+  });
+
+  it('пять тем, остальные числом; о теме — последнее; время порознь', async () => {
+    const { kit } = projectsKit();
+    const works = ['последнее', 'прежнее'].map((phrase, index) => ({
+      workId: testUuid(phrase),
+      endedAt: NOW - index,
+      phrase,
+    }));
+    kit.ucs.answer(
+      GetProjectWorkUcDef,
+      ok({
+        ...WORK,
+        movedAt: NOW,
+        topics: [1, 2, 3, 4, 5, 6, 7].map((n) => ({
+          topic: `Тема ${n}`,
+          works,
+        })),
+        time: {
+          human: 65 * MINUTE,
+          replies: 3,
+          remote: 0,
+          shared: 0,
+          agents: 1,
+        },
+        people: [
+          { personId: MANAGER, name: 'Нурлан' },
+          { personId: testUuid('nameless') },
+        ],
+        waiting: { sessions: 1, since: NOW },
+      }),
+    );
+
+    const { data } = await view(kit, week);
+
+    expect(data).toMatchObject({
+      work: {
+        movedAt: '24 декабря',
+        more: 2,
+        human: 65,
+        agents: 1,
+        people: ['Нурлан'],
+        waiting: true,
+      },
+    });
+    const { work } = data as { work: { topics: unknown[] } };
+    expect(work.topics).toHaveLength(5);
+    expect(work.topics[0]).toEqual({ topic: 'Тема 1', phrase: 'последнее' });
+  });
+
+  it('молчит только работа — имя проекта остаётся', async () => {
+    const { kit } = projectsKit();
+    kit.ucs.answer(GetProjectWorkUcDef, SILENT);
+
+    const { data } = await view(kit, week);
+
+    expect(data).toEqual({ period: 'week', name: 'Сайт пекарни' });
+  });
+});

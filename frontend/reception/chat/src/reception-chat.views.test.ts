@@ -7,15 +7,23 @@ import {
   HowWeWorkScreenDef,
   LeaderScreenDef,
   LobbyScreenDef,
+  ProjectsUiModuleDef,
+  ReceptionUiModuleDef,
   TextListScreenDef,
   TextPartScreenDef,
   U7DevUiSetDef,
   WelcomeScreenDef,
   WorkWithUsScreenDef,
 } from '@u7-dev/ui';
-import { AppCodeLoaders } from 'dmg-ui';
-import { AppChatViews, DialogRenderer, MessagePreview } from 'dmg-ui/chat-ui';
-import { ChatExamples, ExampleLimits } from 'dmg-ui/chat-ui/testing';
+import { neighbourCodes } from '@u7-dev/ui/testing';
+import { AppCodeLoaders, ScreenPreview } from 'dmg-ui';
+import {
+  AppChatViews,
+  ChatViews,
+  DialogRenderer,
+  MessagePreview,
+  ScreenPresenter,
+} from 'dmg-ui/chat-ui';
 import { ExamplePreview } from 'dmg-ui/testing';
 import { TELEGRAM_CAPABILITIES } from 'dmg-ui/tg-bot';
 import { receptionChatViews } from './reception-chat.views';
@@ -23,19 +31,45 @@ import { receptionChatViews } from './reception-chat.views';
 // Владелец текстов раздела: каждый пример экрана — целиком, как его видит
 // человек. Тексты утвердил владелец продукта (первый бот, SC-1, SC-2, SC-3).
 
-const views = AppChatViews.ofSet(U7DevUiSetDef, [receptionChatViews]);
+const views = AppChatViews.ofSet(U7DevUiSetDef, [
+  receptionChatViews,
+  ChatViews.of(
+    ProjectsUiModuleDef,
+    ProjectsUiModuleDef.screens.map((screen) =>
+      ScreenPresenter.for(screen, () => screen.label),
+    ),
+  ),
+]);
 // Примеры несут готовые данные: компанию никто не читает.
 const codes = AppCodeLoaders.ofSet(U7DevUiSetDef, [
   receptionCodes({
     polisId: '',
     logger: { error: () => {} },
   }),
+  neighbourCodes(ProjectsUiModuleDef),
 ]);
 const preview = new ExamplePreview({
   set: U7DevUiSetDef,
   codes,
   renderer: new DialogRenderer(views),
 });
+
+/** Экраны раздела, у которых есть такой пример, — для проверки разметки. */
+const shown = (example: string) => {
+  const screens = new ScreenPreview({ set: U7DevUiSetDef, codes });
+  return Promise.all(
+    ReceptionUiModuleDef.screens
+      .filter(({ examples }) => Object.hasOwn(examples ?? {}, example))
+      .map((def) =>
+        screens.screen(def, example, {
+          locale: 'ru-RU',
+          timeZone: 'Asia/Oral',
+          delegate: false,
+          readOnly: false,
+        }),
+      ),
+  );
+};
 
 const DESCRIPTION = 'Делаем приложения для компаний Уральска. Живём как полис.';
 const FALLBACK =
@@ -44,7 +78,7 @@ const COME_IN =
   'Есть задача или хочешь работать с нами — заходи в «Приёмную»: там всё о нас и как написать руководителю.';
 const COME_LATER =
   'Есть задача или хочешь работать с нами — загляни чуть позже, расскажу, как написать руководителю.';
-const BUTTONS = '[Приёмная]\n[Помощь]';
+const BUTTONS = '[Приёмная]\n[Проекты]\n[Помощь]';
 
 const WELCOME: Record<keyof typeof WelcomeScreenDef.examples, string> = {
   newcomer: `Привет, Сауле! Это бот компании u7-dev.
@@ -345,15 +379,9 @@ describe('тексты раздела «Приёмная»', () => {
   it.each(['author', 'text'])(
     'ник руководителя — ссылка в его личную переписку: %s',
     async (example) => {
-      const examples = await ChatExamples.collect({
-        set: U7DevUiSetDef,
-        codes,
-      });
       const messages = new MessagePreview(views, TELEGRAM_CAPABILITIES);
-      const links = examples
-        .screens()
-        .filter(({ name }) => name === example)
-        .flatMap(({ view }) => messages.screen(view))
+      const links = (await shown(example))
+        .flatMap((view) => messages.screen(view))
         .flatMap(({ text }) => text)
         .flatMap(({ text, link }) =>
           link === undefined ? [] : [[text, link]],
@@ -392,23 +420,20 @@ describe('тексты раздела «Приёмная»', () => {
 
 describe('вид в Telegram', () => {
   it('жирным — имя компании и заголовки', async () => {
-    const examples = await ChatExamples.collect({ set: U7DevUiSetDef, codes });
     const messages = new MessagePreview(views, TELEGRAM_CAPABILITIES);
-    const bold = (example: string) =>
-      examples
-        .screens()
-        .filter(({ name }) => name === example)
-        .flatMap(({ view }) => messages.screen(view))
+    const bold = async (example: string) =>
+      (await shown(example))
+        .flatMap((view) => messages.screen(view))
         .flatMap(({ text }) => text)
         .filter(({ styles }) => styles.includes('bold'))
         .map(({ text }) => text);
 
-    expect(bold('newcomer')).toEqual(['u7-dev']);
-    expect(bold('alone')).toEqual([
+    expect(await bold('newcomer')).toEqual(['u7-dev']);
+    expect(await bold('alone')).toEqual([
       'u7-dev',
       'Как получить голос в общих решениях',
     ]);
-    expect(bold('text').toSorted()).toEqual([
+    expect((await bold('text')).toSorted()).toEqual([
       'agile, «гибкий»',
       '«водопад»',
       'За каждую часть.',
@@ -419,14 +444,6 @@ describe('вид в Telegram', () => {
       'Хочу заказать',
       'вторым способом',
     ]);
-    expect(bold('outsider')).toEqual(['Приёмная']);
-  });
-
-  it('примеры помещаются в сообщение (CH-01)', async () => {
-    const examples = await ChatExamples.collect({ set: U7DevUiSetDef, codes });
-
-    expect(
-      new ExampleLimits(examples).check(views, TELEGRAM_CAPABILITIES),
-    ).toEqual([]);
+    expect(await bold('outsider')).toEqual(['Приёмная']);
   });
 });

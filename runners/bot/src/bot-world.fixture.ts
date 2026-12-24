@@ -1,5 +1,6 @@
 import type { AppEnv } from '@u7-dev/assembly';
 import { App } from '@u7-dev/assembly';
+import type { Timestamp } from 'dmg-core';
 import { TempDir, testUuid } from 'dmg-core/testing';
 import { TelegramWorld } from 'dmg-ui/tg-bot/testing';
 import { company, type OpenPolisSource } from 'open-polis/connect';
@@ -28,16 +29,26 @@ export const HELLO = (greeting: string) => `${greeting} Это бот компа
 
 Есть задача или хочешь работать с нами — заходи в «Приёмную»: там всё о нас и как написать руководителю.`;
 
-/** Мир бота; откуда люди и компания: в памяти или сервис за HTTP. */
+/** Мир бота; откуда люди и компания: в памяти или сервис за HTTP; примеры с датами — от часов мира. */
 export const botWorld = (
   users: (dir: TempDir) => AppEnv['users'],
-  openPolis: OpenPolisSource = { companies: [COMPANY] },
+  openPolis: OpenPolisSource | ((now: Timestamp) => OpenPolisSource) = {
+    companies: [COMPANY],
+  },
 ) => {
   const dir = TempDir.create('u7-bot-');
   return TelegramWorld.create({
     app: (ports) =>
       new App(
-        { mode: 'test', dataDir: dir.path, users: users(dir), openPolis },
+        {
+          mode: 'test',
+          dataDir: dir.path,
+          users: users(dir),
+          openPolis:
+            typeof openPolis === 'function'
+              ? openPolis(ports.clock())
+              : openPolis,
+        },
         ports,
       ),
     bot: (app, { telegram, observer, ids }) =>

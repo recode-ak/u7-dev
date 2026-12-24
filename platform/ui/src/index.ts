@@ -1,4 +1,12 @@
 /** Вход UI u7-dev: набор, разделы, сторис и экраны. */
+export { ProjectsUiModuleDef } from './projects/projects.ui-module';
+export { ProjectCardScreenDef } from './projects/see-projects/project-card.screen';
+export { ProjectListScreenDef } from './projects/see-projects/project-list.screen';
+export {
+  ProjectWorkScreenDef,
+  TOPICS_MAX,
+} from './projects/see-projects/project-work.screen';
+export { SeeProjectsStoryDef } from './projects/see-projects/see-projects.story';
 export { EditTextsStoryDef } from './reception/edit-texts/edit-texts.story';
 export { TextListScreenDef } from './reception/edit-texts/text-list.screen';
 export { TextPartScreenDef } from './reception/edit-texts/text-part.screen';
