@@ -12,9 +12,8 @@ const FALLBACK = 'Делаем IT для компаний и госаппара�
 
 const PLACES = { leader: 'руководитель', member: 'член компании' } as const;
 
-const NO_COMPANY =
-  'Сведения о компании сейчас не открываются, попробуйте позже.';
-const NOT_ALL = 'Сейчас не всё открывается, попробуйте позже.';
+const NO_COMPANY = 'Сведения о компании сейчас не открываются, попробуй позже.';
+const NOT_ALL = 'Сейчас не всё открывается, попробуй позже.';
 const ONLY_STARTING =
   'Мы только начинаем: заказать работу или прийти в команду через бота пока нельзя.';
 
@@ -26,9 +25,9 @@ const people = (count: number): string =>
 
 /** Кто не узнан при живой компании, тому — почему; прочим — чей это бот. */
 const greet = (text: TextBuilder, { recognized, name, company }: Welcome) => {
-  text.text(name === undefined ? 'Здравствуйте! ' : `Здравствуйте, ${name}! `);
+  text.text(name === undefined ? 'Здравствуй! ' : `Здравствуй, ${name}! `);
   if (!recognized && company !== undefined) {
-    text.text('Сейчас не получается вас узнать, попробуйте позже.');
+    text.text('Сейчас не получается тебя узнать, попробуй позже.');
     return;
   }
   text
@@ -44,7 +43,7 @@ const about = (text: TextBuilder, company: CompanySummary) => {
   }
   text.line().text(`В компании: ${people(company.members)}`);
   if (company.place !== 'none') {
-    text.line().text(`Вы в компании: ${PLACES[company.place]}`);
+    text.line().text(`Ты в компании: ${PLACES[company.place]}`);
   }
 };
 
@@ -64,7 +63,7 @@ export const WelcomeView = ScreenPresenter.of(WelcomeScreenDef, {
     text.paragraph().text(ONLY_STARTING);
     text.line().text('Знакомство ничего не стоит и ни к чему не обязывает.');
     if (recognized) {
-      text.paragraph().text('Вы записаны, чтобы я узнавал вас при встрече.');
+      text.paragraph().text('Я записал тебя, чтобы узнавать при встрече.');
     }
     return kit.message(text.build());
   },

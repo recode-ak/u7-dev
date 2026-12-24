@@ -70,7 +70,7 @@ describe('BotRunner', () => {
     expect(lines).toEqual(['out: Готов: @u7_bot']);
     expect(sent).toHaveLength(1);
     expect(sent[0]?.body.chat_id).toBe(7001);
-    expect(sent[0]?.body.text).toStartWith('Здравствуйте, Тест!');
+    expect(sent[0]?.body.text).toStartWith('Здравствуй, Тест!');
     // Без адреса open-polis — компания для разработки.
     expect(sent[0]?.body.text).toContain('\nРуководитель: Нурболат\n');
     expect(server?.of('setMyCommands')[0]?.body.commands).toMatchObject([

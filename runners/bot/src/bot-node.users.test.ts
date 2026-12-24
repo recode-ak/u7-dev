@@ -17,7 +17,7 @@ import {
 // видел — узнаёт по копии; кого нет — честно говорит, что узнать не вышло, а
 // компанию показывает. Оба сервиса молчат — bot-node.polis.test.ts.
 
-const UNKNOWN = `Здравствуйте! Сейчас не получается вас узнать, попробуйте позже.
+const UNKNOWN = `Здравствуй! Сейчас не получается тебя узнать, попробуй позже.
 
 Делаем приложения для Уральска.
 Живём как полис.
@@ -74,13 +74,13 @@ describe('open-users молчит', () => {
 
     await sayAs(world, 'saule', { first_name: 'Сауле' });
     expect(saule.last().text).toBe(usual);
-    expect(usual).toBe(HELLO('Здравствуйте, Сауле!'));
+    expect(usual).toBe(HELLO('Здравствуй, Сауле!'));
 
     await saule.press('Что обо мне записано');
-    expect(saule.last().text).toStartWith('Что о вас записано\nИмя: Сауле\n');
+    expect(saule.last().text).toStartWith('Что о тебе записано\nИмя: Сауле\n');
   });
 
-  it('в копии нет — компания и «позже», без кнопок и без «вы записаны»', async () => {
+  it('в копии нет — компания и «позже», без кнопок и без «я записал тебя»', async () => {
     silent = true;
 
     await sayAs(world, 'nurlan', { first_name: 'Нурлан' });
@@ -112,7 +112,7 @@ describe('open-users молчит', () => {
 
     expect(world.telegram.journal.at(-1)).toMatchObject({
       method: 'answerCallbackQuery',
-      params: { text: 'Сейчас не получается вас узнать, попробуйте позже.' },
+      params: { text: 'Сейчас не получается тебя узнать, попробуй позже.' },
     });
     expect(world.person('nurlan').lines()).toEqual([]);
   });
@@ -125,7 +125,7 @@ describe('open-users молчит', () => {
     await sayAs(world, 'nurlan', { first_name: 'Нурлан' });
 
     expect(world.person('nurlan').last().text).toStartWith(
-      'Здравствуйте, Нурлан!',
+      'Здравствуй, Нурлан!',
     );
   });
 

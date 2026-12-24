@@ -65,7 +65,7 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="u7DevBot/enter-start"></a>В начало `u7DevBot/enter-start` | О компании и о том, что о вас записано | entry: start | → Открывает экран: [Старт](u7DevUi/reception/welcome.md)<br>← Открывает вход: [Точка входа start 1](index.md#u7DevBot/point-start-1) |
+| <a id="u7DevBot/enter-start"></a>В начало `u7DevBot/enter-start` | О компании и о том, что о тебе записано | entry: start | → Открывает экран: [Старт](u7DevUi/reception/welcome.md)<br>← Открывает вход: [Точка входа start 1](index.md#u7DevBot/point-start-1) |
 
 ### Точка входа
 
@@ -82,7 +82,7 @@
 #### `entries`
 
 ```json
-[{"name":"start","label":"В начало","description":"О компании и о том, что о вас записано","screen":"u7DevUi/reception/welcome","params":{}}]
+[{"name":"start","label":"В начало","description":"О компании и о том, что о тебе записано","screen":"u7DevUi/reception/welcome","params":{}}]
 ```
 
 <a id="u7DevUi"></a>

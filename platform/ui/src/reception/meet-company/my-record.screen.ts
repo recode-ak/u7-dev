@@ -14,7 +14,7 @@ const SINCE = Date.UTC(2026, 11, 24, 21);
  */
 export const MyRecordScreenDef = ScreenDef.define({
   name: 'myRecord',
-  label: 'Что о вас записано',
+  label: 'Что о тебе записано',
   description:
     'Имя, Telegram, часовой пояс и день записи — всё, что общий список людей хранит о человеке.',
   reads: [GetUsersByIdsUcDef, GetPolisUcDef],

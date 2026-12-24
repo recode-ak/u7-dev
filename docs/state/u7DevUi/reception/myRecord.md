@@ -1,6 +1,6 @@
 <!-- dmg-core docs gen — не править -->
 
-# Что о вас записано
+# Что о тебе записано
 
 Вид: Экран (`screen`) · id: `u7DevUi/reception/myRecord`
 

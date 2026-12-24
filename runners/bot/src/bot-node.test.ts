@@ -19,7 +19,7 @@ import {
 // Компания и её сбои — bot-node.polis.test.ts.
 
 const OUTSIDER =
-  'Это общий список людей: им пользуются и соседние проекты, например школа программирования. В самой компании вы от этого не состоите.';
+  'Это общий список людей: им пользуются и соседние проекты, например школа программирования. В самой компании ты от этого не состоишь.';
 
 let world: BotWorld;
 afterEach(() => world.cleanup());
@@ -56,7 +56,7 @@ describe('первый вход', () => {
     await sayAs(world, 'saule', { first_name: 'Сауле', username: 'saule' });
 
     const saule = world.person('saule');
-    expect(saule.last().text).toBe(HELLO('Здравствуйте, Сауле!'));
+    expect(saule.last().text).toBe(HELLO('Здравствуй, Сауле!'));
     expect(saule.labels()).toEqual(['Что обо мне записано']);
     expect(await recorded(SAULE)).toMatchObject({
       name: 'Сауле',
@@ -72,9 +72,7 @@ describe('первый вход', () => {
 
     await sayAs(world, 'saule', { first_name: 'Другое', username: 'new_nick' });
 
-    expect(world.person('saule').last().text).toBe(
-      HELLO('Здравствуйте, Сауле!'),
-    );
+    expect(world.person('saule').last().text).toBe(HELLO('Здравствуй, Сауле!'));
     expect(await recorded(SAULE)).toMatchObject({
       uuid: first?.uuid,
       name: 'Сауле',
@@ -82,12 +80,12 @@ describe('первый вход', () => {
     });
   });
 
-  it('пригодного имени нет — «Здравствуйте!», без имени-заглушки', async () => {
+  it('пригодного имени нет — «Здравствуй!», без имени-заглушки', async () => {
     await start();
 
     await sayAs(world, 'saule', { first_name: '\u3164' });
 
-    expect(world.person('saule').last().text).toBe(HELLO('Здравствуйте!'));
+    expect(world.person('saule').last().text).toBe(HELLO('Здравствуй!'));
   });
 
   it('двое — каждый под своим именем', async () => {
@@ -96,11 +94,9 @@ describe('первый вход', () => {
     await sayAs(world, 'nurlan', { first_name: 'Нурлан' });
 
     expect(world.person('nurlan').last().text).toStartWith(
-      'Здравствуйте, Нурлан!',
+      'Здравствуй, Нурлан!',
     );
-    expect(world.person('saule').last().text).toStartWith(
-      'Здравствуйте, Сауле!',
-    );
+    expect(world.person('saule').last().text).toStartWith('Здравствуй, Сауле!');
   });
 });
 
@@ -113,13 +109,13 @@ describe('«Что обо мне записано»', () => {
     await saule.press('Что обо мне записано');
 
     expect(saule.last().text).toMatch(
-      /^Что о вас записано\nИмя: Сауле\nНомер в Telegram: 7001\nЗаписаны с \d{1,2} [а-я]+ \d{4}\n\n/,
+      /^Что о тебе записано\nИмя: Сауле\nTelegram ID: 7001\nВ списке с \d{1,2} [а-я]+ \d{4}\n\n/,
     );
     expect(saule.last().text).toEndWith(OUTSIDER);
 
     await saule.press('Назад');
 
-    expect(saule.last().text).toBe(HELLO('Здравствуйте, Сауле!'));
+    expect(saule.last().text).toBe(HELLO('Здравствуй, Сауле!'));
   });
 
   it('после перезапуска бота старая кнопка устарела — новый «Старт»', async () => {
@@ -130,7 +126,7 @@ describe('«Что обо мне записано»', () => {
     await world.person('saule').press('Что обо мне записано');
 
     expect(world.person('saule').last().text).toBe(
-      `Эта кнопка устарела.\n\n${HELLO('Здравствуйте, Сауле!')}`,
+      `Эта кнопка устарела.\n\n${HELLO('Здравствуй, Сауле!')}`,
     );
   });
 });

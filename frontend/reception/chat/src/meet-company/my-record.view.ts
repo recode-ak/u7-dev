@@ -2,7 +2,7 @@ import { MyRecordScreenDef } from '@u7-dev/ui';
 import { CoreErrors } from 'dmg-core';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
-const LATER = 'Сейчас не получается открыть вашу запись, попробуйте позже.';
+const LATER = 'Сейчас не получается открыть твою запись, попробуй позже.';
 
 const part = (
   at: number,
@@ -45,19 +45,19 @@ export const MyRecordView = ScreenPresenter.of(MyRecordScreenDef, {
       .line()
       .text(`Имя: ${name ?? 'не указано'}`);
     if (nick !== undefined) text.line().text(`Ник в Telegram: @${nick}`);
-    text.line().text(`Номер в Telegram: ${telegramId}`);
+    text.line().text(`Telegram ID: ${telegramId}`);
     if (timeZone !== undefined) {
       text.line().text(`Часовой пояс: ${place(since, locale, timeZone)}`);
     }
     text
       .line()
-      .text(`Записаны с ${day(since, locale, timeZone ?? context.timeZone)}`)
+      .text(`В списке с ${day(since, locale, timeZone ?? context.timeZone)}`)
       .paragraph()
       .text(
         'Это общий список людей: им пользуются и соседние проекты, например школа программирования.',
       );
     if (data.place === 'none') {
-      text.text(' В самой компании вы от этого не состоите.');
+      text.text(' В самой компании ты от этого не состоишь.');
     }
     return kit.message(text.build());
   },
