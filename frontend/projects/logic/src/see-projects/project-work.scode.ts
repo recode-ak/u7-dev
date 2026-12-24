@@ -33,17 +33,25 @@ const latest = ({ topic, blocker, works: [last] }: Topic) =>
         },
       ];
 
+/** Помеха важнее новизны: тему, где что-то мешает, под «Ещё тем» не прячем. */
+const stuckFirst = (topics: readonly Topic[]) => [
+  ...topics.filter(({ blocker }) => blocker !== undefined),
+  ...topics.filter(({ blocker }) => blocker === undefined),
+];
+
 const summary = (work: Work, calendar: Calendar) => {
   const { running, movedAt, topics, time, people, waiting } = work;
+  const names = people.flatMap(({ name }) => name ?? []);
   return {
     running,
     ...(movedAt === undefined ? {} : { movedAt: calendar.at(movedAt) }),
-    topics: topics.slice(0, TOPICS_MAX).flatMap(latest),
+    topics: stuckFirst(topics).slice(0, TOPICS_MAX).flatMap(latest),
     more: Math.max(0, topics.length - TOPICS_MAX),
     human: minutes(time.human),
     shared: minutes(time.shared),
     agents: minutes(time.agents),
-    people: people.flatMap(({ name }) => name ?? []),
+    people: names,
+    unnamed: people.length - names.length,
     waiting: waiting !== undefined,
   };
 };

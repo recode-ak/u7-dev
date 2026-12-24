@@ -39,11 +39,13 @@ export class Calendar {
   }
 
   private words(day: Temporal.PlainDate): string {
-    return day.toLocaleString(this.place.locale, {
+    const words = day.toLocaleString(this.place.locale, {
       day: 'numeric',
       month: 'long',
       ...(day.year === this.today.year ? {} : { year: 'numeric' }),
     });
+    // Русский год идёт с «г.», а дата стоит и перед точкой.
+    return words.replace(/\sг\.$/, '');
   }
 
   private dayOf(moment: Timestamp): Temporal.PlainDate {

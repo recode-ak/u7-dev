@@ -6,12 +6,20 @@ import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 type Project = NonNullable<DataOf<typeof ProjectCardScreenDef>['project']>;
 
 const SILENT = 'Проект сейчас не открывается, загляни чуть позже.';
-const NO_PARTS = 'На части проект пока не делили.';
+const NO_PARTS = 'Частей в плане сейчас нет.';
 
 const STATES = {
   next: 'впереди',
   started: 'в работе',
   submitted: 'сделана, ждёт приёмки',
+  accepted: 'принята',
+} as const;
+
+/** Проект закрыт: «в работе» и «впереди» уже неправда. */
+const LEFT = {
+  next: 'не начата',
+  started: 'не закончена',
+  submitted: 'сделана, не принята',
   accepted: 'принята',
 } as const;
 
@@ -27,8 +35,12 @@ const facts = (text: TextBuilder, project: Project) => {
     const left = managerLeft ? ', уже не в компании' : '';
     text.line().text(`Ведёт: ${manager}${left}`);
   }
-  if (state === 'open' && due !== undefined) text.line().text(`Срок: ${due}`);
-  if (dueMoves > 0) text.line().text(`Срок меняли, раз: ${dueMoves}`);
+  if (state !== 'open') return;
+  if (due !== undefined) text.line().text(`Срок: ${due}`);
+  else if (dueMoves > 0) text.line().text('Срок сняли');
+  if (due !== undefined && dueMoves > 0) {
+    text.line().text(`Срок меняли, раз: ${dueMoves}`);
+  }
 };
 
 const closing = (text: TextBuilder, { state, closed, reason }: Project) => {
@@ -45,14 +57,15 @@ const plan = (text: TextBuilder, project: Project) => {
     return;
   }
   text.paragraph().bold(`Принято частей: ${accepted} из ${total}`);
+  const states = state === 'open' ? STATES : LEFT;
   for (const [index, part] of parts.entries()) {
     const due =
-      part.due === undefined || part.state === 'accepted'
+      part.due === undefined || part.state === 'accepted' || state !== 'open'
         ? ''
         : `, срок ${part.due}`;
     text
       .line()
-      .text(`${index + 1}. ${part.name} — ${STATES[part.state]}${due}`);
+      .text(`${index + 1}. ${part.name} — ${states[part.state]}${due}`);
   }
 };
 

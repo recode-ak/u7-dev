@@ -26,6 +26,6 @@ describe('Calendar', () => {
     expect(calendar.at(midnight(24) - 1)).toBe('23 декабря');
     expect(calendar.at(midnight(24))).toBe('24 декабря');
     expect(calendar.day('2026-06-01')).toBe('1 июня');
-    expect(calendar.day('2027-01-12')).toMatch(/^12 января 2027/);
+    expect(calendar.day('2027-01-12')).toBe('12 января 2027');
   });
 });

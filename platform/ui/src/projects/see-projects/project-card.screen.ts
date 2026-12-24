@@ -70,7 +70,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
           ),
           parts: v.pipe(
             v.array(Part),
-            v.description('Части по порядку; пусто — на части не делили'),
+            v.description('Части по порядку; пусто — в плане частей нет'),
           ),
         }),
       ),
@@ -140,7 +140,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
     },
     stopped: {
       label: 'Проект остановлен',
-      description: 'Причина названа.',
+      description: 'Причина названа, две части не закончены.',
       params: { projectId: '7a1c2e64-1b5d-4f0e-9c1a-2d8e6b4f3c03' },
       data: {
         project: {
@@ -148,9 +148,24 @@ export const ProjectCardScreenDef = ScreenDef.define({
           state: 'stopped',
           closed: '20 мая',
           reason: 'Заказчик передумал.',
-          parts: [],
+          dueMoves: 1,
+        },
+      },
+    },
+    dueDropped: {
+      label: 'Срок сняли',
+      description: 'Срок был, теперь его нет.',
+      params: { projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02' },
+      data: {
+        project: {
+          name: 'Бот компании',
+          result: 'Люди приходят к нам через бота.',
+          managerLeft: false,
+          state: 'open',
+          dueMoves: 1,
           accepted: 0,
           total: 0,
+          parts: [],
         },
       },
     },

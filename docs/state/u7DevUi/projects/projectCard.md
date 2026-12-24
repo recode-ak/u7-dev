@@ -28,7 +28,7 @@
 
 ## Свойства
 
-- `examples`: going, moved, fresh, completed, stopped, projectSilent
+- `examples`: going, moved, fresh, completed, stopped, dueDropped, projectSilent
 
 ### `params`
 
@@ -42,4 +42,4 @@
 
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
-| `project` | object (поля — в Def, отпечаток e15e) | нет | Проект; нет — сейчас не прочитать |
+| `project` | object (поля — в Def, отпечаток 6e32) | нет | Проект; нет — сейчас не прочитать |

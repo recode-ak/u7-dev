@@ -10,6 +10,13 @@ export const OWN = '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02';
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 
+/** Полдень вчерашнего дня в Уральске: запись целиком внутри «вчера». */
+const yesterdayNoon = (now: Timestamp): Timestamp =>
+  Temporal.Instant.fromEpochMilliseconds(now)
+    .toZonedDateTimeISO('Asia/Oral')
+    .subtract({ days: 1 })
+    .withPlainTime('12:00').epochMilliseconds;
+
 const isoDay = (at: Timestamp) => new Date(at).toISOString().slice(0, 10);
 
 type Whose = {
@@ -20,7 +27,7 @@ type Whose = {
 
 /**
  * Учебные проекты: заказ с работой вчера и только что и свой, к которому ещё
- * не приступали. Дни считаются от запуска: «вчера» — всегда вчера.
+ * не приступали. Дни считаются от запуска: после полуночи бота перезапускают.
  */
 export const devProjects = (
   { polisId, leader, member }: Whose,
@@ -59,7 +66,7 @@ export const devProjects = (
       {
         workId: '3c0a8a4e-52f1-4f57-9a0c-6d1f0b7e2a01',
         person: member,
-        at: now - DAY,
+        at: yesterdayNoon(now),
         minutes: 45,
         topic: 'Оплата',
         phrase: 'Сравнили три способа принимать оплату.',

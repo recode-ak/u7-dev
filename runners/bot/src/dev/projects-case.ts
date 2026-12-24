@@ -55,7 +55,7 @@ export const projectsCase: ChatCase = {
     {
       who: 'saule',
       path: ['/start', 'Проекты', 'Бот компании'],
-      expect: ['Свой проект', 'На части проект пока не делили.'],
+      expect: ['Свой проект', 'Частей в плане сейчас нет.'],
       expectBtn: 'Что сделано',
     },
     {

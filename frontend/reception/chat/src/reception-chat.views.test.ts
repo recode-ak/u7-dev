@@ -15,7 +15,6 @@ import {
   WelcomeScreenDef,
   WorkWithUsScreenDef,
 } from '@u7-dev/ui';
-import { neighbourCodes } from '@u7-dev/ui/testing';
 import { AppCodeLoaders, ScreenPreview } from 'dmg-ui';
 import {
   AppChatViews,
@@ -24,7 +23,7 @@ import {
   MessagePreview,
   ScreenPresenter,
 } from 'dmg-ui/chat-ui';
-import { ExamplePreview } from 'dmg-ui/testing';
+import { ExamplePreview, ForeignCodes } from 'dmg-ui/testing';
 import { TELEGRAM_CAPABILITIES } from 'dmg-ui/tg-bot';
 import { receptionChatViews } from './reception-chat.views';
 
@@ -46,7 +45,7 @@ const codes = AppCodeLoaders.ofSet(U7DevUiSetDef, [
     polisId: '',
     logger: { error: () => {} },
   }),
-  neighbourCodes(ProjectsUiModuleDef),
+  ForeignCodes.of(ProjectsUiModuleDef),
 ]);
 const preview = new ExamplePreview({
   set: U7DevUiSetDef,

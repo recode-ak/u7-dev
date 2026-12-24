@@ -190,12 +190,40 @@ describe('что сделано', () => {
         human: 65,
         agents: 1,
         people: ['Нурлан'],
+        unnamed: 1,
         waiting: true,
       },
     });
     const { work } = data as { work: { topics: unknown[] } };
     expect(work.topics).toHaveLength(5);
     expect(work.topics[0]).toEqual({ topic: 'Тема 1', phrase: 'последнее' });
+  });
+
+  it('тема с помехой не прячется под «Ещё тем»', async () => {
+    const { kit } = projectsKit();
+    const works = [{ workId: testUuid('w'), endedAt: NOW, phrase: 'сделали' }];
+    kit.ucs.answer(
+      GetProjectWorkUcDef,
+      ok({
+        ...WORK,
+        topics: [1, 2, 3, 4, 5, 6].map((n) => ({
+          topic: `Тема ${n}`,
+          works,
+          ...(n === 6 ? { blocker: 'Нет договора' } : {}),
+        })),
+      }),
+    );
+
+    const { data } = await view(kit, week);
+
+    const { work } = data as { work: { topics: unknown[]; more: number } };
+    expect(work.topics[0]).toEqual({
+      topic: 'Тема 6',
+      phrase: 'сделали',
+      blocker: 'Нет договора',
+    });
+    expect(work.topics[1]).toEqual({ topic: 'Тема 1', phrase: 'сделали' });
+    expect(work.more).toBe(1);
   });
 
   it('молчит только работа — имя проекта остаётся', async () => {

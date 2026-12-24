@@ -4,10 +4,10 @@ import {
 } from '@u7-dev/domain/company/contract';
 import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import { ProjectsUiModuleDef, U7DevUiSetDef } from '@u7-dev/ui';
-import { neighbourCodes } from '@u7-dev/ui/testing';
 import { type OutputOf, ok } from 'dmg-core';
 import { MemoryLogger, testUuid } from 'dmg-core/testing';
 import { AppCodeLoaders } from 'dmg-ui';
+import { ForeignCodes } from 'dmg-ui/testing';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { receptionCodes } from './reception-codes';
 
@@ -69,7 +69,7 @@ export const receptionKit = () => {
   const kit = new RuntimeKit(
     AppCodeLoaders.ofSet(U7DevUiSetDef, [
       codes,
-      neighbourCodes(ProjectsUiModuleDef),
+      ForeignCodes.of(ProjectsUiModuleDef),
     ]),
   );
   kit.ucs.answer(GetPolisUcDef, ok(COMPANY));
