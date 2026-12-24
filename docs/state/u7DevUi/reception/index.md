@@ -16,7 +16,7 @@
 |---|---|
 | Сторис | 1 |
 | Экран | 8 |
-| Действие экрана | 15 |
+| Действие экрана | 14 |
 
 ## Сторис
 
@@ -29,7 +29,7 @@
 | Узел | Описание | Свойства |
 |---|---|---|
 | [О компании](aboutCompany.md) `aboutCompany` | Чем занимается компания, кто в ней и как получают голос в общих решениях. | examples: alone, crowded, bare, silent |
-| [Хочу заказать](haveTask.md) `haveTask` | Заказчику: рассказать о задаче своими словами и написать руководителю. | examples: text, noNick |
+| [Хочу заказать](haveTask.md) `haveTask` | Заказчику: рассказать о задаче своими словами и написать руководителю. | examples: text, noPhone, noNick, silent |
 | [Помощь](help.md) `help` | Что умеет бот, как им пользоваться, что он хранит о человеке и кого спросить. | examples: text |
 | [Как мы работаем](howWeWork.md) `howWeWork` | Работа небольшими частями, оплата и когда договариваются о сумме. | examples: text |
 | [Руководитель](leader.md) `leader` | Кто руководит компанией, его приглашение и как ему написать. | examples: author, noNick, noPhone, silent, another, anotherUnnamed, anotherNoNick, anotherLater |

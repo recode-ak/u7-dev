@@ -133,7 +133,7 @@ describe('BotRunner', () => {
       );
 
       const text = server?.of('editMessageText').at(-1)?.body.text;
-      expect(text).toStartWith('Здравствуй! Я Нурболат,');
+      expect(text).toStartWith('Я Нурболат,');
       expect(text).toContain('Телефон: +70000000000');
     } finally {
       await service.stop();

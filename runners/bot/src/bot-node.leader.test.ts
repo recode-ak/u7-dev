@@ -26,14 +26,16 @@ describe('написать руководителю', () => {
     await saule.press('Приёмная');
     await saule.press('Хочу заказать');
     expect(saule.last().text).toStartWith('Хочу заказать\n\nРасскажи о своей');
-    expect(saule.last().text).toContain('в личку к руководителю — @0_nurbolat');
+    expect(saule.last().text).toContain(
+      'Написать в Telegram: @0_nurbolat\nПозвонить: +70000000000',
+    );
 
     await saule.press('Руководитель');
-    expect(saule.last().text).toStartWith('Здравствуй! Я Нурболат,');
+    expect(saule.last().text).toStartWith('Я Нурболат,');
     expect(saule.last().text).toContain(
       'Telegram: @0_nurbolat\nТелефон: +70000000000',
     );
-    expect(saule.labels()).toEqual(['Хочу заказать', 'Назад']);
+    expect(saule.labels()).toEqual(['Назад']);
 
     await saule.press('Назад');
     expect(saule.last().text).toStartWith('Хочу заказать\n');

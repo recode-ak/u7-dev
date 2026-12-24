@@ -12,12 +12,11 @@ import {
   ScreenCode,
 } from 'dmg-ui';
 import type { OwnCompany } from '../shared/company-facts.types';
-import { leaderContact } from '../shared/leader-contact';
-import { readCompany } from '../shared/read-company';
+import { leaderCard } from '../shared/leader-card';
 
 type Screen = typeof HaveTaskScreenDef;
 
-/** Код «Хочу заказать»: ник руководителя, чтобы написать ему прямо отсюда. */
+/** Код «Хочу заказать»: ник и телефон руководителя, чтобы связаться прямо отсюда. */
 export class HaveTaskScreenCode extends ScreenCode<Screen, AppUser> {
   constructor(private readonly company: OwnCompany) {
     super();
@@ -33,10 +32,10 @@ export class HaveTaskScreenCode extends ScreenCode<Screen, AppUser> {
   }: LoadContext<Screen, AppUser>): Promise<
     Result<DataOf<Screen>, DomainError>
   > {
-    const polis = await readCompany(this.company, read);
-    if (polis === undefined) return ok({});
-    const { personId } = polis.leader;
-    const found = await leaderContact(this.company, read, personId);
-    return ok(found.contact === 'open' ? { nick: found.nick } : {});
+    const { nick, phone } = await leaderCard(this.company, read);
+    return ok({
+      ...(nick === undefined ? {} : { nick }),
+      ...(phone === undefined ? {} : { phone }),
+    });
   }
 }

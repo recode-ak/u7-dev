@@ -17,6 +17,10 @@ export const HaveTaskScreenDef = ScreenDef.define({
       v.optional(v.string()),
       v.description('Ник руководителя без @; нет — сейчас не написать'),
     ),
+    phone: v.pipe(
+      v.optional(v.string()),
+      v.description('Телефон руководителя; нет — не показываем'),
+    ),
   }),
   actions: {
     howWeWork: {
@@ -32,16 +36,27 @@ export const HaveTaskScreenDef = ScreenDef.define({
   },
   examples: {
     text: {
-      label: 'Ник есть',
-      description: 'Написать руководителю можно прямо отсюда.',
+      label: 'Ник и телефон есть',
+      description: 'Связаться с руководителем можно прямо отсюда.',
       params: {},
-      // С цифры ник не начинается: заведомо ничей.
+      // С цифры ник не начинается: заведомо ничей. Номер — тоже.
+      data: { nick: '0_nurbolat', phone: '+70000000000' },
+    },
+    noPhone: {
+      label: 'Телефона нет',
+      description: 'Остаётся личка.',
+      params: {},
       data: { nick: '0_nurbolat' },
     },
     noNick: {
       label: 'Ника нет',
-      description:
-        'Ника нет или сервис молчит: зовём на страницу руководителя.',
+      description: 'Ника нет или сервис молчит: остаётся телефон.',
+      params: {},
+      data: { phone: '+70000000000' },
+    },
+    silent: {
+      label: 'Ни ника, ни телефона',
+      description: 'Зовём на страницу руководителя.',
       params: {},
       data: {},
     },

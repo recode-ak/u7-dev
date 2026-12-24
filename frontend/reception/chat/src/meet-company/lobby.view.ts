@@ -7,9 +7,12 @@ const PLACES = { leader: 'руководитель', member: 'член комп�
 
 const HERE = 'Здесь всё о нас: кто мы, как работаем и кому написать.';
 const SILENT = 'Сведения о компании сейчас не открываются, загляни чуть позже.';
-const COME_IN =
-  'Есть задача — загляни в «Хочу заказать». Хочешь к нам — в «Работать у нас».';
-const FREE = 'Знакомство ничего не стоит и ни к чему не обязывает.';
+const COME_IN = [
+  'Есть задача — жми «Хочу заказать».',
+  'Хочешь к нам на работу — жми «Работать у нас».',
+  'Хочешь о нас узнать — тыкай на все кнопки)',
+  'Знакомство ничего не стоит и ни к чему не обязывает.',
+];
 
 const facts = (text: TextBuilder, company: CompanySummary) => {
   if (company.leader !== undefined) {
@@ -31,7 +34,7 @@ export const LobbyView = ScreenPresenter.of(LobbyScreenDef, {
       .paragraph();
     if (data?.company === undefined) text.text(SILENT);
     else facts(text, data.company);
-    text.paragraph().text(COME_IN).line().text(FREE);
+    for (const paragraph of COME_IN) text.paragraph().text(paragraph);
     const { options } = ViewRows.of(kit.options)
       .join('company', ['about', 'task'])
       .join('work', ['work', 'howWeWork']);

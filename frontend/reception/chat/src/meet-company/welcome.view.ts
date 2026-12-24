@@ -1,6 +1,6 @@
 import { WelcomeScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
-import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
+import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 import { whole } from '../shared/whole';
 
 type Welcome = DataOf<typeof WelcomeScreenDef>;
@@ -9,7 +9,8 @@ type Welcome = DataOf<typeof WelcomeScreenDef>;
 const COMPANY_NAME = 'u7-dev';
 
 /** Описания нет — запасная строка бота. */
-const FALLBACK = 'Делаем IT для компаний и госаппарата Уральска.';
+const FALLBACK =
+  'Мы делаем приложения в Уральске, в первую очередь для местных компаний и города.';
 
 const NOT_ALL = 'Сейчас не всё открывается, попробуй чуть позже.';
 const COME_IN =
@@ -44,13 +45,6 @@ export const WelcomeView = ScreenPresenter.of(WelcomeScreenDef, {
       .paragraph();
     if (!recognized && company === undefined) text.text(NOT_ALL).paragraph();
     text.text(recognized ? COME_IN : COME_LATER);
-    if (recognized) {
-      text.paragraph().text('Я тебя записал, чтобы узнавать при встрече.');
-    }
-    const { options } = ViewRows.of(kit.options).join('sections', [
-      'lobby',
-      'help',
-    ]);
-    return whole(kit, text.build(), options);
+    return whole(kit, text.build());
   },
 });

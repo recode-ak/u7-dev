@@ -9,7 +9,7 @@ import type { ChatCase } from 'dmg-ui/tg-bot/testing';
  */
 export const receptionCase: ChatCase = {
   title: 'Приёмная',
-  version: 3,
+  version: 4,
   steps: [
     {
       who: 'saule',
@@ -34,30 +34,34 @@ export const receptionCase: ChatCase = {
     {
       who: 'saule',
       press: 'Хочу заказать',
-      expect: ['Расскажи о своей задаче', 'Перейди в личку к руководителю — @'],
+      expect: [
+        'Расскажи о своей задаче',
+        'Написать в Telegram: @',
+        'Позвонить: +',
+      ],
       expectBtn: ['Как мы работаем', 'Руководитель', 'Назад'],
     },
     {
       who: 'saule',
       press: 'Как мы работаем',
-      expect: ['«водопад»', 'agile', 'Платишь помесячно'],
+      expect: ['«водопад»', 'agile', 'Платишь по часовой ставке'],
       expectBtn: ['Руководитель', 'Назад'],
     },
     {
       who: 'saule',
       press: 'Руководитель',
       expect: [
-        'Здравствуй! Я Нурболат,',
+        'Я Нурболат,',
         'Telegram: @',
         'Телефон: +',
         'Обычно отвечаю в тот же день.',
       ],
-      expectBtn: ['Хочу заказать', 'Назад'],
+      expectBtn: 'Назад',
     },
     {
       who: 'saule',
       press: 'Назад',
-      expect: 'Платишь помесячно',
+      expect: 'Платишь по часовой ставке',
     },
     {
       who: 'saule',
@@ -83,7 +87,7 @@ export const receptionCase: ChatCase = {
     {
       who: 'nurlan',
       press: 'Работать у нас',
-      expect: 'Нет опыта? Не страшно.',
+      expect: 'У нас работа, а не благотворительность',
       expectBtn: ['О компании', 'Руководитель'],
     },
     {

@@ -1,8 +1,7 @@
 import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import { GetUsersByIdsUcDef } from '@u7-dev/domain/user/contract';
-import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
+import { ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { HaveTaskScreenDef } from './have-task.screen';
 
 // С цифры ник не начинается: в примерах — заведомо ничей. Номер — тоже.
 const NICK = '0_nurbolat';
@@ -41,13 +40,6 @@ export const LeaderScreenDef = ScreenDef.define({
       v.description('Телефон автора приглашения; нет — не показываем'),
     ),
   }),
-  actions: {
-    task: {
-      label: 'Хочу заказать',
-      description: 'Тому, кому нужна работа компании.',
-      to: (): readonly AnyScreenDef[] => [HaveTaskScreenDef],
-    },
-  },
   examples: {
     author: {
       label: 'Руководит автор приглашения',
