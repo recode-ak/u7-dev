@@ -16,8 +16,9 @@ export class BotEnv {
     const vars = new AppEnvVars(this.vars, 'bot');
     const app = vars.toAppEnv();
     const polisId = vars.polisId();
+    const invitationAuthorId = vars.invitationAuthorId();
     const token = this.token();
-    return { app, token, polisId };
+    return { app, token, polisId, invitationAuthorId };
   }
 
   private token(): string {

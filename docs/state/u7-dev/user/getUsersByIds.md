@@ -9,7 +9,7 @@
 ## Связи
 
 - → Работает с агрегатом: [Пользователь](user.md) (внешний модуль)
-- ← Читает UC: [Что о тебе записано](../../u7DevUi/reception/myRecord.md)
+- ← Читает UC: [Руководитель](../../u7DevUi/reception/leader.md), [Что о тебе записано](../../u7DevUi/reception/myRecord.md)
 
 ## Свойства
 

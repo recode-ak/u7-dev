@@ -45,7 +45,11 @@ export const COMPANY: OutputOf<typeof GetPolisUcDef> = {
 /** Коды раздела на заглушках: open-polis отвечает `COMPANY`, журнал — в памяти. */
 export const receptionKit = () => {
   const logger = new MemoryLogger();
-  const codes = receptionCodes({ polisId: POLIS_ID, logger });
+  const codes = receptionCodes({
+    polisId: POLIS_ID,
+    invitationAuthorId: LEADER,
+    logger,
+  });
   const kit = new RuntimeKit(AppCodeLoaders.ofSet(U7DevUiSetDef, [codes]));
   kit.ucs.answer(GetPolisUcDef, ok(COMPANY));
   return { kit, logger };

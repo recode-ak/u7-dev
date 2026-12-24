@@ -151,3 +151,27 @@ describe('AppEnvVars.polisId', () => {
     );
   });
 });
+
+describe('AppEnvVars.invitationAuthorId', () => {
+  const authorId = (vars: EnvVars) =>
+    new AppEnvVars(vars, 'bot').invitationAuthorId();
+  const INVITATION_AUTHOR_ID = testUuid('nurbolat');
+
+  it('uuid из настройки; без open-polis и настройки — руководитель компании для разработки', () => {
+    expect(authorId({ INVITATION_AUTHOR_ID, POLIS_URL })).toBe(
+      INVITATION_AUTHOR_ID,
+    );
+    expect(parse({ APP_DATA_DIR: DIR }).openPolis).toMatchObject({
+      companies: [{ leader: { personId: authorId({}) } }],
+    });
+  });
+
+  it('адрес есть, а uuid нет; не uuid — исключение без значения', () => {
+    expect(() => authorId({ POLIS_URL })).toThrow(
+      /^INVITATION_AUTHOR_ID: не задан uuid автора приглашения$/,
+    );
+    expect(() => authorId({ INVITATION_AUTHOR_ID: 'nurbolat' })).toThrow(
+      /^INVITATION_AUTHOR_ID: ожидается uuid автора приглашения$/,
+    );
+  });
+});

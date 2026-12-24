@@ -84,6 +84,7 @@ describe('BotRunner', () => {
       const { sent } = await answerStart({
         POLIS_URL: service.url,
         POLIS_ID,
+        INVITATION_AUTHOR_ID: POLIS_ID,
       });
 
       expect(sent[0]?.body.text).toContain('\nВ компании: 2 человека\n');
@@ -110,6 +111,7 @@ describe('BotRunner', () => {
         USERS_URL: 'http://127.0.0.1:1',
         POLIS_URL: 'http://127.0.0.1:1',
         POLIS_ID: '3f0c8a52-6d1e-4b7a-9c35-2e8f41d07b96',
+        INVITATION_AUTHOR_ID: '3f0c8a52-6d1e-4b7a-9c35-2e8f41d07b96',
       },
     );
 

@@ -1,5 +1,10 @@
 import type { AppUser } from '@u7-dev/kernel';
-import { MyRecordScreenDef, type WelcomeScreenDef } from '@u7-dev/ui';
+import {
+  HaveTaskScreenDef,
+  LeaderScreenDef,
+  MyRecordScreenDef,
+  type WelcomeScreenDef,
+} from '@u7-dev/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
@@ -14,9 +19,13 @@ import type { OwnCompany } from '../shared/company-facts.types';
 
 type Screen = typeof WelcomeScreenDef;
 
+/** Неузнанному отвечает раннер разовым сообщением: кнопки бы не сработали. */
+const recognizedOnly = ({ data }: { readonly data: DataOf<Screen> }) =>
+  data.recognized ? Availability.yes() : Availability.hidden();
+
 /**
  * Код «Старта». Имя — у субъекта беседы: его назвал open-users, когда узнал
- * человека. Субъекта нет — не узнали: ни имени, ни кнопки своей записи.
+ * человека. Субъекта нет — не узнали: ни имени, ни кнопок.
  */
 export class WelcomeScreenCode extends ScreenCode<Screen, AppUser> {
   constructor(private readonly company: OwnCompany) {
@@ -24,12 +33,15 @@ export class WelcomeScreenCode extends ScreenCode<Screen, AppUser> {
   }
 
   override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
+    task: { done: () => HaveTaskScreenDef.at({}) },
+    leader: { done: () => LeaderScreenDef.at({}) },
     record: { done: () => MyRecordScreenDef.at({}) },
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {
-    record: ({ data }) =>
-      data.recognized ? Availability.yes() : Availability.hidden(),
+    task: recognizedOnly,
+    leader: recognizedOnly,
+    record: recognizedOnly,
   };
 
   override async load({

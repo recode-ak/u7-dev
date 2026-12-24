@@ -1,4 +1,6 @@
 import {
+  HaveTaskScreenDef,
+  LeaderScreenDef,
   MyRecordScreenDef,
   ReceptionUiModuleDef,
   WelcomeScreenDef,
@@ -8,8 +10,8 @@ import type { OwnCompany } from './shared/company-facts.types';
 // gen:imports
 
 /**
- * Реестр кода раздела «Приём». Функция, а не константа: какая компания наша и
- * куда писать об ошибке настройки, знает раннер, а платформа коду экрана этого
+ * Реестр кода раздела «Приём». Функция, а не константа: какая компания наша,
+ * чьё приглашение и куда писать об ошибке настройки, знает раннер, а платформа коду экрана этого
  * не передаёт.
  */
 export const receptionCodes = (company: OwnCompany): CodeLoaders =>
@@ -18,6 +20,20 @@ export const receptionCodes = (company: OwnCompany): CodeLoaders =>
       WelcomeScreenDef,
       async () =>
         new (await import('./meet-company/welcome.scode')).WelcomeScreenCode(
+          company,
+        ),
+    ),
+    CodeLoader.screen(
+      HaveTaskScreenDef,
+      async () =>
+        new (
+          await import('./meet-company/have-task.scode')
+        ).HaveTaskScreenCode(),
+    ),
+    CodeLoader.screen(
+      LeaderScreenDef,
+      async () =>
+        new (await import('./meet-company/leader.scode')).LeaderScreenCode(
           company,
         ),
     ),

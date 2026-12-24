@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'bun:test';
 import { receptionCodes } from '@u7-dev/fe-reception';
-import { MyRecordScreenDef, U7DevUiSetDef, WelcomeScreenDef } from '@u7-dev/ui';
+import {
+  HaveTaskScreenDef,
+  LeaderScreenDef,
+  MyRecordScreenDef,
+  U7DevUiSetDef,
+  WelcomeScreenDef,
+} from '@u7-dev/ui';
 import { AppCodeLoaders } from 'dmg-ui';
 import { AppChatViews, DialogRenderer, MessagePreview } from 'dmg-ui/chat-ui';
 import { ChatExamples, ExampleLimits } from 'dmg-ui/chat-ui/testing';
@@ -15,7 +21,11 @@ import { receptionChatViews } from './reception-chat.views';
 const views = AppChatViews.ofSet(U7DevUiSetDef, [receptionChatViews]);
 // Примеры несут готовые данные: компанию никто не читает.
 const codes = AppCodeLoaders.ofSet(U7DevUiSetDef, [
-  receptionCodes({ polisId: '', logger: { error: () => {} } }),
+  receptionCodes({
+    polisId: '',
+    invitationAuthorId: '',
+    logger: { error: () => {} },
+  }),
 ]);
 const preview = new ExamplePreview({
   set: U7DevUiSetDef,
@@ -25,11 +35,15 @@ const preview = new ExamplePreview({
 
 const DESCRIPTION = 'Делаем приложения для компаний Уральска. Живём как полис.';
 const FALLBACK = 'Делаем IT для компаний и госаппарата Уральска.';
-const ONLY_STARTING =
-  'Мы только начинаем: заказать работу или прийти в команду через бота пока нельзя.';
+const COME_IN =
+  'Есть задача для нас или хочешь здесь работать — загляни ниже и напиши руководителю.';
+const COME_LATER =
+  'Есть задача для нас или хочешь здесь работать — загляни чуть позже, расскажу, как написать руководителю.';
 const FREE = 'Знакомство ничего не стоит и ни к чему не обязывает.';
 const RECORDED = 'Я записал тебя, чтобы узнавать при встрече.';
-const BUTTON = '[Что обо мне записано]';
+const BUTTON = `[Есть задача]
+[Руководитель]
+[Что обо мне записано]`;
 const SHARED = 'Это общий список людей: им пользуются и соседние проекты.';
 
 const WELCOME: Record<keyof typeof WelcomeScreenDef.examples, string> = {
@@ -41,7 +55,7 @@ ${DESCRIPTION}
 Руководитель: Нурболат
 В компании: 1 человек
 
-${ONLY_STARTING}
+${COME_IN}
 ${FREE}
 
 ${RECORDED}
@@ -56,7 +70,7 @@ ${DESCRIPTION}
 В компании: 2 человека
 Ты в компании: руководитель
 
-${ONLY_STARTING}
+${COME_IN}
 ${FREE}
 
 ${RECORDED}
@@ -71,7 +85,7 @@ ${DESCRIPTION}
 В компании: 5 человек
 Ты в компании: член компании
 
-${ONLY_STARTING}
+${COME_IN}
 ${FREE}
 
 ${RECORDED}
@@ -84,7 +98,7 @@ ${FALLBACK}
 О компании
 В компании: 21 человек
 
-${ONLY_STARTING}
+${COME_IN}
 ${FREE}
 
 ${RECORDED}
@@ -96,7 +110,7 @@ ${FALLBACK}
 
 Сведения о компании сейчас не открываются, попробуй позже.
 
-${ONLY_STARTING}
+${COME_IN}
 ${FREE}
 
 ${RECORDED}
@@ -108,7 +122,7 @@ ${FALLBACK}
 
 Сведения о компании сейчас не открываются, попробуй позже.
 
-${ONLY_STARTING}
+${COME_IN}
 ${FREE}
 
 ${RECORDED}
@@ -122,7 +136,7 @@ ${DESCRIPTION}
 Руководитель: Нурболат
 В компании: 1 человек
 
-${ONLY_STARTING}
+${COME_LATER}
 ${FREE}`,
   allSilent: `Здравствуй! Это бот компании u7-dev.
 
@@ -130,7 +144,7 @@ ${FALLBACK}
 
 Сейчас не всё открывается, попробуй позже.
 
-${ONLY_STARTING}
+${COME_LATER}
 ${FREE}`,
 };
 
@@ -164,9 +178,66 @@ Telegram ID: 7350001004
 ${SHARED}`,
 };
 
+const INVITATION = `Здравствуй! Я Нурболат, руководитель u7-dev.
+
+Раньше у меня был бизнес. В 2018 году я продал его и перешёл в IT, делал стартапы. Сейчас занимаюсь u7-dev. В Уральске есть свои специалисты, и задачи местных компаний можно решать здесь.
+
+u7-dev сводит бизнес и специалистов: мы вместе делаем настоящие коммерческие проекты.
+
+Есть задача — расскажи о ней своими словами. Начнём с небольшой части. Понравится, что получилось, — продолжим вместе. А понадобятся свои специалисты — сможешь позвать их к себе.
+
+Ищешь работу — напиши, что умеешь и чего хочешь. Начать можно и без опыта.`;
+
+const LEADER: Record<keyof typeof LeaderScreenDef.examples, string> = {
+  author: `${INVITATION}
+
+Обычно отвечаю в тот же день.
+
+Написать (https://t.me/nurbolat_u7)`,
+  noNick: `${INVITATION}
+
+Написать отсюда пока нельзя: у руководителя нет ника в Telegram.`,
+  silent: `${INVITATION}
+
+Написать сейчас не получается, попробуй позже.`,
+  another: `Руководитель: Алия
+
+Напиши своими словами, что нужно.
+
+Написать (https://t.me/aliya)`,
+  anotherUnnamed: `Руководитель
+
+Напиши своими словами, что нужно.
+
+Написать (https://t.me/aliya)`,
+  anotherLater: `Руководитель: Алия
+
+Написать сейчас не получается, попробуй позже.`,
+};
+
+const HAVE_TASK = `Есть задача
+Расскажи о своей задаче так, как рассказал бы знакомому: что мешает, что теряется, на что уходит время. Знать IT не нужно.
+
+Например: теряются заказы в переписке, запись ведётся в тетради, люди стоят в очереди.
+
+Скажем, можно ли помочь и как. Хватит простого и дешёвого — так и скажем. Не нужно ничего — тоже.
+
+[Руководитель]`;
+
 describe('тексты раздела «Приём»', () => {
   it.each(Object.entries(WELCOME))('«Старт»: %s', async (example, text) => {
     expect(await preview.screen(WelcomeScreenDef, example)).toBe(text);
+  });
+
+  it.each(Object.entries(LEADER))(
+    '«Руководитель»: %s',
+    async (example, text) => {
+      expect(await preview.screen(LeaderScreenDef, example)).toBe(text);
+    },
+  );
+
+  it('«Есть задача»', async () => {
+    expect(await preview.screen(HaveTaskScreenDef, 'text')).toBe(HAVE_TASK);
   });
 
   it.each(Object.entries(RECORD))(

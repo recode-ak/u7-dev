@@ -1,10 +1,6 @@
-import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import type { CompanyPlace, CompanySummary } from '@u7-dev/ui';
-import { CoreErrors, type OutputOf } from 'dmg-core';
-import type { ReadPort } from 'dmg-ui';
 import type { OwnCompany } from './company-facts.types';
-
-type Polis = OutputOf<typeof GetPolisUcDef>;
+import { type CompanyRead, type Polis, readCompany } from './read-company';
 
 const placeOf = (
   { leader, members }: Polis,
@@ -16,33 +12,23 @@ const placeOf = (
 };
 
 /**
- * Сведения о компании — единственное место, где раздел читает open-polis;
- * `personId` — чьё место в компании назвать, нет — гость. Не прочитать —
- * `undefined`: экран покажет остальное. Дальше уходит только то, что видит
- * человек: членов с uuid и голосом экран не получает.
- *
- * Молчание сервиса — не наша ошибка, его записал транспорт. Любой другой
- * отказ — ошибка: неверный uuid в настройке или разошедшийся договор.
+ * Сведения о компании для «Старта» и своей записи; `personId` — чьё место в
+ * компании назвать, нет — гость. Не прочитать — `undefined`. Дальше уходит
+ * только то, что видит человек: членов с uuid и голосом экран не получает.
  */
 export const companyFacts = async (
-  { polisId, logger }: OwnCompany,
-  read: ReadPort<{ readonly reads: readonly [typeof GetPolisUcDef] }>,
+  company: OwnCompany,
+  read: CompanyRead,
   personId: string | undefined,
 ): Promise<CompanySummary | undefined> => {
-  const found = await read(GetPolisUcDef, { polisId });
-  if (!found.ok) {
-    const { code } = found.error;
-    if (code !== CoreErrors.SERVICE_UNAVAILABLE.code) {
-      logger.error('companyFacts', 'компания не прочитана', { code });
-    }
-    return undefined;
-  }
-  const { name, description, leader, members } = found.value;
+  const polis = await readCompany(company, read);
+  if (polis === undefined) return undefined;
+  const { name, description, leader, members } = polis;
   return {
     name,
     ...(description === undefined ? {} : { description: description.text }),
     ...(leader.name === undefined ? {} : { leader: leader.name }),
     members: members.length,
-    place: placeOf(found.value, personId),
+    place: placeOf(polis, personId),
   };
 };

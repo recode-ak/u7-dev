@@ -1,4 +1,6 @@
 import { UiModuleDef } from 'dmg-ui';
+import { HaveTaskScreenDef } from './meet-company/have-task.screen';
+import { LeaderScreenDef } from './meet-company/leader.screen';
 import { MeetCompanyStoryDef } from './meet-company/meet-company.story';
 import { MyRecordScreenDef } from './meet-company/my-record.screen';
 import { WelcomeScreenDef } from './meet-company/welcome.screen';
@@ -15,6 +17,8 @@ export const ReceptionUiModuleDef = UiModuleDef.define({
     'Встречает человека: рассказывает о компании и показывает, что о нём записано.',
   screens: [
     WelcomeScreenDef,
+    HaveTaskScreenDef,
+    LeaderScreenDef,
     MyRecordScreenDef,
     // gen:screens
   ],

@@ -2,6 +2,8 @@ import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { CompanySummary } from '../shared/company-summary';
+import { HaveTaskScreenDef } from './have-task.screen';
+import { LeaderScreenDef } from './leader.screen';
 import { MyRecordScreenDef } from './my-record.screen';
 
 const COMPANY = {
@@ -13,14 +15,14 @@ const COMPANY = {
 } as const;
 
 /**
- * «Старт»: кто мы, что пока нельзя и что человек записан. Имя — у субъекта
+ * «Старт»: кто мы, куда пойти дальше и что человек записан. Имя — у субъекта
  * беседы, компания — из open-polis. Нет `company` — сведения сейчас не прочитать.
  */
 export const WelcomeScreenDef = ScreenDef.define({
   name: 'welcome',
   label: 'Старт',
   description:
-    'Приветствие по имени, рассказ о компании и о том, чего через бота пока нельзя.',
+    'Приветствие по имени, рассказ о компании и вход на страницы раздела.',
   reads: [GetPolisUcDef],
   data: v.object({
     recognized: v.pipe(
@@ -37,6 +39,16 @@ export const WelcomeScreenDef = ScreenDef.define({
     ),
   }),
   actions: {
+    task: {
+      label: 'Есть задача',
+      description: 'Тому, кому нужна работа компании.',
+      to: (): readonly AnyScreenDef[] => [HaveTaskScreenDef],
+    },
+    leader: {
+      label: 'Руководитель',
+      description: 'Приглашение руководителя и как ему написать.',
+      to: (): readonly AnyScreenDef[] => [LeaderScreenDef],
+    },
     record: {
       label: 'Что обо мне записано',
       description: 'Своя запись; видна тому, кого узнали.',

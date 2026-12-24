@@ -49,7 +49,7 @@ export class BotRunner {
   }
 
   private async serve(
-    { token, polisId }: BotEnvValue,
+    { token, polisId, invitationAuthorId }: BotEnvValue,
     app: App,
     logger: Logger,
   ) {
@@ -65,7 +65,13 @@ export class BotRunner {
     } catch (error) {
       return this.refused(error, logger);
     }
-    const node = new BotNode({ app, api, bot: me.id, polisId });
+    const node = new BotNode({
+      app,
+      api,
+      bot: me.id,
+      polisId,
+      invitationAuthorId,
+    });
     const unsubscribe = app.start();
     try {
       await node.start();

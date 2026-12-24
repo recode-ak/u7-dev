@@ -1,0 +1,28 @@
+import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
+import * as v from 'valibot';
+import { LeaderScreenDef } from './leader.screen';
+
+/** «Есть задача»: что рассказать о своём деле. Ничего не читает. */
+export const HaveTaskScreenDef = ScreenDef.define({
+  name: 'haveTask',
+  label: 'Есть задача',
+  description:
+    'Заказчику: рассказать о задаче своими словами и чего ждать в ответ.',
+  reads: [],
+  data: v.object({}),
+  actions: {
+    leader: {
+      label: 'Руководитель',
+      description: 'Кто ответит и как ему написать.',
+      to: (): readonly AnyScreenDef[] => [LeaderScreenDef],
+    },
+  },
+  examples: {
+    text: {
+      label: 'Текст страницы',
+      description: 'Данных нет: страница всем одна.',
+      params: {},
+      data: {},
+    },
+  },
+});

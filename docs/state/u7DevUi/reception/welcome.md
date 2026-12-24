@@ -4,7 +4,7 @@
 
 Вид: Экран (`screen`) · id: `u7DevUi/reception/welcome`
 
-Приветствие по имени, рассказ о компании и о том, чего через бота пока нельзя.
+Приветствие по имени, рассказ о компании и вход на страницы раздела.
 
 Код: `platform/ui/src/reception/meet-company/welcome.screen.ts`, `frontend/reception/logic/src/meet-company/welcome.scode.ts`, `frontend/reception/chat/src/meet-company/welcome.view.ts`
 
@@ -19,13 +19,15 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 1 |
+| Действие экрана | 3 |
 
 ## Действие экрана
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
+| <a id="leader"></a>Руководитель `u7DevUi/reception/welcome/leader` | Приглашение руководителя и как ему написать. |  | → Ведёт на экран: [Руководитель](leader.md) |
 | <a id="record"></a>Что обо мне записано `u7DevUi/reception/welcome/record` | Своя запись; видна тому, кого узнали. |  | → Ведёт на экран: [Что о тебе записано](myRecord.md) |
+| <a id="task"></a>Есть задача `u7DevUi/reception/welcome/task` | Тому, кому нужна работа компании. |  | → Ведёт на экран: [Есть задача](haveTask.md) |
 
 ## Свойства
 

@@ -4,5 +4,7 @@ import type { Logger } from 'dmg-core/app';
 export type OwnCompany = {
   /** Uuid нашей компании в open-polis. */
   readonly polisId: string;
+  /** Uuid того, кто написал приглашение руководителя. */
+  readonly invitationAuthorId: string;
   readonly logger: Pick<Logger, 'error'>;
 };

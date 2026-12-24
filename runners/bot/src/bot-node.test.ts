@@ -57,7 +57,11 @@ describe('первый вход', () => {
 
     const saule = world.person('saule');
     expect(saule.last().text).toBe(HELLO('Здравствуй, Сауле!'));
-    expect(saule.labels()).toEqual(['Что обо мне записано']);
+    expect(saule.labels()).toEqual([
+      'Есть задача',
+      'Руководитель',
+      'Что обо мне записано',
+    ]);
     expect(await recorded(SAULE)).toMatchObject({
       name: 'Сауле',
       nick: 'saule',
@@ -142,7 +146,11 @@ describe('текст вместо кнопки', () => {
     expect(saule.last().text).toBe(
       `Текст я здесь не разбираю — нажми кнопку ниже.\n\n${HELLO('Здравствуй, Сауле!')}`,
     );
-    expect(saule.labels()).toEqual(['Что обо мне записано']);
+    expect(saule.labels()).toEqual([
+      'Есть задача',
+      'Руководитель',
+      'Что обо мне записано',
+    ]);
   });
 
   it('справка не называет того, чего в боте нет: «Ещё» и /cancel', async () => {

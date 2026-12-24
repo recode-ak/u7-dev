@@ -1,0 +1,46 @@
+<!-- dmg-core docs gen — не править -->
+
+# Руководитель
+
+Вид: Экран (`screen`) · id: `u7DevUi/reception/leader`
+
+Кто руководит компанией, его приглашение и как ему написать.
+
+Код: `platform/ui/src/reception/meet-company/leader.screen.ts`, `frontend/reception/logic/src/meet-company/leader.scode.ts`, `frontend/reception/chat/src/meet-company/leader.view.ts`
+
+## Связи
+
+- → Читает UC: [Компания](../../u7-dev/polis/getPolis.md) (внешний модуль), [Люди по списку uuid](../../u7-dev/user/getUsersByIds.md) (внешний модуль)
+- ← Включает: [Знакомство с компанией](meetCompany.md)
+- ← Ведёт на экран: [Руководитель](haveTask.md#leader), [Руководитель](welcome.md#leader)
+
+## Состав
+
+| Вид | Узлов |
+|---|---|
+| Действие экрана | 1 |
+
+## Действие экрана
+
+| Узел | Описание | Свойства | Связи |
+|---|---|---|---|
+| <a id="write"></a>Написать `u7DevUi/reception/leader/write` | Открывает личную переписку с руководителем в Telegram. | link: url |  |
+
+## Свойства
+
+- `examples`: author, noNick, silent, another, anotherUnnamed, anotherLater
+
+### `params`
+
+_Полей нет._
+
+Незнакомые поля — отказ.
+
+### `data`
+
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `invitation` | boolean | да | Показывать ли приглашение: руководит его автор |
+| `leader` | string | нет | Имя руководителя; нет — имя неизвестно |
+| `contact` | "open" \| "noNick" \| "later" | да | Можно ли написать: open — да, noNick — у руководителя нет ника, later — сейчас не узнать |
+| `url` | string | нет | Адрес переписки в Telegram; нет — написать нельзя |

@@ -14,8 +14,11 @@ const PLACES = { leader: 'руководитель', member: 'член комп�
 
 const NO_COMPANY = 'Сведения о компании сейчас не открываются, попробуй позже.';
 const NOT_ALL = 'Сейчас не всё открывается, попробуй позже.';
-const ONLY_STARTING =
-  'Мы только начинаем: заказать работу или прийти в команду через бота пока нельзя.';
+const COME_IN =
+  'Есть задача для нас или хочешь здесь работать — загляни ниже и напиши руководителю.';
+/** Неузнанному: кнопок под сообщением нет. */
+const COME_LATER =
+  'Есть задача для нас или хочешь здесь работать — загляни чуть позже, расскажу, как написать руководителю.';
 
 const plural = new Intl.PluralRules('ru');
 
@@ -60,7 +63,7 @@ export const WelcomeView = ScreenPresenter.of(WelcomeScreenDef, {
       .paragraph();
     if (company === undefined) text.text(recognized ? NO_COMPANY : NOT_ALL);
     else about(text, company);
-    text.paragraph().text(ONLY_STARTING);
+    text.paragraph().text(recognized ? COME_IN : COME_LATER);
     text.line().text('Знакомство ничего не стоит и ни к чему не обязывает.');
     if (recognized) {
       text.paragraph().text('Я записал тебя, чтобы узнавать при встрече.');

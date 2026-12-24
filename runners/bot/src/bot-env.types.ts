@@ -6,4 +6,6 @@ export type BotEnvValue = {
   readonly token: string;
   /** Uuid нашей компании в open-polis. */
   readonly polisId: string;
+  /** Uuid того, кто написал приглашение руководителя. */
+  readonly invitationAuthorId: string;
 };

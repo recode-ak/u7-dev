@@ -8,6 +8,7 @@ import { BotEnv } from './bot-env';
 
 const TOKEN = '123456:AAbb-cc_dd';
 const POLIS_ID = testUuid('u7-dev');
+const INVITATION_AUTHOR_ID = testUuid('nurbolat');
 const VARS = { APP_DATA_DIR: '/tmp/app', BOT_TOKEN: TOKEN };
 
 const parse = (vars: EnvVars) => new BotEnv(vars).read();
@@ -23,7 +24,11 @@ const refusal = (vars: EnvVars): string => {
 
 describe('BotEnv.read', () => {
   it('токен, приложение и своя компания; люди — в файле бота', () => {
-    const vars = { POLIS_URL: 'http://127.0.0.1:4200', POLIS_ID };
+    const vars = {
+      POLIS_URL: 'http://127.0.0.1:4200',
+      POLIS_ID,
+      INVITATION_AUTHOR_ID,
+    };
     expect(parse({ ...VARS, ...vars })).toEqual({
       app: {
         mode: 'development',
@@ -33,6 +38,7 @@ describe('BotEnv.read', () => {
       },
       token: TOKEN,
       polisId: POLIS_ID,
+      invitationAuthorId: INVITATION_AUTHOR_ID,
     });
   });
 
@@ -63,6 +69,11 @@ describe('BotEnv.read', () => {
       'адрес open-polis без uuid компании',
       { POLIS_URL: 'http://127.0.0.1:4200' },
       'POLIS_ID: не задан uuid компании',
+    ],
+    [
+      'адрес open-polis без автора приглашения',
+      { POLIS_URL: 'http://127.0.0.1:4200', POLIS_ID },
+      'INVITATION_AUTHOR_ID: не задан uuid автора приглашения',
     ],
   ])('%s — отказ с именем переменной', (_title, vars, text) => {
     expect(refusal({ ...VARS, ...vars })).toBe(text);
