@@ -2,7 +2,7 @@
 /**
  * Точка входа бота: `process` — только здесь (ARC-09).
  *
- *   APP_DATA_DIR=data BOT_TOKEN=… bun runners/bot/src/main.ts
+ *   bun --env-file=.env.development runners/bot/src/main.ts
  */
 
 import { BotRunner } from './bot-runner';
