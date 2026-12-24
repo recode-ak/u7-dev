@@ -153,6 +153,19 @@ describe('BotRunner', () => {
     expect(server?.calls).toEqual([]);
   });
 
+  it('файл компании испорчен — строка с файлом, код 3, в Telegram не ходили', async () => {
+    const file = dir().file('company.company.json');
+    await Bun.write(file, JSON.stringify([{ texts: { phone: '+7000' } }]));
+
+    const { code, lines } = await run({});
+
+    expect(code).toBe(3);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain(file);
+    expect(lines[0]).not.toContain('+7000');
+    expect(server?.calls).toEqual([]);
+  });
+
   it.each([401, 404])('Telegram не знает токена (%i) — код 3', async (code) => {
     const res = await run({ getMe: () => FakeBotApi.refusal(code, 'x') });
 

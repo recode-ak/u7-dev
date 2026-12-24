@@ -5,12 +5,17 @@ import type { CompanyPart } from './company.parts';
 /** Больше Telegram в одно сообщение вместе с ником и телефоном не вместит. */
 export const TEXT_MAX = 3000;
 
-/** Текст части «Приёмной», как его видят люди. */
-export const CompanyText = v.pipe(
-  v.string(),
-  v.regex(/\S/, 'Текст пустой'),
-  v.maxLength(TEXT_MAX, `Не длиннее ${TEXT_MAX} знаков`),
-  v.description('Текст'),
+/**
+ * Текст части «Приёмной», как его видят люди. Среди частей — телефон, поэтому
+ * в журнал операций значение не идёт.
+ */
+export const CompanyText = F.sensitive(
+  v.pipe(
+    v.string(),
+    v.regex(/\S/, 'Текст пустой'),
+    v.maxLength(TEXT_MAX, `Не длиннее ${TEXT_MAX} знаков`),
+    v.description('Текст'),
+  ),
 );
 
 /** Правленая часть; `text` или `previous` нет — там начальный текст или пусто. */

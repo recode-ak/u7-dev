@@ -24,11 +24,11 @@
 
 ### `input`
 
-| Поле | Тип | Обязательное | Описание |
-|---|---|---|---|
-| `companyId` | string (uuid) | да | Идентификатор сущности |
-| `part` | "invitation" \| "phone" \| "replyTime" \| "order" \| "work" \| "howWeWork" | да | Часть «Приёмной» |
-| `text` | string | да | Текст |
+| Поле | Тип | Обязательное | Описание | Метка |
+|---|---|---|---|---|
+| `companyId` | string (uuid) | да | Идентификатор сущности |  |
+| `part` | "invitation" \| "phone" \| "replyTime" \| "order" \| "work" \| "howWeWork" | да | Часть «Приёмной» |  |
+| `text` | string | да | Текст | чувствительное |
 
 ### `output`
 

@@ -48,7 +48,7 @@ export class App {
         create: (deps) =>
           createCompanyModule({
             ...deps,
-            companyRepo: new CompanyJsonRepo(
+            companyRepo: CompanyJsonRepo.opened(
               join(env.dataDir, 'company.company.json'),
             ),
             // gen:repos:company

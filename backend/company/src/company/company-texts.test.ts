@@ -148,6 +148,9 @@ describe('editText', () => {
     const seen = await texts(ALIYA);
     expect(seen).toMatchObject({ work: 'Приходи', restorable: ['work'] });
     expect(seen.phone).toBeUndefined();
+
+    ledBy(NURBOLAT);
+    expect((await texts()).phone).toBe('+70000000000');
   });
 });
 

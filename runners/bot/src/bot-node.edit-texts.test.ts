@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'bun:test';
+import { join } from 'node:path';
 import {
   type BotWorld,
   botWorld,
@@ -38,6 +39,45 @@ describe('правка текстов руководителем', () => {
     expect((await opened('saule', 'Работать у нас')).text).toContain(
       'У нас работа, а не благотворительность',
     );
+  });
+
+  it('номер и слова руководителя в журнал операций не попадают', async () => {
+    let dataDir = '';
+    world = await botWorld((dir) => {
+      dataDir = dir.path;
+      return { people: [LEADER] };
+    });
+    await leaderWrites(world, {
+      Телефон: '+70000000000',
+      Приглашение: 'Я Нурболат, пиши мне.',
+    });
+
+    const logs = [...new Bun.Glob('oplog/*').scanSync(dataDir)];
+    const written = await Promise.all(
+      logs.map((name) => Bun.file(join(dataDir, name)).text()),
+    );
+    const log = written.join('');
+    expect(log).toContain('editText');
+    expect(log).not.toContain('70000000000');
+    expect(log).not.toContain('пиши мне');
+  });
+
+  it('длинные приглашение и срок ответа видны целиком', async () => {
+    world = await botWorld(() => ({ people: [LEADER] }));
+    const long = (word: string) => `${`${word} `.repeat(400)}конец-${word}`;
+    await leaderWrites(world, {
+      Приглашение: long('приду'),
+      'Срок ответа': long('скоро'),
+    });
+    await opened('saule', 'Руководитель');
+
+    const shown = world
+      .person('saule')
+      .lines()
+      .map(({ text }) => text)
+      .join('\n');
+    expect(shown).toContain('конец-приду');
+    expect(shown).toContain('конец-скоро');
   });
 
   it('кнопку «Править тексты» видит только руководитель', async () => {

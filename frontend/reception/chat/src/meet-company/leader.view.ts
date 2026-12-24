@@ -1,6 +1,7 @@
 import { LeaderScreenDef } from '@u7-dev/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 import { marked } from '../shared/marked';
+import { whole } from '../shared/whole';
 
 const WRITE = 'Напиши своими словами, что тебе нужно.';
 
@@ -34,6 +35,6 @@ export const LeaderView = ScreenPresenter.of(LeaderScreenDef, {
     if (replyTime !== undefined && contact === 'open') {
       marked(text.paragraph(), replyTime);
     }
-    return kit.message(text.build());
+    return whole(kit, text.build());
   },
 });

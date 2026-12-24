@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { CompanyAr, CompanyArDef } from '@u7-dev/domain/company';
 import { JsonFile, type StoredRecord, VersionedRepository } from 'dmg-core/app';
 import * as v from 'valibot';
@@ -21,6 +22,35 @@ export class CompanyJsonRepo
   constructor(filePath: string) {
     super();
     this.file = new JsonFile(filePath);
+  }
+
+  /**
+   * Для сборки: негодный файл — исключение сразу, иначе бот поднялся бы, а
+   * страницы компании не открывались.
+   */
+  static opened(filePath: string): CompanyJsonRepo {
+    CompanyJsonRepo.check(filePath);
+    return new CompanyJsonRepo(filePath);
+  }
+
+  /** Значений в ошибке нет: среди текстов — телефон руководителя. */
+  private static check(path: string): void {
+    if (!existsSync(path)) return;
+    const text = readFileSync(path, 'utf8');
+    let raw: unknown;
+    try {
+      raw = JSON.parse(text);
+    } catch {
+      throw CompanyJsonRepo.broken(path, 'не JSON');
+    }
+    if (!v.is(Rows, raw))
+      throw CompanyJsonRepo.broken(path, 'записи не по схеме');
+  }
+
+  private static broken(path: string, reason: string): Error {
+    return new Error(
+      `${path}: тексты компании испорчены (${reason}). Верни файл из резервной копии.`,
+    );
   }
 
   async findById(uuid: string): Promise<CompanyAr | undefined> {
