@@ -17,6 +17,8 @@ import { STARTING_TEXTS } from './starting-texts.const';
 const PHONE = /^\+\d{11,15}$/;
 /** Чем номер разбивают для глаз. */
 const PHONE_GAPS = /[\s()-]/g;
+/** Так номер пишут в Казахстане: восьмёрка вместо +7. */
+const HOME_PHONE = /^8(?=\d{10}$)/;
 
 export const CompanyArDef = AggregateDef.define({
   name: 'company',
@@ -91,7 +93,9 @@ export class CompanyAr extends Aggregate<typeof CompanyArDef> {
     at: Timestamp,
   ): Result<void, ErrorOf<typeof CompanyErrors.BAD_PHONE>> {
     const text =
-      part === 'phone' ? typed.replace(PHONE_GAPS, '') : typed.trim();
+      part === 'phone'
+        ? typed.replace(PHONE_GAPS, '').replace(HOME_PHONE, '+7')
+        : typed.trim();
     if (part === 'phone' && !PHONE.test(text)) {
       return CompanyErrors.BAD_PHONE.err();
     }

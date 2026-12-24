@@ -35,7 +35,23 @@ export const TextPartScreenDef = ScreenDef.define({
           name: 'text',
           meaning: {
             label: 'Новый текст',
-            hint: 'Пришли новый текст одним сообщением. Слова между *звёздочками* станут жирными. Очень длинный текст Telegram разрежет сам, и от него останется только конец.',
+            hint: 'Пришли новый текст одним сообщением. Слова между *звёздочками* станут жирными. Длинный текст Telegram разобьёт на части, и люди увидят только последнюю.',
+          },
+          show: [fieldShow({ label: false })],
+        },
+      ],
+      to: (): readonly AnyScreenDef[] => [TextPartScreenDef],
+    },
+    editPhone: {
+      label: 'Изменить',
+      description: 'Новый номер одним сообщением; люди видят его сразу.',
+      uc: EditTextUcDef,
+      fields: [
+        {
+          name: 'text',
+          meaning: {
+            label: 'Новый номер',
+            hint: 'Пришли номер с плюсом, например +70000000000.',
           },
           show: [fieldShow({ label: false })],
         },

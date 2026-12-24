@@ -16,7 +16,7 @@
 |---|---|
 | Сторис | 2 |
 | Экран | 10 |
-| Действие экрана | 23 |
+| Действие экрана | 24 |
 
 ## Сторис
 
@@ -33,7 +33,7 @@
 | [Хочу заказать](haveTask.md) `haveTask` | Заказчику: рассказать о задаче своими словами и написать руководителю. | examples: text, noPhone, noNick, silent |
 | [Помощь](help.md) `help` | Что умеет бот, как им пользоваться, что он хранит о человеке и кого спросить. | examples: text |
 | [Как мы работаем](howWeWork.md) `howWeWork` | Работа небольшими частями, оплата и когда договариваются о сумме. | examples: text |
-| [Руководитель](leader.md) `leader` | Кто руководит компанией, его приглашение и как ему написать. | examples: author, noNick, noPhone, silent, another, anotherUnnamed, anotherNoNick, anotherLater |
+| [Руководитель](leader.md) `leader` | Кто руководит компанией, его приглашение и как ему написать. | examples: author, noNick, noPhone, silent, silentPhone, another, anotherUnnamed, anotherNoNick, anotherLater |
 | [Приёмная](lobby.md) `lobby` | Коротко о компании и вход на страницы о ней. | examples: outsider, leader, newLeader, member, bareCompany, companySilent |
 | [Править тексты](textList.md) `textList` | Руководитель выбирает, что поменять в «Приёмной». | examples: leaderEdits, notLeader |
 | [Текст](textPart.md) `textPart` | Руководитель смотрит текст, меняет его или возвращает прежний. | examples: page, empty, closed |

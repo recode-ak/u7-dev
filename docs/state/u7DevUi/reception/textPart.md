@@ -13,19 +13,20 @@
 - → Перехватывает ошибку: [Не похоже на номер: нужен плюс и цифры, например +70000000000](../../u7-dev/company/errors.md#company/COMPANY_BAD_PHONE) (field: text)
 - → Читает UC: [Тексты компании](../../u7-dev/company/getCompanyTexts.md)
 - ← Включает: [Правка текстов](editTexts.md)
-- ← Ведёт на экран: [Как мы работаем](textList.md#howWeWork), [Приглашение](textList.md#invitation), [Хочу заказать](textList.md#order), [Телефон](textList.md#phone), [Срок ответа](textList.md#replyTime), [Работать у нас](textList.md#work), [Изменить](textPart.md#edit), [Вернуть прежний](textPart.md#restore)
+- ← Ведёт на экран: [Как мы работаем](textList.md#howWeWork), [Приглашение](textList.md#invitation), [Хочу заказать](textList.md#order), [Телефон](textList.md#phone), [Срок ответа](textList.md#replyTime), [Работать у нас](textList.md#work), [Изменить](textPart.md#edit), [Изменить](textPart.md#editPhone), [Вернуть прежний](textPart.md#restore)
 
 ## Состав
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 2 |
+| Действие экрана | 3 |
 
 ## Действие экрана
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
 | <a id="edit"></a>Изменить `u7DevUi/reception/textPart/edit` | Новый текст одним сообщением; люди видят его сразу. | input: { text: string } | → Вызывает UC: [Изменить текст](../../u7-dev/company/editText.md)<br>→ Ведёт на экран: [Текст](textPart.md) |
+| <a id="editPhone"></a>Изменить `u7DevUi/reception/textPart/editPhone` | Новый номер одним сообщением; люди видят его сразу. | input: { text: string } | → Вызывает UC: [Изменить текст](../../u7-dev/company/editText.md)<br>→ Ведёт на экран: [Текст](textPart.md) |
 | <a id="restore"></a>Вернуть прежний `u7DevUi/reception/textPart/restore` | Меняет текст и прежний местами. |  | → Вызывает UC: [Вернуть прежний текст](../../u7-dev/company/restoreText.md)<br>→ Ведёт на экран: [Текст](textPart.md) |
 
 ## Свойства

@@ -11,7 +11,14 @@ const EMPTY =
 const EMPTY_PHONE =
   'Пока пусто. Нажми «Изменить» и пришли номер с плюсом, например +70000000000.';
 
-const empty = (part: Part) => (part === 'phone' ? EMPTY_PHONE : EMPTY);
+const EMPTY_REPLY_TIME =
+  'Пока пусто. Нажми «Изменить» и напиши, например: «Отвечаю в тот же день».';
+const CONTACTS = 'Ник и телефон я поставлю под текстом сам.';
+
+const empty = (part: Part) => {
+  if (part === 'phone') return EMPTY_PHONE;
+  return part === 'replyTime' ? EMPTY_REPLY_TIME : EMPTY;
+};
 
 /** Текст части в беседе — таким, каким его видят люди. */
 export const TextPartView = ScreenPresenter.of(TextPartScreenDef, {
@@ -22,6 +29,7 @@ export const TextPartView = ScreenPresenter.of(TextPartScreenDef, {
       .bold(TextListScreenDef.actions[part].label)
       .paragraph();
     marked(text, data.text ?? empty(part));
+    if (canEdit && part === 'order') text.paragraph().text(CONTACTS);
     if (!canEdit) text.paragraph().text(ONLY_LEADER);
     return kit.message(text.build());
   },

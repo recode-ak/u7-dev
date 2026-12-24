@@ -16,9 +16,9 @@ const COME_IN = [
 
 /** Руководителю, пока он о себе не всё написал. */
 const UNWRITTEN = {
-  invitation: 'приглашения',
-  phone: 'телефона',
-  replyTime: 'срока ответа',
+  invitation: 'приглашение',
+  phone: 'телефон',
+  replyTime: 'срок ответа',
 } as const;
 
 const facts = (text: TextBuilder, company: CompanySummary) => {
@@ -48,7 +48,7 @@ export const LobbyView = ScreenPresenter.of(LobbyScreenDef, {
       text
         .paragraph()
         .text(
-          `Люди пока не видят твоего: ${missing.join(', ')}. Заполни в «Править тексты».`,
+          `На странице «Руководитель» не хватает: ${missing.join(', ')}. Добавь в «Править тексты».`,
         );
     }
     for (const paragraph of COME_IN) text.paragraph().text(paragraph);

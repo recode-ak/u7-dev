@@ -136,7 +136,7 @@ describe('editText', () => {
   });
 
   it('негодный телефон — отказ, ничего не записано', async () => {
-    expectErr(await edit('phone', '87010000000'), 'COMPANY_BAD_PHONE');
+    expectErr(await edit('phone', '8701000'), 'COMPANY_BAD_PHONE');
     expect(repo.saved).toEqual([]);
   });
 

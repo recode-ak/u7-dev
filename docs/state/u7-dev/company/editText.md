@@ -14,7 +14,7 @@
 - → Публикует: [Текст изменён](events.md#company/textEdited)
 - → Отказывает ошибкой: [Не похоже на номер: нужен плюс и цифры, например +70000000000](errors.md#company/COMPANY_BAD_PHONE), [Компании нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль)
 - → Работает с агрегатом: [Компания](company.md)
-- ← Вызывает UC: [Изменить](../../u7DevUi/reception/textPart.md#edit)
+- ← Вызывает UC: [Изменить](../../u7DevUi/reception/textPart.md#edit), [Изменить](../../u7DevUi/reception/textPart.md#editPhone)
 
 ## Свойства
 

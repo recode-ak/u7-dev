@@ -34,6 +34,17 @@ export class TextPartScreenCode extends ScreenCode<Screen, AppUser> {
         note: edited.with(),
       }),
     },
+    editPhone: {
+      command: ({ params: { part }, input: { text } }) => ({
+        companyId: this.company.polisId,
+        part,
+        text,
+      }),
+      done: ({ params }) => ({
+        to: TextPartScreenDef.at(params),
+        note: edited.with(),
+      }),
+    },
     restore: {
       command: ({ params: { part } }) => ({
         companyId: this.company.polisId,
@@ -48,7 +59,13 @@ export class TextPartScreenCode extends ScreenCode<Screen, AppUser> {
 
   override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {
     edit: ({ data }) =>
-      data.canEdit ? Availability.yes() : Availability.hidden(),
+      data.canEdit && data.part !== 'phone'
+        ? Availability.yes()
+        : Availability.hidden(),
+    editPhone: ({ data }) =>
+      data.canEdit && data.part === 'phone'
+        ? Availability.yes()
+        : Availability.hidden(),
     restore: ({ data }) =>
       data.canEdit && data.restorable
         ? Availability.yes()

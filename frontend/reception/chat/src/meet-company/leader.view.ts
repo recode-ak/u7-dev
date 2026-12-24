@@ -10,6 +10,8 @@ const CLOSED = {
     'Написать отсюда пока не получится: у руководителя нет ника в Telegram.',
   later: 'Написать сейчас не получается, попробуй чуть позже.',
 } as const;
+/** Ник не прочитать, но номер под строкой есть. */
+const CALL = 'Ник сейчас не открывается. Позвони или загляни чуть позже.';
 
 /**
  * «Руководитель» в беседе. Ник — ссылка в личную переписку, номер нажимаемым
@@ -27,7 +29,8 @@ export const LeaderView = ScreenPresenter.of(LeaderScreenDef, {
       text.paragraph();
       if (nick !== undefined) text.text(WRITE).paragraph();
     }
-    if (contact !== 'open') text.text(CLOSED[contact]);
+    if (contact === 'later' && phone !== undefined) text.text(CALL);
+    else if (contact !== 'open') text.text(CLOSED[contact]);
     else if (nick !== undefined) {
       text.text('Telegram: ').link(`@${nick}`, `https://t.me/${nick}`);
     }

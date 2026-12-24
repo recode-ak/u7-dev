@@ -91,6 +91,16 @@ export const LeaderScreenDef = ScreenDef.define({
       params: {},
       data: { invitation: INVITATION, contact: 'later' },
     },
+    silentPhone: {
+      label: 'Сервис молчит, телефон есть',
+      description: 'Ника не узнать, но позвонить можно.',
+      params: {},
+      data: {
+        invitation: INVITATION,
+        contact: 'later',
+        phone: '+70000000000',
+      },
+    },
     another: {
       label: 'Руководитель о себе не написал',
       description: 'Приглашения и телефона нет, ник есть.',

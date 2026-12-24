@@ -16,7 +16,7 @@
 
 ## Свойства
 
-- `examples`: author, noNick, noPhone, silent, another, anotherUnnamed, anotherNoNick, anotherLater
+- `examples`: author, noNick, noPhone, silent, silentPhone, another, anotherUnnamed, anotherNoNick, anotherLater
 
 ### `params`
 
