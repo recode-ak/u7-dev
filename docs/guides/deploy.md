@@ -14,7 +14,7 @@
 | каталог | `/srv/u7-dev` |
 | сервисы | `open-users` и `open-polis` на `127.0.0.1`; молчат — бот работает и говорит об этом сам |
 | данные | `data/`: копия людей и журнал операций |
-| бэкап | нет: копия людей наберётся из `open-users` заново |
+| бэкап | `.env.production` — в зашифрованном выносе server-ops: строка в `EXTRA_SOURCES`, `~/server-ops/state/offsite-backup/config.sh`. Данных — нет: копия людей наберётся из `open-users` заново |
 | наблюдение | server-ops, `health-check` раз в 5 минут: `u7-dev-bot` online под `pm2`; нет — тревога в Telegram |
 
 ## Первая установка
