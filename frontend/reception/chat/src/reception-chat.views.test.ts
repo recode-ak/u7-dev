@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'bun:test';
 import { receptionCodes } from '@u7-dev/fe-reception';
 import {
+  AboutCompanyScreenDef,
   HaveTaskScreenDef,
+  HowWeWorkScreenDef,
   LeaderScreenDef,
   MyRecordScreenDef,
   U7DevUiSetDef,
   WelcomeScreenDef,
+  WorkWithUsScreenDef,
 } from '@u7-dev/ui';
 import { AppCodeLoaders } from 'dmg-ui';
 import { AppChatViews, DialogRenderer, MessagePreview } from 'dmg-ui/chat-ui';
@@ -41,9 +44,9 @@ const COME_LATER =
   'Есть задача для нас или хочешь здесь работать — загляни чуть позже, расскажу, как написать руководителю.';
 const FREE = 'Знакомство ничего не стоит и ни к чему не обязывает.';
 const RECORDED = 'Я записал тебя, чтобы узнавать при встрече.';
-const BUTTON = `[Есть задача]
-[Руководитель]
-[Что обо мне записано]`;
+const BUTTON = `[О компании] [Есть задача]
+[Работать у нас] [Как мы работаем]
+[Руководитель] [Что обо мне записано]`;
 const SHARED = 'Это общий список людей: им пользуются и соседние проекты.';
 
 const WELCOME: Record<keyof typeof WelcomeScreenDef.examples, string> = {
@@ -222,9 +225,60 @@ const HAVE_TASK = `Есть задача
 
 Скажем, можно ли помочь и как. Хватит простого и дешёвого — так и скажем. Не нужно ничего — тоже.
 
+[Как мы работаем]
 [Руководитель]`;
 
-describe('тексты раздела «Приём»', () => {
+const WORK_WITH_US = `Работать у нас
+Опыта нет — это не помеха. Заказы здесь настоящие. Компания только начинает свой путь: можно встать у истоков и работать напрямую с руководителем. Нужны не только айтишники, но и те, кто организует работу и держит порядок.
+
+Работать можно по-разному: зарабатывать на заказах, сделать что-то бесплатно, как стажировку, или совмещать. Выбираешь ты, об условиях и оплате договоримся до начала работы.
+
+Напиши, что умеешь и чего хочешь. Заказов ещё не было — так и скажи.
+
+[О компании]
+[Руководитель]`;
+
+const HOW_WE_WORK = `Как мы работаем
+Мы не просим согласовать всё до конца заранее. Договариваемся о ближайшей небольшой части, делаем её и показываем. Ты пробуешь, и вместе решаем, что дальше.
+
+Заказчик платит помесячно, за отработанные часы, или за каждую готовую часть. Сумма зависит от задачи: договоримся о ней в самом начале, до работы. Без предупреждения она не вырастет.
+
+Напиши, что нужно: с этого и начнём.
+
+[Руководитель]`;
+
+const ASK = `Есть вопрос — напиши руководителю, он ответит сам.
+
+[Руководитель]`;
+
+const ABOUT: Record<keyof typeof AboutCompanyScreenDef.examples, string> = {
+  alone: `u7-dev
+Делаем приложения для компаний Уральска.
+
+Руководитель: Нурболат
+В компании 1 человек: Нурболат
+
+Как получить голос в общих решениях
+Сделай для компании дело, результат которого приняли, и будь готов отвечать за общие решения.
+
+${ASK}`,
+  crowded: `u7-dev
+
+Руководитель: Нурболат
+В компании 12 человек: Нурболат, Нурлан и ещё 10
+
+${ASK}`,
+  bare: `u7-dev
+
+В компании 5 человек
+
+${ASK}`,
+  silent: `Сведения о компании сейчас не открываются, попробуй позже.
+
+[Руководитель]`,
+};
+
+describe('тексты раздела «Приёмная»', () => {
   it.each(Object.entries(WELCOME))('«Старт»: %s', async (example, text) => {
     expect(await preview.screen(WelcomeScreenDef, example)).toBe(text);
   });
@@ -235,6 +289,20 @@ describe('тексты раздела «Приём»', () => {
       expect(await preview.screen(LeaderScreenDef, example)).toBe(text);
     },
   );
+
+  it.each(Object.entries(ABOUT))('«О компании»: %s', async (example, text) => {
+    expect(await preview.screen(AboutCompanyScreenDef, example)).toBe(text);
+  });
+
+  it('«Работать у нас»', async () => {
+    expect(await preview.screen(WorkWithUsScreenDef, 'text')).toBe(
+      WORK_WITH_US,
+    );
+  });
+
+  it('«Как мы работаем»', async () => {
+    expect(await preview.screen(HowWeWorkScreenDef, 'text')).toBe(HOW_WE_WORK);
+  });
 
   it('«Есть задача»', async () => {
     expect(await preview.screen(HaveTaskScreenDef, 'text')).toBe(HAVE_TASK);

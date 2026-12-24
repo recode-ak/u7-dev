@@ -1,16 +1,19 @@
 import {
+  AboutCompanyScreenDef,
   HaveTaskScreenDef,
+  HowWeWorkScreenDef,
   LeaderScreenDef,
   MyRecordScreenDef,
   ReceptionUiModuleDef,
   WelcomeScreenDef,
+  WorkWithUsScreenDef,
 } from '@u7-dev/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
 import type { OwnCompany } from './shared/company-facts.types';
 // gen:imports
 
 /**
- * Реестр кода раздела «Приём». Функция, а не константа: какая компания наша,
+ * Реестр кода раздела «Приёмная». Функция, а не константа: какая компания наша,
  * чьё приглашение и куда писать об ошибке настройки, знает раннер, а платформа коду экрана этого
  * не передаёт.
  */
@@ -22,6 +25,27 @@ export const receptionCodes = (company: OwnCompany): CodeLoaders =>
         new (await import('./meet-company/welcome.scode')).WelcomeScreenCode(
           company,
         ),
+    ),
+    CodeLoader.screen(
+      AboutCompanyScreenDef,
+      async () =>
+        new (
+          await import('./meet-company/about-company.scode')
+        ).AboutCompanyScreenCode(company),
+    ),
+    CodeLoader.screen(
+      WorkWithUsScreenDef,
+      async () =>
+        new (
+          await import('./meet-company/work-with-us.scode')
+        ).WorkWithUsScreenCode(),
+    ),
+    CodeLoader.screen(
+      HowWeWorkScreenDef,
+      async () =>
+        new (
+          await import('./meet-company/how-we-work.scode')
+        ).HowWeWorkScreenCode(),
     ),
     CodeLoader.screen(
       HaveTaskScreenDef,

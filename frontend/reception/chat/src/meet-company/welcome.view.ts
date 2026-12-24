@@ -1,6 +1,7 @@
 import { type CompanySummary, WelcomeScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
-import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
+import { people } from '../shared/people';
 
 type Welcome = DataOf<typeof WelcomeScreenDef>;
 
@@ -19,12 +20,6 @@ const COME_IN =
 /** Неузнанному: кнопок под сообщением нет. */
 const COME_LATER =
   'Есть задача для нас или хочешь здесь работать — загляни чуть позже, расскажу, как написать руководителю.';
-
-const plural = new Intl.PluralRules('ru');
-
-/** «2 человека», но «1 человек», «5 человек», «21 человек». */
-const people = (count: number): string =>
-  `${count} ${plural.select(count) === 'few' ? 'человека' : 'человек'}`;
 
 /** Кто не узнан при живой компании, тому — почему; прочим — чей это бот. */
 const greet = (text: TextBuilder, { recognized, name, company }: Welcome) => {
@@ -68,6 +63,10 @@ export const WelcomeView = ScreenPresenter.of(WelcomeScreenDef, {
     if (recognized) {
       text.paragraph().text('Я записал тебя, чтобы узнавать при встрече.');
     }
-    return kit.message(text.build());
+    const { options } = ViewRows.of(kit.options)
+      .join('company', ['about', 'task'])
+      .join('work', ['work', 'howWeWork'])
+      .join('people', ['leader', 'record']);
+    return kit.message(text.build(), options);
   },
 });

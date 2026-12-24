@@ -147,7 +147,10 @@ describe('open-polis не ответил', () => {
 
     expect(await start('saule')).toBe(NO_COMPANY);
     expect(world.person('saule').labels()).toEqual([
+      'О компании',
       'Есть задача',
+      'Работать у нас',
+      'Как мы работаем',
       'Руководитель',
       'Что обо мне записано',
     ]);

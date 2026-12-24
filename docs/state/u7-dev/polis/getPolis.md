@@ -10,7 +10,7 @@
 
 - → Отказывает ошибкой: [Компании нет](errors.md#polis/POLIS_NOT_FOUND) (внешний модуль)
 - → Работает с агрегатом: [Компания](polis.md) (внешний модуль)
-- ← Читает UC: [Руководитель](../../u7DevUi/reception/leader.md), [Что о тебе записано](../../u7DevUi/reception/myRecord.md), [Старт](../../u7DevUi/reception/welcome.md)
+- ← Читает UC: [О компании](../../u7DevUi/reception/aboutCompany.md), [Руководитель](../../u7DevUi/reception/leader.md), [Что о тебе записано](../../u7DevUi/reception/myRecord.md), [Старт](../../u7DevUi/reception/welcome.md)
 
 ## Свойства
 

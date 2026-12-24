@@ -2,9 +2,12 @@ import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { CompanySummary } from '../shared/company-summary';
+import { AboutCompanyScreenDef } from './about-company.screen';
 import { HaveTaskScreenDef } from './have-task.screen';
+import { HowWeWorkScreenDef } from './how-we-work.screen';
 import { LeaderScreenDef } from './leader.screen';
 import { MyRecordScreenDef } from './my-record.screen';
+import { WorkWithUsScreenDef } from './work-with-us.screen';
 
 const COMPANY = {
   name: 'u7-dev',
@@ -39,10 +42,25 @@ export const WelcomeScreenDef = ScreenDef.define({
     ),
   }),
   actions: {
+    about: {
+      label: 'О компании',
+      description: 'Чем занимается компания, кто в ней и как получают голос.',
+      to: (): readonly AnyScreenDef[] => [AboutCompanyScreenDef],
+    },
     task: {
       label: 'Есть задача',
       description: 'Тому, кому нужна работа компании.',
       to: (): readonly AnyScreenDef[] => [HaveTaskScreenDef],
+    },
+    work: {
+      label: 'Работать у нас',
+      description: 'Тому, кто хочет работать в компании.',
+      to: (): readonly AnyScreenDef[] => [WorkWithUsScreenDef],
+    },
+    howWeWork: {
+      label: 'Как мы работаем',
+      description: 'Работа частями и оплата.',
+      to: (): readonly AnyScreenDef[] => [HowWeWorkScreenDef],
     },
     leader: {
       label: 'Руководитель',

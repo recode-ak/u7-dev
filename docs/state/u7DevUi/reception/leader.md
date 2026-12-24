@@ -12,7 +12,7 @@
 
 - → Читает UC: [Компания](../../u7-dev/polis/getPolis.md) (внешний модуль), [Люди по списку uuid](../../u7-dev/user/getUsersByIds.md) (внешний модуль)
 - ← Включает: [Знакомство с компанией](meetCompany.md)
-- ← Ведёт на экран: [Руководитель](haveTask.md#leader), [Руководитель](welcome.md#leader)
+- ← Ведёт на экран: [Руководитель](aboutCompany.md#leader), [Руководитель](haveTask.md#leader), [Руководитель](howWeWork.md#leader), [Руководитель](welcome.md#leader), [Руководитель](workWithUs.md#leader)
 
 ## Состав
 

@@ -1,8 +1,11 @@
 import { StoryDef } from 'dmg-ui';
+import { AboutCompanyScreenDef } from './about-company.screen';
 import { HaveTaskScreenDef } from './have-task.screen';
+import { HowWeWorkScreenDef } from './how-we-work.screen';
 import { LeaderScreenDef } from './leader.screen';
 import { MyRecordScreenDef } from './my-record.screen';
 import { WelcomeScreenDef } from './welcome.screen';
+import { WorkWithUsScreenDef } from './work-with-us.screen';
 // gen:imports
 
 /**
@@ -19,7 +22,10 @@ export const MeetCompanyStoryDef = StoryDef.define({
   start: WelcomeScreenDef,
   screens: [
     WelcomeScreenDef,
+    AboutCompanyScreenDef,
     HaveTaskScreenDef,
+    WorkWithUsScreenDef,
+    HowWeWorkScreenDef,
     LeaderScreenDef,
     MyRecordScreenDef,
     // gen:screens

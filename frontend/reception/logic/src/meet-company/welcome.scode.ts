@@ -1,9 +1,12 @@
 import type { AppUser } from '@u7-dev/kernel';
 import {
+  AboutCompanyScreenDef,
   HaveTaskScreenDef,
+  HowWeWorkScreenDef,
   LeaderScreenDef,
   MyRecordScreenDef,
   type WelcomeScreenDef,
+  WorkWithUsScreenDef,
 } from '@u7-dev/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -33,13 +36,19 @@ export class WelcomeScreenCode extends ScreenCode<Screen, AppUser> {
   }
 
   override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
+    about: { done: () => AboutCompanyScreenDef.at({}) },
+    work: { done: () => WorkWithUsScreenDef.at({}) },
+    howWeWork: { done: () => HowWeWorkScreenDef.at({}) },
     task: { done: () => HaveTaskScreenDef.at({}) },
     leader: { done: () => LeaderScreenDef.at({}) },
     record: { done: () => MyRecordScreenDef.at({}) },
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {
+    about: recognizedOnly,
     task: recognizedOnly,
+    work: recognizedOnly,
+    howWeWork: recognizedOnly,
     leader: recognizedOnly,
     record: recognizedOnly,
   };

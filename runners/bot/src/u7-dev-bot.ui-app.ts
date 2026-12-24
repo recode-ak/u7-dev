@@ -11,7 +11,7 @@ export const U7DevBotUiAppDef = UiAppDef.define({
   name: 'u7DevBot',
   label: 'Бот компании u7-dev',
   description:
-    'Знакомит с компанией в Telegram: узнаёт человека, записывает нового и показывает, что о нём записано.',
+    'Знакомит с компанией в Telegram: узнаёт человека, записывает нового, рассказывает о компании и помогает написать руководителю.',
   set: U7DevUiSetDef,
   channel: DIALOG_CHANNEL,
   stories: [MeetCompanyStoryDef],
