@@ -15,8 +15,8 @@
     "@u7-dev/fe-reception-chat": "workspace:*",
     "@u7-dev/kernel": "workspace:*",
     "@u7-dev/ui": "workspace:*",
-    "dmg-core": "^0.30.0",
-    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.55.0",
+    "dmg-core": "^0.30.3",
+    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.57.0",
     "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.3.2",
     "valibot": "^1.5.0"
   },

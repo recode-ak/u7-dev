@@ -127,6 +127,10 @@ describe('AppEnvVars.polisId', () => {
     expect(polisId({ POLIS_ID, POLIS_URL })).toBe(POLIS_ID);
   });
 
+  it('uuid заглавными — та же компания, строчными', () => {
+    expect(polisId({ POLIS_ID: POLIS_ID.toUpperCase() })).toBe(POLIS_ID);
+  });
+
   it('под тем же uuid — и компания для разработки', () => {
     for (const vars of [{}, { POLIS_ID }, { POLIS_ID: '' }]) {
       expect(parse({ APP_DATA_DIR: DIR, ...vars }).openPolis).toMatchObject({

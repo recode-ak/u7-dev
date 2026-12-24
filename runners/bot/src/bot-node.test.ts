@@ -131,6 +131,38 @@ describe('«Что обо мне записано»', () => {
   });
 });
 
+describe('текст вместо кнопки', () => {
+  it('ответ и тот же экран с кнопками — одним сообщением', async () => {
+    await start();
+    await sayAs(world, 'saule', { first_name: 'Сауле' });
+    const saule = world.person('saule');
+
+    await saule.say('привет');
+
+    expect(saule.last().text).toBe(
+      `Текст я здесь не разбираю — нажми кнопку ниже.\n\n${HELLO('Здравствуй, Сауле!')}`,
+    );
+    expect(saule.labels()).toEqual(['Что обо мне записано']);
+  });
+
+  it('справка не называет того, чего в боте нет: «Ещё» и /cancel', async () => {
+    await start();
+    await sayAs(world, 'saule', { first_name: 'Сауле' });
+    const saule = world.person('saule');
+
+    await saule.say('/help');
+
+    const help = () => `${saule.last().text}\n${saule.labels().join('\n')}`;
+    expect(help()).toContain('Как со мной работать:');
+    expect(help()).not.toContain('Ещё');
+
+    await saule.press('Команды');
+
+    expect(help()).toContain('/help — эта справка.');
+    expect(help()).not.toContain('/cancel');
+  });
+});
+
 describe('кого бот не записывает', () => {
   const GROUP = -100500;
 
