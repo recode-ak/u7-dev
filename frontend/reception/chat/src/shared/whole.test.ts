@@ -24,7 +24,7 @@ const kit = {
   }),
 } as never;
 
-const DESCRIPTION = 'Делаем приложения для Уральска. '.repeat(150).trim();
+const DESCRIPTION = 'Делаем приложения для Уральска. '.repeat(300).trim();
 const VOICE_PATH = 'Сделай для компании дело. '.repeat(100).trim();
 const COMPANY = { name: 'u7-dev', description: DESCRIPTION, members: 1 };
 
