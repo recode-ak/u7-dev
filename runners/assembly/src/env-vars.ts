@@ -47,10 +47,11 @@ export class AppEnvVars {
       if (this.optional('POLIS_URL') === undefined) return devCompany().polisId;
       throw new Error('POLIS_ID: не задан uuid компании');
     }
-    if (!v.is(PolisId, id)) {
+    const parsed = v.safeParse(PolisId, id);
+    if (!parsed.success) {
       throw new Error('POLIS_ID: ожидается uuid компании');
     }
-    return id;
+    return parsed.output;
   }
 
   private users(mode: AppMode, dataDir: string): UsersSource {

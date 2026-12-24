@@ -6,7 +6,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!!data"]
+    "includes": ["**", "!!data", "!!.dmg/graph.json", "!!.dmg/graph.html"]
   },
   "formatter": {
     "enabled": true,
