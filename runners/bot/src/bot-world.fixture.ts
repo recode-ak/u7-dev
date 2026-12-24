@@ -4,13 +4,9 @@ import { TempDir, testUuid } from 'dmg-core/testing';
 import { TelegramWorld } from 'dmg-ui/tg-bot/testing';
 import { company, type OpenPolisSource } from 'open-polis/connect';
 import { BotNode } from './bot-node';
+import { PERSONS } from './dev/dev-persons.const';
 
-/** Люди мира: номера Telegram; имя в Telegram задаёт сам апдейт. */
-export const PERSONS = {
-  saule: { telegram: 7001, name: 'Сауле' },
-  nurlan: { telegram: 7002, name: 'Нурлан' },
-  nurbolat: { telegram: 7003, name: 'Нурболат' },
-};
+export { PERSONS };
 
 export const POLIS_ID = testUuid('u7-dev');
 

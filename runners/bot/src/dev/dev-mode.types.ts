@@ -1,0 +1,13 @@
+import type { BotApi } from 'dmg-ui/tg-bot';
+import type { BotEnvValue } from '../bot-env.types';
+import type { UpdateTarget } from '../telegram/telegram-polling.types';
+
+/** Чем тестовый бот отличается от живого: люди, порт и приём апдейтов. */
+export type BotDevMode = {
+  /** Окружение с людьми и компанией кейса; `production` — исключение. */
+  env(env: BotEnvValue): BotEnvValue;
+  /** Порт, который шлёт сообщения персонам в чат dev-аккаунта. */
+  wrap(api: BotApi): BotApi;
+  /** Приём: команды dev-режима — себе, прочее — узлу от лица персоны. */
+  target(node: UpdateTarget, port: BotApi): UpdateTarget;
+};
