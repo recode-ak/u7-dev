@@ -49,8 +49,8 @@
 ## Подъём `dmg-core`
 
 1. Прочитай «Что сломано» и «Подъём» решений выпуска — `docs/decisions.md` пакета.
-2. Новый тег — в `package.json` корня: `dependencies` и `overrides`; диапазон версии — в `package.json` пакетов `platform/*` и `runners/*`.
-3. `bun install`, `bun run check`, `bunx dmg-core launch --check project`.
+2. Новый тег — в `package.json` корня: `dependencies` и `overrides`; диапазон версии — в `package.json` всех пакетов: `git grep -l '"dmg-core"' -- '*package.json'`.
+3. `bun install`, `bun run docs:gen`, `bun run check`, `bunx dmg-core launch --check project`.
 4. Коммит: тег и SHA пакета, гейт до и после.
 
 ## Подъём `dmg-ui`, `open-users` и `open-polis`
