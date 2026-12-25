@@ -1,9 +1,15 @@
+import { HistoryModuleDef } from '@u7-dev/domain/history/contract';
 import { PolisModuleDef } from '@u7-dev/domain/polis/contract';
 import { ProjectsModuleDef } from '@u7-dev/domain/projects/contract';
 import type { Identified } from 'dmg-core';
 import { ApiApp, CommandEndpoint } from 'dmg-core/app';
 import { testAppContext } from 'dmg-core/testing';
-import { type CompaniesSource, polis, projects } from 'open-polis/connect';
+import {
+  type CompaniesSource,
+  history,
+  polis,
+  projects,
+} from 'open-polis/connect';
 import * as v from 'valibot';
 
 const Named = v.object({ uc: v.string() });
@@ -57,10 +63,14 @@ export class PolisService {
 
   private static entryOf(companies: CompaniesSource['companies']) {
     const { app } = testAppContext();
-    // Источник один на оба модуля: «Проекты» видят ту же компанию.
+    // Источник один на все модули: «Проекты» и «История» видят ту же компанию.
     const source = { companies };
-    const api = new ApiApp<Identified>(app, [polis(source), projects(source)]);
-    const modules = [PolisModuleDef, ProjectsModuleDef];
+    const api = new ApiApp<Identified>(app, [
+      polis(source),
+      projects(source),
+      history(source),
+    ]);
+    const modules = [PolisModuleDef, ProjectsModuleDef, HistoryModuleDef];
     return new CommandEndpoint(api, modules, app.logger);
   }
 }

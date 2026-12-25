@@ -8,6 +8,7 @@
 
 ## Связи
 
+- → Публикует: [Стадия изменена](events.md#project/stageChanged) (внешний модуль)
 - → Отказывает ошибкой: [Компании нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Проект закрыт](errors.md#project/PROJECT_CLOSED) (внешний модуль), [Ничего не меняется](errors.md#project/PROJECT_NOTHING_CHANGED) (внешний модуль), [Проекта нет](errors.md#project/PROJECT_NOT_FOUND) (внешний модуль), [Стадии нет](errors.md#project/PROJECT_STAGE_NOT_FOUND) (внешний модуль), [Стадия не в том состоянии](errors.md#project/PROJECT_STAGE_WRONG_STATE) (внешний модуль)
 - → Работает с агрегатом: [Проект](project.md) (внешний модуль)
 

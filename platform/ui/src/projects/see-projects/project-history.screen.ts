@@ -1,7 +1,5 @@
-import {
-  GetProjectHistoryUcDef,
-  GetProjectUcDef,
-} from '@u7-dev/domain/projects/contract';
+import { GetHistoryUcDef } from '@u7-dev/domain/history/contract';
+import { GetProjectUcDef } from '@u7-dev/domain/projects/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
@@ -67,7 +65,9 @@ const Entry = v.object({
   day: v.pipe(v.string(), v.description('Когда, день словами')),
   who: v.pipe(
     v.optional(v.string()),
-    v.description('Кто записал; нет — имени не прочитать'),
+    v.description(
+      'Кто записал: человек или приложение; нет — имени не прочитать',
+    ),
   ),
   part: v.pipe(
     v.optional(v.string()),
@@ -100,7 +100,7 @@ export const ProjectHistoryScreenDef = ScreenDef.define({
       v.description('Какая страница; нет — первая, самая новая'),
     ),
   }),
-  reads: [GetProjectUcDef, GetProjectHistoryUcDef],
+  reads: [GetProjectUcDef, GetHistoryUcDef],
   data: v.object({
     name: v.pipe(
       v.optional(v.string()),

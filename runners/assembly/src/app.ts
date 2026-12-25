@@ -15,7 +15,7 @@ import {
   type ModuleFactory,
   systemClock,
 } from 'dmg-core/app';
-import { labor, polis, projects } from 'open-polis/connect';
+import { history, labor, polis, projects } from 'open-polis/connect';
 import { users, Visitors } from 'open-users/connect';
 import type { AppEnv, AppPorts, CallerResolver } from './app.types';
 import { AppCallerResolver } from './app-caller-resolver';
@@ -45,6 +45,7 @@ export class App {
       polis(env.openPolis),
       projects(env.openPolis),
       labor(env.openPolis),
+      history(env.openPolis),
       {
         def: CompanyModuleDef,
         create: (deps) =>

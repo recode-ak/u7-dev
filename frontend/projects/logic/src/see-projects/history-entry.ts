@@ -1,10 +1,13 @@
-import type { GetProjectHistoryUcDef } from '@u7-dev/domain/projects/contract';
+import type { GetHistoryUcDef } from '@u7-dev/domain/history/contract';
 import type { ProjectHistoryScreenDef } from '@u7-dev/ui';
 import type { OutputOf } from 'dmg-core';
 import type { DataOf } from 'dmg-ui';
 import type { Calendar } from '../shared/calendar';
 
-type Records = OutputOf<typeof GetProjectHistoryUcDef>['records'];
+type Records = Extract<
+  OutputOf<typeof GetHistoryUcDef>,
+  { object: 'project' }
+>['records'];
 type HistoryRecord = Records[number];
 type Corrected = Extract<HistoryRecord, { kind: 'wordsCorrected' }>;
 type Entry = NonNullable<
@@ -63,13 +66,15 @@ export class HistoryEntries {
   }
 
   private entry(record: HistoryRecord): Entry {
-    const { kind, at, by } = record;
+    const { kind, at, by, app } = record;
+    // Записал человек — `by`, приложение само — `app`, его имя.
+    const who = by === undefined ? app : by.name;
     const source = this.source(record);
     const part = this.parts.get(source.no);
     return {
       kind,
       day: this.calendar.at(at),
-      ...(by.name === undefined ? {} : { who: by.name }),
+      ...(who === undefined ? {} : { who }),
       ...(part === undefined ? {} : { part }),
       ...(source === record ? {} : { corrected: this.calendar.at(source.at) }),
       changes: this.changes(record),

@@ -9,6 +9,7 @@
 ## Связи
 
 - → Проверяет правило: [Имя свободно в компании](project.md#nameFree) (внешний модуль)
+- → Публикует: [Проект изменён](events.md#project/changed) (внешний модуль)
 - → Отказывает ошибкой: [Компании нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Проект закрыт](errors.md#project/PROJECT_CLOSED) (внешний модуль), [Имя занято](errors.md#project/PROJECT_NAME_TAKEN) (внешний модуль), [Ничего не меняется](errors.md#project/PROJECT_NOTHING_CHANGED) (внешний модуль), [Проекта нет](errors.md#project/PROJECT_NOT_FOUND) (внешний модуль), [Нужна причина](errors.md#project/PROJECT_REASON_REQUIRED) (внешний модуль)
 - → Работает с агрегатом: [Проект](project.md) (внешний модуль)
 - ← Вызывает UC: [Изменить проект](../company/editProject.md)

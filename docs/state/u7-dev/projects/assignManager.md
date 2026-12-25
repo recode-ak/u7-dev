@@ -9,6 +9,7 @@
 ## Связи
 
 - → Проверяет правило: [Руководитель проекта — член компании](project.md#managerIsMember) (внешний модуль)
+- → Публикует: [Сменён руководитель проекта](events.md#project/managerAssigned) (внешний модуль)
 - → Отказывает ошибкой: [Компании нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Проект закрыт](errors.md#project/PROJECT_CLOSED) (внешний модуль), [Вести проект может только член компании](errors.md#project/PROJECT_MANAGER_NOT_MEMBER) (внешний модуль), [Ничего не меняется](errors.md#project/PROJECT_NOTHING_CHANGED) (внешний модуль), [Проекта нет](errors.md#project/PROJECT_NOT_FOUND) (внешний модуль)
 - → Работает с агрегатом: [Проект](project.md) (внешний модуль)
 

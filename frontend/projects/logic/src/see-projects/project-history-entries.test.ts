@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'bun:test';
-import {
-  GetProjectHistoryUcDef,
-  GetProjectUcDef,
-} from '@u7-dev/domain/projects/contract';
+import { GetHistoryUcDef } from '@u7-dev/domain/history/contract';
+import { GetProjectUcDef } from '@u7-dev/domain/projects/contract';
 import { ProjectHistoryScreenDef } from '@u7-dev/ui';
 import { CoreErrors, ErrorDef, err, type OutputOf, ok } from 'dmg-core';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
@@ -11,7 +9,10 @@ import { MANAGER, NOW, PROJECT_ID, projectsKit } from '../projects-kit.fixture';
 
 // Записи open-polis → строки «Истории».
 
-type Records = OutputOf<typeof GetProjectHistoryUcDef>['records'];
+type Records = Extract<
+  OutputOf<typeof GetHistoryUcDef>,
+  { object: 'project' }
+>['records'];
 
 const DAY = 24 * 60 * 60_000;
 const by = { personId: MANAGER, name: 'Нурлан' };
@@ -33,7 +34,7 @@ const CREATED = (last: number): Records[number] => ({
 
 const open = async (records: Records, page?: number) => {
   const { kit } = projectsKit();
-  kit.ucs.answer(GetProjectHistoryUcDef, ok({ records }));
+  kit.ucs.answer(GetHistoryUcDef, ok({ object: 'project', records }));
   const at = ProjectHistoryScreenDef.at({
     projectId: PROJECT_ID,
     ...(page === undefined ? {} : { page }),
@@ -58,6 +59,7 @@ describe('«История»', () => {
         ...head(3, 3),
         by: { personId: MANAGER },
         stage: 1,
+        due: null,
         reason: words('Не успеваем.'),
         was: { due: '2026-02-01' },
       },
@@ -93,6 +95,17 @@ describe('«История»', () => {
           said: [],
         },
       ],
+    });
+  });
+
+  it('записало приложение — вместо человека его имя', async () => {
+    const { data } = await open([
+      CREATED(2),
+      { kind: 'stageStarted', no: 2, at: NOW, app: 'open-school', stage: 1 },
+    ]);
+
+    expect(data).toMatchObject({
+      entries: [{ who: 'open-school' }, { who: 'Нурлан' }],
     });
   });
 
@@ -242,11 +255,14 @@ describe('«История»', () => {
   });
 
   it.each([
-    ['историю', GetProjectHistoryUcDef],
+    ['историю', GetHistoryUcDef],
     ['проект', GetProjectUcDef],
   ])('не прочитать %s — записей нет, и это не «истории нет»', async (_, uc) => {
     const { kit, logger } = projectsKit();
-    kit.ucs.answer(GetProjectHistoryUcDef, ok({ records: [CREATED(1)] }));
+    kit.ucs.answer(
+      GetHistoryUcDef,
+      ok({ object: 'project', records: [CREATED(1)] }),
+    );
     kit.ucs.answer(
       uc,
       err(
