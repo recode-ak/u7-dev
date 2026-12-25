@@ -10,7 +10,7 @@
 
 ## Связи
 
-- ← Работает с агрегатом: [Изменить текст](editText.md), [Тексты компании](getCompanyTexts.md), [Вернуть прежний текст](restoreText.md)
+- ← Работает с агрегатом: [Изменить текст](editText.md), [Тексты компании](getCompanyTexts.md), [Права на проекты](getProjectRights.md), [Вернуть прежний текст](restoreText.md), [Завести проект](startProject.md)
 
 ## Состав
 

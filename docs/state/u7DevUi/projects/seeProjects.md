@@ -11,6 +11,8 @@
 ## Вход
 
 - Старт: [Проект](projectCard.md)
+- Действие [Начать](newProject.md#start) на экране [Новый проект](newProject.md) → [Проект](projectCard.md)
+- Действие [Начать](newProject.md#start) на экране [Новый проект](newProject.md) → [Проекты](projectList.md)
 - Действие [Проекты](../reception/aboutCompany.md#projects) на экране [О компании](../reception/aboutCompany.md) → [Проект](projectCard.md)
 - Действие [Проекты](../reception/haveTask.md#projects) на экране [Хочу заказать](../reception/haveTask.md) → [Проект](projectCard.md)
 - Действие [Проекты](../reception/lobby.md#projects) на экране [Приёмная](../reception/lobby.md) → [Проект](projectCard.md)
@@ -19,14 +21,14 @@
 
 ## Переходы
 
-- [Проект](projectCard.md) → [Проект](projectCard.md) (След. », « Пред.), [Проекты](projectList.md) (Все проекты), [Что сделано](projectWork.md) (Что сделано), [Обсудить заказ](../reception/orderContact.md) (Обсудить заказ)
-- [Проекты](projectList.md) → [Проект](projectCard.md) (Открыть проект), [Обсудить заказ](../reception/orderContact.md) (Обсудить заказ)
+- [Проект](projectCard.md) → [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (След. », « Пред.), [Проекты](projectList.md) (Все проекты), [Что сделано](projectWork.md) (Что сделано), [Обсудить заказ](../reception/orderContact.md) (Обсудить заказ)
+- [Проекты](projectList.md) → [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (Открыть проект), [Обсудить заказ](../reception/orderContact.md) (Обсудить заказ)
 - [Что сделано](projectWork.md) → [Что сделано](projectWork.md) (Выбрать дни, За неделю, За вчера)
 
 ## Связи
 
 - → Включает: [Проект](projectCard.md), [Проекты](projectList.md), [Что сделано](projectWork.md)
-- → Ведёт в сторис: [Обсудить заказ](../reception/discussOrder.md)
+- → Ведёт в сторис: [Ведение проектов](runProjects.md), [Обсудить заказ](../reception/discussOrder.md)
 - ← Включает: [Бот компании u7-dev](../../index.md#u7DevBot)
 - ← Ведёт в сторис: [Знакомство с компанией](../reception/meetCompany.md)
 

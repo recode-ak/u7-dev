@@ -1,13 +1,15 @@
 /** Вход UI u7-dev: набор, разделы, сторис и экраны. */
 export { ProjectsUiModuleDef } from './projects/projects.ui-module';
-export { ProjectCardScreenDef } from './projects/see-projects/project-card.screen';
-export { ProjectListScreenDef } from './projects/see-projects/project-list.screen';
+export { NewProjectScreenDef } from './projects/run-projects/new-project.screen';
+export { RunProjectsStoryDef } from './projects/run-projects/run-projects.story';
 export {
   ProjectWorkScreenDef,
   TOPICS_MAX,
 } from './projects/see-projects/project-work.screen';
 export { SeeProjectsStoryDef } from './projects/see-projects/see-projects.story';
 export { type DayPoint, parseDays } from './projects/shared/days-text';
+export { ProjectCardScreenDef } from './projects/shared/project-card.screen';
+export { ProjectListScreenDef } from './projects/shared/project-list.screen';
 export { DiscussOrderStoryDef } from './reception/discuss-order/discuss-order.story';
 export { EditTextsStoryDef } from './reception/edit-texts/edit-texts.story';
 export { TextListScreenDef } from './reception/edit-texts/text-list.screen';

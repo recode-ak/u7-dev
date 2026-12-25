@@ -6,20 +6,20 @@
 
 Вид: Модуль (`module`) · id: `u7-dev/company`
 
-Хранит, что компания говорит о себе в «Приёмной», и даёт руководителю это править.
+Хранит, что компания говорит о себе в «Приёмной», и решает, кому это править и кому заводить проекты.
 
 Код: `platform/domain/src/company/company.module.ts`, `backend/company/src/company.module.ts`
 
 ## Связи
 
-- → Зависит от: [Полис (open-polis)](../polis/index.md) (внешний модуль)
+- → Зависит от: [Полис (open-polis)](../polis/index.md) (внешний модуль), [Проекты (open-polis)](../projects/index.md) (внешний модуль)
 
 ## Состав
 
 | Вид | Узлов |
 |---|---|
 | Агрегат | 1 |
-| UC | 3 |
+| UC | 5 |
 | [Событие](events.md) | 2 |
 | [Ошибка](errors.md) | 1 |
 
@@ -35,4 +35,6 @@
 |---|---|---|
 | [Изменить текст](editText.md) `editText` | Руководитель записывает новый текст части «Приёмной»: люди видят его сразу. | type: command; callers: user |
 | [Тексты компании](getCompanyTexts.md) `getCompanyTexts` | Что компания говорит о себе в «Приёмной». Личное прежнего руководителя не отдаёт; open-polis молчит — отдаёт последнее записанное. | type: query; callers: guest, user, system |
+| [Права на проекты](getProjectRights.md) `getProjectRights` | Что вызывающему можно делать с проектами компании. open-polis молчит — ничего нельзя. | type: query; callers: guest, user, system |
 | [Вернуть прежний текст](restoreText.md) `restoreText` | Руководитель меняет местами текст части и прежний: повтор возвращает как было. | type: command; callers: user |
+| [Завести проект](startProject.md) `startProject` | Координатор заводит проект компании в open-polis и ведёт его сам. Своей записи нет: проект хранит open-polis, его сразу видят все. | type: command; callers: user |

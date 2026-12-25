@@ -37,6 +37,7 @@
       "name": "@u7-dev/fe-projects-chat",
       "dependencies": {
         "@u7-dev/chat-kit": "workspace:*",
+        "@u7-dev/domain": "workspace:*",
         "@u7-dev/ui": "workspace:*",
         "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.57.0",
       },

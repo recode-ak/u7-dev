@@ -2,8 +2,8 @@ import { whole } from '@u7-dev/chat-kit';
 import { ProjectCardScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
-import { NO_PROJECTS } from '../shared/no-projects.const';
-import { progress } from '../shared/progress';
+import { NO_PROJECTS, START_FIRST } from './no-projects.const';
+import { progress } from './progress';
 
 type Project = NonNullable<DataOf<typeof ProjectCardScreenDef>['project']>;
 
@@ -76,7 +76,9 @@ const plan = (text: TextBuilder, project: Project) => {
 /** Страница проекта в беседе. */
 export const ProjectCardView = ScreenPresenter.of(ProjectCardScreenDef, {
   render: ({ data }, kit) => {
-    if (data?.empty === true) return kit.message(NO_PROJECTS);
+    if (data?.empty === true) {
+      return kit.message(data.canStart ? START_FIRST : NO_PROJECTS);
+    }
     if (data?.project === undefined) {
       return kit.message(data?.projectId === undefined ? ALL_SILENT : SILENT);
     }

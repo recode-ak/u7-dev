@@ -1,7 +1,8 @@
 import { StoryDef } from 'dmg-ui';
 import { DiscussOrderStoryDef } from '../../reception/discuss-order/discuss-order.story';
-import { ProjectCardScreenDef } from './project-card.screen';
-import { ProjectListScreenDef } from './project-list.screen';
+import { RunProjectsStoryDef } from '../run-projects/run-projects.story';
+import { ProjectCardScreenDef } from '../shared/project-card.screen';
+import { ProjectListScreenDef } from '../shared/project-list.screen';
 import { ProjectWorkScreenDef } from './project-work.screen';
 // gen:imports
 
@@ -20,6 +21,6 @@ export const SeeProjectsStoryDef = StoryDef.define({
     ProjectWorkScreenDef,
     // gen:screens
   ],
-  leads: () => [DiscussOrderStoryDef],
+  leads: () => [DiscussOrderStoryDef, RunProjectsStoryDef],
   outcomes: {},
 });

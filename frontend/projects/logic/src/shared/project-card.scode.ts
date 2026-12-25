@@ -1,8 +1,10 @@
+import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
 import {
   GetProjectUcDef,
   ListProjectsUcDef,
 } from '@u7-dev/domain/projects/contract';
 import {
+  NewProjectScreenDef,
   OrderContactScreenDef,
   ProjectCardScreenDef,
   ProjectListScreenDef,
@@ -17,11 +19,11 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import { answered } from '../shared/answered';
-import { Calendar } from '../shared/calendar';
-import { inOrder } from '../shared/in-order';
-import { projectFacts } from '../shared/project-facts';
-import type { ProjectsSource } from '../shared/projects-source.types';
+import { answered } from './answered';
+import { Calendar } from './calendar';
+import { inOrder } from './in-order';
+import { projectFacts } from './project-facts';
+import type { ProjectsSource } from './projects-source.types';
 
 type Screen = typeof ProjectCardScreenDef;
 
@@ -72,11 +74,15 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
     },
     next: { done: ({ data }) => ProjectCardScreenDef.at(place(data.next)) },
     list: { done: () => ProjectListScreenDef.at({}) },
+    start: { done: () => NewProjectScreenDef.at({}) },
     talkOrder: { done: () => OrderContactScreenDef.at({}) },
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen>> = {
     work: shownIf(({ project }) => project !== undefined),
+    start: shownIf(({ canStart }) => canStart),
+    // Координатору на пустой странице — завести, а не искать контакты.
+    talkOrder: shownIf(({ empty, canStart }) => !(empty && canStart)),
     previous: shownIf(({ previous }) => previous !== undefined),
     next: shownIf(({ next }) => next !== undefined),
     list: shownIf(
@@ -94,6 +100,9 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
     context,
   }: LoadContext<Screen>): Promise<Result<DataOf<Screen>, DomainError>> {
     const { polisId, clock } = this.source;
+    const rights = await read(GetProjectRightsUcDef, { companyId: polisId });
+    const canStart =
+      answered(this.source, 'права на проекты', rights)?.canStart ?? false;
     const found = answered(
       this.source,
       'проекты',
@@ -101,7 +110,9 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
     );
     const ids = inOrder(found ?? []).map(({ projectId }) => projectId);
     const projectId = params.projectId ?? ids[0];
-    if (projectId === undefined) return ok({ empty: found !== undefined });
+    if (projectId === undefined) {
+      return ok({ empty: found !== undefined, canStart });
+    }
     const project = answered(
       this.source,
       'проект',
@@ -112,6 +123,7 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
     const next = index < 0 ? undefined : ids[index + 1];
     return ok({
       empty: false,
+      canStart,
       projectId,
       ...(previous === undefined ? {} : { previous }),
       ...(next === undefined ? {} : { next }),

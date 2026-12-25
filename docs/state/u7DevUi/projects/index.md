@@ -6,7 +6,7 @@
 
 Вид: UI-модуль (`uiModule`) · id: `u7DevUi/projects`
 
-Показывает, чем компания занята и что уже сделано.
+Показывает, чем компания занята и что уже сделано; координатор заводит здесь проекты.
 
 Код: `platform/ui/src/projects/projects.ui-module.ts`
 
@@ -14,21 +14,23 @@
 
 | Вид | Узлов |
 |---|---|
-| Сторис | 1 |
-| Экран | 3 |
-| Действие экрана | 10 |
+| Сторис | 2 |
+| Экран | 4 |
+| Действие экрана | 13 |
 
 ## Сторис
 
 | Узел | Описание | Свойства |
 |---|---|---|
+| [Ведение проектов](runProjects.md) `runProjects` | Координатор заводит проект компании. | callers: user; goal: чтобы договорённость сразу была там, где её видят заказчик и команда; start: u7DevUi/projects/newProject |
 | [Проекты компании](seeProjects.md) `seeProjects` | Человек смотрит проекты компании, их части и что сделано за неделю. | callers: guest, user; goal: чтобы видеть, где проект, и никого об этом не расспрашивать; start: u7DevUi/projects/projectCard |
 
 ## Экран
 
 | Узел | Описание | Свойства |
 |---|---|---|
-| [Проект](projectCard.md) `projectCard` | Результат, заказчик, кто ведёт, срок и части проекта. | examples: going, moved, fresh, completed, stopped, dueDropped, projectSilent, noProjects |
+| [Новый проект](newProject.md) `newProject` | Координатор заводит проект и сам его ведёт. | primary: start; examples: coordinator, stranger |
+| [Проект](projectCard.md) `projectCard` | Результат, заказчик, кто ведёт, срок и части проекта. | examples: going, moved, fresh, completed, stopped, dueDropped, projectSilent, noProjects, firstToStart |
 | [Проекты](projectList.md) `projectList` | Проекты компании: открытые сверху, законченные ниже. | examples: several, noProjects, projectsSilent |
 | [Что сделано](projectWork.md) `projectWork` | Сделанное по темам, помехи и время людей и агентов. | examples: chosenDays, busyWeek, manyTopics, quietWeek, noRecords, pastMidnight, freshToday, agentsOnly, workSilent |
 

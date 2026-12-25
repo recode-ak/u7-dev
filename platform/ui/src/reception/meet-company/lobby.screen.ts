@@ -1,7 +1,7 @@
 import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { ProjectCardScreenDef } from '../../projects/see-projects/project-card.screen';
+import { ProjectCardScreenDef } from '../../projects/shared/project-card.screen';
 import { TextListScreenDef } from '../edit-texts/text-list.screen';
 import { AboutCompanyScreenDef } from './about-company.screen';
 import { HaveTaskScreenDef } from './have-task.screen';

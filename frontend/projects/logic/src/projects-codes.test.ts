@@ -70,7 +70,7 @@ describe('список', () => {
     const quiet = projectsKit();
     quiet.kit.ucs.answer(ListProjectsUcDef, SILENT);
     const { data } = await view(quiet.kit, ProjectListScreenDef.at({}));
-    expect(data).toEqual({ readable: false, projects: [] });
+    expect(data).toEqual({ readable: false, canStart: false, projects: [] });
     expect(quiet.logger.records).toEqual([]);
 
     const broken = projectsKit();
@@ -83,7 +83,11 @@ describe('список', () => {
       ),
     );
     const gone = await view(broken.kit, card);
-    expect(gone.data).toEqual({ empty: false, projectId: PROJECT_ID });
+    expect(gone.data).toEqual({
+      empty: false,
+      canStart: false,
+      projectId: PROJECT_ID,
+    });
     expect(gone.actions.map(({ name }) => name)).toEqual(['list', 'talkOrder']);
     expect(broken.logger.records).toHaveLength(1);
   });
@@ -144,11 +148,11 @@ describe('листание', () => {
     const { kit } = projectsKit();
     kit.ucs.answer(ListProjectsUcDef, ok([]));
     const none = await view(kit, ProjectCardScreenDef.at({}));
-    expect(none.data).toEqual({ empty: true });
+    expect(none.data).toEqual({ empty: true, canStart: false });
 
     kit.ucs.answer(ListProjectsUcDef, SILENT);
     const silent = await view(kit, ProjectCardScreenDef.at({}));
-    expect(silent.data).toEqual({ empty: false });
+    expect(silent.data).toEqual({ empty: false, canStart: false });
   });
 });
 
@@ -158,6 +162,7 @@ describe('страница проекта', () => {
 
     expect(data).toEqual({
       empty: false,
+      canStart: false,
       projectId: PROJECT_ID,
       project: {
         name: 'Сайт пекарни',
