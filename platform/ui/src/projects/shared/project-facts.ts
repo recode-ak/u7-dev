@@ -16,5 +16,9 @@ export const ProjectFacts = {
     v.description('Срок, день словами; нет — не называли'),
   ),
   accepted: v.pipe(v.number(), v.description('Сколько частей принято')),
+  submitted: v.pipe(
+    v.number(),
+    v.description('Сколько частей сделано и ждёт приёмки'),
+  ),
   total: v.pipe(v.number(), v.description('Сколько частей в плане')),
 };

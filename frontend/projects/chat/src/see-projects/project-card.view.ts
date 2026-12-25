@@ -2,6 +2,7 @@ import { whole } from '@u7-dev/chat-kit';
 import { ProjectCardScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { progress } from '../shared/progress';
 
 type Project = NonNullable<DataOf<typeof ProjectCardScreenDef>['project']>;
 
@@ -51,12 +52,12 @@ const closing = (text: TextBuilder, { state, closed, reason }: Project) => {
 };
 
 const plan = (text: TextBuilder, project: Project) => {
-  const { state, parts, accepted, total } = project;
+  const { state, parts } = project;
   if (parts.length === 0) {
     if (state === 'open') text.paragraph().text(NO_PARTS);
     return;
   }
-  text.paragraph().bold(`Принято частей: ${accepted} из ${total}`);
+  text.paragraph().bold(progress(project));
   const states = state === 'open' ? STATES : LEFT;
   for (const [index, part] of parts.entries()) {
     const due =

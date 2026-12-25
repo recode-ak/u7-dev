@@ -18,7 +18,7 @@ const Work = v.object({
   running: v.pipe(v.boolean(), v.description('Работают ли прямо сейчас')),
   movedAt: v.pipe(
     v.optional(v.string()),
-    v.description('День последней работы словами; нет — ещё не работали'),
+    v.description('День последней работы словами; нет — записей ещё не было'),
   ),
   topics: v.pipe(
     v.array(
@@ -146,9 +146,9 @@ export const ProjectWorkScreenDef = ScreenDef.define({
         },
       },
     },
-    notStarted: {
-      label: 'Работа не начиналась',
-      description: 'Записей ещё не было.',
+    noRecords: {
+      label: 'Записей о работе нет',
+      description: 'Ещё не работали или записей не вели.',
       params: { projectId: ID, period: 'week' },
       data: {
         period: 'week',

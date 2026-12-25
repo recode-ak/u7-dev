@@ -100,6 +100,7 @@ describe('страница проекта', () => {
         state: 'open',
         due: '1 июня',
         accepted: 1,
+        submitted: 0,
         total: 2,
         result: 'Заказы приходят с сайта.',
         manager: 'Нурлан',

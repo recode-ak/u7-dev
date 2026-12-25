@@ -9,7 +9,8 @@ type Work = NonNullable<Data['work']>;
 
 const SILENT = 'Что сделано, сейчас не открывается, загляни чуть позже.';
 const RUNNING = 'Прямо сейчас над проектом работают.';
-const NOT_STARTED = 'Работа ещё не начиналась.';
+/** Не «не начиналась»: работать могли, а записи ещё не вели. */
+const NO_RECORDS = 'Записей о работе пока нет.';
 /** Слова записи стоят в дне, где она кончилась: у вчера их может не быть. */
 const NO_WORDS = {
   week: 'Работа была, но что сделано, не записано.',
@@ -31,11 +32,11 @@ const QUIET = {
 
 const spent = ({ human, agents }: Work) => human + agents > 0;
 
-/** Почему тем нет: не начинали, не работали или работали молча. */
+/** Почему тем нет: записей нет вовсе, не работали или работали молча. */
 const nothing = (work: Work, period: Data['period']): string => {
   if (spent(work)) return NO_WORDS[period];
   if (work.running || work.waiting) return QUIET[period];
-  if (work.movedAt === undefined) return NOT_STARTED;
+  if (work.movedAt === undefined) return NO_RECORDS;
   return `${QUIET[period]} Последний раз работали ${work.movedAt}.`;
 };
 

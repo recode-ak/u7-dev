@@ -2,6 +2,7 @@ import { whole } from '@u7-dev/chat-kit';
 import { ProjectListScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { progress } from '../shared/progress';
 
 type Project = DataOf<typeof ProjectListScreenDef>['projects'][number];
 
@@ -13,11 +14,11 @@ const COME_IN = 'Вот чем мы заняты. Открой проект — 
 const CLOSED = { completed: 'Выполнен', stopped: 'Остановлен' } as const;
 
 const describe = (text: TextBuilder, project: Project) => {
-  const { name, customer, state, due, accepted, total } = project;
+  const { name, customer, state, due, total } = project;
   text.paragraph().bold(name).line();
   text.text(customer === undefined ? 'Свой проект' : `Заказчик: ${customer}`);
   if (state !== 'open') text.line().text(CLOSED[state]);
-  if (total > 0) text.line().text(`Принято частей: ${accepted} из ${total}`);
+  if (total > 0) text.line().text(progress(project));
   if (state === 'open' && due !== undefined) text.line().text(`Срок: ${due}`);
 };
 

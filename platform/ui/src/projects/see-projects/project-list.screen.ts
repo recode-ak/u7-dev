@@ -45,6 +45,7 @@ export const ProjectListScreenDef = ScreenDef.define({
             state: 'open',
             due: '1 июня',
             accepted: 1,
+            submitted: 1,
             total: 3,
           },
           {
@@ -52,6 +53,7 @@ export const ProjectListScreenDef = ScreenDef.define({
             name: 'Бот компании',
             state: 'completed',
             accepted: 2,
+            submitted: 0,
             total: 2,
           },
           {
@@ -59,6 +61,7 @@ export const ProjectListScreenDef = ScreenDef.define({
             name: 'Очередь в поликлинику',
             state: 'stopped',
             accepted: 0,
+            submitted: 0,
             total: 0,
           },
         ],

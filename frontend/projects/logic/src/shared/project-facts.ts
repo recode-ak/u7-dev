@@ -17,5 +17,6 @@ export const projectFacts = (
   state,
   ...(due === undefined ? {} : { due: calendar.day(due) }),
   accepted: progress.accepted,
+  submitted: progress.submitted,
   total: progress.total,
 });

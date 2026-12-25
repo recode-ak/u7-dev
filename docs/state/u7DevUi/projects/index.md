@@ -30,7 +30,7 @@
 |---|---|---|
 | [Проект](projectCard.md) `projectCard` | Результат, заказчик, кто ведёт, срок и части проекта. | examples: going, moved, fresh, completed, stopped, dueDropped, projectSilent |
 | [Проекты](projectList.md) `projectList` | Проекты компании: открытые сверху, законченные ниже. | examples: several, noProjects, projectsSilent |
-| [Что сделано](projectWork.md) `projectWork` | Сделанное по темам, помехи и время людей и агентов. | examples: busyWeek, manyTopics, quietWeek, notStarted, pastMidnight, freshToday, agentsOnly, workSilent |
+| [Что сделано](projectWork.md) `projectWork` | Сделанное по темам, помехи и время людей и агентов. | examples: busyWeek, manyTopics, quietWeek, noRecords, pastMidnight, freshToday, agentsOnly, workSilent |
 
 ## Свойства
 

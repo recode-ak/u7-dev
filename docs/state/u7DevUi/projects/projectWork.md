@@ -29,7 +29,7 @@
 
 ## Свойства
 
-- `examples`: busyWeek, manyTopics, quietWeek, notStarted, pastMidnight, freshToday, agentsOnly, workSilent
+- `examples`: busyWeek, manyTopics, quietWeek, noRecords, pastMidnight, freshToday, agentsOnly, workSilent
 
 ### `params`
 
@@ -46,4 +46,4 @@
 |---|---|---|---|
 | `period` | "week" \| "yesterday" | да | За неделю — сегодня и шесть дней до него; за вчера |
 | `name` | string | нет | Имя проекта; нет — сейчас не прочитать |
-| `work` | object (поля — в Def, отпечаток 9f8b) | нет | Работа за промежуток; нет — сейчас не прочитать |
+| `work` | object (поля — в Def, отпечаток 3713) | нет | Работа за промежуток; нет — сейчас не прочитать |
