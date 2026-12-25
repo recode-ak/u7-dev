@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 import { testUuid } from 'dmg-core/testing';
 import { person } from 'open-users/connect';
-import { type BotWorld, botWorld, PERSONS } from '../bot-world.fixture';
+import {
+  type BotWorld,
+  botWorld,
+  PERSONS,
+  POLIS_ID,
+} from '../bot-world.fixture';
+import { DEV_PHONE, devTexts } from './dev-texts';
 import { receptionCase } from './reception-case';
 
 // Предпрогон кейса панели: ошибку в кейсе находит тест, а не человек.
@@ -19,7 +25,18 @@ describe('кейс «Приёмная»', () => {
         ...(key === 'nurbolat' ? { nick: '0_nurbolat' } : {}),
       }),
     );
-    world = await botWorld(() => ({ people }));
+    world = await botWorld((dir) => {
+      devTexts(
+        {
+          dataDir: dir.path,
+          polisId: POLIS_ID,
+          leader: testUuid('nurbolat'),
+          phone: DEV_PHONE,
+        },
+        Date.UTC(2026, 11, 24),
+      );
+      return { people };
+    });
 
     const { transcript } = await world.walk(receptionCase);
 

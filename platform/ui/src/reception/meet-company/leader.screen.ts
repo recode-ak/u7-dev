@@ -1,14 +1,18 @@
-import { GetCompanyTextsUcDef } from '@u7-dev/domain/company/contract';
+import {
+  GetCompanyTextsUcDef,
+  STARTING_INVITATION,
+} from '@u7-dev/domain/company/contract';
 import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import { GetUsersByIdsUcDef } from '@u7-dev/domain/user/contract';
-import { ScreenDef } from 'dmg-ui';
+import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { OrderContactScreenDef } from '../shared/order-contact.screen';
+import { WorkContactScreenDef } from './work-contact.screen';
 
 // С цифры ник не начинается: в примерах — заведомо ничей. Номер — тоже.
 const NICK = '0_nurbolat';
 const PHONE = '+70000000000';
-const INVITATION =
-  'Я Нурболат, руководитель u7-dev.\n\nЕсть задача — напиши в личку, перейдя по ссылке ниже.';
+const INVITATION = STARTING_INVITATION;
 const REPLY_TIME = 'Обычно отвечаю в тот же день.';
 
 /**
@@ -48,6 +52,18 @@ export const LeaderScreenDef = ScreenDef.define({
       v.description('Как скоро отвечает; нет — не обещаем'),
     ),
   }),
+  actions: {
+    talkOrder: {
+      label: 'Обсудить заказ',
+      description: 'Контакты того, кто отвечает за заказы.',
+      to: (): readonly AnyScreenDef[] => [OrderContactScreenDef],
+    },
+    talkWork: {
+      label: 'Обсудить работу',
+      description: 'Контакты того, кто отвечает за работу у нас.',
+      to: (): readonly AnyScreenDef[] => [WorkContactScreenDef],
+    },
+  },
   examples: {
     author: {
       label: 'Руководитель всё о себе написал',

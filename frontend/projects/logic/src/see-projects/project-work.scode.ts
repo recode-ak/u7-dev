@@ -77,6 +77,10 @@ export class ProjectWorkScreenCode extends ScreenCode<Screen> {
       done: ({ params: { projectId } }) =>
         ProjectWorkScreenDef.at({ projectId, period: 'week' }),
     },
+    days: {
+      done: ({ params: { projectId }, input: { from, to } }) =>
+        ProjectWorkScreenDef.at({ projectId, period: 'days', from, to }),
+    },
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen>> = {
@@ -85,19 +89,32 @@ export class ProjectWorkScreenCode extends ScreenCode<Screen> {
   };
 
   override async load({
-    params: { projectId, period },
+    params: { projectId, period, from, to },
     read,
     context,
   }: LoadContext<Screen>): Promise<Result<DataOf<Screen>, DomainError>> {
     const calendar = new Calendar(context, this.source.clock());
+    // Адрес без дней (старая кнопка) открывает неделю.
+    const chosen =
+      period === 'days' && from !== undefined && to !== undefined
+        ? calendar.days(from, to)
+        : undefined;
+    const shown = period === 'days' && chosen === undefined ? 'week' : period;
+    const { from: since, to: until } =
+      chosen ?? calendar[shown === 'yesterday' ? 'yesterday' : 'week']();
     const [project, work] = await Promise.all([
       read(GetProjectUcDef, { projectId }),
-      read(GetProjectWorkUcDef, { projectId, ...calendar[period]() }),
+      read(GetProjectWorkUcDef, {
+        projectId,
+        from: since,
+        ...(until === undefined ? {} : { to: until }),
+      }),
     ]);
     const name = answered(this.source, 'имя проекта', project)?.name;
     const done = answered(this.source, 'работа по проекту', work);
     return ok({
-      period,
+      period: shown,
+      ...(chosen === undefined ? {} : { span: chosen.words }),
       ...(name === undefined ? {} : { name }),
       ...(done === undefined ? {} : { work: summary(done, calendar) }),
     });

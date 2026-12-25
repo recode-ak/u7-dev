@@ -8,7 +8,8 @@ import type { OwnCompany } from './company-facts.types';
 import { leaderContact } from './leader-contact';
 import { readCompany } from './read-company';
 
-type CardRead = ReadPort<{
+/** Чтение, которому открыты компания, люди и тексты. */
+export type CardRead = ReadPort<{
   readonly reads: readonly [
     typeof GetPolisUcDef,
     typeof GetUsersByIdsUcDef,
@@ -16,10 +17,8 @@ type CardRead = ReadPort<{
   ];
 }>;
 
-/** Карточка руководителя и текст страницы заказчика — одним чтением. */
-export type LeaderCard = DataOf<typeof LeaderScreenDef> & {
-  readonly order: string;
-};
+/** Карточка руководителя. */
+export type LeaderCard = DataOf<typeof LeaderScreenDef>;
 
 /**
  * Кто руководит и как с ним связаться: ник — из open-users, остальное он
@@ -32,9 +31,8 @@ export const leaderCard = async (
   const { polisId: companyId } = company;
   const texts = await read(GetCompanyTextsUcDef, { companyId });
   if (!texts.ok) return texts;
-  const { invitation, phone, replyTime, order } = texts.value;
+  const { invitation, phone, replyTime } = texts.value;
   const own = {
-    order,
     ...(invitation === undefined ? {} : { invitation }),
     ...(phone === undefined ? {} : { phone }),
     ...(replyTime === undefined ? {} : { replyTime }),

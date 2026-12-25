@@ -106,7 +106,11 @@ describe('«Помощь»', () => {
     expect(saule.last().text).toContain(
       'О тебе я храню имя, ник и Telegram ID',
     );
-    expect(saule.labels()).toEqual(['Руководитель', 'Назад']);
+    expect(saule.labels()).toEqual([
+      'Обсудить заказ',
+      'Обсудить работу',
+      'Назад',
+    ]);
 
     await saule.press('Назад');
 

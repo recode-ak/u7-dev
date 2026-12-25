@@ -9,7 +9,9 @@ import { HowWeWorkView } from './meet-company/how-we-work.view';
 import { LeaderView } from './meet-company/leader.view';
 import { LobbyView } from './meet-company/lobby.view';
 import { WelcomeView } from './meet-company/welcome.view';
+import { WorkContactView } from './meet-company/work-contact.view';
 import { WorkWithUsView } from './meet-company/work-with-us.view';
+import { OrderContactView } from './shared/order-contact.view';
 // gen:imports
 
 /** Представления модуля `reception` в канале `chat`. */
@@ -21,6 +23,8 @@ export const receptionChatViews = ChatViews.of(ReceptionUiModuleDef, [
   WorkWithUsView,
   HowWeWorkView,
   LeaderView,
+  OrderContactView,
+  WorkContactView,
   HelpView,
   TextListView,
   TextPartView,

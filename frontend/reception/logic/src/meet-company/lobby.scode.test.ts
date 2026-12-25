@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'bun:test';
-import { GetCompanyTextsUcDef } from '@u7-dev/domain/company/contract';
 import { GetPolisUcDef, PolisErrors } from '@u7-dev/domain/polis/contract';
 import { LobbyScreenDef } from '@u7-dev/ui';
 import {
@@ -7,22 +6,19 @@ import {
   ErrorDef,
   err,
   type OutputOf,
-  ok,
   type SerializedResult,
 } from 'dmg-core';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import {
-  COMPANY,
   LEADER,
   MEMBER,
   OUTSIDER,
   POLIS_ID,
   receptionKit,
   subjectOf,
-  TEXTS,
 } from '../reception-kit.fixture';
 
-// Код «Приёмной»: компания и место в ней. Здесь же все ветки чтения компании:
+// Код «Приёмной»: кому видна правка текстов. Здесь же все ветки чтения компании:
 // у экранов раздела оно одно.
 
 const SAULE = subjectOf(OUTSIDER, 'Сауле');
@@ -39,64 +35,19 @@ async function open(subject?: object, answer?: SerializedResult<Company>) {
   return { logger, view: screen.view() };
 }
 
-const SUMMARY = { name: 'u7-dev', leader: 'Нурболат', members: 3 };
-
 describe('экран lobby', () => {
-  it('постороннему — сводка целиком: ни членов, ни их uuid, ни голосов', async () => {
-    const { view } = await open(SAULE);
-
-    expect(view.data).toEqual({
-      company: { ...SUMMARY, place: 'none' },
-      unwritten: [],
-    });
-  });
-
   it.each([
-    ['руководитель, хотя он и среди членов', LEADER, 'leader'],
-    ['член компании', MEMBER, 'member'],
-  ])('смотрит %s — его место', async (_title, uuid, place) => {
+    ['руководителю', LEADER, true],
+    ['члену компании', MEMBER, false],
+    ['постороннему', OUTSIDER, false],
+  ])('правка текстов %s', async (_title, uuid, canEdit) => {
     const { view } = await open(subjectOf(uuid));
 
-    expect(view.data).toMatchObject({ company: { ...SUMMARY, place } });
+    expect(view.data).toEqual({ canEdit });
+    expect(view.actions.some(({ name }) => name === 'editTexts')).toBe(canEdit);
   });
 
-  it('руководитель написал о себе не всё — чего нет; кнопка правки у него одного', async () => {
-    const { kit } = receptionKit();
-    const { phone: _phone, ...texts } = TEXTS;
-    kit.ucs.answer(GetCompanyTextsUcDef, ok(texts));
-    const see = async (uuid: string) =>
-      (
-        await kit.runtime.open(
-          LobbyScreenDef.at({}),
-          RuntimeKit.options({ subject: subjectOf(uuid) }),
-        )
-      ).view();
-    const editable = (view: Awaited<ReturnType<typeof see>>) =>
-      view.actions.some(({ name }) => name === 'editTexts');
-
-    const leader = await see(LEADER);
-    expect(leader.data).toMatchObject({ unwritten: ['phone'] });
-    expect(editable(leader)).toBe(true);
-    for (const other of [MEMBER, OUTSIDER]) {
-      const view = await see(other);
-      expect(view.data).toMatchObject({ unwritten: [] });
-      expect(editable(view)).toBe(false);
-    }
-  });
-
-  it('имени руководителя open-polis не знает — поля нет', async () => {
-    const { view } = await open(
-      SAULE,
-      ok({ ...COMPANY, leader: { personId: LEADER } }),
-    );
-
-    expect(view.data).toEqual({
-      company: { name: 'u7-dev', members: 3, place: 'none' },
-      unwritten: [],
-    });
-  });
-
-  it('open-polis молчит — сведений нет, своей записи в журнале тоже', async () => {
+  it('open-polis молчит — страницы на месте, своей записи в журнале нет', async () => {
     const { view, logger } = await open(
       SAULE,
       err(
@@ -106,7 +57,7 @@ describe('экран lobby', () => {
       ),
     );
 
-    expect(view.data).toEqual({ unwritten: [] });
+    expect(view.data).toEqual({ canEdit: false });
     expect(logger.records).toEqual([]);
   });
 
@@ -121,7 +72,7 @@ describe('экран lobby', () => {
         err(ErrorDef.serialize(error)),
       );
 
-      expect(view.data).toEqual({ unwritten: [] });
+      expect(view.data).toEqual({ canEdit: false });
       expect(logger.records).toEqual([
         {
           level: 'error',

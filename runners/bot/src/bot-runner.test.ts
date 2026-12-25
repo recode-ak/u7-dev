@@ -121,7 +121,7 @@ describe('BotRunner', () => {
     await answerStart({}, 'Приёмная', 'Руководитель');
 
     expect(server?.of('editMessageText').at(-1)?.body.text).toStartWith(
-      'Руководитель: Нурболат\n',
+      'Привет! Я Нурболат, руковожу u7-dev.\n',
     );
   });
 

@@ -20,6 +20,23 @@ describe('Calendar', () => {
     });
   });
 
+  it('выбранные дни: последний входит, порядок не важен', () => {
+    const calendar = new Calendar(ORAL, midnight(24));
+    const chosen = {
+      from: midnight(20),
+      to: midnight(23),
+      words: '20 декабря – 22 декабря',
+    };
+
+    expect(calendar.days('2026-12-20', '2026-12-22')).toEqual(chosen);
+    expect(calendar.days('2026-12-22', '2026-12-20')).toEqual(chosen);
+    expect(calendar.days('2026-12-20', '2026-12-20')).toEqual({
+      from: midnight(20),
+      to: midnight(21),
+      words: '20 декабря',
+    });
+  });
+
   it('день словами: свой год не называет, чужой — называет', () => {
     const calendar = new Calendar(ORAL, midnight(24));
 

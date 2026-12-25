@@ -28,6 +28,23 @@ export class Calendar {
     };
   }
 
+  /** Дни подряд, последний входит; назвали наоборот — меняем местами. */
+  days(one: string, other: string): Span & { readonly words: string } {
+    const [from, to] = [one, other]
+      .map((iso) => Temporal.PlainDate.from(iso))
+      .sort(Temporal.PlainDate.compare) as [
+      Temporal.PlainDate,
+      Temporal.PlainDate,
+    ];
+    return {
+      from: this.midnight(from),
+      to: this.midnight(to.add({ days: 1 })),
+      words: from.equals(to)
+        ? this.words(from)
+        : `${this.words(from)} – ${this.words(to)}`,
+    };
+  }
+
   /** День момента словами: «12 января», чужого года — с годом. */
   at(moment: Timestamp): string {
     return this.words(this.dayOf(moment));

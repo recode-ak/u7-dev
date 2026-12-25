@@ -23,7 +23,7 @@ export const TextListScreenDef = ScreenDef.define({
     },
     phone: {
       label: 'Телефон',
-      description: 'Номер на страницах «Руководитель» и «Хочу заказать».',
+      description: 'Номер на страницах контактов и на «Руководителе».',
       to: (): readonly AnyScreenDef[] => [TextPartScreenDef],
     },
     replyTime: {

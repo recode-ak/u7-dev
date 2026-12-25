@@ -3,8 +3,6 @@ import { LeaderScreenDef } from '@u7-dev/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 import { marked } from '../shared/marked';
 
-const WRITE = 'Напиши своими словами, что тебе нужно.';
-
 const CLOSED = {
   noNick:
     'Написать отсюда пока не получится: у руководителя нет ника в Telegram.',
@@ -27,7 +25,6 @@ export const LeaderView = ScreenPresenter.of(LeaderScreenDef, {
       text.bold(LeaderScreenDef.label);
       if (leader !== undefined) text.text(`: ${leader}`);
       text.paragraph();
-      if (nick !== undefined) text.text(WRITE).paragraph();
     }
     if (contact === 'later' && phone !== undefined) text.text(CALL);
     else if (contact !== 'open') text.text(CLOSED[contact]);

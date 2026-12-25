@@ -5,10 +5,12 @@ import {
   HowWeWorkScreenDef,
   LeaderScreenDef,
   LobbyScreenDef,
+  OrderContactScreenDef,
   ReceptionUiModuleDef,
   TextListScreenDef,
   TextPartScreenDef,
   WelcomeScreenDef,
+  WorkContactScreenDef,
   WorkWithUsScreenDef,
 } from '@u7-dev/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
@@ -56,6 +58,20 @@ export const receptionCodes = (company: OwnCompany): CodeLoaders =>
         new (await import('./meet-company/have-task.scode')).HaveTaskScreenCode(
           company,
         ),
+    ),
+    CodeLoader.screen(
+      OrderContactScreenDef,
+      async () =>
+        new (
+          await import('./shared/order-contact.scode')
+        ).OrderContactScreenCode(company),
+    ),
+    CodeLoader.screen(
+      WorkContactScreenDef,
+      async () =>
+        new (
+          await import('./meet-company/work-contact.scode')
+        ).WorkContactScreenCode(company),
     ),
     CodeLoader.screen(
       LeaderScreenDef,

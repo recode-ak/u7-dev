@@ -7,6 +7,7 @@ export {
   TOPICS_MAX,
 } from './projects/see-projects/project-work.screen';
 export { SeeProjectsStoryDef } from './projects/see-projects/see-projects.story';
+export { DiscussOrderStoryDef } from './reception/discuss-order/discuss-order.story';
 export { EditTextsStoryDef } from './reception/edit-texts/edit-texts.story';
 export { TextListScreenDef } from './reception/edit-texts/text-list.screen';
 export { TextPartScreenDef } from './reception/edit-texts/text-part.screen';
@@ -18,12 +19,11 @@ export { LeaderScreenDef } from './reception/meet-company/leader.screen';
 export { LobbyScreenDef } from './reception/meet-company/lobby.screen';
 export { MeetCompanyStoryDef } from './reception/meet-company/meet-company.story';
 export { WelcomeScreenDef } from './reception/meet-company/welcome.screen';
+export { WorkContactScreenDef } from './reception/meet-company/work-contact.screen';
 export { WorkWithUsScreenDef } from './reception/meet-company/work-with-us.screen';
 export { ReceptionUiModuleDef } from './reception/reception.ui-module';
 export { CompanyCard, NAMES_MAX } from './reception/shared/company-card';
-export {
-  CompanyPlace,
-  CompanySummary,
-} from './reception/shared/company-summary';
+export { ContactCard } from './reception/shared/contact-card';
+export { OrderContactScreenDef } from './reception/shared/order-contact.screen';
 export { U7DevUiSetDef } from './u7-dev-ui.set';
 // gen:exports

@@ -11,7 +11,7 @@ import { CompanyErrors } from './company.errors';
 import { CompanyEvents } from './company.events';
 import { type CompanyPart, isPage, type PagePart } from './company.parts';
 import { CompanyState, type TextRecord } from './company.state';
-import { STARTING_TEXTS } from './starting-texts.const';
+import { STARTING_INVITATION, STARTING_TEXTS } from './starting-texts.const';
 
 /** Международный номер: Telegram сам делает его нажимаемым. */
 const PHONE = /^\+\d{11,15}$/;
@@ -72,6 +72,9 @@ export class CompanyAr extends Aggregate<typeof CompanyArDef> {
    */
   textOf(part: CompanyPart, leaderId: string | undefined): string | undefined {
     if (isPage(part)) return this.pageOf(part);
+    if (part === 'invitation' && this.state.texts.invitation === undefined) {
+      return STARTING_INVITATION;
+    }
     return this.record(part, leaderId)?.text;
   }
 
@@ -100,7 +103,10 @@ export class CompanyAr extends Aggregate<typeof CompanyArDef> {
       return CompanyErrors.BAD_PHONE.err();
     }
     if (text === this.textOf(part, authorId)) return ok();
-    const previous = this.record(part, authorId)?.text;
+    // У страницы пустой прежний — начальный текст, у личного — пусто.
+    const previous = isPage(part)
+      ? this.record(part, authorId)?.text
+      : this.textOf(part, authorId);
     return this.change(at, (draft, emit) => {
       draft.texts[part] = written(authorId, text, previous);
       emit(CompanyEvents.textEdited.make(this.ref(part, authorId)));

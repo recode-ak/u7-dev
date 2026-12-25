@@ -11,7 +11,7 @@
 - → Отказывает ошибкой: [Компании нет](errors.md#polis/POLIS_NOT_FOUND) (внешний модуль)
 - → Работает с агрегатом: [Компания](polis.md) (внешний модуль)
 - ← Вызывает UC: [Изменить текст](../company/editText.md), [Тексты компании](../company/getCompanyTexts.md), [Вернуть прежний текст](../company/restoreText.md)
-- ← Читает UC: [О компании](../../u7DevUi/reception/aboutCompany.md), [Хочу заказать](../../u7DevUi/reception/haveTask.md), [Руководитель](../../u7DevUi/reception/leader.md), [Приёмная](../../u7DevUi/reception/lobby.md), [Старт](../../u7DevUi/reception/welcome.md)
+- ← Читает UC: [О компании](../../u7DevUi/reception/aboutCompany.md), [Руководитель](../../u7DevUi/reception/leader.md), [Приёмная](../../u7DevUi/reception/lobby.md), [Обсудить заказ](../../u7DevUi/reception/orderContact.md), [Старт](../../u7DevUi/reception/welcome.md), [Обсудить работу](../../u7DevUi/reception/workContact.md)
 
 ## Свойства
 

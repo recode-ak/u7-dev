@@ -10,18 +10,23 @@
 
 ## Вход
 
-- Старт: [Проекты](projectList.md)
-- Действие [Проекты](../reception/welcome.md#projects) на экране [Старт](../reception/welcome.md) → [Проекты](projectList.md)
+- Старт: [Проект](projectCard.md)
+- Действие [Проекты](../reception/aboutCompany.md#projects) на экране [О компании](../reception/aboutCompany.md) → [Проект](projectCard.md)
+- Действие [Проекты](../reception/haveTask.md#projects) на экране [Хочу заказать](../reception/haveTask.md) → [Проект](projectCard.md)
+- Действие [Проекты](../reception/lobby.md#projects) на экране [Приёмная](../reception/lobby.md) → [Проект](projectCard.md)
+- Действие [Проекты](../reception/welcome.md#projects) на экране [Старт](../reception/welcome.md) → [Проект](projectCard.md)
+- Действие [Проекты](../reception/workWithUs.md#projects) на экране [Работать у нас](../reception/workWithUs.md) → [Проект](projectCard.md)
 
 ## Переходы
 
-- [Проект](projectCard.md) → [Что сделано](projectWork.md) (Что сделано)
-- [Проекты](projectList.md) → [Проект](projectCard.md) (Открыть проект)
-- [Что сделано](projectWork.md) → [Что сделано](projectWork.md) (За неделю, За вчера)
+- [Проект](projectCard.md) → [Проект](projectCard.md) (След. », « Пред.), [Проекты](projectList.md) (Все проекты), [Что сделано](projectWork.md) (Что сделано), [Обсудить заказ](../reception/orderContact.md) (Обсудить заказ)
+- [Проекты](projectList.md) → [Проект](projectCard.md) (Открыть проект), [Обсудить заказ](../reception/orderContact.md) (Обсудить заказ)
+- [Что сделано](projectWork.md) → [Что сделано](projectWork.md) (Выбрать дни, За неделю, За вчера)
 
 ## Связи
 
 - → Включает: [Проект](projectCard.md), [Проекты](projectList.md), [Что сделано](projectWork.md)
+- → Ведёт в сторис: [Обсудить заказ](../reception/discussOrder.md)
 - ← Включает: [Бот компании u7-dev](../../index.md#u7DevBot)
 - ← Ведёт в сторис: [Знакомство с компанией](../reception/meetCompany.md)
 

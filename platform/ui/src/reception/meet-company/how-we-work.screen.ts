@@ -4,7 +4,9 @@ import {
 } from '@u7-dev/domain/company/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { LeaderScreenDef } from './leader.screen';
+import { OrderContactScreenDef } from '../shared/order-contact.screen';
+import { AboutCompanyScreenDef } from './about-company.screen';
+import { WorkContactScreenDef } from './work-contact.screen';
 
 /** «Как мы работаем»: небольшими частями и как за это платят. */
 export const HowWeWorkScreenDef = ScreenDef.define({
@@ -17,10 +19,20 @@ export const HowWeWorkScreenDef = ScreenDef.define({
     text: v.pipe(v.string(), v.description('Текст страницы')),
   }),
   actions: {
-    leader: {
-      label: 'Руководитель',
-      description: 'Кто ответит и как ему написать.',
-      to: (): readonly AnyScreenDef[] => [LeaderScreenDef],
+    talkOrder: {
+      label: 'Обсудить заказ',
+      description: 'Контакты того, кто отвечает за заказы.',
+      to: (): readonly AnyScreenDef[] => [OrderContactScreenDef],
+    },
+    talkWork: {
+      label: 'Обсудить работу',
+      description: 'Контакты того, кто отвечает за работу у нас.',
+      to: (): readonly AnyScreenDef[] => [WorkContactScreenDef],
+    },
+    about: {
+      label: 'О компании',
+      description: 'Чем занимается компания и кто в ней.',
+      to: (): readonly AnyScreenDef[] => [AboutCompanyScreenDef],
     },
   },
   examples: {

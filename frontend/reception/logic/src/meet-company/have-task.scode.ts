@@ -1,8 +1,11 @@
+import { GetCompanyTextsUcDef } from '@u7-dev/domain/company/contract';
 import type { AppUser } from '@u7-dev/kernel';
 import {
+  AboutCompanyScreenDef,
   type HaveTaskScreenDef,
   HowWeWorkScreenDef,
-  LeaderScreenDef,
+  OrderContactScreenDef,
+  ProjectCardScreenDef,
 } from '@u7-dev/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -12,19 +15,20 @@ import {
   ScreenCode,
 } from 'dmg-ui';
 import type { OwnCompany } from '../shared/company-facts.types';
-import { leaderCard } from '../shared/leader-card';
 
 type Screen = typeof HaveTaskScreenDef;
 
-/** Код «Хочу заказать»: текст страницы, ник и телефон руководителя, чтобы связаться прямо отсюда. */
+/** Код «Хочу заказать»: текст страницы и переходы. */
 export class HaveTaskScreenCode extends ScreenCode<Screen, AppUser> {
   constructor(private readonly company: OwnCompany) {
     super();
   }
 
   override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
+    talkOrder: { done: () => OrderContactScreenDef.at({}) },
     howWeWork: { done: () => HowWeWorkScreenDef.at({}) },
-    leader: { done: () => LeaderScreenDef.at({}) },
+    projects: { done: () => ProjectCardScreenDef.at({}) },
+    about: { done: () => AboutCompanyScreenDef.at({}) },
   };
 
   override async load({
@@ -32,13 +36,8 @@ export class HaveTaskScreenCode extends ScreenCode<Screen, AppUser> {
   }: LoadContext<Screen, AppUser>): Promise<
     Result<DataOf<Screen>, DomainError>
   > {
-    const card = await leaderCard(this.company, read);
-    if (!card.ok) return card;
-    const { order, nick, phone } = card.value;
-    return ok({
-      text: order,
-      ...(nick === undefined ? {} : { nick }),
-      ...(phone === undefined ? {} : { phone }),
-    });
+    const { polisId: companyId } = this.company;
+    const texts = await read(GetCompanyTextsUcDef, { companyId });
+    return texts.ok ? ok({ text: texts.value.order }) : texts;
   }
 }

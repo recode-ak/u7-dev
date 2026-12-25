@@ -10,31 +10,35 @@
 
 ## Связи
 
-- → Читает UC: [Проект](../../u7-dev/projects/getProject.md) (внешний модуль)
+- → Читает UC: [Проект](../../u7-dev/projects/getProject.md) (внешний модуль), [Проекты компании](../../u7-dev/projects/listProjects.md) (внешний модуль)
 - ← Включает: [Проекты компании](seeProjects.md)
-- ← Ведёт на экран: [Открыть проект](projectList.md#open)
+- ← Ведёт на экран: [След. »](projectCard.md#next), [« Пред.](projectCard.md#previous), [Открыть проект](projectList.md#open), [Проекты](../reception/aboutCompany.md#projects), [Проекты](../reception/haveTask.md#projects), [Проекты](../reception/lobby.md#projects), [Проекты](../reception/welcome.md#projects), [Проекты](../reception/workWithUs.md#projects)
 
 ## Состав
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 1 |
+| Действие экрана | 5 |
 
 ## Действие экрана
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
+| <a id="list"></a>Все проекты `u7DevUi/projects/projectCard/list` | Список, чтобы сразу открыть нужный. |  | → Ведёт на экран: [Проекты](projectList.md) |
+| <a id="next"></a>След. » `u7DevUi/projects/projectCard/next` | Следующий проект. |  | → Ведёт на экран: [Проект](projectCard.md) |
+| <a id="previous"></a>« Пред. `u7DevUi/projects/projectCard/previous` | Предыдущий проект. |  | → Ведёт на экран: [Проект](projectCard.md) |
+| <a id="talkOrder"></a>Обсудить заказ `u7DevUi/projects/projectCard/talkOrder` | Контакты того, кто отвечает за заказы. |  | → Ведёт на экран: [Обсудить заказ](../reception/orderContact.md) |
 | <a id="work"></a>Что сделано `u7DevUi/projects/projectCard/work` | Работа по проекту за неделю. |  | → Ведёт на экран: [Что сделано](projectWork.md) |
 
 ## Свойства
 
-- `examples`: going, moved, fresh, completed, stopped, dueDropped, projectSilent
+- `examples`: going, moved, fresh, completed, stopped, dueDropped, projectSilent, noProjects
 
 ### `params`
 
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
-| `projectId` | string (uuid) | да | Идентификатор проекта |
+| `projectId` | string (uuid) | нет | Идентификатор проекта |
 
 Незнакомые поля — отказ.
 
@@ -42,4 +46,8 @@
 
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
+| `empty` | boolean | да | Проектов ещё не заводили |
+| `projectId` | string (uuid) | нет | Какой проект открыт; нет — никакой |
+| `previous` | string (uuid) | нет | Проект перед этим; нет — этот первый |
+| `next` | string (uuid) | нет | Проект после этого; нет — этот последний |
 | `project` | object (поля — в Def, отпечаток 76e2) | нет | Проект; нет — сейчас не прочитать |

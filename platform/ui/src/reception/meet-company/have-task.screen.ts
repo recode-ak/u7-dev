@@ -2,70 +2,50 @@ import {
   GetCompanyTextsUcDef,
   STARTING_TEXTS,
 } from '@u7-dev/domain/company/contract';
-import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
-import { GetUsersByIdsUcDef } from '@u7-dev/domain/user/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { ProjectCardScreenDef } from '../../projects/see-projects/project-card.screen';
+import { OrderContactScreenDef } from '../shared/order-contact.screen';
+import { AboutCompanyScreenDef } from './about-company.screen';
 import { HowWeWorkScreenDef } from './how-we-work.screen';
-import { LeaderScreenDef } from './leader.screen';
 
-const TEXT = STARTING_TEXTS.order;
-
-/** «Хочу заказать»: что рассказать о своём деле и кому написать. */
+/** «Хочу заказать»: с чем приходят и куда идти дальше. */
 export const HaveTaskScreenDef = ScreenDef.define({
   name: 'haveTask',
   label: 'Хочу заказать',
-  description:
-    'Заказчику: рассказать о задаче своими словами и написать руководителю.',
-  reads: [GetPolisUcDef, GetUsersByIdsUcDef, GetCompanyTextsUcDef],
+  description: 'Заказчику: с какими задачами приходят и где узнать остальное.',
+  reads: [GetCompanyTextsUcDef],
   data: v.object({
     text: v.pipe(v.string(), v.description('Текст страницы')),
-    nick: v.pipe(
-      v.optional(v.string()),
-      v.description('Ник руководителя без @; нет — сейчас не написать'),
-    ),
-    phone: v.pipe(
-      v.optional(v.string()),
-      v.description('Телефон руководителя; нет — не показываем'),
-    ),
   }),
   actions: {
+    talkOrder: {
+      label: 'Обсудить заказ',
+      description: 'Контакты того, кто отвечает за заказы.',
+      to: (): readonly AnyScreenDef[] => [OrderContactScreenDef],
+    },
     howWeWork: {
       label: 'Как мы работаем',
       description: 'Работа частями и оплата.',
       to: (): readonly AnyScreenDef[] => [HowWeWorkScreenDef],
     },
-    leader: {
-      label: 'Руководитель',
-      description: 'Кто ответит и как ему написать.',
-      to: (): readonly AnyScreenDef[] => [LeaderScreenDef],
+    projects: {
+      label: 'Проекты',
+      description: 'Чем компания занята сейчас.',
+      to: (): readonly AnyScreenDef[] => [ProjectCardScreenDef],
+    },
+    about: {
+      label: 'О компании',
+      description: 'Чем занимается компания и кто в ней.',
+      to: (): readonly AnyScreenDef[] => [AboutCompanyScreenDef],
     },
   },
   examples: {
     text: {
-      label: 'Ник и телефон есть',
-      description: 'Связаться с руководителем можно прямо отсюда.',
+      label: 'Текст страницы',
+      description: 'Правок не было: начальный текст.',
       params: {},
-      // С цифры ник не начинается: заведомо ничей. Номер — тоже.
-      data: { text: TEXT, nick: '0_nurbolat', phone: '+70000000000' },
-    },
-    noPhone: {
-      label: 'Телефона нет',
-      description: 'Остаётся личка.',
-      params: {},
-      data: { text: TEXT, nick: '0_nurbolat' },
-    },
-    noNick: {
-      label: 'Ника нет',
-      description: 'Ника нет или сервис молчит: остаётся телефон.',
-      params: {},
-      data: { text: TEXT, phone: '+70000000000' },
-    },
-    silent: {
-      label: 'Ни ника, ни телефона',
-      description: 'Зовём на страницу руководителя.',
-      params: {},
-      data: { text: TEXT },
+      data: { text: STARTING_TEXTS.order },
     },
   },
 });

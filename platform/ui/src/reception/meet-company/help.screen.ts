@@ -1,6 +1,7 @@
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { LeaderScreenDef } from './leader.screen';
+import { OrderContactScreenDef } from '../shared/order-contact.screen';
+import { WorkContactScreenDef } from './work-contact.screen';
 
 /** «Помощь»: что умеет бот и что он хранит о человеке. Ничего не читает. */
 export const HelpScreenDef = ScreenDef.define({
@@ -11,10 +12,15 @@ export const HelpScreenDef = ScreenDef.define({
   reads: [],
   data: v.object({}),
   actions: {
-    leader: {
-      label: 'Руководитель',
-      description: 'Кто ответит и как ему написать.',
-      to: (): readonly AnyScreenDef[] => [LeaderScreenDef],
+    talkOrder: {
+      label: 'Обсудить заказ',
+      description: 'Контакты того, кто отвечает за заказы.',
+      to: (): readonly AnyScreenDef[] => [OrderContactScreenDef],
+    },
+    talkWork: {
+      label: 'Обсудить работу',
+      description: 'Контакты того, кто отвечает за работу у нас.',
+      to: (): readonly AnyScreenDef[] => [WorkContactScreenDef],
     },
   },
   examples: {

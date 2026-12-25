@@ -14,13 +14,16 @@ const openProjects = async () => {
 };
 
 describe('«Проекты»', () => {
-  it('проектов нет — бот так и говорит и зовёт в «Приёмную»', async () => {
+  it('проектов нет — бот так и говорит и даёт контакты', async () => {
     world = await botWorld(() => ({ people: [] }));
 
     const saule = await openProjects();
 
     expect(saule.last().text).toContain('Проектов пока нет');
-    expect(saule.labels()).toEqual(['Назад']);
+    expect(saule.labels()).toEqual(['Обсудить заказ', 'Назад']);
+
+    await saule.press('Обсудить заказ');
+    expect(saule.last().text).toStartWith('Обсудить заказ\n');
   });
 
   it('open-polis молчит — мягкая строка; ожил — проекты снова видны', async () => {
@@ -29,7 +32,7 @@ describe('«Проекты»', () => {
 
     const saule = await openProjects();
     expect(saule.last().text).toBe(
-      'Проекты\n\nПроекты сейчас не открываются, загляни чуть позже.',
+      'Проекты сейчас не открываются, загляни чуть позже.',
     );
 
     source.down = false;

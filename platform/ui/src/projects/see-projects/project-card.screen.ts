@@ -1,8 +1,13 @@
-import { GetProjectUcDef } from '@u7-dev/domain/projects/contract';
+import {
+  GetProjectUcDef,
+  ListProjectsUcDef,
+} from '@u7-dev/domain/projects/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { OrderContactScreenDef } from '../../reception/shared/order-contact.screen';
 import { ProjectFacts } from '../shared/project-facts';
+import { ProjectListScreenDef } from './project-list.screen';
 import { ProjectWorkScreenDef } from './project-work.screen';
 
 const Part = v.object({
@@ -36,14 +41,30 @@ const PROJECT = {
   ],
 } as const;
 
-/** Проект: что получится, для кого, кто ведёт и что уже принято. */
+/**
+ * Проект: что получится, для кого, кто ведёт и что уже принято. Без `projectId` —
+ * первый: раздел открывается сразу проектом, а список — кнопкой.
+ */
 export const ProjectCardScreenDef = ScreenDef.define({
   name: 'projectCard',
   label: 'Проект',
   description: 'Результат, заказчик, кто ведёт, срок и части проекта.',
-  params: v.strictObject({ projectId: F.uuid('проекта') }),
-  reads: [GetProjectUcDef],
+  params: v.strictObject({ projectId: v.optional(F.uuid('проекта')) }),
+  reads: [GetProjectUcDef, ListProjectsUcDef],
   data: v.object({
+    empty: v.pipe(v.boolean(), v.description('Проектов ещё не заводили')),
+    projectId: v.pipe(
+      v.optional(F.uuid('проекта')),
+      v.description('Какой проект открыт; нет — никакой'),
+    ),
+    previous: v.pipe(
+      v.optional(F.uuid('проекта')),
+      v.description('Проект перед этим; нет — этот первый'),
+    ),
+    next: v.pipe(
+      v.optional(F.uuid('проекта')),
+      v.description('Проект после этого; нет — этот последний'),
+    ),
     project: v.pipe(
       v.optional(
         v.object({
@@ -84,19 +105,46 @@ export const ProjectCardScreenDef = ScreenDef.define({
       description: 'Работа по проекту за неделю.',
       to: (): readonly AnyScreenDef[] => [ProjectWorkScreenDef],
     },
+    previous: {
+      label: '« Пред.',
+      description: 'Предыдущий проект.',
+      to: (): readonly AnyScreenDef[] => [ProjectCardScreenDef],
+    },
+    next: {
+      label: 'След. »',
+      description: 'Следующий проект.',
+      to: (): readonly AnyScreenDef[] => [ProjectCardScreenDef],
+    },
+    list: {
+      label: 'Все проекты',
+      description: 'Список, чтобы сразу открыть нужный.',
+      to: (): readonly AnyScreenDef[] => [ProjectListScreenDef],
+    },
+    talkOrder: {
+      label: 'Обсудить заказ',
+      description: 'Контакты того, кто отвечает за заказы.',
+      to: (): readonly AnyScreenDef[] => [OrderContactScreenDef],
+    },
   },
   examples: {
     going: {
       label: 'Проект идёт',
       description: 'Часть принята, часть в работе.',
       params: { projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b' },
-      data: { project: PROJECT },
+      data: {
+        empty: false,
+        projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b',
+        next: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
+        project: PROJECT,
+      },
     },
     moved: {
       label: 'Срок переносили, ведущий ушёл',
       description: 'Часть сдана и ждёт приёмки.',
       params: { projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b' },
       data: {
+        empty: false,
+        projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b',
         project: {
           ...PROJECT,
           managerLeft: true,
@@ -113,6 +161,8 @@ export const ProjectCardScreenDef = ScreenDef.define({
       description: 'Проект для себя: ни частей, ни срока, имени не прочитать.',
       params: { projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02' },
       data: {
+        empty: false,
+        projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
         project: {
           name: 'Бот компании',
           result: 'Люди приходят к нам через бота.',
@@ -131,6 +181,8 @@ export const ProjectCardScreenDef = ScreenDef.define({
       description: 'Всё принято.',
       params: { projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02' },
       data: {
+        empty: false,
+        projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
         project: {
           ...PROJECT,
           state: 'completed',
@@ -147,6 +199,9 @@ export const ProjectCardScreenDef = ScreenDef.define({
       description: 'Причина названа, две части не закончены.',
       params: { projectId: '7a1c2e64-1b5d-4f0e-9c1a-2d8e6b4f3c03' },
       data: {
+        empty: false,
+        projectId: '7a1c2e64-1b5d-4f0e-9c1a-2d8e6b4f3c03',
+        previous: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
         project: {
           ...PROJECT,
           state: 'stopped',
@@ -161,6 +216,8 @@ export const ProjectCardScreenDef = ScreenDef.define({
       description: 'Срок был, теперь его нет.',
       params: { projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02' },
       data: {
+        empty: false,
+        projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
         project: {
           name: 'Бот компании',
           result: 'Люди приходят к нам через бота.',
@@ -178,7 +235,16 @@ export const ProjectCardScreenDef = ScreenDef.define({
       label: 'Проект не прочитать',
       description: 'open-polis молчит.',
       params: { projectId: '7a1c2e64-1b5d-4f0e-9c1a-2d8e6b4f3c03' },
-      data: {},
+      data: {
+        empty: false,
+        projectId: '7a1c2e64-1b5d-4f0e-9c1a-2d8e6b4f3c03',
+      },
+    },
+    noProjects: {
+      label: 'Проектов нет',
+      description: 'Компания только начинает.',
+      params: {},
+      data: { empty: true },
     },
   },
 });

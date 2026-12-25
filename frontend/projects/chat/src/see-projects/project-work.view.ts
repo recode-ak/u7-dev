@@ -16,18 +16,25 @@ const NO_WORDS = {
   week: 'Работа была, но что сделано, не записано.',
   yesterday:
     'Вчера работали, но записей за этот день нет. Загляни в «За неделю».',
+  days: 'Работа была, но что сделано, не записано.',
 } as const;
 const WAITING = {
   week: 'Есть свежая работа, она появится здесь позже.',
   yesterday: 'Есть свежая работа, она появится в «За неделю».',
+  days: 'Есть свежая работа, она появится здесь позже.',
 } as const;
 const RETOLD =
   'Это короткий пересказ рабочих записей. Что уже принято — на странице проекта.';
 
-const PERIODS = { week: 'за неделю', yesterday: 'за вчера' } as const;
+const PERIODS = {
+  week: 'за неделю',
+  yesterday: 'за вчера',
+  days: 'за дни',
+} as const;
 const QUIET = {
   week: 'За неделю работы не было.',
   yesterday: 'Вчера работы не было.',
+  days: 'В эти дни работы не было.',
 } as const;
 
 const spent = ({ human, agents }: Work) => human + agents > 0;
@@ -79,10 +86,11 @@ const time = (text: TextBuilder, work: Work) => {
 export const ProjectWorkView = ScreenPresenter.of(ProjectWorkScreenDef, {
   render: ({ data }, kit) => {
     if (data === undefined) return kit.message(ProjectWorkScreenDef.label);
-    const { period, name, work } = data;
+    const { period, span, name, work } = data;
     const text = new TextBuilder();
     if (name !== undefined) text.bold(name).line();
     text.text(`${ProjectWorkScreenDef.label} ${PERIODS[period]}`);
+    if (span !== undefined) text.text(`: ${span}`);
     if (work === undefined) {
       return kit.message(text.paragraph().text(SILENT).build());
     }
@@ -90,7 +98,7 @@ export const ProjectWorkView = ScreenPresenter.of(ProjectWorkScreenDef, {
     if (work.topics.length > 0) topics(text, work);
     else if (
       spent(work) ||
-      period === 'yesterday' ||
+      period !== 'week' ||
       !(work.running || work.waiting)
     ) {
       text.paragraph().text(nothing(work, period));

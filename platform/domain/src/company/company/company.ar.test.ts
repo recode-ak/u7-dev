@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { expectErr, expectOk, testUuid } from 'dmg-core/testing';
 import { CompanyAr } from './company.ar';
-import { STARTING_TEXTS } from './starting-texts.const';
+import { STARTING_INVITATION, STARTING_TEXTS } from './starting-texts.const';
 
 const ID = testUuid('u7-dev');
 const NURBOLAT = testUuid('nurbolat');
@@ -16,16 +16,33 @@ const edited = (part: Parameters<CompanyAr['edit']>[0], ...texts: string[]) => {
 };
 
 describe('тексты компании без правок', () => {
-  it('страницы — с начальными текстами, личное пусто, возвращать нечего', () => {
+  it('страницы и приглашение — начальные, телефона нет, возвращать нечего', () => {
     const company = fresh();
 
     expect(company.textOf('order', NURBOLAT)).toBe(STARTING_TEXTS.order);
-    expect(company.textOf('invitation', NURBOLAT)).toBeUndefined();
+    expect(company.textOf('invitation', NURBOLAT)).toBe(STARTING_INVITATION);
+    expect(company.textOf('phone', NURBOLAT)).toBeUndefined();
     expect(company.canRestore('order', NURBOLAT)).toBe(false);
     expectErr(
       company.restore('order', NURBOLAT, T0),
       'COMPANY_NOTHING_TO_RESTORE',
     );
+  });
+});
+
+describe('начальное приглашение', () => {
+  it('своё написали — его; вернули прежнее — снова начальное', () => {
+    const company = edited('invitation', 'Привет от меня');
+    expect(company.textOf('invitation', NURBOLAT)).toBe('Привет от меня');
+
+    expectOk(company.restore('invitation', NURBOLAT, T0));
+    expect(company.textOf('invitation', NURBOLAT)).toBe(STARTING_INVITATION);
+  });
+
+  it('прежний руководитель писал своё — новому начальное не подставляем', () => {
+    const company = edited('invitation', 'Привет от меня');
+
+    expect(company.textOf('invitation', ALIYA)).toBeUndefined();
   });
 });
 

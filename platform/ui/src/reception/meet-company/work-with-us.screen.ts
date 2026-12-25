@@ -4,8 +4,10 @@ import {
 } from '@u7-dev/domain/company/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { ProjectCardScreenDef } from '../../projects/see-projects/project-card.screen';
 import { AboutCompanyScreenDef } from './about-company.screen';
-import { LeaderScreenDef } from './leader.screen';
+import { HowWeWorkScreenDef } from './how-we-work.screen';
+import { WorkContactScreenDef } from './work-contact.screen';
 
 /** «Работать у нас»: кого зовём и что написать о себе. */
 export const WorkWithUsScreenDef = ScreenDef.define({
@@ -18,15 +20,25 @@ export const WorkWithUsScreenDef = ScreenDef.define({
     text: v.pipe(v.string(), v.description('Текст страницы')),
   }),
   actions: {
+    talkWork: {
+      label: 'Обсудить работу',
+      description: 'Контакты того, кто отвечает за работу у нас.',
+      to: (): readonly AnyScreenDef[] => [WorkContactScreenDef],
+    },
     about: {
       label: 'О компании',
-      description: 'Кто в компании и как здесь получают голос.',
+      description: 'Чем занимается компания и кто в ней.',
       to: (): readonly AnyScreenDef[] => [AboutCompanyScreenDef],
     },
-    leader: {
-      label: 'Руководитель',
-      description: 'Кто ответит и как ему написать.',
-      to: (): readonly AnyScreenDef[] => [LeaderScreenDef],
+    howWeWork: {
+      label: 'Как мы работаем',
+      description: 'Работа частями и оплата.',
+      to: (): readonly AnyScreenDef[] => [HowWeWorkScreenDef],
+    },
+    projects: {
+      label: 'Проекты',
+      description: 'Чем компания занята сейчас.',
+      to: (): readonly AnyScreenDef[] => [ProjectCardScreenDef],
     },
   },
   examples: {

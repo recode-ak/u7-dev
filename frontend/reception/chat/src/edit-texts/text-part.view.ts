@@ -6,14 +6,12 @@ import { ONLY_LEADER } from './only-leader.const';
 
 type Part = DataOf<typeof TextPartScreenDef>['part'];
 
-const EMPTY =
-  'Пока пусто. Нажми «Изменить» и напиши — люди увидят на странице «Руководитель».';
+const EMPTY = 'Пока пусто. Нажми «Изменить» и напиши — люди увидят это сразу.';
 const EMPTY_PHONE =
   'Пока пусто. Нажми «Изменить» и пришли номер с плюсом, например +70000000000.';
 
 const EMPTY_REPLY_TIME =
   'Пока пусто. Нажми «Изменить» и напиши, например: «Отвечаю в тот же день».';
-const CONTACTS = 'Ник и телефон я поставлю под текстом сам.';
 
 const empty = (part: Part) => {
   if (part === 'phone') return EMPTY_PHONE;
@@ -29,7 +27,6 @@ export const TextPartView = ScreenPresenter.of(TextPartScreenDef, {
       .bold(TextListScreenDef.actions[part].label)
       .paragraph();
     marked(text, data.text ?? empty(part));
-    if (canEdit && part === 'order') text.paragraph().text(CONTACTS);
     if (!canEdit) text.paragraph().text(ONLY_LEADER);
     return kit.message(text.build());
   },

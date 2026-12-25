@@ -2,6 +2,7 @@ import { ListProjectsUcDef } from '@u7-dev/domain/projects/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { OrderContactScreenDef } from '../../reception/shared/order-contact.screen';
 import { ProjectFacts } from '../shared/project-facts';
 import { ProjectCardScreenDef } from './project-card.screen';
 
@@ -28,6 +29,11 @@ export const ProjectListScreenDef = ScreenDef.define({
       input: v.object({ projectId: F.uuid('проекта') }),
       row: { list: 'projects', key: 'projectId', label: 'name' },
       to: (): readonly AnyScreenDef[] => [ProjectCardScreenDef],
+    },
+    talkOrder: {
+      label: 'Обсудить заказ',
+      description: 'Контакты того, кто отвечает за заказы.',
+      to: (): readonly AnyScreenDef[] => [OrderContactScreenDef],
     },
   },
   examples: {

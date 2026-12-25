@@ -37,7 +37,7 @@ describe('правка текстов руководителем', () => {
     await leader.press('Вернуть прежний');
     expect(leader.last().text).toContain('Готово, вернул как было.');
     expect((await opened('saule', 'Работать у нас')).text).toContain(
-      'У нас работа, а не благотворительность',
+      'Заказы у нас настоящие',
     );
   });
 

@@ -40,6 +40,29 @@ describe('DevMode', () => {
     });
   });
 
+  it('обращение Нурболата ника на страницах не стирает', async () => {
+    const seen: unknown[] = [];
+    const updates = new TestUpdates();
+    const mode = make();
+    const target = mode.target(
+      { receive: async (update) => void seen.push(update) },
+      mode.wrap(new MemoryBotApi()),
+    );
+
+    await target.receive(updates.text(DEV, '/persona nurbolat'));
+    await target.receive(updates.text(DEV, '/start'));
+
+    expect(seen).toMatchObject([
+      { message: { from: { username: '0_nurbolat' } } },
+    ]);
+  });
+
+  it('телефон не похож на номер — отказ сразу', () => {
+    expect(() =>
+      make({ BOT_DEV_PHONE: 'позвони' }).env(new BotEnv(VARS).read()),
+    ).toThrow('BOT_DEV_PHONE');
+  });
+
   it('с настоящими данными не запускается', () => {
     const production = new BotEnv(VARS).read();
 

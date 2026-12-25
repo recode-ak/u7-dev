@@ -3,15 +3,13 @@ import {
   GetProjectUcDef,
   ListProjectsUcDef,
 } from '@u7-dev/domain/projects/contract';
-import { ProjectsUiModuleDef } from '@u7-dev/ui';
-import { onlySection } from '@u7-dev/ui/testing';
+import { ReceptionUiModuleDef, U7DevUiSetDef } from '@u7-dev/ui';
 import { type OutputOf, ok } from 'dmg-core';
 import { MemoryLogger, testUuid } from 'dmg-core/testing';
 import { AppCodeLoaders } from 'dmg-ui';
+import { ForeignCodes } from 'dmg-ui/testing';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { projectsCodes } from './projects-codes';
-
-const SET = onlySection(ProjectsUiModuleDef);
 
 export const POLIS_ID = testUuid('u7-dev');
 export const PROJECT_ID = testUuid('bakery');
@@ -48,7 +46,6 @@ export const PROJECT: OutputOf<typeof GetProjectUcDef> = {
   polis: { polisId: POLIS_ID, name: 'u7-dev' },
   result: 'Заказы приходят с сайта.',
   since: NOW,
-  repos: [],
   stages: [
     {
       stage: 1,
@@ -74,7 +71,12 @@ export const WORK: OutputOf<typeof GetProjectWorkUcDef> = {
 export const projectsKit = () => {
   const logger = new MemoryLogger();
   const codes = projectsCodes({ polisId: POLIS_ID, clock: () => NOW, logger });
-  const kit = new RuntimeKit(AppCodeLoaders.ofSet(SET, [codes]));
+  const kit = new RuntimeKit(
+    AppCodeLoaders.ofSet(U7DevUiSetDef, [
+      codes,
+      ForeignCodes.of(ReceptionUiModuleDef),
+    ]),
+  );
   kit.ucs.answer(ListProjectsUcDef, ok([SUMMARY]));
   kit.ucs.answer(GetProjectUcDef, ok(PROJECT));
   kit.ucs.answer(GetProjectWorkUcDef, ok(WORK));

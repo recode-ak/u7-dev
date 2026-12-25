@@ -18,14 +18,16 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 2 |
+| Действие экрана | 4 |
 
 ## Действие экрана
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="about"></a>О компании `u7DevUi/reception/workWithUs/about` | Кто в компании и как здесь получают голос. |  | → Ведёт на экран: [О компании](aboutCompany.md) |
-| <a id="leader"></a>Руководитель `u7DevUi/reception/workWithUs/leader` | Кто ответит и как ему написать. |  | → Ведёт на экран: [Руководитель](leader.md) |
+| <a id="about"></a>О компании `u7DevUi/reception/workWithUs/about` | Чем занимается компания и кто в ней. |  | → Ведёт на экран: [О компании](aboutCompany.md) |
+| <a id="howWeWork"></a>Как мы работаем `u7DevUi/reception/workWithUs/howWeWork` | Работа частями и оплата. |  | → Ведёт на экран: [Как мы работаем](howWeWork.md) |
+| <a id="projects"></a>Проекты `u7DevUi/reception/workWithUs/projects` | Чем компания занята сейчас. |  | → Ведёт на экран: [Проект](../projects/projectCard.md) |
+| <a id="talkWork"></a>Обсудить работу `u7DevUi/reception/workWithUs/talkWork` | Контакты того, кто отвечает за работу у нас. |  | → Ведёт на экран: [Обсудить работу](workContact.md) |
 
 ## Свойства
 

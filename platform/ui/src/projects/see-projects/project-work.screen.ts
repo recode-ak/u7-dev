@@ -8,9 +8,25 @@ import * as v from 'valibot';
 export const TOPICS_MAX = 5;
 
 const Period = v.pipe(
-  v.picklist(['week', 'yesterday']),
-  v.description('За неделю — сегодня и шесть дней до него; за вчера'),
+  v.picklist(['week', 'yesterday', 'days']),
+  v.description(
+    'За неделю — сегодня и шесть дней до него; за вчера; за выбранные дни',
+  ),
 );
+
+const days = {
+  from: F.day('Первый день', {
+    label: 'С какого дня',
+    example: '24.12.2026',
+  }),
+  to: F.day('Последний день, входит', {
+    label: 'По какой день',
+    example: '31.12.2026',
+  }),
+};
+
+/** Дни есть только у выбранного промежутка. */
+const Days = v.object(days);
 
 const minutes = (what: string) => v.pipe(v.number(), v.description(what));
 
@@ -74,10 +90,19 @@ export const ProjectWorkScreenDef = ScreenDef.define({
   name: 'projectWork',
   label: 'Что сделано',
   description: 'Сделанное по темам, помехи и время людей и агентов.',
-  params: v.strictObject({ projectId: F.uuid('проекта'), period: Period }),
+  params: v.strictObject({
+    projectId: F.uuid('проекта'),
+    period: Period,
+    from: v.optional(days.from),
+    to: v.optional(days.to),
+  }),
   reads: [GetProjectUcDef, GetProjectWorkUcDef],
   data: v.object({
     period: Period,
+    span: v.pipe(
+      v.optional(v.string()),
+      v.description('Выбранные дни словами; нет — неделя или вчера'),
+    ),
     name: v.pipe(
       v.optional(v.string()),
       v.description('Имя проекта; нет — сейчас не прочитать'),
@@ -98,8 +123,30 @@ export const ProjectWorkScreenDef = ScreenDef.define({
       description: 'То же за неделю.',
       to: (): readonly AnyScreenDef[] => [ProjectWorkScreenDef],
     },
+    days: {
+      label: 'Выбрать дни',
+      description: 'То же за дни, которые назвал человек.',
+      input: Days,
+      to: (): readonly AnyScreenDef[] => [ProjectWorkScreenDef],
+    },
   },
   examples: {
+    chosenDays: {
+      label: 'Выбранные дни',
+      description: 'Промежуток назван словами.',
+      params: {
+        projectId: ID,
+        period: 'days',
+        from: '2026-01-10',
+        to: '2026-01-12',
+      },
+      data: {
+        period: 'days',
+        span: '10 января – 12 января',
+        name: 'Сайт пекарни',
+        work: WORK,
+      },
+    },
     busyWeek: {
       label: 'Работали неделю',
       description: 'Две темы, одна стоит; работа идёт.',

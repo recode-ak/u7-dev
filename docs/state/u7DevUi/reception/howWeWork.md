@@ -12,19 +12,21 @@
 
 - → Читает UC: [Тексты компании](../../u7-dev/company/getCompanyTexts.md)
 - ← Включает: [Знакомство с компанией](meetCompany.md)
-- ← Ведёт на экран: [Как мы работаем](haveTask.md#howWeWork), [Как мы работаем](lobby.md#howWeWork)
+- ← Ведёт на экран: [Как мы работаем](aboutCompany.md#howWeWork), [Как мы работаем](haveTask.md#howWeWork), [Как мы работаем](lobby.md#howWeWork), [Как мы работаем](orderContact.md#howWeWork), [Как мы работаем](workWithUs.md#howWeWork)
 
 ## Состав
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 1 |
+| Действие экрана | 3 |
 
 ## Действие экрана
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="leader"></a>Руководитель `u7DevUi/reception/howWeWork/leader` | Кто ответит и как ему написать. |  | → Ведёт на экран: [Руководитель](leader.md) |
+| <a id="about"></a>О компании `u7DevUi/reception/howWeWork/about` | Чем занимается компания и кто в ней. |  | → Ведёт на экран: [О компании](aboutCompany.md) |
+| <a id="talkOrder"></a>Обсудить заказ `u7DevUi/reception/howWeWork/talkOrder` | Контакты того, кто отвечает за заказы. |  | → Ведёт на экран: [Обсудить заказ](orderContact.md) |
+| <a id="talkWork"></a>Обсудить работу `u7DevUi/reception/howWeWork/talkWork` | Контакты того, кто отвечает за работу у нас. |  | → Ведёт на экран: [Обсудить работу](workContact.md) |
 
 ## Свойства
 

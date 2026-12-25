@@ -19,7 +19,7 @@
 | Агрегат | 5 |
 | UC | 18 |
 | Событие | 11 |
-| Ошибка | 34 |
+| Ошибка | 31 |
 
 ### Модуль
 
@@ -38,7 +38,7 @@
 | [Компания](u7-dev/company/index.md) | [events.md](u7-dev/company/events.md) 2 · [errors.md](u7-dev/company/errors.md) 2 |
 | [Труд (open-polis)](u7-dev/labor/index.md) (внешний модуль) | [errors.md](u7-dev/labor/errors.md) 1 |
 | [Полис (open-polis)](u7-dev/polis/index.md) (внешний модуль) | [events.md](u7-dev/polis/events.md) 6 · [errors.md](u7-dev/polis/errors.md) 15 |
-| [Проекты (open-polis)](u7-dev/projects/index.md) (внешний модуль) | [events.md](u7-dev/projects/events.md) 3 · [errors.md](u7-dev/projects/errors.md) 14 |
+| [Проекты (open-polis)](u7-dev/projects/index.md) (внешний модуль) | [events.md](u7-dev/projects/events.md) 3 · [errors.md](u7-dev/projects/errors.md) 11 |
 | [Пользователи](u7-dev/user/index.md) (внешний модуль) | [errors.md](u7-dev/user/errors.md) 2 |
 
 <a id="u7DevBot"></a>
@@ -52,6 +52,7 @@
 
 - → Вход: [Старт](u7DevUi/reception/welcome.md)
 - → Включает: [Проекты компании](u7DevUi/projects/seeProjects.md), [Правка текстов](u7DevUi/reception/editTexts.md), [Знакомство с компанией](u7DevUi/reception/meetCompany.md)
+- → Не включает сторис: [Обсудить заказ](u7DevUi/reception/discussOrder.md)
 
 ### Состав
 
@@ -102,9 +103,9 @@
 
 | Вид | Узлов |
 |---|---|
-| Сторис | 3 |
-| Экран | 13 |
-| Действие экрана | 29 |
+| Сторис | 4 |
+| Экран | 15 |
+| Действие экрана | 51 |
 | UI-модуль | 2 |
 
 ### UI-модуль
@@ -112,7 +113,7 @@
 | Узел | Описание | Свойства |
 |---|---|---|
 | [Проекты](u7DevUi/projects/index.md) `projects` | Показывает, чем компания занята и что уже сделано. | section: true |
-| [Приёмная](u7DevUi/reception/index.md) `reception` | Встречает человека: рассказывает о компании и помогает написать руководителю. | section: true |
+| [Приёмная](u7DevUi/reception/index.md) `reception` | Встречает человека: рассказывает о компании и даёт контакты. | section: true |
 
 ### Свойства
 

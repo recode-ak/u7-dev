@@ -1,6 +1,11 @@
 import { GetCompanyTextsUcDef } from '@u7-dev/domain/company/contract';
 import type { AppUser } from '@u7-dev/kernel';
-import { type HowWeWorkScreenDef, LeaderScreenDef } from '@u7-dev/ui';
+import {
+  AboutCompanyScreenDef,
+  type HowWeWorkScreenDef,
+  OrderContactScreenDef,
+  WorkContactScreenDef,
+} from '@u7-dev/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
@@ -19,7 +24,9 @@ export class HowWeWorkScreenCode extends ScreenCode<Screen, AppUser> {
   }
 
   override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
-    leader: { done: () => LeaderScreenDef.at({}) },
+    talkOrder: { done: () => OrderContactScreenDef.at({}) },
+    talkWork: { done: () => WorkContactScreenDef.at({}) },
+    about: { done: () => AboutCompanyScreenDef.at({}) },
   };
 
   override async load({

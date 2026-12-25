@@ -12,19 +12,20 @@
 
 - → Читает UC: [Проекты компании](../../u7-dev/projects/listProjects.md) (внешний модуль)
 - ← Включает: [Проекты компании](seeProjects.md)
-- ← Ведёт на экран: [Проекты](../reception/welcome.md#projects)
+- ← Ведёт на экран: [Все проекты](projectCard.md#list)
 
 ## Состав
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 1 |
+| Действие экрана | 2 |
 
 ## Действие экрана
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
 | <a id="open"></a>Открыть проект `u7DevUi/projects/projectList/open` | Страница проекта из строки списка. | input: { projectId: string (uuid) } | → Ведёт на экран: [Проект](projectCard.md) |
+| <a id="talkOrder"></a>Обсудить заказ `u7DevUi/projects/projectList/talkOrder` | Контакты того, кто отвечает за заказы. |  | → Ведёт на экран: [Обсудить заказ](../reception/orderContact.md) |
 
 ## Свойства
 

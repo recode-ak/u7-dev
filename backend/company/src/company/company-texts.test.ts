@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'bun:test';
 import {
   CompanyModuleDef,
   type CompanyPart,
+  STARTING_INVITATION,
   STARTING_TEXTS,
 } from '@u7-dev/domain/company';
 import { GetPolisUcDef, PolisModuleDef } from '@u7-dev/domain/polis/contract';
@@ -85,6 +86,7 @@ describe('getCompanyTexts', () => {
   it('правок не было — гость видит начальные тексты, запись не заводится', async () => {
     expect(await texts()).toEqual({
       ...STARTING_TEXTS,
+      invitation: STARTING_INVITATION,
       restorable: [],
       canEdit: false,
     });

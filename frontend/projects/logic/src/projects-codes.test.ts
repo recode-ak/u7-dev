@@ -83,9 +83,53 @@ describe('список', () => {
       ),
     );
     const gone = await view(broken.kit, card);
-    expect(gone.data).toEqual({});
-    expect(gone.actions).toEqual([]);
+    expect(gone.data).toEqual({ empty: false, projectId: PROJECT_ID });
+    expect(gone.actions.map(({ name }) => name)).toEqual(['talkOrder']);
     expect(broken.logger.records).toHaveLength(1);
+  });
+});
+
+describe('листание', () => {
+  const ids = ['а', 'б', 'в'].map((name) => testUuid(name));
+  const three = () => {
+    const { kit } = projectsKit();
+    const [closed, first, last] = ids.map((projectId) => ({
+      ...SUMMARY,
+      projectId,
+    }));
+    if (!closed || !first || !last) throw new Error('проектов три');
+    kit.ucs.answer(
+      ListProjectsUcDef,
+      ok([{ ...closed, state: 'completed' }, first, last]),
+    );
+    return kit;
+  };
+
+  it('раздел открывается первым из открытых; закрытый — последний', async () => {
+    const [closed, first, last] = ids;
+    const kit = three();
+
+    const start = await view(kit, ProjectCardScreenDef.at({}));
+    expect(start.data).toMatchObject({ projectId: first, next: last });
+    expect(start.data).not.toHaveProperty('previous');
+
+    const end = await view(
+      kit,
+      ProjectCardScreenDef.at({ projectId: testUuid('а') }),
+    );
+    expect(end.data).toMatchObject({ projectId: closed, previous: last });
+    expect(end.data).not.toHaveProperty('next');
+  });
+
+  it('проектов нет — так и сказано; сервис молчит — не «нет»', async () => {
+    const { kit } = projectsKit();
+    kit.ucs.answer(ListProjectsUcDef, ok([]));
+    const none = await view(kit, ProjectCardScreenDef.at({}));
+    expect(none.data).toEqual({ empty: true });
+
+    kit.ucs.answer(ListProjectsUcDef, SILENT);
+    const silent = await view(kit, ProjectCardScreenDef.at({}));
+    expect(silent.data).toEqual({ empty: false });
   });
 });
 
@@ -94,6 +138,8 @@ describe('страница проекта', () => {
     const { data } = await view(projectsKit().kit, card);
 
     expect(data).toEqual({
+      empty: false,
+      projectId: PROJECT_ID,
       project: {
         name: 'Сайт пекарни',
         customer: 'Пекарня',
@@ -138,6 +184,16 @@ describe('что сделано', () => {
   it.each([
     ['неделя', week, { from: TODAY - 6 * DAY }],
     ['вчера', yesterday, { from: TODAY - DAY, to: TODAY }],
+    [
+      'выбранные дни',
+      ProjectWorkScreenDef.at({
+        projectId: PROJECT_ID,
+        period: 'days',
+        from: '2026-12-24',
+        to: '2026-12-24',
+      }),
+      { from: TODAY, to: TODAY + DAY },
+    ],
   ])('%s — с полуночи Уральска', async (_name, address, span) => {
     const { kit } = projectsKit();
 

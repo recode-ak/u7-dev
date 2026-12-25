@@ -27,7 +27,7 @@
 | <a id="howWeWork"></a>Как мы работаем `u7DevUi/reception/textList/howWeWork` | Текст о работе частями и оплате. |  | → Ведёт на экран: [Текст](textPart.md) |
 | <a id="invitation"></a>Приглашение `u7DevUi/reception/textList/invitation` | Личное приглашение на странице «Руководитель». |  | → Ведёт на экран: [Текст](textPart.md) |
 | <a id="order"></a>Хочу заказать `u7DevUi/reception/textList/order` | Текст страницы для заказчика. |  | → Ведёт на экран: [Текст](textPart.md) |
-| <a id="phone"></a>Телефон `u7DevUi/reception/textList/phone` | Номер на страницах «Руководитель» и «Хочу заказать». |  | → Ведёт на экран: [Текст](textPart.md) |
+| <a id="phone"></a>Телефон `u7DevUi/reception/textList/phone` | Номер на страницах контактов и на «Руководителе». |  | → Ведёт на экран: [Текст](textPart.md) |
 | <a id="replyTime"></a>Срок ответа `u7DevUi/reception/textList/replyTime` | Как скоро отвечает руководитель. |  | → Ведёт на экран: [Текст](textPart.md) |
 | <a id="work"></a>Работать у нас `u7DevUi/reception/textList/work` | Текст страницы для того, кто ищет работу. |  | → Ведёт на экран: [Текст](textPart.md) |
 

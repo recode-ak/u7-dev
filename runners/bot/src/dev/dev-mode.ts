@@ -6,11 +6,20 @@ import type { Logger } from 'dmg-core/app';
 import type { BotApi } from 'dmg-ui/tg-bot';
 import { DevPersonas } from 'dmg-ui/tg-bot/dev';
 import { person } from 'open-users/connect';
+import * as v from 'valibot';
 import type { BotEnvValue } from '../bot-env.types';
 import type { UpdateTarget } from '../telegram/telegram-polling.types';
 import type { BotDevMode } from './dev-mode.types';
 import { PERSONS } from './dev-persons.const';
 import { devProjects } from './dev-projects';
+import { DEV_PHONE, devTexts } from './dev-texts';
+
+/** От апдейта нужен только отправитель; остальное идёт дальше как есть. */
+const Sent = v.looseObject({ from: v.looseObject({ id: v.number() }) });
+const Update = v.looseObject({
+  message: v.optional(Sent),
+  callback_query: v.optional(Sent),
+});
 
 /** Выдуман: настоящих uuid людей в коде нет. */
 const NURLAN = '5b0f6f0e-3a55-4c0e-9d53-0f0f8f1f7002';
@@ -21,7 +30,8 @@ const NICK = '0_nurbolat';
  * Dev-режим тестового бота: один аккаунт (`BOT_DEV_ACCOUNT`) играет людей
  * кейса. Люди и компания — в памяти, данные — в новом
  * временном каталоге: каждый запуск с чистого листа.
- * `BOT_DEV_NICK` — ник на странице «Руководитель», чтобы проверить переход.
+ * `BOT_DEV_NICK` и `BOT_DEV_PHONE` — контакты на страницах, чтобы проверить
+ * переход и звонок; без них — ничьи.
  */
 export class DevMode implements BotDevMode {
   private readonly personas: DevPersonas;
@@ -45,18 +55,21 @@ export class DevMode implements BotDevMode {
     const { nurbolat, nurlan } = PERSONS;
     const leader = openPolis.companies[0]?.leader.personId;
     if (leader === undefined) throw new Error('dev-режим: компании нет');
+    const dataDir = mkdtempSync(join(tmpdir(), 'u7-bot-dev-'));
+    const phone = this.vars.BOT_DEV_PHONE || DEV_PHONE;
+    devTexts({ dataDir, polisId: env.polisId, leader, phone }, Date.now());
     return {
       ...env,
       app: {
         ...env.app,
-        dataDir: mkdtempSync(join(tmpdir(), 'u7-bot-dev-')),
+        dataDir,
         users: {
           people: [
             person({
               uuid: leader,
               name: nurbolat.name,
               telegramId: nurbolat.telegram,
-              nick: this.vars.BOT_DEV_NICK || NICK,
+              nick: this.nick(),
             }),
             person({
               uuid: NURLAN,
@@ -78,12 +91,33 @@ export class DevMode implements BotDevMode {
     return {
       receive: async (update) => {
         const inbound = await this.personas.receive(update);
-        if (inbound.kind === 'update') return node.receive(inbound.update);
+        if (inbound.kind === 'update') {
+          return node.receive(this.withNick(inbound.update));
+        }
         if (inbound.kind === 'ignored') return;
         await port.sendMessage(inbound.reply).catch(() => {
           this.logger.error('DevMode', 'ответ dev-команды не отправлен');
         });
       },
+    };
+  }
+
+  private nick(): string {
+    return this.vars.BOT_DEV_NICK || NICK;
+  }
+
+  /** Ника у персоны нет, и обращение Нурболата стёрло бы его со страниц. */
+  private withNick(update: unknown): unknown {
+    const named = (sent: v.InferOutput<typeof Sent>) =>
+      sent.from.id === PERSONS.nurbolat.telegram
+        ? { ...sent, from: { ...sent.from, username: this.nick() } }
+        : sent;
+    if (!v.is(Update, update)) return update;
+    const { message, callback_query: press } = update;
+    return {
+      ...update,
+      ...(message === undefined ? {} : { message: named(message) }),
+      ...(press === undefined ? {} : { callback_query: named(press) }),
     };
   }
 

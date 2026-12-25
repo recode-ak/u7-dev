@@ -1,5 +1,9 @@
 import { ListProjectsUcDef } from '@u7-dev/domain/projects/contract';
-import { ProjectCardScreenDef, type ProjectListScreenDef } from '@u7-dev/ui';
+import {
+  OrderContactScreenDef,
+  ProjectCardScreenDef,
+  type ProjectListScreenDef,
+} from '@u7-dev/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
@@ -9,6 +13,7 @@ import {
 } from 'dmg-ui';
 import { answered } from '../shared/answered';
 import { Calendar } from '../shared/calendar';
+import { inOrder } from '../shared/in-order';
 import { projectFacts } from '../shared/project-facts';
 import type { ProjectsSource } from '../shared/projects-source.types';
 
@@ -22,6 +27,7 @@ export class ProjectListScreenCode extends ScreenCode<Screen> {
 
   override readonly actions: Partial<ActionSteps<Screen>> = {
     open: { done: ({ input }) => ProjectCardScreenDef.at(input) },
+    talkOrder: { done: () => OrderContactScreenDef.at({}) },
   };
 
   override async load({
@@ -36,12 +42,9 @@ export class ProjectListScreenCode extends ScreenCode<Screen> {
     );
     if (found === undefined) return ok({ readable: false, projects: [] });
     const calendar = new Calendar(context, clock());
-    const [open, closed] = [true, false].map((isOpen) =>
-      found.filter(({ state }) => (state === 'open') === isOpen),
-    );
     return ok({
       readable: true,
-      projects: [...(open ?? []), ...(closed ?? [])].map((project) => ({
+      projects: inOrder(found).map((project) => ({
         projectId: project.projectId,
         ...projectFacts(project, calendar),
       })),

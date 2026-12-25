@@ -1,4 +1,5 @@
 import { UiModuleDef } from 'dmg-ui';
+import { DiscussOrderStoryDef } from './discuss-order/discuss-order.story';
 import { EditTextsStoryDef } from './edit-texts/edit-texts.story';
 import { TextListScreenDef } from './edit-texts/text-list.screen';
 import { TextPartScreenDef } from './edit-texts/text-part.screen';
@@ -10,7 +11,9 @@ import { LeaderScreenDef } from './meet-company/leader.screen';
 import { LobbyScreenDef } from './meet-company/lobby.screen';
 import { MeetCompanyStoryDef } from './meet-company/meet-company.story';
 import { WelcomeScreenDef } from './meet-company/welcome.screen';
+import { WorkContactScreenDef } from './meet-company/work-contact.screen';
 import { WorkWithUsScreenDef } from './meet-company/work-with-us.screen';
+import { OrderContactScreenDef } from './shared/order-contact.screen';
 // gen:imports
 
 /**
@@ -20,8 +23,7 @@ import { WorkWithUsScreenDef } from './meet-company/work-with-us.screen';
 export const ReceptionUiModuleDef = UiModuleDef.define({
   name: 'reception',
   label: 'Приёмная',
-  description:
-    'Встречает человека: рассказывает о компании и помогает написать руководителю.',
+  description: 'Встречает человека: рассказывает о компании и даёт контакты.',
   screens: [
     WelcomeScreenDef,
     LobbyScreenDef,
@@ -30,6 +32,8 @@ export const ReceptionUiModuleDef = UiModuleDef.define({
     WorkWithUsScreenDef,
     HowWeWorkScreenDef,
     LeaderScreenDef,
+    OrderContactScreenDef,
+    WorkContactScreenDef,
     HelpScreenDef,
     TextListScreenDef,
     TextPartScreenDef,
@@ -37,6 +41,7 @@ export const ReceptionUiModuleDef = UiModuleDef.define({
   ],
   stories: [
     MeetCompanyStoryDef,
+    DiscussOrderStoryDef,
     EditTextsStoryDef,
     // gen:stories
   ],

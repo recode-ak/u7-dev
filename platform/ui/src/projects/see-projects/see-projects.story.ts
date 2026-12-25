@@ -1,4 +1,5 @@
 import { StoryDef } from 'dmg-ui';
+import { DiscussOrderStoryDef } from '../../reception/discuss-order/discuss-order.story';
 import { ProjectCardScreenDef } from './project-card.screen';
 import { ProjectListScreenDef } from './project-list.screen';
 import { ProjectWorkScreenDef } from './project-work.screen';
@@ -12,12 +13,13 @@ export const SeeProjectsStoryDef = StoryDef.define({
     'Человек смотрит проекты компании, их части и что сделано за неделю.',
   callers: ['guest', 'user'],
   goal: 'чтобы видеть, где проект, и никого об этом не расспрашивать',
-  start: ProjectListScreenDef,
+  start: ProjectCardScreenDef,
   screens: [
     ProjectListScreenDef,
     ProjectCardScreenDef,
     ProjectWorkScreenDef,
     // gen:screens
   ],
+  leads: () => [DiscussOrderStoryDef],
   outcomes: {},
 });

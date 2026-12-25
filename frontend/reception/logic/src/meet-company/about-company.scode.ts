@@ -1,5 +1,12 @@
 import type { AppUser } from '@u7-dev/kernel';
-import { type AboutCompanyScreenDef, LeaderScreenDef } from '@u7-dev/ui';
+import {
+  type AboutCompanyScreenDef,
+  HowWeWorkScreenDef,
+  LeaderScreenDef,
+  OrderContactScreenDef,
+  ProjectCardScreenDef,
+  WorkContactScreenDef,
+} from '@u7-dev/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
@@ -20,6 +27,10 @@ export class AboutCompanyScreenCode extends ScreenCode<Screen, AppUser> {
   }
 
   override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
+    talkOrder: { done: () => OrderContactScreenDef.at({}) },
+    talkWork: { done: () => WorkContactScreenDef.at({}) },
+    howWeWork: { done: () => HowWeWorkScreenDef.at({}) },
+    projects: { done: () => ProjectCardScreenDef.at({}) },
     leader: { done: () => LeaderScreenDef.at({}) },
   };
 

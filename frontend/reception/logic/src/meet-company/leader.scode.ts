@@ -1,7 +1,16 @@
 import type { AppUser } from '@u7-dev/kernel';
-import type { LeaderScreenDef } from '@u7-dev/ui';
-import { type DomainError, ok, type Result } from 'dmg-core';
-import { type DataOf, type LoadContext, ScreenCode } from 'dmg-ui';
+import {
+  type LeaderScreenDef,
+  OrderContactScreenDef,
+  WorkContactScreenDef,
+} from '@u7-dev/ui';
+import type { DomainError, Result } from 'dmg-core';
+import {
+  type ActionSteps,
+  type DataOf,
+  type LoadContext,
+  ScreenCode,
+} from 'dmg-ui';
 import type { OwnCompany } from '../shared/company-facts.types';
 import { leaderCard } from '../shared/leader-card';
 
@@ -13,14 +22,16 @@ export class LeaderScreenCode extends ScreenCode<Screen, AppUser> {
     super();
   }
 
+  override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
+    talkOrder: { done: () => OrderContactScreenDef.at({}) },
+    talkWork: { done: () => WorkContactScreenDef.at({}) },
+  };
+
   override async load({
     read,
   }: LoadContext<Screen, AppUser>): Promise<
     Result<DataOf<Screen>, DomainError>
   > {
-    const card = await leaderCard(this.company, read);
-    if (!card.ok) return card;
-    const { order: _order, ...leader } = card.value;
-    return ok(leader);
+    return leaderCard(this.company, read);
   }
 }

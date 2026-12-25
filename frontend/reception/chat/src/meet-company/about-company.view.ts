@@ -1,10 +1,15 @@
 import { whole } from '@u7-dev/chat-kit';
 import { AboutCompanyScreenDef, type CompanyCard } from '@u7-dev/ui';
-import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { people } from '../shared/people';
 
 const SILENT = 'Сведения о компании сейчас не открываются, загляни чуть позже.';
-const ASK = 'Остался вопрос — напиши руководителю, он ответит сам.';
+const ALONE = 'Компания только начинает свой путь, команда собирается.';
+/** Как компания относится к работе (Нурболат, 2026-12-25). */
+const SPIRIT =
+  'К работе подходим легко: общее дело для нас — приключение. Ни заработка, ни качества это не отменяет. Наоборот: когда дело нравится, и внимания к нему больше.';
+const ASK =
+  'Хочешь поговорить о задаче — жми «Обсудить заказ», о работе у нас — «Обсудить работу».';
 
 /** «: Нурболат, Нурлан и ещё 3»; никого не назвали — пусто. */
 const named = ({ names, more }: CompanyCard): string => {
@@ -18,21 +23,21 @@ const card = (company: CompanyCard) => {
   if (description !== undefined) text.line().text(description);
   text.paragraph();
   if (leader !== undefined) text.text(`Руководитель: ${leader}`).line();
-  text.text(`В компании ${people(members)}${named(company)}`);
-  if (voicePath !== undefined) {
-    text
-      .paragraph()
-      .bold('Как получить голос в общих решениях')
-      .line()
-      .text(voicePath);
-  }
+  text.text(
+    members === 1 ? ALONE : `В компании ${people(members)}${named(company)}`,
+  );
+  text.paragraph().text(SPIRIT);
+  if (voicePath !== undefined) text.paragraph().text(voicePath);
   return text.paragraph().text(ASK).build();
 };
 
 /** «О компании» в беседе. */
 export const AboutCompanyView = ScreenPresenter.of(AboutCompanyScreenDef, {
   render: ({ data }, kit) => {
-    if (data?.company === undefined) return kit.message(SILENT);
-    return whole(kit, card(data.company));
+    const { options } = ViewRows.of(kit.options)
+      .join('talk', ['talkOrder', 'talkWork'])
+      .join('more', ['howWeWork', 'projects']);
+    if (data?.company === undefined) return kit.message(SILENT, options);
+    return whole(kit, card(data.company), options);
   },
 });

@@ -18,6 +18,7 @@
     "arch:check": "bun scripts/arch-check.ts",
     "bot:dev": "bun --env-file=.env.development scripts/bot-dev.ts",
     "bot:live": "bun scripts/bot-live.ts",
+    "bot:pages": "bun runners/bot/src/dev/bot-pages.ts",
     "graph": "dmg-core graph scripts/u7-dev.graph.ts",
     "check": "bun run --parallel --no-exit-on-error docs:check docs:gen:check lock:check lint tslint arch:check test",
     "lock:check": "bun install --frozen-lockfile --dry-run > /dev/null",
