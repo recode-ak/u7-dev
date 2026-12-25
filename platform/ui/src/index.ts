@@ -7,6 +7,7 @@ export {
   TOPICS_MAX,
 } from './projects/see-projects/project-work.screen';
 export { SeeProjectsStoryDef } from './projects/see-projects/see-projects.story';
+export { type DayPoint, parseDays } from './projects/shared/days-text';
 export { DiscussOrderStoryDef } from './reception/discuss-order/discuss-order.story';
 export { EditTextsStoryDef } from './reception/edit-texts/edit-texts.story';
 export { TextListScreenDef } from './reception/edit-texts/text-list.screen';

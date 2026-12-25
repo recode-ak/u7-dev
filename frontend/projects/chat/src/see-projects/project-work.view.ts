@@ -76,7 +76,9 @@ const time = (text: TextBuilder, work: Work) => {
   }
   if (agents > 0) {
     if (human > 0) text.line();
-    text.text(`ИИ работал сам: ${duration(agents)}`);
+    text.text(
+      `ИИ работал сам: ${duration(agents)}. Задачи ему ставят и результат проверяют люди.`,
+    );
   }
   const workers = who(work);
   if (workers !== undefined) text.line().text(workers);

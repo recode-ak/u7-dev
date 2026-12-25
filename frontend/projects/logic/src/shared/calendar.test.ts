@@ -20,26 +20,28 @@ describe('Calendar', () => {
     });
   });
 
-  it('выбранные дни: последний входит, порядок не важен', () => {
-    const calendar = new Calendar(ORAL, midnight(24));
-    const chosen = {
-      from: midnight(20),
-      to: midnight(23),
-      words: '20 декабря – 22 декабря',
-      current: false,
-    };
-
-    expect(calendar.days('2026-12-20', '2026-12-22')).toEqual(chosen);
-    expect(calendar.days('2026-12-22', '2026-12-20')).toEqual(chosen);
-    expect(calendar.days('2026-12-20', '2026-12-20')).toEqual({
-      from: midnight(20),
-      to: midnight(21),
-      words: '20 декабря',
-      current: false,
-    });
-    expect(calendar.days('2026-12-24', '2027-01-02')).toMatchObject({
-      words: '24 декабря 2026 – 2 января 2027',
-      current: true,
+  it.each([
+    ['20.12.2026 - 22.12.2026', 20, 23, '20 декабря – 22 декабря', false],
+    ['22.12.2026 - 20.12.2026', 20, 23, '20 декабря – 22 декабря', false],
+    ['20.12.2026', 20, 21, '20 декабря', false],
+    ['1d', 24, 25, '24 декабря', true],
+    ['3d', 22, 25, '22 декабря – 24 декабря', true],
+    ['2w - 1w', 11, 18, '11 декабря – 17 декабря', false],
+    ['1w - 2w', 11, 18, '11 декабря – 17 декабря', false],
+    ['20.12.2026 - 1d', 20, 24, '20 декабря – 23 декабря', false],
+    [
+      '24.12.2026 - 02.01.2027',
+      24,
+      34,
+      '24 декабря 2026 – 2 января 2027',
+      true,
+    ],
+  ])('дни «%s»: последний входит', (text, from, to, words, current) => {
+    expect(new Calendar(ORAL, midnight(24)).days(text)).toEqual({
+      from: midnight(from),
+      to: midnight(to),
+      words,
+      current,
     });
   });
 

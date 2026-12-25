@@ -208,8 +208,7 @@ describe('что сделано', () => {
       ProjectWorkScreenDef.at({
         projectId: PROJECT_ID,
         period: 'days',
-        from: '2026-12-24',
-        to: '2026-12-24',
+        days: '24.12.2026',
       }),
       { from: TODAY, to: TODAY + DAY },
     ],
@@ -233,10 +232,10 @@ describe('что сделано', () => {
       ProjectWorkScreenDef.at({
         projectId: PROJECT_ID,
         period: 'days',
-        ...(day === undefined ? {} : { from: day, to: day }),
+        ...(day === undefined ? {} : { days: day }),
       });
-    const now = (await view(kit, at('2026-12-24'))).data;
-    const past = (await view(kit, at('2026-12-01'))).data;
+    const now = (await view(kit, at('24.12.2026'))).data;
+    const past = (await view(kit, at('01.12.2026'))).data;
 
     expect(now).toMatchObject({ work: { running: true } });
     expect(past).toMatchObject({ work: { running: false, waiting: false } });

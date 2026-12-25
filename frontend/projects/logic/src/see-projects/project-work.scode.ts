@@ -78,8 +78,8 @@ export class ProjectWorkScreenCode extends ScreenCode<Screen> {
         ProjectWorkScreenDef.at({ projectId, period: 'week' }),
     },
     days: {
-      done: ({ params: { projectId }, input: { from, to } }) =>
-        ProjectWorkScreenDef.at({ projectId, period: 'days', from, to }),
+      done: ({ params: { projectId }, input: { days } }) =>
+        ProjectWorkScreenDef.at({ projectId, period: 'days', days }),
     },
   };
 
@@ -89,16 +89,14 @@ export class ProjectWorkScreenCode extends ScreenCode<Screen> {
   };
 
   override async load({
-    params: { projectId, period, from, to },
+    params: { projectId, period, days },
     read,
     context,
   }: LoadContext<Screen>): Promise<Result<DataOf<Screen>, DomainError>> {
     const calendar = new Calendar(context, this.source.clock());
     // Адрес без дней (старая кнопка) открывает неделю.
     const chosen =
-      period === 'days' && from !== undefined && to !== undefined
-        ? calendar.days(from, to)
-        : undefined;
+      period === 'days' && days !== undefined ? calendar.days(days) : undefined;
     const shown = period === 'days' && chosen === undefined ? 'week' : period;
     const { from: since, to: until } =
       chosen ?? calendar[shown === 'yesterday' ? 'yesterday' : 'week']();

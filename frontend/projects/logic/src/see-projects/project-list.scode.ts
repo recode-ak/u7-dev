@@ -12,9 +12,7 @@ import {
   ScreenCode,
 } from 'dmg-ui';
 import { answered } from '../shared/answered';
-import { Calendar } from '../shared/calendar';
 import { inOrder } from '../shared/in-order';
-import { projectFacts } from '../shared/project-facts';
 import type { ProjectsSource } from '../shared/projects-source.types';
 
 type Screen = typeof ProjectListScreenDef;
@@ -32,21 +30,19 @@ export class ProjectListScreenCode extends ScreenCode<Screen> {
 
   override async load({
     read,
-    context,
   }: LoadContext<Screen>): Promise<Result<DataOf<Screen>, DomainError>> {
-    const { polisId, clock } = this.source;
+    const { polisId } = this.source;
     const found = answered(
       this.source,
       'проекты',
       await read(ListProjectsUcDef, { polisId }),
     );
     if (found === undefined) return ok({ readable: false, projects: [] });
-    const calendar = new Calendar(context, clock());
     return ok({
       readable: true,
-      projects: inOrder(found).map((project) => ({
-        projectId: project.projectId,
-        ...projectFacts(project, calendar),
+      projects: inOrder(found).map(({ projectId, name }) => ({
+        projectId,
+        name,
       })),
     });
   }

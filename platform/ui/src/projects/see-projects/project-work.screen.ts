@@ -1,8 +1,9 @@
 import { GetProjectWorkUcDef } from '@u7-dev/domain/labor/contract';
 import { GetProjectUcDef } from '@u7-dev/domain/projects/contract';
 import { F } from 'dmg-core';
-import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
+import { type AnyScreenDef, fieldShow, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { DaysText } from '../shared/days-text';
 
 /** Больше тем заказчик за раз не прочтёт (agora R-118). */
 export const TOPICS_MAX = 5;
@@ -13,20 +14,6 @@ const Period = v.pipe(
     'За неделю — сегодня и шесть дней до него; за вчера; за выбранные дни',
   ),
 );
-
-const days = {
-  from: F.day('Первый день', {
-    label: 'С какого дня',
-    example: '24.12.2026',
-  }),
-  to: F.day('Последний день, входит', {
-    label: 'По какой день',
-    example: '31.12.2026',
-  }),
-};
-
-/** Дни есть только у выбранного промежутка. */
-const Days = v.object(days);
 
 const minutes = (what: string) => v.pipe(v.number(), v.description(what));
 
@@ -93,8 +80,7 @@ export const ProjectWorkScreenDef = ScreenDef.define({
   params: v.strictObject({
     projectId: F.uuid('проекта'),
     period: Period,
-    from: v.optional(days.from),
-    to: v.optional(days.to),
+    days: v.optional(DaysText),
   }),
   reads: [GetProjectUcDef, GetProjectWorkUcDef],
   data: v.object({
@@ -126,7 +112,9 @@ export const ProjectWorkScreenDef = ScreenDef.define({
     days: {
       label: 'Выбрать дни',
       description: 'То же за дни, которые назвал человек.',
-      input: Days,
+      input: v.object({
+        days: v.pipe(DaysText, fieldShow({ label: false })),
+      }),
       to: (): readonly AnyScreenDef[] => [ProjectWorkScreenDef],
     },
   },
@@ -137,8 +125,7 @@ export const ProjectWorkScreenDef = ScreenDef.define({
       params: {
         projectId: ID,
         period: 'days',
-        from: '2026-01-10',
-        to: '2026-01-12',
+        days: '10.01.2026 - 12.01.2026',
       },
       data: {
         period: 'days',

@@ -1,3 +1,4 @@
+import { type DayPoint, parseDays } from '@u7-dev/ui';
 import type { Timestamp } from 'dmg-core';
 
 type Place = { readonly locale: string; readonly timeZone: string };
@@ -35,11 +36,34 @@ export class Calendar {
     };
   }
 
-  /** Дни подряд, последний входит; назвали наоборот — меняем местами. */
-  days(one: string, other: string): Chosen {
-    const [from, to] = [one, other]
-      .map((iso) => Temporal.PlainDate.from(iso))
-      .sort(Temporal.PlainDate.compare) as [
+  /** Дни словами человека; наоборот — меняем местами. Не дни — `undefined`. */
+  days(text: string): Chosen | undefined {
+    const asked = parseDays(text);
+    if (asked === undefined) return undefined;
+    const { from: first, to: last } = asked;
+    if (last !== undefined)
+      return this.between(this.start(first), this.end(last));
+    const only = this.start(first);
+    return this.between(only, 'iso' in first ? only : this.today);
+  }
+
+  /** «Последние N дней» начинаются за N−1 до сегодня. */
+  private start(point: DayPoint): Temporal.PlainDate {
+    return 'iso' in point
+      ? Temporal.PlainDate.from(point.iso)
+      : this.today.subtract({ days: point.last - 1 });
+  }
+
+  /** «… - 1w» кончается перед последней неделей. */
+  private end(point: DayPoint): Temporal.PlainDate {
+    return 'iso' in point
+      ? Temporal.PlainDate.from(point.iso)
+      : this.today.subtract({ days: point.last });
+  }
+
+  /** Дни подряд, последний входит. */
+  private between(one: Temporal.PlainDate, other: Temporal.PlainDate): Chosen {
+    const [from, to] = [one, other].sort(Temporal.PlainDate.compare) as [
       Temporal.PlainDate,
       Temporal.PlainDate,
     ];

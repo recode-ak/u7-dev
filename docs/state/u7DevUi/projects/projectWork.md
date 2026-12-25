@@ -24,7 +24,7 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="days"></a>Выбрать дни `u7DevUi/projects/projectWork/days` | То же за дни, которые назвал человек. | input: { from: string (date), to: string (date) } | → Ведёт на экран: [Что сделано](projectWork.md) |
+| <a id="days"></a>Выбрать дни `u7DevUi/projects/projectWork/days` | То же за дни, которые назвал человек. | input: { days: string } | → Ведёт на экран: [Что сделано](projectWork.md) |
 | <a id="week"></a>За неделю `u7DevUi/projects/projectWork/week` | То же за неделю. |  | → Ведёт на экран: [Что сделано](projectWork.md) |
 | <a id="yesterday"></a>За вчера `u7DevUi/projects/projectWork/yesterday` | То же за вчерашний день. |  | → Ведёт на экран: [Что сделано](projectWork.md) |
 
@@ -38,8 +38,7 @@
 |---|---|---|---|
 | `projectId` | string (uuid) | да | Идентификатор проекта |
 | `period` | "week" \| "yesterday" \| "days" | да | За неделю — сегодня и шесть дней до него; за вчера; за выбранные дни |
-| `from` | string (date) | нет | Первый день |
-| `to` | string (date) | нет | Последний день, входит |
+| `days` | string | нет | Дни одной строкой: 3d, 2w - 1w, дата или две через дефис |
 
 Незнакомые поля — отказ.
 
