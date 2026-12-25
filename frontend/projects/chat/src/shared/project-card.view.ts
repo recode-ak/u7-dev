@@ -2,8 +2,8 @@ import { whole } from '@u7-dev/chat-kit';
 import { ProjectCardScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
-import { NO_PROJECTS } from '../shared/no-projects.const';
-import { progress } from '../shared/progress';
+import { noProjects } from './no-projects';
+import { progress } from './progress';
 
 type Project = NonNullable<DataOf<typeof ProjectCardScreenDef>['project']>;
 
@@ -34,7 +34,9 @@ const CLOSED = {
 
 const facts = (text: TextBuilder, project: Project) => {
   const { customer, manager, managerLeft, state, due, dueMoves } = project;
-  text.text(customer === undefined ? 'Свой проект' : `Заказчик: ${customer}`);
+  text.text(
+    customer === undefined ? 'Делаем для себя' : `Заказчик: ${customer}`,
+  );
   if (manager !== undefined) {
     const left = managerLeft ? ', уже не в компании' : '';
     text.line().text(`Ведёт: ${manager}${left}`);
@@ -76,13 +78,16 @@ const plan = (text: TextBuilder, project: Project) => {
 /** Страница проекта в беседе. */
 export const ProjectCardView = ScreenPresenter.of(ProjectCardScreenDef, {
   render: ({ data }, kit) => {
-    if (data?.empty === true) return kit.message(NO_PROJECTS);
+    if (data?.empty === true) {
+      return kit.message(noProjects(data));
+    }
     if (data?.project === undefined) {
       return kit.message(data?.projectId === undefined ? ALL_SILENT : SILENT);
     }
-    const { options } = ViewRows.of(kit.options)
-      .join('turn', ['previous', 'next'])
-      .join('more', ['list', 'talkOrder']);
+    const { options } = ViewRows.of(kit.options).join('turn', [
+      'previous',
+      'next',
+    ]);
     const { project } = data;
     const text = new TextBuilder()
       .bold(project.name)

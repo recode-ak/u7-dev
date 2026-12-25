@@ -1,8 +1,12 @@
+import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
 import { ListProjectsUcDef } from '@u7-dev/domain/projects/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { OrderContactScreenDef } from '../../reception/shared/order-contact.screen';
+import { HaveTaskScreenDef } from '../../reception/shared/have-task.screen';
+import { NewProjectScreenDef } from '../run-projects/new-project.screen';
+import { CanStart } from './can-start';
+import { IsMember } from './is-member';
 import { ProjectCardScreenDef } from './project-card.screen';
 
 /** «Проекты»: быстро найти нужный; подробности — на странице проекта. */
@@ -10,8 +14,10 @@ export const ProjectListScreenDef = ScreenDef.define({
   name: 'projectList',
   label: 'Проекты',
   description: 'Проекты компании: открытые сверху, законченные ниже.',
-  reads: [ListProjectsUcDef],
+  reads: [ListProjectsUcDef, GetProjectRightsUcDef],
   data: v.object({
+    canStart: CanStart,
+    isMember: IsMember,
     readable: v.pipe(
       v.boolean(),
       v.description('Ответил ли open-polis; нет — проекты сейчас не прочитать'),
@@ -34,10 +40,16 @@ export const ProjectListScreenDef = ScreenDef.define({
       row: { list: 'projects', key: 'projectId', label: 'name' },
       to: (): readonly AnyScreenDef[] => [ProjectCardScreenDef],
     },
-    talkOrder: {
-      label: 'Обсудить заказ',
-      description: 'Контакты того, кто отвечает за заказы.',
-      to: (): readonly AnyScreenDef[] => [OrderContactScreenDef],
+    start: {
+      label: 'Завести проект',
+      description: 'Новый проект компании; кнопку видит координатор.',
+      to: (): readonly AnyScreenDef[] => [NewProjectScreenDef],
+    },
+    wantOrder: {
+      label: 'Хочу заказать',
+      description:
+        'С чем приходят и с кем говорить; сотрудник кнопку не видит.',
+      to: (): readonly AnyScreenDef[] => [HaveTaskScreenDef],
     },
   },
   examples: {
@@ -47,6 +59,8 @@ export const ProjectListScreenDef = ScreenDef.define({
       params: {},
       data: {
         readable: true,
+        canStart: false,
+        isMember: false,
         projects: [
           {
             projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b',
@@ -67,13 +81,29 @@ export const ProjectListScreenDef = ScreenDef.define({
       label: 'Проектов нет',
       description: 'Компания только начинает.',
       params: {},
-      data: { readable: true, projects: [] },
+      data: { readable: true, canStart: false, isMember: false, projects: [] },
+    },
+    seenByMember: {
+      label: 'Проекты есть, смотрит сотрудник',
+      description: 'Заказать ему не предлагают.',
+      params: {},
+      data: {
+        readable: true,
+        canStart: false,
+        isMember: true,
+        projects: [
+          {
+            projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b',
+            name: 'Сайт пекарни',
+          },
+        ],
+      },
     },
     projectsSilent: {
       label: 'Проекты не прочитать',
       description: 'open-polis молчит или прежней версии.',
       params: {},
-      data: { readable: false, projects: [] },
+      data: { readable: false, canStart: false, isMember: false, projects: [] },
     },
   },
 });

@@ -4,7 +4,7 @@ import {
 } from '@u7-dev/domain/company/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { ProjectCardScreenDef } from '../../projects/see-projects/project-card.screen';
+import { ProjectCardScreenDef } from '../../projects/shared/project-card.screen';
 import { AboutCompanyScreenDef } from './about-company.screen';
 import { HowWeWorkScreenDef } from './how-we-work.screen';
 import { WorkContactScreenDef } from './work-contact.screen';

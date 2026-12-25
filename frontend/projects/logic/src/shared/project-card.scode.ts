@@ -1,10 +1,14 @@
+import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
 import {
   GetProjectUcDef,
   ListProjectsUcDef,
 } from '@u7-dev/domain/projects/contract';
 import {
-  OrderContactScreenDef,
+  EditProjectScreenDef,
+  HaveTaskScreenDef,
+  NewProjectScreenDef,
   ProjectCardScreenDef,
+  ProjectHistoryScreenDef,
   ProjectListScreenDef,
   ProjectWorkScreenDef,
 } from '@u7-dev/ui';
@@ -17,11 +21,11 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import { answered } from '../shared/answered';
-import { Calendar } from '../shared/calendar';
-import { inOrder } from '../shared/in-order';
-import { projectFacts } from '../shared/project-facts';
-import type { ProjectsSource } from '../shared/projects-source.types';
+import { answered } from './answered';
+import { Calendar } from './calendar';
+import { inOrder } from './in-order';
+import { projectFacts } from './project-facts';
+import type { ProjectsSource } from './projects-source.types';
 
 type Screen = typeof ProjectCardScreenDef;
 
@@ -72,20 +76,36 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
     },
     next: { done: ({ data }) => ProjectCardScreenDef.at(place(data.next)) },
     list: { done: () => ProjectListScreenDef.at({}) },
-    talkOrder: { done: () => OrderContactScreenDef.at({}) },
+    history: {
+      done: ({ data: { projectId } }) =>
+        projectId === undefined
+          ? ProjectListScreenDef.at({})
+          : ProjectHistoryScreenDef.at({ projectId }),
+    },
+    edit: {
+      done: ({ data: { projectId } }) =>
+        projectId === undefined
+          ? ProjectListScreenDef.at({})
+          : EditProjectScreenDef.at({ projectId }),
+    },
+    start: { done: () => NewProjectScreenDef.at({}) },
+    wantOrder: { done: () => HaveTaskScreenDef.at({}) },
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen>> = {
     work: shownIf(({ project }) => project !== undefined),
+    history: shownIf(({ project }) => project !== undefined),
+    edit: shownIf(({ canEdit }) => canEdit),
+    // На странице проекта — только о нём: завести и заказать — в списке.
+    start: shownIf(
+      ({ projectId, canStart }) => projectId === undefined && canStart,
+    ),
+    wantOrder: shownIf(
+      ({ projectId, isMember }) => projectId === undefined && !isMember,
+    ),
     previous: shownIf(({ previous }) => previous !== undefined),
     next: shownIf(({ next }) => next !== undefined),
-    list: shownIf(
-      ({ projectId, project, previous, next }) =>
-        previous !== undefined ||
-        next !== undefined ||
-        // Не открылся или его больше нет: путь дальше — через список.
-        (projectId !== undefined && project === undefined),
-    ),
+    list: shownIf(({ projectId }) => projectId !== undefined),
   };
 
   override async load({
@@ -101,17 +121,29 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
     );
     const ids = inOrder(found ?? []).map(({ projectId }) => projectId);
     const projectId = params.projectId ?? ids[0];
-    if (projectId === undefined) return ok({ empty: found !== undefined });
-    const project = answered(
-      this.source,
-      'проект',
-      await read(GetProjectUcDef, { projectId }),
-    );
+    const [opened, may] = await Promise.all([
+      projectId === undefined
+        ? undefined
+        : read(GetProjectUcDef, { projectId }),
+      read(GetProjectRightsUcDef, { companyId: polisId, ...place(projectId) }),
+    ]);
+    const {
+      canStart = false,
+      canEdit = false,
+      isMember = false,
+    } = answered(this.source, 'права на проекты', may) ?? {};
+    if (projectId === undefined || opened === undefined) {
+      return ok({ empty: found !== undefined, canStart, isMember, canEdit });
+    }
+    const project = answered(this.source, 'проект', opened);
     const index = ids.indexOf(projectId);
     const previous = index > 0 ? ids[index - 1] : undefined;
     const next = index < 0 ? undefined : ids[index + 1];
     return ok({
       empty: false,
+      canStart,
+      isMember,
+      canEdit: canEdit && project !== undefined,
       projectId,
       ...(previous === undefined ? {} : { previous }),
       ...(next === undefined ? {} : { next }),

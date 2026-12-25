@@ -1,19 +1,22 @@
 /** Вход UI u7-dev: набор, разделы, сторис и экраны. */
 export { ProjectsUiModuleDef } from './projects/projects.ui-module';
-export { ProjectCardScreenDef } from './projects/see-projects/project-card.screen';
-export { ProjectListScreenDef } from './projects/see-projects/project-list.screen';
+export { EditProjectScreenDef } from './projects/run-projects/edit-project.screen';
+export { NewProjectScreenDef } from './projects/run-projects/new-project.screen';
+export { RunProjectsStoryDef } from './projects/run-projects/run-projects.story';
+export { ProjectHistoryScreenDef } from './projects/see-projects/project-history.screen';
 export {
   ProjectWorkScreenDef,
   TOPICS_MAX,
 } from './projects/see-projects/project-work.screen';
 export { SeeProjectsStoryDef } from './projects/see-projects/see-projects.story';
 export { type DayPoint, parseDays } from './projects/shared/days-text';
+export { ProjectCardScreenDef } from './projects/shared/project-card.screen';
+export { ProjectListScreenDef } from './projects/shared/project-list.screen';
 export { DiscussOrderStoryDef } from './reception/discuss-order/discuss-order.story';
 export { EditTextsStoryDef } from './reception/edit-texts/edit-texts.story';
 export { TextListScreenDef } from './reception/edit-texts/text-list.screen';
 export { TextPartScreenDef } from './reception/edit-texts/text-part.screen';
 export { AboutCompanyScreenDef } from './reception/meet-company/about-company.screen';
-export { HaveTaskScreenDef } from './reception/meet-company/have-task.screen';
 export { HelpScreenDef } from './reception/meet-company/help.screen';
 export { HowWeWorkScreenDef } from './reception/meet-company/how-we-work.screen';
 export { LeaderScreenDef } from './reception/meet-company/leader.screen';
@@ -25,6 +28,7 @@ export { WorkWithUsScreenDef } from './reception/meet-company/work-with-us.scree
 export { ReceptionUiModuleDef } from './reception/reception.ui-module';
 export { CompanyCard, NAMES_MAX } from './reception/shared/company-card';
 export { ContactPage } from './reception/shared/contact-page';
+export { HaveTaskScreenDef } from './reception/shared/have-task.screen';
 export { OrderContactScreenDef } from './reception/shared/order-contact.screen';
 export { U7DevUiSetDef } from './u7-dev-ui.set';
 // gen:exports

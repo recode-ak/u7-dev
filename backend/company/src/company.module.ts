@@ -2,9 +2,12 @@ import { CompanyModuleDef } from '@u7-dev/domain/company';
 import type { Identified } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import type { CompanyRepo } from './company/company.repo';
+import { EditProjectUc } from './company/uc/edit-project.uc';
 import { EditTextUc } from './company/uc/edit-text.uc';
 import { GetCompanyTextsUc } from './company/uc/get-company-texts.uc';
+import { GetProjectRightsUc } from './company/uc/get-project-rights.uc';
 import { RestoreTextUc } from './company/uc/restore-text.uc';
+import { StartProjectUc } from './company/uc/start-project.uc';
 // gen:defs:imports
 
 /** Резолвер модуля: зависимости фреймворка (`ModuleDeps`) + репозитории. */
@@ -19,6 +22,9 @@ export const companyMap = {
     editText: EditTextUc,
     restoreText: RestoreTextUc,
     getCompanyTexts: GetCompanyTextsUc,
+    startProject: StartProjectUc,
+    editProject: EditProjectUc,
+    getProjectRights: GetProjectRightsUc,
     // gen:defs:useCases
   },
   reactions: {

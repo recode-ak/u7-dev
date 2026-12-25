@@ -62,7 +62,7 @@ const other =
   ({ data }: { readonly data: DataOf<Screen> }) =>
     data.period === period ? Availability.hidden() : Availability.yes();
 
-/** Код «Что сделано». */
+/** Код «Работы по датам». */
 export class ProjectWorkScreenCode extends ScreenCode<Screen> {
   constructor(private readonly source: ProjectsSource) {
     super();

@@ -6,30 +6,31 @@
 
 Проекты компании: открытые сверху, законченные ниже.
 
-Код: `platform/ui/src/projects/see-projects/project-list.screen.ts`, `frontend/projects/logic/src/see-projects/project-list.scode.ts`, `frontend/projects/chat/src/see-projects/project-list.view.ts`
+Код: `platform/ui/src/projects/shared/project-list.screen.ts`, `frontend/projects/logic/src/shared/project-list.scode.ts`, `frontend/projects/chat/src/shared/project-list.view.ts`
 
 ## Связи
 
-- → Читает UC: [Проекты компании](../../u7-dev/projects/listProjects.md) (внешний модуль)
-- ← Включает: [Проекты компании](seeProjects.md)
-- ← Ведёт на экран: [Все проекты](projectCard.md#list)
+- → Читает UC: [Права на проекты](../../u7-dev/company/getProjectRights.md), [Проекты компании](../../u7-dev/projects/listProjects.md) (внешний модуль)
+- ← Включает: [Ведение проектов](runProjects.md), [Проекты компании](seeProjects.md)
+- ← Ведёт на экран: [Начать](newProject.md#start), [Все проекты](projectCard.md#list)
 
 ## Состав
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 2 |
+| Действие экрана | 3 |
 
 ## Действие экрана
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
 | <a id="open"></a>Открыть проект `u7DevUi/projects/projectList/open` | Страница проекта из строки списка. | input: { projectId: string (uuid) } | → Ведёт на экран: [Проект](projectCard.md) |
-| <a id="talkOrder"></a>Обсудить заказ `u7DevUi/projects/projectList/talkOrder` | Контакты того, кто отвечает за заказы. |  | → Ведёт на экран: [Обсудить заказ](../reception/orderContact.md) |
+| <a id="start"></a>Завести проект `u7DevUi/projects/projectList/start` | Новый проект компании; кнопку видит координатор. |  | → Ведёт на экран: [Новый проект](newProject.md) |
+| <a id="wantOrder"></a>Хочу заказать `u7DevUi/projects/projectList/wantOrder` | С чем приходят и с кем говорить; сотрудник кнопку не видит. |  | → Ведёт на экран: [Хочу заказать](../reception/haveTask.md) |
 
 ## Свойства
 
-- `examples`: several, noProjects, projectsSilent
+- `examples`: several, noProjects, seenByMember, projectsSilent
 
 ### `params`
 
@@ -41,5 +42,7 @@ _Полей нет._
 
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
+| `canStart` | boolean | да | Может ли человек заводить проекты |
+| `isMember` | boolean | да | Сотрудник ли это; не узнать — нет |
 | `readable` | boolean | да | Ответил ли open-polis; нет — проекты сейчас не прочитать |
 | `projects` | object[] (поля — в Def, отпечаток 4744) | да | Проекты компании; пусто — ещё не заводили |

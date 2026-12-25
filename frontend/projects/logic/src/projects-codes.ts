@@ -1,5 +1,8 @@
 import {
+  EditProjectScreenDef,
+  NewProjectScreenDef,
   ProjectCardScreenDef,
+  ProjectHistoryScreenDef,
   ProjectListScreenDef,
   ProjectsUiModuleDef,
   ProjectWorkScreenDef,
@@ -14,16 +17,16 @@ export const projectsCodes = (source: ProjectsSource): CodeLoaders =>
     CodeLoader.screen(
       ProjectListScreenDef,
       async () =>
-        new (
-          await import('./see-projects/project-list.scode')
-        ).ProjectListScreenCode(source),
+        new (await import('./shared/project-list.scode')).ProjectListScreenCode(
+          source,
+        ),
     ),
     CodeLoader.screen(
       ProjectCardScreenDef,
       async () =>
-        new (
-          await import('./see-projects/project-card.scode')
-        ).ProjectCardScreenCode(source),
+        new (await import('./shared/project-card.scode')).ProjectCardScreenCode(
+          source,
+        ),
     ),
     CodeLoader.screen(
       ProjectWorkScreenDef,
@@ -31,6 +34,27 @@ export const projectsCodes = (source: ProjectsSource): CodeLoaders =>
         new (
           await import('./see-projects/project-work.scode')
         ).ProjectWorkScreenCode(source),
+    ),
+    CodeLoader.screen(
+      NewProjectScreenDef,
+      async () =>
+        new (
+          await import('./run-projects/new-project.scode')
+        ).NewProjectScreenCode(source),
+    ),
+    CodeLoader.screen(
+      EditProjectScreenDef,
+      async () =>
+        new (
+          await import('./run-projects/edit-project.scode')
+        ).EditProjectScreenCode(source),
+    ),
+    CodeLoader.screen(
+      ProjectHistoryScreenDef,
+      async () =>
+        new (
+          await import('./see-projects/project-history.scode')
+        ).ProjectHistoryScreenCode(source),
     ),
     // gen:codes
   ]);

@@ -75,7 +75,7 @@ const WORK = {
 /** Что сделано по проекту за неделю, вчера или выбранные дни. */
 export const ProjectWorkScreenDef = ScreenDef.define({
   name: 'projectWork',
-  label: 'Что сделано',
+  label: 'Работы по датам',
   description: 'Сделанное по темам, помехи и время людей и агентов.',
   params: v.strictObject({
     projectId: F.uuid('проекта'),

@@ -10,7 +10,7 @@
 
 - → Отказывает ошибкой: [Компании нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Проекта нет](../projects/errors.md#project/PROJECT_NOT_FOUND) (внешний модуль)
 - → Работает с агрегатом: [Запись работы](work.md) (внешний модуль)
-- ← Читает UC: [Что сделано](../../u7DevUi/projects/projectWork.md)
+- ← Читает UC: [Работы по датам](../../u7DevUi/projects/projectWork.md)
 
 ## Свойства
 

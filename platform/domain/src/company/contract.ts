@@ -13,8 +13,13 @@ export {
   STARTING_INVITATION,
   STARTING_TEXTS,
 } from './company/starting-texts.const';
+/** Кто: экран «Изменить» в «Проектах». Зачем: правка проекта. */
+export { EditProjectUcDef } from './company/uc/edit-project.uc';
 export { EditTextUcDef } from './company/uc/edit-text.uc';
 export { GetCompanyTextsUcDef } from './company/uc/get-company-texts.uc';
+/** Кто: экраны «Проектов». Зачем: завести проект и знать, кому это можно. */
+export { GetProjectRightsUcDef } from './company/uc/get-project-rights.uc';
 export { RestoreTextUcDef } from './company/uc/restore-text.uc';
+export { StartProjectUcDef } from './company/uc/start-project.uc';
 /** Кто: сборка приложения и `dependsOn` других модулей. Зачем: паспорт модуля. */
 export { CompanyModuleDef } from './company.module';

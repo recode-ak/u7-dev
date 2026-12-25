@@ -55,7 +55,7 @@ export const receptionCodes = (company: OwnCompany): CodeLoaders =>
     CodeLoader.screen(
       HaveTaskScreenDef,
       async () =>
-        new (await import('./meet-company/have-task.scode')).HaveTaskScreenCode(
+        new (await import('./shared/have-task.scode')).HaveTaskScreenCode(
           company,
         ),
     ),

@@ -1,3 +1,4 @@
+import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
 import {
   GetProjectUcDef,
   ListProjectsUcDef,
@@ -5,10 +6,15 @@ import {
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { OrderContactScreenDef } from '../../reception/shared/order-contact.screen';
-import { ProjectFacts } from '../shared/project-facts';
+import { HaveTaskScreenDef } from '../../reception/shared/have-task.screen';
+import { EditProjectScreenDef } from '../run-projects/edit-project.screen';
+import { NewProjectScreenDef } from '../run-projects/new-project.screen';
+import { ProjectHistoryScreenDef } from '../see-projects/project-history.screen';
+import { ProjectWorkScreenDef } from '../see-projects/project-work.screen';
+import { CanStart } from './can-start';
+import { IsMember } from './is-member';
+import { ProjectFacts } from './project-facts';
 import { ProjectListScreenDef } from './project-list.screen';
-import { ProjectWorkScreenDef } from './project-work.screen';
 
 const Part = v.object({
   name: v.pipe(v.string(), v.description('Имя части')),
@@ -50,8 +56,14 @@ export const ProjectCardScreenDef = ScreenDef.define({
   label: 'Проект',
   description: 'Результат, заказчик, кто ведёт, срок и части проекта.',
   params: v.strictObject({ projectId: v.optional(F.uuid('проекта')) }),
-  reads: [GetProjectUcDef, ListProjectsUcDef],
+  reads: [GetProjectUcDef, ListProjectsUcDef, GetProjectRightsUcDef],
   data: v.object({
+    canStart: CanStart,
+    isMember: IsMember,
+    canEdit: v.pipe(
+      v.boolean(),
+      v.description('Может ли человек менять этот проект'),
+    ),
     empty: v.pipe(v.boolean(), v.description('Проектов ещё не заводили')),
     projectId: v.pipe(
       v.optional(F.uuid('проекта')),
@@ -101,9 +113,20 @@ export const ProjectCardScreenDef = ScreenDef.define({
   }),
   actions: {
     work: {
-      label: 'Что сделано',
+      label: 'Работы по датам',
       description: 'Работа по проекту за неделю.',
       to: (): readonly AnyScreenDef[] => [ProjectWorkScreenDef],
+    },
+    history: {
+      label: 'История изменений',
+      description: 'Что меняли в проекте и почему.',
+      to: (): readonly AnyScreenDef[] => [ProjectHistoryScreenDef],
+    },
+    edit: {
+      label: 'Изменить',
+      description:
+        'Имя, результат, заказчик или срок; кнопку видит тот, кому можно.',
+      to: (): readonly AnyScreenDef[] => [EditProjectScreenDef],
     },
     previous: {
       label: '« Пред.',
@@ -117,13 +140,19 @@ export const ProjectCardScreenDef = ScreenDef.define({
     },
     list: {
       label: 'Все проекты',
-      description: 'Список, чтобы сразу открыть нужный.',
+      description: 'Список; там же заводят новый и заказывают.',
       to: (): readonly AnyScreenDef[] => [ProjectListScreenDef],
     },
-    talkOrder: {
-      label: 'Обсудить заказ',
-      description: 'Контакты того, кто отвечает за заказы.',
-      to: (): readonly AnyScreenDef[] => [OrderContactScreenDef],
+    start: {
+      label: 'Завести проект',
+      description: 'Первый проект компании; кнопку видит координатор.',
+      to: (): readonly AnyScreenDef[] => [NewProjectScreenDef],
+    },
+    wantOrder: {
+      label: 'Хочу заказать',
+      description:
+        'С чем приходят и с кем говорить; сотрудник кнопку не видит; только пока проекта на странице нет.',
+      to: (): readonly AnyScreenDef[] => [HaveTaskScreenDef],
     },
   },
   examples: {
@@ -133,6 +162,23 @@ export const ProjectCardScreenDef = ScreenDef.define({
       params: { projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b' },
       data: {
         empty: false,
+        canStart: false,
+        isMember: false,
+        canEdit: false,
+        projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b',
+        next: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
+        project: PROJECT,
+      },
+    },
+    mine: {
+      label: 'Проект идёт, смотрит координатор',
+      description: 'Можно изменить этот и завести новый.',
+      params: { projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b' },
+      data: {
+        empty: false,
+        canStart: true,
+        isMember: true,
+        canEdit: true,
         projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b',
         next: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
         project: PROJECT,
@@ -144,6 +190,9 @@ export const ProjectCardScreenDef = ScreenDef.define({
       params: { projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b' },
       data: {
         empty: false,
+        canStart: false,
+        isMember: false,
+        canEdit: false,
         projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b',
         project: {
           ...PROJECT,
@@ -162,6 +211,9 @@ export const ProjectCardScreenDef = ScreenDef.define({
       params: { projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02' },
       data: {
         empty: false,
+        canStart: false,
+        isMember: false,
+        canEdit: false,
         projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
         project: {
           name: 'Бот компании',
@@ -182,6 +234,9 @@ export const ProjectCardScreenDef = ScreenDef.define({
       params: { projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02' },
       data: {
         empty: false,
+        canStart: false,
+        isMember: false,
+        canEdit: false,
         projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
         project: {
           ...PROJECT,
@@ -200,6 +255,9 @@ export const ProjectCardScreenDef = ScreenDef.define({
       params: { projectId: '7a1c2e64-1b5d-4f0e-9c1a-2d8e6b4f3c03' },
       data: {
         empty: false,
+        canStart: false,
+        isMember: false,
+        canEdit: false,
         projectId: '7a1c2e64-1b5d-4f0e-9c1a-2d8e6b4f3c03',
         previous: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
         project: {
@@ -217,6 +275,9 @@ export const ProjectCardScreenDef = ScreenDef.define({
       params: { projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02' },
       data: {
         empty: false,
+        canStart: false,
+        isMember: false,
+        canEdit: false,
         projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
         project: {
           name: 'Бот компании',
@@ -237,6 +298,9 @@ export const ProjectCardScreenDef = ScreenDef.define({
       params: { projectId: '7a1c2e64-1b5d-4f0e-9c1a-2d8e6b4f3c03' },
       data: {
         empty: false,
+        canStart: false,
+        isMember: false,
+        canEdit: false,
         projectId: '7a1c2e64-1b5d-4f0e-9c1a-2d8e6b4f3c03',
       },
     },
@@ -244,7 +308,19 @@ export const ProjectCardScreenDef = ScreenDef.define({
       label: 'Проектов нет',
       description: 'Компания только начинает.',
       params: {},
-      data: { empty: true },
+      data: { empty: true, canStart: false, isMember: false, canEdit: false },
+    },
+    noneForMember: {
+      label: 'Проектов нет, смотрит сотрудник',
+      description: 'Ни заводить, ни заказывать ему не предлагают.',
+      params: {},
+      data: { empty: true, canStart: false, isMember: true, canEdit: false },
+    },
+    firstToStart: {
+      label: 'Проектов нет, смотрит координатор',
+      description: 'Ему предлагают завести первый.',
+      params: {},
+      data: { empty: true, canStart: true, isMember: true, canEdit: false },
     },
   },
 });

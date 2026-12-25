@@ -1,3 +1,4 @@
+import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
 import { GetProjectWorkUcDef } from '@u7-dev/domain/labor/contract';
 import {
   GetProjectUcDef,
@@ -76,6 +77,10 @@ export const projectsKit = () => {
       codes,
       ForeignCodes.of(ReceptionUiModuleDef),
     ]),
+  );
+  kit.ucs.answer(
+    GetProjectRightsUcDef,
+    ok({ canStart: false, canEdit: false }),
   );
   kit.ucs.answer(ListProjectsUcDef, ok([SUMMARY]));
   kit.ucs.answer(GetProjectUcDef, ok(PROJECT));

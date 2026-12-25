@@ -17,28 +17,29 @@
 |---|---|
 | Модуль | 5 |
 | Агрегат | 5 |
-| UC | 18 |
-| Событие | 11 |
-| Ошибка | 30 |
+| UC | 48 |
+| Доменное правило | 4 |
+| Событие | 14 |
+| Ошибка | 36 |
 
 ### Модуль
 
 | Узел | Описание | Свойства |
 |---|---|---|
-| [Компания](u7-dev/company/index.md) `company` | Хранит, что компания говорит о себе в «Приёмной», и даёт руководителю это править. |  |
+| [Компания](u7-dev/company/index.md) `company` | Хранит, что компания говорит о себе в «Приёмной», и решает, кому это править и кому заводить и менять проекты. |  |
 | [Труд (open-polis)](u7-dev/labor/index.md) (внешний модуль) `labor` | Что сделано по проекту: сводка, записи работы, время людей и агентов — для чтения. Записи появляются в open-polis сами, по сессиям агентов. |  |
-| [Полис (open-polis)](u7-dev/polis/index.md) (внешний модуль) `polis` | Компания, её руководитель, члены, голос, путь к нему и история — для чтения. Заводят и правят компании в open-polis. |  |
-| [Проекты (open-polis)](u7-dev/projects/index.md) (внешний модуль) `projects` | Проекты компании, их стадии, приёмка и история — для чтения. Всё заведённое сейчас — цели: ими управляет руководитель компании. Проект как автономная команда появится позже новыми необязательными полями. Заводят и ведут их в open-polis. |  |
+| [Полис (open-polis)](u7-dev/polis/index.md) (внешний модуль) `polis` | Компания, её руководитель, организаторы, члены, голос, путь к нему и история: прочитать и изменить от имени человека, право проверяет open-polis. Регистрируют компанию только там. |  |
+| [Проекты (open-polis)](u7-dev/projects/index.md) (внешний модуль) `projects` | Проекты компании, их стадии, приёмка и история: прочитать и изменить от имени человека, право проверяет open-polis. Всё заведённое сейчас — цели: ими управляют организаторы компании, свою правит и её руководитель. Проект как автономная команда появится позже новыми необязательными полями. |  |
 | [Пользователи](u7-dev/user/index.md) (внешний модуль) `user` | Кто этот человек: uuid, имя, Telegram, часовой пояс. Ролей и прав здесь нет — их ведёт приложение. |  |
 
 ### Каталоги
 
 | Модуль | Файлы |
 |---|---|
-| [Компания](u7-dev/company/index.md) | [events.md](u7-dev/company/events.md) 2 · [errors.md](u7-dev/company/errors.md) 1 |
+| [Компания](u7-dev/company/index.md) | [events.md](u7-dev/company/events.md) 2 · [errors.md](u7-dev/company/errors.md) 2 |
 | [Труд (open-polis)](u7-dev/labor/index.md) (внешний модуль) | [errors.md](u7-dev/labor/errors.md) 1 |
-| [Полис (open-polis)](u7-dev/polis/index.md) (внешний модуль) | [events.md](u7-dev/polis/events.md) 6 · [errors.md](u7-dev/polis/errors.md) 15 |
-| [Проекты (open-polis)](u7-dev/projects/index.md) (внешний модуль) | [events.md](u7-dev/projects/events.md) 3 · [errors.md](u7-dev/projects/errors.md) 11 |
+| [Полис (open-polis)](u7-dev/polis/index.md) (внешний модуль) | [events.md](u7-dev/polis/events.md) 9 · [errors.md](u7-dev/polis/errors.md) 19 |
+| [Проекты (open-polis)](u7-dev/projects/index.md) (внешний модуль) | [events.md](u7-dev/projects/events.md) 3 · [errors.md](u7-dev/projects/errors.md) 12 |
 | [Пользователи](u7-dev/user/index.md) (внешний модуль) | [errors.md](u7-dev/user/errors.md) 2 |
 
 <a id="u7DevBot"></a>
@@ -51,7 +52,7 @@
 ### Связи
 
 - → Вход: [Старт](u7DevUi/reception/welcome.md)
-- → Включает: [Проекты компании](u7DevUi/projects/seeProjects.md), [Правка текстов](u7DevUi/reception/editTexts.md), [Знакомство с компанией](u7DevUi/reception/meetCompany.md)
+- → Включает: [Ведение проектов](u7DevUi/projects/runProjects.md), [Проекты компании](u7DevUi/projects/seeProjects.md), [Правка текстов](u7DevUi/reception/editTexts.md), [Знакомство с компанией](u7DevUi/reception/meetCompany.md)
 - → Не включает сторис: [Обсудить заказ](u7DevUi/reception/discussOrder.md)
 
 ### Состав
@@ -103,16 +104,16 @@
 
 | Вид | Узлов |
 |---|---|
-| Сторис | 4 |
-| Экран | 15 |
-| Действие экрана | 50 |
+| Сторис | 5 |
+| Экран | 18 |
+| Действие экрана | 62 |
 | UI-модуль | 2 |
 
 ### UI-модуль
 
 | Узел | Описание | Свойства |
 |---|---|---|
-| [Проекты](u7DevUi/projects/index.md) `projects` | Показывает, чем компания занята и что уже сделано. | section: true |
+| [Проекты](u7DevUi/projects/index.md) `projects` | Показывает, чем компания занята и что уже сделано; координатор заводит и меняет здесь проекты. | section: true |
 | [Приёмная](u7DevUi/reception/index.md) `reception` | Встречает человека: рассказывает о компании и даёт контакты. | section: true |
 
 ### Свойства

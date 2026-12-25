@@ -7,7 +7,7 @@ import { duration } from '../shared/duration';
 type Data = DataOf<typeof ProjectWorkScreenDef>;
 type Work = NonNullable<Data['work']>;
 
-const SILENT = 'Что сделано, сейчас не открывается, загляни чуть позже.';
+const SILENT = 'Работы сейчас не открываются, загляни чуть позже.';
 const RUNNING = 'Прямо сейчас над проектом работают.';
 /** Не «не начиналась»: работать могли, а записи ещё не вели. */
 const NO_RECORDS = 'Записей о работе пока нет.';
@@ -84,14 +84,14 @@ const time = (text: TextBuilder, work: Work) => {
   if (workers !== undefined) text.line().text(workers);
 };
 
-/** «Что сделано» в беседе. */
+/** «Работы по датам» в беседе. */
 export const ProjectWorkView = ScreenPresenter.of(ProjectWorkScreenDef, {
   render: ({ data }, kit) => {
     if (data === undefined) return kit.message(ProjectWorkScreenDef.label);
     const { period, span, name, work } = data;
     const text = new TextBuilder();
     if (name !== undefined) text.bold(name).line();
-    text.text(`${ProjectWorkScreenDef.label} ${PERIODS[period]}`);
+    text.text(`Работы ${PERIODS[period]}`);
     if (span !== undefined) text.text(`: ${span}`);
     if (work === undefined) {
       return kit.message(text.paragraph().text(SILENT).build());

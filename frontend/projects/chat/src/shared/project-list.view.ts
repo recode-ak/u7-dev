@@ -1,6 +1,6 @@
 import { ProjectListScreenDef } from '@u7-dev/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
-import { NO_PROJECTS } from '../shared/no-projects.const';
+import { noProjects } from './no-projects';
 
 const SILENT = 'Проекты сейчас не открываются, загляни чуть позже.';
 const COME_IN = 'Вот чем мы заняты. Открой проект — увидишь, что уже сделано.';
@@ -13,8 +13,9 @@ export const ProjectListView = ScreenPresenter.of(ProjectListScreenDef, {
     const { readable, projects } = data;
     text.paragraph();
     if (!readable) return kit.message(text.text(SILENT).build());
-    if (projects.length === 0)
-      return kit.message(text.text(NO_PROJECTS).build());
+    if (projects.length === 0) {
+      return kit.message(text.text(noProjects(data)).build());
+    }
     return kit.message(text.text(COME_IN).build());
   },
 });

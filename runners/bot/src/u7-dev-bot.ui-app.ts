@@ -1,6 +1,7 @@
 import {
   EditTextsStoryDef,
   MeetCompanyStoryDef,
+  RunProjectsStoryDef,
   SeeProjectsStoryDef,
   U7DevUiSetDef,
   WelcomeScreenDef,
@@ -16,7 +17,12 @@ export const U7DevBotUiAppDef = UiAppDef.define({
     'Знакомит с компанией в Telegram: узнаёт человека, записывает нового, рассказывает о компании и помогает написать руководителю.',
   set: U7DevUiSetDef,
   channel: DIALOG_CHANNEL,
-  stories: [MeetCompanyStoryDef, EditTextsStoryDef, SeeProjectsStoryDef],
+  stories: [
+    MeetCompanyStoryDef,
+    EditTextsStoryDef,
+    SeeProjectsStoryDef,
+    RunProjectsStoryDef,
+  ],
   notifications: [],
   entries: {
     start: {

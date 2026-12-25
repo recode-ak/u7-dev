@@ -6,13 +6,13 @@
 
 Заказчику: с какими задачами приходят и где узнать остальное.
 
-Код: `platform/ui/src/reception/meet-company/have-task.screen.ts`, `frontend/reception/logic/src/meet-company/have-task.scode.ts`, `frontend/reception/chat/src/meet-company/have-task.view.ts`
+Код: `platform/ui/src/reception/shared/have-task.screen.ts`, `frontend/reception/logic/src/shared/have-task.scode.ts`, `frontend/reception/chat/src/shared/have-task.view.ts`
 
 ## Связи
 
 - → Читает UC: [Тексты компании](../../u7-dev/company/getCompanyTexts.md)
-- ← Включает: [Знакомство с компанией](meetCompany.md)
-- ← Ведёт на экран: [Хочу заказать](lobby.md#task)
+- ← Включает: [Обсудить заказ](discussOrder.md), [Знакомство с компанией](meetCompany.md)
+- ← Ведёт на экран: [Хочу заказать](../projects/projectCard.md#wantOrder), [Хочу заказать](../projects/projectList.md#wantOrder), [Хочу заказать](lobby.md#task)
 
 ## Состав
 
