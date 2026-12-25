@@ -6,13 +6,8 @@ import {
 import { ProjectHistoryScreenDef } from '@u7-dev/ui';
 import { CoreErrors, ErrorDef, err, type OutputOf, ok } from 'dmg-core';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
-import {
-  MANAGER,
-  NOW,
-  PROJECT,
-  PROJECT_ID,
-  projectsKit,
-} from '../projects-kit.fixture';
+import * as v from 'valibot';
+import { MANAGER, NOW, PROJECT_ID, projectsKit } from '../projects-kit.fixture';
 
 // Записи open-polis → строки «Истории».
 
@@ -76,7 +71,7 @@ describe('«История»', () => {
         {
           kind: 'stageDueMoved',
           day: '24 декабря',
-          about: 'Форма',
+          part: '№ 1',
           changes: [{ field: 'due', was: '1 февраля' }],
           said: [{ as: 'reason', text: 'Не успеваем.' }],
         },
@@ -101,62 +96,115 @@ describe('«История»', () => {
     });
   });
 
-  it('ушедшая часть — по имени; исправленные слова — с днём той записи', async () => {
-    const { kit } = projectsKit();
-    kit.ucs.answer(
-      GetProjectUcDef,
-      ok({
-        ...PROJECT,
-        dropped: [
-          {
-            stage: 2,
-            name: 'Скидки',
-            result: 'Скидка',
-            check: 'Купить',
-            state: 'removed',
-            by,
-            at: NOW,
-            reason: words('Не просили.'),
-          },
-        ],
-      }),
-    );
-    kit.ucs.answer(
-      GetProjectHistoryUcDef,
-      ok({
-        records: [
-          CREATED(3),
-          {
-            kind: 'stageRemoved',
-            ...head(2, 3),
-            stage: 2,
-            reason: words('Не просили.'),
-          },
-          {
-            kind: 'wordsCorrected',
-            ...head(3, 3),
-            record: 2,
-            field: 'reason',
-            text: 'Не просили.',
-            was: { text: 'Непросили' },
-          },
-        ],
-      }),
-    );
-    const at = ProjectHistoryScreenDef.at({ projectId: PROJECT_ID });
-    const { data } = (
-      await kit.runtime.open(at, RuntimeKit.options({}))
-    ).view();
+  it('у каждого вида — свои слова; часть — под именем того дня', async () => {
+    const last = 12;
+    const of = (no: number) => ({ ...head(no, last), stage: 1 });
+    const reason = words('Так надо.');
+    const { data } = await open([
+      CREATED(last),
+      {
+        kind: 'managerAssigned',
+        ...head(2, last),
+        manager: { personId: MANAGER, name: 'Дина' },
+        reason,
+        was: { manager: by },
+      },
+      {
+        kind: 'stageAdded',
+        ...of(3),
+        name: 'Оплата',
+        result: 'Платят',
+        check: 'Оплатить',
+      },
+      {
+        kind: 'stageChanged',
+        ...of(4),
+        name: 'Касса',
+        check: 'Купить',
+        reason,
+        was: { name: 'Оплата', check: 'Оплатить' },
+      },
+      { kind: 'stageStarted', ...of(5) },
+      {
+        kind: 'stageSubmitted',
+        ...of(6),
+        ready: words('Платят картой.'),
+        where: words('В корзине.'),
+      },
+      { kind: 'stageReturned', ...of(7), words: words('Нет чека.') },
+      {
+        kind: 'wordsCorrected',
+        ...head(8, last),
+        record: 7,
+        field: 'words',
+        text: 'Нет чека.',
+        was: { text: 'Нет чка.' },
+      },
+      {
+        kind: 'wordsCorrected',
+        ...head(9, last),
+        record: 6,
+        field: 'where',
+        text: 'В корзине.',
+        was: { text: 'На сайте.' },
+      },
+      {
+        kind: 'stageAccepted',
+        ...of(10),
+        words: words('Купили.'),
+        customer: 'Пекарня',
+      },
+      { kind: 'stageSplit', ...of(11), reason },
+      { kind: 'stopped', ...head(12, last), reason },
+    ]);
 
+    const why = [{ as: 'reason', text: 'Так надо.' }];
+    const part = 'Касса';
     expect(data).toMatchObject({
+      more: true,
       entries: [
+        { kind: 'stopped', said: why },
+        { kind: 'stageSplit', part, said: why },
+        {
+          kind: 'stageAccepted',
+          part,
+          said: [
+            { as: 'words', text: 'Купили.' },
+            { as: 'customer', text: 'Пекарня' },
+          ],
+        },
         {
           kind: 'wordsCorrected',
-          about: '23 декабря',
-          changes: [{ field: 'words', now: 'Не просили.', was: 'Непросили' }],
+          part,
+          corrected: '18 декабря',
+          changes: [{ field: 'where', now: 'В корзине.', was: 'На сайте.' }],
         },
-        { kind: 'stageRemoved', about: 'Скидки' },
-        { kind: 'created' },
+        {
+          kind: 'wordsCorrected',
+          part,
+          corrected: '19 декабря',
+          changes: [{ field: 'remark', now: 'Нет чека.', was: 'Нет чка.' }],
+        },
+        { kind: 'stageReturned', part, said: [{ as: 'remark' }] },
+        {
+          kind: 'stageSubmitted',
+          part,
+          said: [
+            { as: 'ready', text: 'Платят картой.' },
+            { as: 'where', text: 'В корзине.' },
+          ],
+        },
+        { kind: 'stageStarted', part },
+        {
+          kind: 'stageChanged',
+          part: 'Оплата',
+          changes: [
+            { field: 'name', now: 'Касса', was: 'Оплата' },
+            { field: 'check', now: 'Купить', was: 'Оплатить' },
+          ],
+          said: why,
+        },
+        { kind: 'stageAdded', part: 'Оплата' },
       ],
     });
   });
@@ -175,11 +223,17 @@ describe('«История»', () => {
     expect(first.actions.map(({ name }) => name)).toEqual(['older']);
 
     const last = await open(records, 2);
-    expect(last.data).toMatchObject({
-      more: false,
-      entries: [{ kind: 'stageStarted' }, { kind: 'created' }],
-    });
+    expect(last.data).toMatchObject({ more: false });
     expect(last.actions.map(({ name }) => name)).toEqual(['newer']);
+
+    const days = [first, last].flatMap(({ data }) =>
+      v
+        .parse(ProjectHistoryScreenDef.data, data)
+        .entries?.map(({ day }) => day),
+    );
+    expect(days).toEqual(
+      Array.from({ length: 12 }, (_, i) => `${24 - i} декабря`),
+    );
 
     // Ровно страница: «Раньше» вести некуда.
     expect((await open(records.slice(0, 10))).data).toMatchObject({
@@ -187,10 +241,14 @@ describe('«История»', () => {
     });
   });
 
-  it('open-polis молчит — записей нет, и это не «истории нет»', async () => {
+  it.each([
+    ['историю', GetProjectHistoryUcDef],
+    ['проект', GetProjectUcDef],
+  ])('не прочитать %s — записей нет, и это не «истории нет»', async (_, uc) => {
     const { kit, logger } = projectsKit();
+    kit.ucs.answer(GetProjectHistoryUcDef, ok({ records: [CREATED(1)] }));
     kit.ucs.answer(
-      GetProjectHistoryUcDef,
+      uc,
       err(
         ErrorDef.serialize(
           CoreErrors.SERVICE_UNAVAILABLE.make({ service: 'projects' }),

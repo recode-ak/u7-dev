@@ -1,7 +1,4 @@
-import type {
-  GetProjectHistoryUcDef,
-  GetProjectUcDef,
-} from '@u7-dev/domain/projects/contract';
+import type { GetProjectHistoryUcDef } from '@u7-dev/domain/projects/contract';
 import type { ProjectHistoryScreenDef } from '@u7-dev/ui';
 import type { OutputOf } from 'dmg-core';
 import type { DataOf } from 'dmg-ui';
@@ -9,6 +6,7 @@ import type { Calendar } from '../shared/calendar';
 
 type Records = OutputOf<typeof GetProjectHistoryUcDef>['records'];
 type HistoryRecord = Records[number];
+type Corrected = Extract<HistoryRecord, { kind: 'wordsCorrected' }>;
 type Entry = NonNullable<
   DataOf<typeof ProjectHistoryScreenDef>['entries']
 >[number];
@@ -29,18 +27,34 @@ const said = (as: Said['as'], words: { readonly text: string }): Said => ({
   text: words.text,
 });
 
+/**
+ * Имя части в каждой записи о ней — каким оно было в тот день: у
+ * переименования — прежнее.
+ */
+const partNames = (records: Records): ReadonlyMap<number, string> => {
+  const now = new Map<number, string>();
+  const named = new Map<number, string>();
+  for (const record of records) {
+    if (!('stage' in record)) continue;
+    const { no, kind, stage } = record;
+    if (kind === 'stageAdded') now.set(stage, record.name);
+    named.set(no, now.get(stage) ?? `№ ${stage}`);
+    if (kind === 'stageChanged' && record.name !== undefined) {
+      now.set(stage, record.name);
+    }
+  }
+  return named;
+};
+
 /** Записи open-polis → строки «Истории»: имена частей и дни словами. */
 export class HistoryEntries {
   private readonly parts: ReadonlyMap<number, string>;
 
   constructor(
-    { stages, dropped }: OutputOf<typeof GetProjectUcDef>,
     private readonly records: Records,
     private readonly calendar: Calendar,
   ) {
-    this.parts = new Map(
-      [...stages, ...dropped].map(({ stage, name }) => [stage, name]),
-    );
+    this.parts = partNames(records);
   }
 
   /** От новых к старым. */
@@ -50,24 +64,23 @@ export class HistoryEntries {
 
   private entry(record: HistoryRecord): Entry {
     const { kind, at, by } = record;
-    const about = this.about(record);
+    const source = this.source(record);
+    const part = this.parts.get(source.no);
     return {
       kind,
       day: this.calendar.at(at),
       ...(by.name === undefined ? {} : { who: by.name }),
-      ...(about === undefined ? {} : { about }),
+      ...(part === undefined ? {} : { part }),
+      ...(source === record ? {} : { corrected: this.calendar.at(source.at) }),
       changes: this.changes(record),
       said: this.said(record),
     };
   }
 
-  private about(record: HistoryRecord): string | undefined {
-    if ('stage' in record) {
-      return this.parts.get(record.stage) ?? `№ ${record.stage}`;
-    }
-    if (record.kind !== 'wordsCorrected') return undefined;
-    const corrected = this.records.find(({ no }) => no === record.record);
-    return corrected && this.calendar.at(corrected.at);
+  /** О какой записи речь: у исправления — та, чьи слова исправили. */
+  private source(record: HistoryRecord): HistoryRecord {
+    if (record.kind !== 'wordsCorrected') return record;
+    return this.records.find(({ no }) => no === record.record) ?? record;
   }
 
   /** Поля нет — его не меняли; `null` — сняли. */
@@ -101,10 +114,16 @@ export class HistoryEntries {
       case 'stageDueMoved':
         return [this.due(record.due, record.was.due)];
       case 'wordsCorrected':
-        return [change('words', record.text, record.was.text)];
+        return [change(this.words(record), record.text, record.was.text)];
       default:
         return [];
     }
+  }
+
+  /** `words` у open-polis — и слова приёмки, и что доделать. */
+  private words(record: Corrected): Field {
+    const returned = this.source(record).kind === 'stageReturned';
+    return returned ? 'remark' : record.field;
   }
 
   private due(now: Value, was: Value): Change {

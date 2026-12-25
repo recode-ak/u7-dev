@@ -19,7 +19,7 @@ import { HistoryEntries } from './history-entry';
 
 type Screen = typeof ProjectHistoryScreenDef;
 
-/** Записей на странице: столько читается за раз и обычно влезает в сообщение. */
+/** Записей на странице: столько читается за раз. */
 const SIZE = 10;
 
 /** Код «Истории»: записи страницами, от новых к старым. */
@@ -63,7 +63,7 @@ export class ProjectHistoryScreenCode extends ScreenCode<Screen> {
     }
     const { records } = history;
     const calendar = new Calendar(context, clock());
-    const entries = new HistoryEntries(project, records, calendar);
+    const entries = new HistoryEntries(records, calendar);
     return ok({
       name: project.name,
       page,

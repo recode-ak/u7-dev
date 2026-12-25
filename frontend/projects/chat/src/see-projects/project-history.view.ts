@@ -10,7 +10,7 @@ type Entry = NonNullable<
 const SILENT = 'История сейчас не открывается, загляни чуть позже.';
 
 /** Что случилось; у простой правки проекта хватает самих перемен. */
-const WHAT: Record<Entry['kind'], (about: string) => string | undefined> = {
+const WHAT: Record<Entry['kind'], (part: string) => string | undefined> = {
   created: () => 'Проект заведён',
   changed: () => undefined,
   managerAssigned: () => undefined,
@@ -25,7 +25,7 @@ const WHAT: Record<Entry['kind'], (about: string) => string | undefined> = {
   stageReturned: (part) => `Часть «${part}» вернули доделать`,
   completed: () => 'Проект выполнен',
   stopped: () => 'Проект остановлен',
-  wordsCorrected: (day) => `Исправлены слова в записи за ${day}`,
+  wordsCorrected: (part) => (part === '' ? undefined : `Часть «${part}»`),
 };
 
 /** Как назвать поле и что сказать, когда значения нет. */
@@ -39,27 +39,40 @@ const FIELDS: Record<
   due: { label: 'Срок', none: 'не назван' },
   manager: { label: 'Ведёт', none: 'имя не открывается' },
   check: { label: 'Как проверить', none: 'нет' },
-  words: { label: 'Стало', none: 'нет' },
+  reason: { label: 'Причина', none: 'нет' },
+  ready: { label: 'Готово', none: 'нет' },
+  where: { label: 'Где посмотреть', none: 'нет' },
+  words: { label: 'Слова приёмки', none: 'нет' },
+  remark: { label: 'Что доделать', none: 'нет' },
 };
 
 const SAID: Record<Entry['said'][number]['as'], string> = {
   reason: 'Причина',
   ready: 'Готово',
   where: 'Где посмотреть',
-  words: 'Как проверили',
+  words: 'Слова приёмки',
   remark: 'Что доделать',
-  customer: 'Со слов заказчика',
+  customer: 'Приняли со слов',
 };
 
-const lines = ({ kind, about = '', changes, said }: Entry): string[] => {
-  const what = WHAT[kind](about);
+/** Длинные слова — началом: иначе страница уходит десятком сообщений. */
+const LONGEST = 200;
+const short = (text: string): string =>
+  text.length > LONGEST ? `${text.slice(0, LONGEST).trimEnd()}…` : text;
+
+const lines = (entry: Entry): string[] => {
+  const { kind, part = '', corrected, changes, said } = entry;
+  const what = WHAT[kind](part);
   return [
     ...(what === undefined ? [] : [what]),
+    ...(corrected === undefined
+      ? []
+      : [`Исправлены слова в записи за ${corrected}`]),
     ...changes.flatMap(({ field, now, was }) => {
       const { label, none } = FIELDS[field];
-      return [`${label}: ${now ?? none}`, `Было: ${was ?? none}`];
+      return [`${label}: ${short(now ?? none)}`, `Было: ${short(was ?? none)}`];
     }),
-    ...said.map(({ as, text }) => `${SAID[as]}: ${text}`),
+    ...said.map(({ as, text }) => `${SAID[as]}: ${short(text)}`),
   ];
 };
 

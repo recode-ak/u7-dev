@@ -34,7 +34,7 @@ export const EditProjectView = ScreenPresenter.of(EditProjectScreenDef, {
       .line()
       .text(`${whose.label}: ${customer ?? 'нет, делаем для себя'}`)
       .line()
-      .text(`${due.label}: ${dueWords ?? 'не назвали'}`)
+      .text(`${due.label}: ${dueWords ?? 'нет'}`)
       .paragraph()
       .text(KEPT);
     const { options } = ViewRows.of(kit.options)

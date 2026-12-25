@@ -1,6 +1,9 @@
 import type { ChatCase } from 'dmg-ui/tg-bot/testing';
 
-/** Кейс координатора: Нурболат заводит проект, правит его и смотрит историю. */
+/**
+ * Нурболат, координатор, заводит проект, правит его и смотрит историю; Нурлан
+ * правит тот, который ведёт сам; Сауле только смотрит.
+ */
 export const runProjectsCase: ChatCase = {
   title: 'Завести и изменить проект',
   version: 1,
@@ -66,11 +69,15 @@ export const runProjectsCase: ChatCase = {
     },
     { who: 'nurbolat', press: 'Очистить', expectBtn: 'Делаем для себя' },
     { who: 'nurbolat', press: 'Делаем для себя', expect: 'Почему меняем?' },
-    { who: 'nurbolat', say: 'Клиника просила не называть её.', expect: 'Итог' },
+    {
+      who: 'nurbolat',
+      say: 'Клиника отказалась, доделываем для себя.',
+      expect: 'Итог',
+    },
     {
       who: 'nurbolat',
       press: 'Отправить',
-      expect: ['Готово, изменил.', 'Свой проект'],
+      expect: ['Готово, изменил.', 'Делаем для себя'],
     },
     {
       who: 'nurbolat',
@@ -81,6 +88,28 @@ export const runProjectsCase: ChatCase = {
         'Причина: Клиника позже даст расписание врачей.',
         'Проект заведён',
       ],
+    },
+    {
+      who: 'nurlan',
+      path: ['/start', 'Проекты'],
+      expect: ['Сайт пекарни', 'Ведёт: Нурлан'],
+      expectBtn: 'Изменить',
+      absentBtn: 'Завести проект',
+    },
+    { who: 'nurlan', press: 'Изменить', expect: 'Что меняем?' },
+    { who: 'nurlan', press: 'Срок', expect: 'Шаг 1/2: Срок' },
+    { who: 'nurlan', say: '15.06.2027', expect: 'Почему меняем?' },
+    { who: 'nurlan', say: 'Пекарня просила к лету.', expect: 'Итог' },
+    {
+      who: 'nurlan',
+      press: 'Отправить',
+      expect: ['Готово, изменил.', 'Срок: 15 июня 2027'],
+    },
+    {
+      who: 'nurlan',
+      path: ['/start', 'Проекты', 'Все проекты', 'Бот компании'],
+      expect: 'Ведёт: Нурболат',
+      absentBtn: 'Изменить',
     },
     {
       who: 'saule',

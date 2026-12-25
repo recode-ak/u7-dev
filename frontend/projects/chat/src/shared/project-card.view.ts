@@ -34,7 +34,9 @@ const CLOSED = {
 
 const facts = (text: TextBuilder, project: Project) => {
   const { customer, manager, managerLeft, state, due, dueMoves } = project;
-  text.text(customer === undefined ? 'Свой проект' : `Заказчик: ${customer}`);
+  text.text(
+    customer === undefined ? 'Делаем для себя' : `Заказчик: ${customer}`,
+  );
   if (manager !== undefined) {
     const left = managerLeft ? ', уже не в компании' : '';
     text.line().text(`Ведёт: ${manager}${left}`);
