@@ -1,4 +1,7 @@
-import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
+import {
+  GetProjectRightsUcDef,
+  StartProjectUcDef,
+} from '@u7-dev/domain/company/contract';
 import {
   GetProjectUcDef,
   ProjectErrors,
@@ -14,6 +17,7 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
+import * as v from 'valibot';
 import { answered } from '../shared/answered';
 import { Calendar } from '../shared/calendar';
 import type { ProjectsSource } from '../shared/projects-source.types';
@@ -84,12 +88,23 @@ export class EditProjectScreenCode extends ScreenCode<Screen> {
     due: allowed,
   };
 
-  /** Прежнее значение — сразу в поле: правят его, а не пишут заново. */
+  /**
+   * Прежнее значение — сразу в поле: правят его, а не пишут заново. Записанное
+   * мимо бота бывает длиннее наших пределов: такое поле пусто, а нынешнее
+   * видно на самом экране.
+   */
   override defaults(name: string, { project }: DataOf<Screen>): FieldValues {
     if (project === undefined) return {};
     const { name: named, result, customer, due } = project;
-    const now: FieldValues = { name: named, result, customer, due };
-    return now[name] === undefined ? {} : { [name]: now[name] };
+    const { entries } = StartProjectUcDef.input;
+    const now = [
+      { field: 'name', schema: entries.name, value: named },
+      { field: 'result', schema: entries.result, value: result },
+      { field: 'customer', schema: entries.customer, value: customer },
+      { field: 'due', schema: entries.due, value: due },
+    ].find(({ field }) => field === name);
+    if (now?.value === undefined || !v.is(now.schema, now.value)) return {};
+    return { [name]: now.value };
   }
 
   override async load({
