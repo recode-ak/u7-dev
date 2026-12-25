@@ -1,26 +1,24 @@
 import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { CompanySummary } from '../shared/company-summary';
-import { MyRecordScreenDef } from './my-record.screen';
+import { ProjectCardScreenDef } from '../../projects/see-projects/project-card.screen';
+import { CompanyCard } from '../shared/company-card';
+import { HelpScreenDef } from './help.screen';
+import { LobbyScreenDef } from './lobby.screen';
 
 const COMPANY = {
   name: 'u7-dev',
   description: 'Делаем приложения для компаний Уральска. Живём как полис.',
-  leader: 'Нурболат',
-  members: 1,
-  place: 'none',
 } as const;
 
 /**
- * «Старт»: кто мы, что пока нельзя и что человек записан. Имя — у субъекта
- * беседы, компания — из open-polis. Нет `company` — сведения сейчас не прочитать.
+ * «Старт»: чей это бот и куда пойти дальше. Имя — у субъекта беседы,
+ * компания — из open-polis. Нет `company` — сведения сейчас не прочитать.
  */
 export const WelcomeScreenDef = ScreenDef.define({
   name: 'welcome',
   label: 'Старт',
-  description:
-    'Приветствие по имени, рассказ о компании и о том, чего через бота пока нельзя.',
+  description: 'Приветствие по имени, чей это бот и вход в разделы.',
   reads: [GetPolisUcDef],
   data: v.object({
     recognized: v.pipe(
@@ -32,57 +30,39 @@ export const WelcomeScreenDef = ScreenDef.define({
       v.description('Имя для приветствия; нет — человек не назвался'),
     ),
     company: v.pipe(
-      v.optional(CompanySummary),
-      v.description('Сведения о компании; нет — сейчас не прочитать'),
+      v.optional(v.pick(CompanyCard, ['name', 'description'])),
+      v.description('Имя и описание компании; нет — сейчас не прочитать'),
     ),
   }),
   actions: {
-    record: {
-      label: 'Что обо мне записано',
-      description: 'Своя запись; видна тому, кого узнали.',
-      to: (): readonly AnyScreenDef[] => [MyRecordScreenDef],
+    lobby: {
+      label: 'Приёмная',
+      description: 'Всё о компании: страницы для заказчика и для специалиста.',
+      to: (): readonly AnyScreenDef[] => [LobbyScreenDef],
+    },
+    projects: {
+      label: 'Проекты',
+      description: 'Чем компания занята и что уже сделано.',
+      to: (): readonly AnyScreenDef[] => [ProjectCardScreenDef],
+    },
+    help: {
+      label: 'Помощь',
+      description: 'Как пользоваться ботом и что он хранит о человеке.',
+      to: (): readonly AnyScreenDef[] => [HelpScreenDef],
     },
   },
   examples: {
     newcomer: {
-      label: 'Не состоит в компании',
-      description: 'Всё открывается, человек в компании не состоит.',
+      label: 'Человека узнали',
+      description: 'Всё открывается.',
       params: {},
-      data: {
-        recognized: true,
-        name: 'Сауле',
-        company: COMPANY,
-      },
-    },
-    leader: {
-      label: 'Руководитель',
-      description: 'Компанию смотрит её руководитель.',
-      params: {},
-      data: {
-        recognized: true,
-        name: 'Нурболат',
-        company: { ...COMPANY, members: 2, place: 'leader' },
-      },
-    },
-    member: {
-      label: 'Член компании',
-      description: 'Компанию смотрит её член.',
-      params: {},
-      data: {
-        recognized: true,
-        name: 'Нурлан',
-        company: { ...COMPANY, members: 5, place: 'member' },
-      },
+      data: { recognized: true, name: 'Сауле', company: COMPANY },
     },
     bareCompany: {
-      label: 'О компании известно мало',
-      description: 'Описания нет, имени руководителя open-polis не знает.',
+      label: 'Описания нет',
+      description: 'Компания себя не описала.',
       params: {},
-      data: {
-        recognized: true,
-        name: 'Сауле',
-        company: { name: 'u7-dev', members: 21, place: 'none' },
-      },
+      data: { recognized: true, name: 'Сауле', company: { name: 'u7-dev' } },
     },
     companySilent: {
       label: 'Сведений о компании нет',

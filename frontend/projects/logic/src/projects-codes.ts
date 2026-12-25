@@ -1,0 +1,36 @@
+import {
+  ProjectCardScreenDef,
+  ProjectListScreenDef,
+  ProjectsUiModuleDef,
+  ProjectWorkScreenDef,
+} from '@u7-dev/ui';
+import { CodeLoader, CodeLoaders } from 'dmg-ui';
+import type { ProjectsSource } from './shared/projects-source.types';
+// gen:imports
+
+/** Реестр кода раздела «Проекты»; чего платформа коду не передаёт, даёт раннер. */
+export const projectsCodes = (source: ProjectsSource): CodeLoaders =>
+  CodeLoaders.of(ProjectsUiModuleDef, [
+    CodeLoader.screen(
+      ProjectListScreenDef,
+      async () =>
+        new (
+          await import('./see-projects/project-list.scode')
+        ).ProjectListScreenCode(source),
+    ),
+    CodeLoader.screen(
+      ProjectCardScreenDef,
+      async () =>
+        new (
+          await import('./see-projects/project-card.scode')
+        ).ProjectCardScreenCode(source),
+    ),
+    CodeLoader.screen(
+      ProjectWorkScreenDef,
+      async () =>
+        new (
+          await import('./see-projects/project-work.scode')
+        ).ProjectWorkScreenCode(source),
+    ),
+    // gen:codes
+  ]);

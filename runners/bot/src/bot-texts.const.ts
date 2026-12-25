@@ -2,9 +2,9 @@ import type { ConversationTextOverrides } from 'dmg-ui/chat-ui';
 
 /** Нажатие того, кого сейчас не узнать. */
 export const UNKNOWN_PRESS =
-  'Сейчас не получается тебя узнать, попробуй позже.';
+  'Сейчас не получается тебя узнать, попробуй чуть позже.';
 
-/** Справка беседы — голосом компании: деловое «ты». */
+/** Справка беседы — голосом компании: дружески, на «ты». */
 export const BOT_TEXTS: ConversationTextOverrides = {
   help: {
     heading: 'Как со мной работать:',
@@ -30,7 +30,7 @@ export const BOT_TEXTS: ConversationTextOverrides = {
     },
     more: {
       revision: 1,
-      label: 'Ещё и номера',
+      label: 'Кнопка «Ещё»',
       more: 'Кнопок больше, чем помещается, — «{more}» покажет следующие.',
       numbers: 'Строки с номерами можно выбрать, написав номер.',
     },

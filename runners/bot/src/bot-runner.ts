@@ -4,6 +4,7 @@ import { BotEnv } from './bot-env';
 import type { BotEnvValue } from './bot-env.types';
 import { BotNode } from './bot-node';
 import type { BotRunnerSpec } from './bot-runner.types';
+import type { BotDevMode } from './dev/dev-mode.types';
 import { errorTrace } from './error-trace';
 import { FetchBotApi } from './telegram/fetch-bot-api';
 import { TelegramPolling } from './telegram/telegram-polling';
@@ -32,15 +33,18 @@ export class BotRunner {
     const logger = this.spec.logger ?? new ConsoleLogger();
     let env: BotEnvValue;
     let app: App;
+    let dev: BotDevMode | undefined;
     try {
       env = new BotEnv(this.spec.vars).read();
+      dev = this.spec.dev?.(this.spec.vars);
+      if (dev !== undefined) env = dev.env(env);
       // До Telegram: негодный файл каталога данных — та же негодная настройка.
       app = new App(env.app, { logger });
     } catch (error) {
       this.spec.err(error instanceof Error ? error.message : String(error));
       return EXIT_CONFIG;
     }
-    return this.serve(env, app, logger);
+    return this.serve(env, app, logger, dev);
   }
 
   /** Просит закончить: текущий апдейт дорабатывается, `run` возвращает 0. */
@@ -52,6 +56,7 @@ export class BotRunner {
     { token, polisId }: BotEnvValue,
     app: App,
     logger: Logger,
+    dev: BotDevMode | undefined,
   ) {
     const { root, out } = this.spec;
     const api = new FetchBotApi(token, root === undefined ? {} : { root });
@@ -65,12 +70,18 @@ export class BotRunner {
     } catch (error) {
       return this.refused(error, logger);
     }
-    const node = new BotNode({ app, api, bot: me.id, polisId });
+    const port = dev?.wrap(api) ?? api;
+    const node = new BotNode({
+      app,
+      api: port,
+      bot: me.id,
+      polisId,
+    });
     const unsubscribe = app.start();
     try {
       await node.start();
       out(`Готов: @${me.username}`);
-      await polling.start(node);
+      await polling.start(dev?.target(node, port) ?? node);
       await node.settled();
       return EXIT_OK;
     } catch (error) {

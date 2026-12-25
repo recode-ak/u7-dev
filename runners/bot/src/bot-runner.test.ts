@@ -40,15 +40,40 @@ async function run(
   return { code, lines, logger };
 }
 
-/** Бот принял с провода один `/start`, ответил и остановлен. */
-async function answerStart(vars: Record<string, string> = {}) {
-  const updates = [new TestUpdates().text(7001, '/start')];
+type Keyboard = {
+  readonly inline_keyboard: readonly (readonly {
+    readonly text: string;
+    readonly callback_data?: string;
+  }[])[];
+};
+
+/** Нажатие кнопки `label` под последним видом сообщения — её же данными. */
+const pressed = (updates: TestUpdates, label: string) => {
+  const shown = [
+    ...(server?.of('sendMessage') ?? []),
+    ...(server?.of('editMessageText') ?? []),
+  ].at(-1)?.body.reply_markup;
+  const button = (shown as Keyboard | undefined)?.inline_keyboard
+    .flat()
+    .find(({ text }) => text === label);
+  if (button?.callback_data === undefined) throw new Error(`нет «${label}»`);
+  return updates.press(7001, button.callback_data, 2);
+};
+
+/** Бот принял с провода `/start`, затем нажатия `presses`, и остановлен. */
+async function answerStart(
+  vars: Record<string, string> = {},
+  ...presses: string[]
+) {
+  const updates = new TestUpdates();
+  const queue: (() => unknown)[] = [() => updates.text(7001, '/start')];
+  for (const press of presses) queue.push(() => pressed(updates, press));
   let runner: BotRunner | undefined;
   const res = await run(
     {
       getUpdates: (_call, signal) => {
-        const next = updates.splice(0);
-        if (next.length > 0) return FakeBotApi.result(next);
+        const next = queue.shift();
+        if (next !== undefined) return FakeBotApi.result([next()]);
         runner?.stop();
         return FakeBotApi.hang(signal);
       },
@@ -70,9 +95,9 @@ describe('BotRunner', () => {
     expect(lines).toEqual(['out: Готов: @u7_bot']);
     expect(sent).toHaveLength(1);
     expect(sent[0]?.body.chat_id).toBe(7001);
-    expect(sent[0]?.body.text).toStartWith('Здравствуй, Тест!');
+    expect(sent[0]?.body.text).toStartWith('Привет, Тест!');
     // Без адреса open-polis — компания для разработки.
-    expect(sent[0]?.body.text).toContain('\nРуководитель: Нурболат\n');
+    expect(sent[0]?.body.text).toContain('\nМы делаем приложения');
     expect(server?.of('setMyCommands')[0]?.body.commands).toMatchObject([
       { command: 'start' },
     ]);
@@ -86,10 +111,18 @@ describe('BotRunner', () => {
         POLIS_ID,
       });
 
-      expect(sent[0]?.body.text).toContain('\nВ компании: 2 человека\n');
+      expect(sent[0]?.body.text).toContain('\nЖивём как полис.\n');
     } finally {
       await service.stop();
     }
+  });
+
+  it('кнопки с провода ведут до «Руководителя»', async () => {
+    await answerStart({}, 'Приёмная', 'Руководитель');
+
+    expect(server?.of('editMessageText').at(-1)?.body.text).toStartWith(
+      'Привет! Я Нурболат, руковожу u7-dev.\n',
+    );
   });
 
   it('негодное окружение — одна строка, код 3, в Telegram не ходили', async () => {
@@ -117,6 +150,19 @@ describe('BotRunner', () => {
     expect(lines).toHaveLength(1);
     expect(lines[0]).toContain(copy);
     expect(lines[0]).not.toContain('Сауле');
+    expect(server?.calls).toEqual([]);
+  });
+
+  it('файл компании испорчен — строка с файлом, код 3, в Telegram не ходили', async () => {
+    const file = dir().file('company.company.json');
+    await Bun.write(file, JSON.stringify([{ texts: { phone: '+7000' } }]));
+
+    const { code, lines } = await run({});
+
+    expect(code).toBe(3);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain(file);
+    expect(lines[0]).not.toContain('+7000');
     expect(server?.calls).toEqual([]);
   });
 

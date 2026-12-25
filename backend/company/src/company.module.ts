@@ -1,0 +1,39 @@
+import { CompanyModuleDef } from '@u7-dev/domain/company';
+import type { Identified } from 'dmg-core';
+import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
+import type { CompanyRepo } from './company/company.repo';
+import { EditTextUc } from './company/uc/edit-text.uc';
+import { GetCompanyTextsUc } from './company/uc/get-company-texts.uc';
+import { RestoreTextUc } from './company/uc/restore-text.uc';
+// gen:defs:imports
+
+/** Резолвер модуля: зависимости фреймворка (`ModuleDeps`) + репозитории. */
+export type CompanyDeps = ModuleDeps & {
+  readonly companyRepo: CompanyRepo;
+  // gen:deps
+};
+
+/** Карта «Def → класс» модуля company (API-05). */
+export const companyMap = {
+  useCases: {
+    editText: EditTextUc,
+    restoreText: RestoreTextUc,
+    getCompanyTexts: GetCompanyTextsUc,
+    // gen:defs:useCases
+  },
+  reactions: {
+    // gen:defs:reactions
+  },
+  jobs: {
+    // gen:defs:jobs
+  },
+} satisfies ModuleMap<typeof CompanyModuleDef, CompanyDeps, Identified>;
+
+/** Модуль company с зависимостями — для сборки приложения. */
+export function createCompanyModule(deps: CompanyDeps) {
+  return new ModuleFromDef<typeof CompanyModuleDef, CompanyDeps, Identified>(
+    CompanyModuleDef,
+    companyMap,
+    deps,
+  );
+}

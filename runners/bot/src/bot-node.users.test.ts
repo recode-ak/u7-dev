@@ -17,17 +17,12 @@ import {
 // видел — узнаёт по копии; кого нет — честно говорит, что узнать не вышло, а
 // компанию показывает. Оба сервиса молчат — bot-node.polis.test.ts.
 
-const UNKNOWN = `Здравствуй! Сейчас не получается тебя узнать, попробуй позже.
+const UNKNOWN = `Привет! Сейчас не получается тебя узнать, попробуй чуть позже.
 
 Делаем приложения для Уральска.
 Живём как полис.
 
-О компании
-Руководитель: Нурболат
-В компании: 2 человека
-
-Мы только начинаем: заказать работу или прийти в команду через бота пока нельзя.
-Знакомство ничего не стоит и ни к чему не обязывает.`;
+Есть задача или хочешь работать с нами — загляни чуть позже, покажу контакты.`;
 
 let world: BotWorld;
 let silent: boolean;
@@ -66,7 +61,7 @@ afterEach(async () => {
 });
 
 describe('open-users молчит', () => {
-  it('человек в копии — обычный «Старт» и своя запись, о сбое ни слова', async () => {
+  it('человек в копии — обычный «Старт», о сбое ни слова', async () => {
     await sayAs(world, 'saule', { first_name: 'Сауле' });
     const saule = world.person('saule');
     const usual = saule.last().text;
@@ -74,10 +69,7 @@ describe('open-users молчит', () => {
 
     await sayAs(world, 'saule', { first_name: 'Сауле' });
     expect(saule.last().text).toBe(usual);
-    expect(usual).toBe(HELLO('Здравствуй, Сауле!'));
-
-    await saule.press('Что обо мне записано');
-    expect(saule.last().text).toStartWith('Что о тебе записано\nИмя: Сауле\n');
+    expect(usual).toBe(HELLO('Привет, Сауле!'));
   });
 
   it('в копии нет — компания и «позже», без кнопок и без «я записал тебя»', async () => {
@@ -112,7 +104,9 @@ describe('open-users молчит', () => {
 
     expect(world.telegram.journal.at(-1)).toMatchObject({
       method: 'answerCallbackQuery',
-      params: { text: 'Сейчас не получается тебя узнать, попробуй позже.' },
+      params: {
+        text: 'Сейчас не получается тебя узнать, попробуй чуть позже.',
+      },
     });
     expect(world.person('nurlan').lines()).toEqual([]);
   });
@@ -124,9 +118,7 @@ describe('open-users молчит', () => {
 
     await sayAs(world, 'nurlan', { first_name: 'Нурлан' });
 
-    expect(world.person('nurlan').last().text).toStartWith(
-      'Здравствуй, Нурлан!',
-    );
+    expect(world.person('nurlan').last().text).toStartWith('Привет, Нурлан!');
   });
 
   it('в журнале нет ни имени, ни номера человека', async () => {

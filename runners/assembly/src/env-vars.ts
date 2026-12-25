@@ -48,9 +48,7 @@ export class AppEnvVars {
       throw new Error('POLIS_ID: не задан uuid компании');
     }
     const parsed = v.safeParse(PolisId, id);
-    if (!parsed.success) {
-      throw new Error('POLIS_ID: ожидается uuid компании');
-    }
+    if (!parsed.success) throw new Error('POLIS_ID: ожидается uuid компании');
     return parsed.output;
   }
 

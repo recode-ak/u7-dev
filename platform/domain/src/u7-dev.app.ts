@@ -1,5 +1,8 @@
 import { AppDef } from 'dmg-core';
+import { CompanyModuleDef } from './company/contract';
+import { LaborModuleDef } from './labor/contract';
 import { PolisModuleDef } from './polis/contract';
+import { ProjectsModuleDef } from './projects/contract';
 import { UserModuleDef } from './user/contract';
 // gen:imports
 
@@ -12,6 +15,9 @@ export const U7DevAppDef = AppDef.define({
   modules: [
     UserModuleDef,
     PolisModuleDef,
+    ProjectsModuleDef,
+    LaborModuleDef,
+    CompanyModuleDef,
     // gen:modules
   ],
 });

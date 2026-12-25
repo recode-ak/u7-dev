@@ -23,7 +23,10 @@ const refusal = (vars: EnvVars): string => {
 
 describe('BotEnv.read', () => {
   it('токен, приложение и своя компания; люди — в файле бота', () => {
-    const vars = { POLIS_URL: 'http://127.0.0.1:4200', POLIS_ID };
+    const vars = {
+      POLIS_URL: 'http://127.0.0.1:4200',
+      POLIS_ID,
+    };
     expect(parse({ ...VARS, ...vars })).toEqual({
       app: {
         mode: 'development',

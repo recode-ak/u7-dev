@@ -1,5 +1,10 @@
 import type { AppUser } from '@u7-dev/kernel';
-import { MyRecordScreenDef, type WelcomeScreenDef } from '@u7-dev/ui';
+import {
+  HelpScreenDef,
+  LobbyScreenDef,
+  ProjectCardScreenDef,
+  type WelcomeScreenDef,
+} from '@u7-dev/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
@@ -9,14 +14,23 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import { companyFacts } from '../shared/company-facts';
 import type { OwnCompany } from '../shared/company-facts.types';
+import { type Polis, readCompany } from '../shared/read-company';
 
 type Screen = typeof WelcomeScreenDef;
 
+const brief = ({ name, description }: Polis) => ({
+  name,
+  ...(description === undefined ? {} : { description: description.text }),
+});
+
+/** Неузнанному отвечает раннер разовым сообщением: кнопки бы не сработали. */
+const recognizedOnly = ({ data }: { readonly data: DataOf<Screen> }) =>
+  data.recognized ? Availability.yes() : Availability.hidden();
+
 /**
  * Код «Старта». Имя — у субъекта беседы: его назвал open-users, когда узнал
- * человека. Субъекта нет — не узнали: ни имени, ни кнопки своей записи.
+ * человека. Субъекта нет — не узнали: ни имени, ни кнопок.
  */
 export class WelcomeScreenCode extends ScreenCode<Screen, AppUser> {
   constructor(private readonly company: OwnCompany) {
@@ -24,12 +38,15 @@ export class WelcomeScreenCode extends ScreenCode<Screen, AppUser> {
   }
 
   override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
-    record: { done: () => MyRecordScreenDef.at({}) },
+    lobby: { done: () => LobbyScreenDef.at({}) },
+    projects: { done: () => ProjectCardScreenDef.at({}) },
+    help: { done: () => HelpScreenDef.at({}) },
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {
-    record: ({ data }) =>
-      data.recognized ? Availability.yes() : Availability.hidden(),
+    lobby: recognizedOnly,
+    projects: recognizedOnly,
+    help: recognizedOnly,
   };
 
   override async load({
@@ -38,11 +55,11 @@ export class WelcomeScreenCode extends ScreenCode<Screen, AppUser> {
   }: LoadContext<Screen, AppUser>): Promise<
     Result<DataOf<Screen>, DomainError>
   > {
-    const company = await companyFacts(this.company, read, subject?.uuid);
+    const polis = await readCompany(this.company, read);
     return ok({
       recognized: subject !== undefined,
       ...(subject?.name === undefined ? {} : { name: subject.name }),
-      ...(company === undefined ? {} : { company }),
+      ...(polis === undefined ? {} : { company: brief(polis) }),
     });
   }
 }

@@ -1,16 +1,14 @@
 import type { AppEnv } from '@u7-dev/assembly';
 import { App } from '@u7-dev/assembly';
+import type { Timestamp } from 'dmg-core';
 import { TempDir, testUuid } from 'dmg-core/testing';
 import { TelegramWorld } from 'dmg-ui/tg-bot/testing';
 import { company, type OpenPolisSource } from 'open-polis/connect';
+import { person } from 'open-users/connect';
 import { BotNode } from './bot-node';
+import { PERSONS } from './dev/dev-persons.const';
 
-/** Люди мира: номера Telegram; имя в Telegram задаёт сам апдейт. */
-export const PERSONS = {
-  saule: { telegram: 7001, name: 'Сауле' },
-  nurlan: { telegram: 7002, name: 'Нурлан' },
-  nurbolat: { telegram: 7003, name: 'Нурболат' },
-};
+export { PERSONS };
 
 export const POLIS_ID = testUuid('u7-dev');
 
@@ -23,34 +21,34 @@ export const COMPANY = company({
   members: [{ personId: testUuid('nurlan'), name: 'Нурлан', voice: false }],
 });
 
-/** «Старт» узнанного, когда всё открывается; `place` — строка о его месте. */
-export const HELLO = (
-  greeting: string,
-  place = '',
-) => `${greeting} Это бот компании u7-dev.
+/** «Старт» узнанного, когда всё открывается. */
+export const HELLO = (greeting: string) => `${greeting} Это бот компании u7-dev.
 
 Делаем приложения для Уральска.
 Живём как полис.
 
-О компании
-Руководитель: Нурболат
-В компании: 2 человека${place}
+Есть задача или хочешь работать с нами — заглядывай в «Приёмную»: там всё о нас и наши контакты.`;
 
-Мы только начинаем: заказать работу или прийти в команду через бота пока нельзя.
-Знакомство ничего не стоит и ни к чему не обязывает.
-
-Я записал тебя, чтобы узнавать при встрече.`;
-
-/** Мир бота; откуда люди и компания: в памяти или сервис за HTTP. */
+/** Мир бота; откуда люди и компания: в памяти или сервис за HTTP; примеры с датами — от часов мира. */
 export const botWorld = (
   users: (dir: TempDir) => AppEnv['users'],
-  openPolis: OpenPolisSource = { companies: [COMPANY] },
+  openPolis: OpenPolisSource | ((now: Timestamp) => OpenPolisSource) = {
+    companies: [COMPANY],
+  },
 ) => {
   const dir = TempDir.create('u7-bot-');
   return TelegramWorld.create({
     app: (ports) =>
       new App(
-        { mode: 'test', dataDir: dir.path, users: users(dir), openPolis },
+        {
+          mode: 'test',
+          dataDir: dir.path,
+          users: users(dir),
+          openPolis:
+            typeof openPolis === 'function'
+              ? openPolis(ports.clock())
+              : openPolis,
+        },
         ports,
       ),
     bot: (app, { telegram, observer, ids }) =>
@@ -82,4 +80,30 @@ export const sayAs = (
     ...update,
     message: { ...message, from: { ...message.from, ...from } },
   });
+};
+
+/** Руководитель мира в open-users: узнают по номеру Telegram. */
+export const LEADER = person({
+  uuid: testUuid('nurbolat'),
+  name: 'Нурболат',
+  telegramId: PERSONS.nurbolat.telegram,
+  nick: '0_nurbolat',
+});
+
+/** Нурболат пишет о себе и о компании в «Править тексты»: кнопка → текст. */
+export const leaderWrites = async (
+  world: BotWorld,
+  texts: Readonly<Record<string, string>>,
+) => {
+  const from = { first_name: 'Нурболат', username: '0_nurbolat' };
+  const leader = world.person('nurbolat');
+  for (const [part, text] of Object.entries(texts)) {
+    await sayAs(world, 'nurbolat', from);
+    await leader.press('Приёмная');
+    await leader.press('Править тексты');
+    await leader.press(part);
+    await leader.press('Изменить');
+    await sayAs(world, 'nurbolat', from, text);
+  }
+  return leader;
 };

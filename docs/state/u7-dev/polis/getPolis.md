@@ -10,7 +10,8 @@
 
 - → Отказывает ошибкой: [Компании нет](errors.md#polis/POLIS_NOT_FOUND) (внешний модуль)
 - → Работает с агрегатом: [Компания](polis.md) (внешний модуль)
-- ← Читает UC: [Что о тебе записано](../../u7DevUi/reception/myRecord.md), [Старт](../../u7DevUi/reception/welcome.md)
+- ← Вызывает UC: [Изменить текст](../company/editText.md), [Тексты компании](../company/getCompanyTexts.md), [Вернуть прежний текст](../company/restoreText.md)
+- ← Читает UC: [О компании](../../u7DevUi/reception/aboutCompany.md), [Руководитель](../../u7DevUi/reception/leader.md), [Приёмная](../../u7DevUi/reception/lobby.md), [Обсудить заказ](../../u7DevUi/reception/orderContact.md), [Старт](../../u7DevUi/reception/welcome.md), [Обсудить работу](../../u7DevUi/reception/workContact.md)
 
 ## Свойства
 
@@ -44,6 +45,6 @@
 | `name` | string | да | Имя компании |
 | `description` | object (поля — в Def, отпечаток 3ffc) | нет | Описание компании; нет — не записано |
 | `since` | integer | да | Время регистрации |
-| `leader` | object (поля — в Def, отпечаток 9a98) | да | Человек |
+| `leader` | object (поля — в Def, отпечаток 9a36) | да | Человек |
 | `voicePath` | object (поля — в Def, отпечаток aaf0) | нет | Как здесь получают голос; нет — не записано |
-| `members` | object[] (поля — в Def, отпечаток 28ba) | да | Члены компании |
+| `members` | object[] (поля — в Def, отпечаток a27c) | да | Члены компании |
