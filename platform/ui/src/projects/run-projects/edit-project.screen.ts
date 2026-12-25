@@ -5,9 +5,10 @@ import {
 import {
   GetProjectUcDef,
   ProjectErrors,
+  StopProjectUcDef,
 } from '@u7-dev/domain/projects/contract';
 import { CoreErrors, F } from 'dmg-core';
-import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
+import { type AnyScreenDef, fieldSkip, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ProjectCardScreenDef } from '../shared/project-card.screen';
 import { PROJECT_FIELDS } from '../shared/project-fields';
@@ -18,13 +19,24 @@ const REASON = {
   name: 'reason',
   meaning: {
     label: 'Причина',
-    hint: 'Почему меняем? Хватит одной фразы, её тоже увидят все.',
+    hint: 'Почему меняем? Хватит одной фразы, её тоже увидят все. Можно и без неё, но дописать потом не выйдет.',
+  },
+  show: [fieldSkip('Без причины')],
+} as const;
+
+/** Срок уже обещали: перенести или снять его можно только с причиной. */
+const DUE_REASON = {
+  name: 'reason',
+  schema: StopProjectUcDef.input.entries.reason,
+  meaning: {
+    label: 'Причина',
+    hint: 'Почему меняем срок? Хватит одной фразы, её тоже увидят все.',
   },
 } as const;
 
 const ID = 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b';
 
-/** «Изменить»: одно поле за раз, с причиной. */
+/** «Изменить»: одно поле за раз; причина обязательна у названного срока. */
 export const EditProjectScreenDef = ScreenDef.define({
   name: 'editProject',
   label: 'Что меняем?',
@@ -49,6 +61,10 @@ export const EditProjectScreenDef = ScreenDef.define({
           due: v.pipe(
             v.optional(v.string()),
             v.description('Срок ГГГГ-ММ-ДД; нет — не называли'),
+          ),
+          promised: v.pipe(
+            v.boolean(),
+            v.description('Называли ли срок раньше, даже если его сняли'),
           ),
           dueWords: v.pipe(
             v.optional(v.string()),
@@ -81,17 +97,25 @@ export const EditProjectScreenDef = ScreenDef.define({
       fields: [PROJECT_FIELDS.customer, REASON],
       to: CARD,
     },
-    due: {
+    firstDue: {
       label: 'Срок',
-      description: 'Назвать, перенести или снять срок.',
+      description: 'Назвать срок впервые.',
       uc: EditProjectUcDef,
       fields: [PROJECT_FIELDS.due, REASON],
       to: CARD,
     },
+    due: {
+      label: 'Срок',
+      description: 'Перенести, снять или назвать снова.',
+      uc: EditProjectUcDef,
+      fields: [PROJECT_FIELDS.due, DUE_REASON],
+      to: CARD,
+    },
   },
-  // Занятое имя возвращает к полю, остальное — к странице проекта.
+  // Занятое имя и нехватка причины возвращают к полю, остальное — к странице проекта.
   catches: [
     { error: ProjectErrors.NAME_TAKEN, field: 'name' },
+    { error: ProjectErrors.REASON_REQUIRED, field: 'reason' },
     ProjectErrors.CLOSED,
     ProjectErrors.NOTHING_CHANGED,
     CoreErrors.SERVICE_UNAVAILABLE,
@@ -123,6 +147,7 @@ export const EditProjectScreenDef = ScreenDef.define({
         canEdit: true,
         project: {
           open: true,
+          promised: true,
           name: 'Сайт пекарни',
           result: 'Заказы приходят с сайта, а не по телефону.',
           customer: 'Пекарня',
@@ -139,6 +164,7 @@ export const EditProjectScreenDef = ScreenDef.define({
         canEdit: true,
         project: {
           open: true,
+          promised: false,
           name: 'Бот компании',
           result: 'Люди приходят к нам через бота.',
         },
@@ -152,6 +178,7 @@ export const EditProjectScreenDef = ScreenDef.define({
         canEdit: false,
         project: {
           open: false,
+          promised: false,
           name: 'Бот компании',
           result: 'Люди приходят к нам через бота.',
         },
@@ -165,6 +192,7 @@ export const EditProjectScreenDef = ScreenDef.define({
         canEdit: false,
         project: {
           open: true,
+          promised: false,
           name: 'Бот компании',
           result: 'Люди приходят к нам через бота.',
         },

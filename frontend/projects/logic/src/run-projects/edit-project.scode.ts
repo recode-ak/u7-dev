@@ -47,7 +47,7 @@ const finish = {
   }),
 };
 
-/** Код «Изменить»: одно поле и причина. */
+/** Код «Изменить»: одно поле и причина, если её назвали. */
 export class EditProjectScreenCode extends ScreenCode<Screen> {
   constructor(private readonly source: ProjectsSource) {
     super();
@@ -71,6 +71,14 @@ export class EditProjectScreenCode extends ScreenCode<Screen> {
       }),
       ...finish,
     },
+    firstDue: {
+      command: ({ params, input: { due = null, reason } }) => ({
+        ...this.whose(params),
+        due,
+        reason,
+      }),
+      ...finish,
+    },
     due: {
       command: ({ params, input: { due = null, reason } }) => ({
         ...this.whose(params),
@@ -85,7 +93,10 @@ export class EditProjectScreenCode extends ScreenCode<Screen> {
     name: allowed,
     result: allowed,
     customer: allowed,
-    due: allowed,
+    firstDue: (place) =>
+      place.data.project?.promised ? Availability.hidden() : allowed(place),
+    due: (place) =>
+      place.data.project?.promised ? allowed(place) : Availability.hidden(),
   };
 
   /**
@@ -120,11 +131,12 @@ export class EditProjectScreenCode extends ScreenCode<Screen> {
     const project = answered(this.source, 'проект', found);
     const rights = answered(this.source, 'права на проекты', may);
     if (project === undefined) return ok({});
-    const { state, name, result, customer, due } = project;
+    const { state, name, result, customer, due, firstDue } = project;
     return ok({
       ...(rights?.canEdit === undefined ? {} : { canEdit: rights.canEdit }),
       project: {
         open: state === 'open',
+        promised: firstDue !== undefined,
         name,
         result,
         ...(customer === undefined ? {} : { customer }),

@@ -12,7 +12,7 @@
 
 - → Читает UC: [Права на проекты](../../u7-dev/company/getProjectRights.md), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль), [Проекты компании](../../u7-dev/projects/listProjects.md) (внешний модуль)
 - ← Включает: [Ведение проектов](runProjects.md), [Проекты компании](seeProjects.md)
-- ← Ведёт на экран: [Заказчик](editProject.md#customer), [Срок](editProject.md#due), [Имя](editProject.md#name), [Результат](editProject.md#result), [Начать](newProject.md#start), [След. »](projectCard.md#next), [« Пред.](projectCard.md#previous), [Открыть проект](projectList.md#open), [Проекты](../reception/aboutCompany.md#projects), [Проекты](../reception/haveTask.md#projects), [Проекты](../reception/lobby.md#projects), [Проекты](../reception/welcome.md#projects), [Проекты](../reception/workWithUs.md#projects)
+- ← Ведёт на экран: [Заказчик](editProject.md#customer), [Срок](editProject.md#due), [Срок](editProject.md#firstDue), [Имя](editProject.md#name), [Результат](editProject.md#result), [Начать](newProject.md#start), [След. »](projectCard.md#next), [« Пред.](projectCard.md#previous), [Открыть проект](projectList.md#open), [Проекты](../reception/aboutCompany.md#projects), [Проекты](../reception/haveTask.md#projects), [Проекты](../reception/lobby.md#projects), [Проекты](../reception/welcome.md#projects), [Проекты](../reception/workWithUs.md#projects)
 
 ## Состав
 

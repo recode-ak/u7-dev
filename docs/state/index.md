@@ -20,7 +20,7 @@
 | UC | 48 |
 | Доменное правило | 4 |
 | Событие | 14 |
-| Ошибка | 35 |
+| Ошибка | 36 |
 
 ### Модуль
 
@@ -39,7 +39,7 @@
 | [Компания](u7-dev/company/index.md) | [events.md](u7-dev/company/events.md) 2 · [errors.md](u7-dev/company/errors.md) 2 |
 | [Труд (open-polis)](u7-dev/labor/index.md) (внешний модуль) | [errors.md](u7-dev/labor/errors.md) 1 |
 | [Полис (open-polis)](u7-dev/polis/index.md) (внешний модуль) | [events.md](u7-dev/polis/events.md) 9 · [errors.md](u7-dev/polis/errors.md) 19 |
-| [Проекты (open-polis)](u7-dev/projects/index.md) (внешний модуль) | [events.md](u7-dev/projects/events.md) 3 · [errors.md](u7-dev/projects/errors.md) 11 |
+| [Проекты (open-polis)](u7-dev/projects/index.md) (внешний модуль) | [events.md](u7-dev/projects/events.md) 3 · [errors.md](u7-dev/projects/errors.md) 12 |
 | [Пользователи](u7-dev/user/index.md) (внешний модуль) | [errors.md](u7-dev/user/errors.md) 2 |
 
 <a id="u7DevBot"></a>
@@ -106,7 +106,7 @@
 |---|---|
 | Сторис | 5 |
 | Экран | 18 |
-| Действие экрана | 61 |
+| Действие экрана | 62 |
 | UI-модуль | 2 |
 
 ### UI-модуль

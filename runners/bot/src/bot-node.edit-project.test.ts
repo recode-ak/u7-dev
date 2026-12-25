@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import {
+  ChangeProjectUcDef,
   ListProjectsUcDef,
   ProjectsModuleDef,
   StopProjectUcDef,
@@ -38,8 +39,8 @@ afterEach(async () => {
 const FROM = { first_name: 'Нурболат', username: '0_nurbolat' };
 const say = (text: string) => sayAs(world, 'nurbolat', FROM, text);
 
-/** Проекты компании остановил кто-то мимо бота. */
-const stopAll = async () => {
+/** Кто-то мимо бота сделал это с каждым проектом компании. */
+const elsewhere = async (uc: string, change: object) => {
   const transport = new HttpCommandTransport({
     url: service.url,
     app: 'мимо бота',
@@ -60,19 +61,20 @@ const stopAll = async () => {
     await send(ListProjectsUcDef.name, { polisId: POLIS_ID }),
   );
   for (const { projectId } of listed) {
-    await send(StopProjectUcDef.name, { projectId, reason: 'Закрылись.' });
+    await send(uc, { projectId, ...change });
   }
 };
 
 /** Руководитель завёл проект для пекарни и открыл «Изменить». */
-const editing = async (name = 'Сайт пекарни') => {
+const editing = async (name = 'Сайт пекарни', due = '15.07.2027') => {
   await say('/start');
   const leader = world.person('nurbolat');
   await leader.press('Проекты');
   await leader.press('Завести проект');
-  for (const text of [name, 'Заказы с сайта.', 'Пекарня', '15.07.2027']) {
+  for (const text of [name, 'Заказы с сайта.', 'Пекарня']) {
     await say(text);
   }
+  await (due === '' ? leader.press('Без срока') : say(due));
   await leader.press('✅ Отправить');
   await leader.press('Изменить');
   return leader;
@@ -88,7 +90,7 @@ describe('«Изменить»', () => {
     expect(leader.last().text).toContain('Шаг 1/2');
     expect(leader.last().text).toContain('Сейчас: 15.07.2027');
     await say('20.08.2027');
-    expect(leader.last().text).toContain('Почему меняем?');
+    expect(leader.last().text).toContain('Почему меняем срок?');
     await say('Ждём камеру.');
     expect(leader.last().text).toContain('Срок: 20.08.2027');
     expect(leader.last().text).toContain('Причина: Ждём камеру.');
@@ -110,6 +112,57 @@ describe('«Изменить»', () => {
     await leader.press('✅ Отправить');
     expect(leader.last().text).toContain('Готово, изменил.');
     expect(leader.last().text).not.toContain('Пекарня');
+  });
+
+  it('имя — и без причины: в «Истории» о ней ни слова', async () => {
+    const leader = await editing();
+    await leader.press('Имя');
+    await say('Сайт булочной');
+    expect(leader.last().text).toContain('дописать потом не выйдет');
+    await leader.press('Без причины');
+    await leader.press('✅ Отправить');
+    expect(leader.last().text).toContain('Готово, изменил.');
+    await leader.press('История');
+    expect(leader.last().text).toContain('Имя: Сайт булочной');
+    expect(leader.last().text).not.toContain('Причина');
+  });
+
+  it('срок впервые — без причины, а снять и назвать снова — с ней', async () => {
+    const leader = await editing('Сайт пекарни', '');
+    await leader.press('Срок');
+    await say('20.08.2027');
+    await leader.press('Без причины');
+    await leader.press('✅ Отправить');
+    expect(leader.last().text).toContain('Срок: 20 августа 2027');
+
+    await leader.press('Изменить');
+    await leader.press('Срок');
+    await leader.press('Очистить');
+    await leader.press('Без срока');
+    expect(leader.last().text).toContain('Почему меняем срок?');
+    expect(leader.labels()).not.toContain('Без причины');
+    await say('Клиент не торопит.');
+    await leader.press('✅ Отправить');
+    expect(leader.last().text).toContain('Срок сняли');
+
+    await leader.press('Изменить');
+    await leader.press('Срок');
+    await say('01.09.2027');
+    expect(leader.labels()).not.toContain('Без причины');
+  });
+
+  it('срок назвали, пока человек писал, — просит причину, новое цело', async () => {
+    const leader = await editing('Сайт пекарни', '');
+    await leader.press('Срок');
+    await say('20.08.2027');
+    await leader.press('Без причины');
+    await elsewhere(ChangeProjectUcDef.name, { due: '2027-07-01' });
+    await leader.press('✅ Отправить');
+    expect(leader.last().text).toContain('поэтому нужна причина');
+    await say('Ждём камеру.');
+    await leader.press('✅ Отправить');
+    expect(leader.last().text).toContain('Готово, изменил.');
+    expect(leader.last().text).toContain('Срок: 20 августа 2027');
   });
 
   it('имя занято — снова имя, причина цела', async () => {
@@ -154,7 +207,7 @@ describe('«Изменить»', () => {
     await leader.press('Срок');
     await say('20.08.2027');
     await say('Ждём камеру.');
-    await stopAll();
+    await elsewhere(StopProjectUcDef.name, { reason: 'Закрылись.' });
     await leader.press('✅ Отправить');
     expect(leader.last().text).toContain('Проект уже закрыт');
     expect(leader.last().text).toContain('Проект остановлен');

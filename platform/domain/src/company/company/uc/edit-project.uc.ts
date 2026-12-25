@@ -19,7 +19,7 @@ export const EditProjectUcDef = UseCaseDef.define({
   name: 'editProject',
   label: 'Изменить проект',
   description:
-    'Координатор или тот, кто ведёт проект, меняет в нём имя, результат, заказчика или срок; чего не назвать, то прежнее, null снимает заказчика или срок. Записывает open-polis, прежнее остаётся в его истории.',
+    'Координатор или тот, кто ведёт проект, меняет в нём имя, результат, заказчика или срок; чего не назвать, то прежнее, null снимает заказчика или срок. Перенести или снять срок — только с причиной, остальное можно и без неё. Записывает open-polis, прежнее остаётся в его истории.',
   type: 'command',
   aggregate: CompanyArDef,
   callers: ['user'],
@@ -42,6 +42,7 @@ export const EditProjectUcDef = UseCaseDef.define({
     ProjectErrors.CLOSED,
     ProjectErrors.NAME_TAKEN,
     ProjectErrors.NOTHING_CHANGED,
+    ProjectErrors.REASON_REQUIRED,
   ],
   emits: [],
   calls: [GetPolisUcDef, GetProjectUcDef, ChangeProjectUcDef],

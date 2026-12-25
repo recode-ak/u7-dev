@@ -147,7 +147,10 @@ export class HistoryEntries {
         ];
       }
       default:
-        return 'reason' in record ? [said('reason', record.reason)] : [];
+        // Причины нет — её не назвали: молчим.
+        return 'reason' in record && record.reason !== undefined
+          ? [said('reason', record.reason)]
+          : [];
     }
   }
 }

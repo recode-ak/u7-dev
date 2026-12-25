@@ -1,4 +1,5 @@
 import { whole } from '@u7-dev/chat-kit';
+import { ProjectErrors } from '@u7-dev/domain/projects/contract';
 import { EditProjectScreenDef } from '@u7-dev/ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { NAME_TAKEN } from '../shared/name-taken.const';
@@ -10,7 +11,11 @@ const KEPT = 'Прежнее останется в истории.';
 
 /** «Изменить» в беседе: нынешние значения и кнопка у каждого. */
 export const EditProjectView = ScreenPresenter.of(EditProjectScreenDef, {
-  caught: NAME_TAKEN,
+  caught: {
+    ...NAME_TAKEN,
+    [ProjectErrors.REASON_REQUIRED.code]:
+      'Срок уже называли, поэтому нужна причина.',
+  },
   render: ({ data }, kit) => {
     const project = data?.project;
     if (project === undefined || data?.canEdit === undefined) {
@@ -39,7 +44,7 @@ export const EditProjectView = ScreenPresenter.of(EditProjectScreenDef, {
       .text(KEPT);
     const { options } = ViewRows.of(kit.options)
       .join('what', ['name', 'result'])
-      .join('terms', ['customer', 'due']);
+      .join('terms', ['customer', 'firstDue', 'due']);
     return whole(kit, text.build(), options);
   },
 });

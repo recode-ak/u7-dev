@@ -50,7 +50,7 @@ export const runProjectsCase: ChatCase = {
       press: 'Срок',
       expect: ['Шаг 1/2: Срок', 'Сейчас: 01.06.2027'],
     },
-    { who: 'nurbolat', say: '01.07.2027', expect: 'Почему меняем?' },
+    { who: 'nurbolat', say: '01.07.2027', expect: 'Почему меняем срок?' },
     {
       who: 'nurbolat',
       say: 'Клиника позже даст расписание врачей.',
@@ -79,11 +79,25 @@ export const runProjectsCase: ChatCase = {
       press: 'Отправить',
       expect: ['Готово, изменил.', 'Делаем для себя'],
     },
+    { who: 'nurbolat', press: 'Изменить', expect: 'Что меняем?' },
+    { who: 'nurbolat', press: 'Имя', expect: 'Сейчас: Запись к врачу' },
+    {
+      who: 'nurbolat',
+      say: 'Запись в клинику',
+      expect: 'Можно и без неё',
+      expectBtn: 'Без причины',
+    },
+    { who: 'nurbolat', press: 'Без причины', expect: 'Итог' },
+    {
+      who: 'nurbolat',
+      press: 'Отправить',
+      expect: ['Готово, изменил.', 'Запись в клинику'],
+    },
     {
       who: 'nurbolat',
       press: 'История',
       expect: [
-        'Запись к врачу. История',
+        'Запись в клинику. История',
         'Было: Частная клиника',
         'Причина: Клиника позже даст расписание врачей.',
         'Проект заведён',
@@ -98,7 +112,7 @@ export const runProjectsCase: ChatCase = {
     },
     { who: 'nurlan', press: 'Изменить', expect: 'Что меняем?' },
     { who: 'nurlan', press: 'Срок', expect: 'Шаг 1/2: Срок' },
-    { who: 'nurlan', say: '15.06.2027', expect: 'Почему меняем?' },
+    { who: 'nurlan', say: '15.06.2027', expect: 'Почему меняем срок?' },
     { who: 'nurlan', say: 'Пекарня просила к лету.', expect: 'Итог' },
     {
       who: 'nurlan',
@@ -113,7 +127,7 @@ export const runProjectsCase: ChatCase = {
     },
     {
       who: 'saule',
-      path: ['/start', 'Проекты', 'Все проекты', 'Запись к врачу'],
+      path: ['/start', 'Проекты', 'Все проекты', 'Запись в клинику'],
       expect: 'Ведёт: Нурболат',
       expectBtn: 'История',
       absentBtn: 'Изменить',
