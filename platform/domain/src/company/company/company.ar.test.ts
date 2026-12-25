@@ -16,12 +16,11 @@ const edited = (part: Parameters<CompanyAr['edit']>[0], ...texts: string[]) => {
 };
 
 describe('тексты компании без правок', () => {
-  it('страницы и приглашение — начальные, телефона нет, возвращать нечего', () => {
+  it('страницы и приглашение — начальные, возвращать нечего', () => {
     const company = fresh();
 
     expect(company.textOf('order', NURBOLAT)).toBe(STARTING_TEXTS.order);
     expect(company.textOf('invitation', NURBOLAT)).toBe(STARTING_INVITATION);
-    expect(company.textOf('phone', NURBOLAT)).toBeUndefined();
     expect(company.canRestore('order', NURBOLAT)).toBe(false);
     expectErr(
       company.restore('order', NURBOLAT, T0),
@@ -65,27 +64,6 @@ describe('CompanyAr.edit', () => {
     expectOk(company.restore('work', NURBOLAT, T0));
     expect(company.textOf('work', NURBOLAT)).toBe('Раз');
   });
-
-  it.each([
-    ['+70000000001', '+70000000001'],
-    ['+7 (000) 000-00-01', '+70000000001'],
-    ['8 (000) 000-00-01', '+70000000001'],
-  ])('телефон %s — номером с плюсом, без пробелов', (typed, phone) => {
-    expect(edited('phone', typed).textOf('phone', NURBOLAT)).toBe(phone);
-  });
-
-  it.each(['8000000000', '+7000', 'позвони мне', '+7000000000a'])(
-    'телефон «%s» — отказ, прежний цел',
-    (typed) => {
-      const company = edited('phone', '+70000000000');
-
-      expectErr(
-        company.edit('phone', typed, NURBOLAT, T0),
-        'COMPANY_BAD_PHONE',
-      );
-      expect(company.textOf('phone', NURBOLAT)).toBe('+70000000000');
-    },
-  );
 });
 
 describe('CompanyAr.restore', () => {
@@ -97,19 +75,12 @@ describe('CompanyAr.restore', () => {
     expectOk(company.restore('order', NURBOLAT, T0));
     expect(company.textOf('order', NURBOLAT)).toBe('Новый');
   });
-
-  it('прежде было пусто — телефона снова нет', () => {
-    const company = edited('phone', '+70000000000');
-
-    expectOk(company.restore('phone', NURBOLAT, T0));
-    expect(company.textOf('phone', NURBOLAT)).toBeUndefined();
-  });
 });
 
 describe('смена руководителя', () => {
   it('личное прежнего не видно и не вернуть, тексты страниц остаются', () => {
     const company = edited('invitation', 'Я Нурболат');
-    expectOk(company.edit('work', 'Приходи', NURBOLAT, T0));
+    expectOk(company.edit('work', '  Приходи ', NURBOLAT, T0));
 
     expect(company.textOf('invitation', ALIYA)).toBeUndefined();
     expect(company.canRestore('invitation', ALIYA)).toBe(false);
@@ -127,8 +98,8 @@ describe('смена руководителя', () => {
   });
 
   it('кто руководит, сейчас не узнать — видно последнее записанное', () => {
-    const company = edited('phone', '+70000000000');
+    const company = edited('invitation', 'Я Нурболат');
 
-    expect(company.textOf('phone', undefined)).toBe('+70000000000');
+    expect(company.textOf('invitation', undefined)).toBe('Я Нурболат');
   });
 });

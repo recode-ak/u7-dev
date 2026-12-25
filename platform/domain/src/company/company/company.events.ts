@@ -8,7 +8,7 @@ const payload = v.object({
   authorId: F.uuid('того, кто правил'),
 });
 
-/** Самого текста в событиях нет: среди частей — личный телефон. */
+/** Самого текста в событиях нет: в нём бывают личные телефоны. */
 export const CompanyEvents = EventDef.define('company.company', {
   textEdited: {
     label: 'Текст изменён',

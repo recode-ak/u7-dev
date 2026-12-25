@@ -4,7 +4,7 @@
 
 Вид: Экран (`screen`) · id: `u7DevUi/reception/orderContact`
 
-С кем говорить о заказе, ник и телефон.
+С кем говорить о заказе, и как с ним связаться.
 
 Код: `platform/ui/src/reception/shared/order-contact.screen.ts`, `frontend/reception/logic/src/shared/order-contact.scode.ts`, `frontend/reception/chat/src/shared/order-contact.view.ts`
 
@@ -28,7 +28,7 @@
 
 ## Свойства
 
-- `examples`: contacts, onlyNick, onlyPhone, noContacts
+- `examples`: starting, written, noContacts
 
 ### `params`
 
@@ -40,7 +40,7 @@ _Полей нет._
 
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
-| `name` | string | нет | Кто ответит; нет — имя сейчас не узнать |
-| `nick` | string | нет | Ник в Telegram без @; нет — написать нельзя |
-| `phone` | string | нет | Телефон; нет — не показываем |
-| `replyTime` | string | нет | Как скоро отвечает; нет — не обещаем |
+| `text` | string | нет | Текст страницы; нет — руководитель о себе не написал |
+| `contact` | "inText" \| "nick" \| "none" | да | Где контакты: inText — в самом тексте, nick — ник руководителя под ним, none — ника нет или сейчас не узнать |
+| `leader` | string | нет | Имя руководителя; нет — не нужно или неизвестно |
+| `nick` | string | нет | Ник в Telegram без @; есть только при contact: nick |

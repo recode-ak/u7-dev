@@ -25,19 +25,21 @@ export class TextListScreenCode extends ScreenCode<Screen, AppUser> {
 
   override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
     invitation: { done: () => TextPartScreenDef.at({ part: 'invitation' }) },
-    phone: { done: () => TextPartScreenDef.at({ part: 'phone' }) },
-    replyTime: { done: () => TextPartScreenDef.at({ part: 'replyTime' }) },
     order: { done: () => TextPartScreenDef.at({ part: 'order' }) },
+    orderContact: {
+      done: () => TextPartScreenDef.at({ part: 'orderContact' }),
+    },
     work: { done: () => TextPartScreenDef.at({ part: 'work' }) },
+    workContact: { done: () => TextPartScreenDef.at({ part: 'workContact' }) },
     howWeWork: { done: () => TextPartScreenDef.at({ part: 'howWeWork' }) },
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {
     invitation: forLeader,
-    phone: forLeader,
-    replyTime: forLeader,
     order: forLeader,
+    orderContact: forLeader,
     work: forLeader,
+    workContact: forLeader,
     howWeWork: forLeader,
   };
 

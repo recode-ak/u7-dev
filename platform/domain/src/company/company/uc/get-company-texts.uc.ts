@@ -25,10 +25,10 @@ export const GetCompanyTextsUcDef = UseCaseDef.define({
   input: v.object({ companyId: CompanyState.entries.uuid }),
   output: v.object({
     invitation: personal('Приглашение руководителя'),
-    phone: personal('Телефон руководителя'),
-    replyTime: personal('Как скоро отвечает руководитель'),
     order: CompanyText,
+    orderContact: CompanyText,
     work: CompanyText,
+    workContact: CompanyText,
     howWeWork: CompanyText,
     restorable: v.pipe(
       v.array(CompanyPart),

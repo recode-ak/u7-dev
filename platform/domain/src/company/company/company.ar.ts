@@ -13,13 +13,6 @@ import { type CompanyPart, isPage, type PagePart } from './company.parts';
 import { CompanyState, type TextRecord } from './company.state';
 import { STARTING_INVITATION, STARTING_TEXTS } from './starting-texts.const';
 
-/** Международный номер: Telegram сам делает его нажимаемым. */
-const PHONE = /^\+\d{11,15}$/;
-/** Чем номер разбивают для глаз. */
-const PHONE_GAPS = /[\s()-]/g;
-/** Так номер пишут в Казахстане: восьмёрка вместо +7. */
-const HOME_PHONE = /^8(?=\d{10}$)/;
-
 export const CompanyArDef = AggregateDef.define({
   name: 'company',
   label: 'Компания',
@@ -94,14 +87,8 @@ export class CompanyAr extends Aggregate<typeof CompanyArDef> {
     typed: string,
     authorId: string,
     at: Timestamp,
-  ): Result<void, ErrorOf<typeof CompanyErrors.BAD_PHONE>> {
-    const text =
-      part === 'phone'
-        ? typed.replace(PHONE_GAPS, '').replace(HOME_PHONE, '+7')
-        : typed.trim();
-    if (part === 'phone' && !PHONE.test(text)) {
-      return CompanyErrors.BAD_PHONE.err();
-    }
+  ): Result<void, never> {
+    const text = typed.trim();
     if (text === this.textOf(part, authorId)) return ok();
     // У страницы пустой прежний — начальный текст, у личного — пусто.
     const previous = isPage(part)

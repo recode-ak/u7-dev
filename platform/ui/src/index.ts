@@ -23,7 +23,7 @@ export { WorkContactScreenDef } from './reception/meet-company/work-contact.scre
 export { WorkWithUsScreenDef } from './reception/meet-company/work-with-us.screen';
 export { ReceptionUiModuleDef } from './reception/reception.ui-module';
 export { CompanyCard, NAMES_MAX } from './reception/shared/company-card';
-export { ContactCard } from './reception/shared/contact-card';
+export { ContactPage } from './reception/shared/contact-page';
 export { OrderContactScreenDef } from './reception/shared/order-contact.screen';
 export { U7DevUiSetDef } from './u7-dev-ui.set';
 // gen:exports

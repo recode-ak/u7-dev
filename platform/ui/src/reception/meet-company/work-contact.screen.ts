@@ -2,16 +2,16 @@ import { GetCompanyTextsUcDef } from '@u7-dev/domain/company/contract';
 import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import { GetUsersByIdsUcDef } from '@u7-dev/domain/user/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
-import { ContactCard, contactExamples } from '../shared/contact-card';
+import { ContactPage, workContactExamples } from '../shared/contact-page';
 import { AboutCompanyScreenDef } from './about-company.screen';
 
 /** Контакты для того, кто ищет работу; кто отвечает, может смениться отдельно. */
 export const WorkContactScreenDef = ScreenDef.define({
   name: 'workContact',
   label: 'Обсудить работу',
-  description: 'С кем говорить о работе у нас, ник и телефон.',
+  description: 'С кем говорить о работе у нас, и как с ним связаться.',
   reads: [GetPolisUcDef, GetUsersByIdsUcDef, GetCompanyTextsUcDef],
-  data: ContactCard,
+  data: ContactPage,
   actions: {
     about: {
       label: 'О компании',
@@ -19,5 +19,5 @@ export const WorkContactScreenDef = ScreenDef.define({
       to: (): readonly AnyScreenDef[] => [AboutCompanyScreenDef],
     },
   },
-  examples: contactExamples,
+  examples: workContactExamples,
 });

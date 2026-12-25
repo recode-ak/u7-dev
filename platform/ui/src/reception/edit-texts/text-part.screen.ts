@@ -1,5 +1,4 @@
 import {
-  CompanyErrors,
   CompanyPart,
   EditTextUcDef,
   GetCompanyTextsUcDef,
@@ -22,6 +21,10 @@ export const TextPartScreenDef = ScreenDef.define({
       v.optional(v.string()),
       v.description('Текст, как его видят люди; нет — не заполнен'),
     ),
+    nickBelow: v.pipe(
+      v.boolean(),
+      v.description('Ставит ли бот под этим текстом ник руководителя сам'),
+    ),
     restorable: v.pipe(v.boolean(), v.description('Есть ли прежний текст')),
     canEdit: v.pipe(v.boolean(), v.description('Руководитель ли это')),
   }),
@@ -42,22 +45,6 @@ export const TextPartScreenDef = ScreenDef.define({
       ],
       to: (): readonly AnyScreenDef[] => [TextPartScreenDef],
     },
-    editPhone: {
-      label: 'Изменить',
-      description: 'Новый номер одним сообщением; люди видят его сразу.',
-      uc: EditTextUcDef,
-      fields: [
-        {
-          name: 'text',
-          meaning: {
-            label: 'Новый номер',
-            hint: 'Пришли номер с плюсом, например +70000000000.',
-          },
-          show: [fieldShow({ label: false })],
-        },
-      ],
-      to: (): readonly AnyScreenDef[] => [TextPartScreenDef],
-    },
     restore: {
       label: 'Вернуть прежний',
       description: 'Меняет текст и прежний местами.',
@@ -65,7 +52,6 @@ export const TextPartScreenDef = ScreenDef.define({
       to: (): readonly AnyScreenDef[] => [TextPartScreenDef],
     },
   },
-  catches: [{ error: CompanyErrors.BAD_PHONE, field: 'text' }],
   notes: {
     edited: {
       label: 'Готово, люди уже видят новый текст.',
@@ -84,15 +70,33 @@ export const TextPartScreenDef = ScreenDef.define({
       data: {
         part: 'order',
         text: STARTING_TEXTS.order,
+        nickBelow: false,
         restorable: true,
         canEdit: true,
       },
     },
+    starting: {
+      label: 'Контакты ещё не писали',
+      description: 'Ник под текстом ставит бот; возвращать нечего.',
+      params: { part: 'orderContact' },
+      data: {
+        part: 'orderContact',
+        text: STARTING_TEXTS.orderContact,
+        nickBelow: true,
+        restorable: false,
+        canEdit: true,
+      },
+    },
     empty: {
-      label: 'Телефона ещё нет',
+      label: 'Новый руководитель о себе не написал',
       description: 'Возвращать нечего: только «Изменить».',
-      params: { part: 'phone' },
-      data: { part: 'phone', restorable: false, canEdit: true },
+      params: { part: 'invitation' },
+      data: {
+        part: 'invitation',
+        nickBelow: true,
+        restorable: false,
+        canEdit: true,
+      },
     },
     closed: {
       label: 'Уже не руководитель',
@@ -101,6 +105,7 @@ export const TextPartScreenDef = ScreenDef.define({
       data: {
         part: 'work',
         text: STARTING_TEXTS.work,
+        nickBelow: false,
         restorable: true,
         canEdit: false,
       },

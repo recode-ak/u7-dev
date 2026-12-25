@@ -7,16 +7,13 @@ import { testUuid } from 'dmg-core/testing';
 import { person } from 'open-users/connect';
 import { botWorld, PERSONS, POLIS_ID, sayAs } from '../bot-world.fixture';
 import { devProjects } from './dev-projects';
-import { DEV_PHONE, devTexts } from './dev-texts';
 
 const leader = testUuid('nurbolat');
 const member = testUuid('nurlan');
 const { nurbolat, nurlan } = PERSONS;
 
 const world = await botWorld(
-  ({ path: dataDir }) => {
-    const filled = { dataDir, polisId: POLIS_ID, leader, phone: DEV_PHONE };
-    devTexts(filled, Date.now());
+  () => {
     return {
       people: [
         person({

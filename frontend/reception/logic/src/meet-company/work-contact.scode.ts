@@ -2,7 +2,7 @@ import type { AppUser } from '@u7-dev/kernel';
 import { AboutCompanyScreenDef, type WorkContactScreenDef } from '@u7-dev/ui';
 import { type ActionSteps, type LoadContext, ScreenCode } from 'dmg-ui';
 import type { OwnCompany } from '../shared/company-facts.types';
-import { contactCard } from '../shared/contact-card';
+import { contactPage } from '../shared/contact-page';
 
 type Screen = typeof WorkContactScreenDef;
 
@@ -17,6 +17,6 @@ export class WorkContactScreenCode extends ScreenCode<Screen, AppUser> {
   };
 
   override load({ read }: LoadContext<Screen, AppUser>) {
-    return contactCard(this.company, read);
+    return contactPage(this.company, read, 'workContact');
   }
 }

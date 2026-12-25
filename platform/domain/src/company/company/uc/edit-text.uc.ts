@@ -2,7 +2,6 @@ import { UseCaseDef } from 'dmg-core';
 import * as v from 'valibot';
 import { GetPolisUcDef, PolisErrors } from '../../../polis/contract';
 import { CompanyArDef } from '../company.ar';
-import { CompanyErrors } from '../company.errors';
 import { CompanyEvents } from '../company.events';
 import { CompanyPart } from '../company.parts';
 import { CompanyPolicy } from '../company.policy';
@@ -24,7 +23,7 @@ export const EditTextUcDef = UseCaseDef.define({
     text: CompanyText,
   }),
   output: v.object({}),
-  errors: [CompanyErrors.BAD_PHONE, PolisErrors.NOT_FOUND],
+  errors: [PolisErrors.NOT_FOUND],
   emits: [CompanyEvents.textEdited],
   calls: [GetPolisUcDef],
 });

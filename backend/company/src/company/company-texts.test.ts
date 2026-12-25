@@ -99,11 +99,11 @@ describe('getCompanyTexts', () => {
   });
 
   it('open-polis молчит — видно последнее записанное, править нельзя', async () => {
-    expectOk(await edit('phone', '+70000000000'));
+    expectOk(await edit('invitation', 'Я Нурболат'));
     silent();
 
     expect(await texts(NURBOLAT)).toMatchObject({
-      phone: '+70000000000',
+      invitation: 'Я Нурболат',
       canEdit: false,
     });
   });
@@ -137,22 +137,17 @@ describe('editText', () => {
     expect(repo.saved).toEqual([]);
   });
 
-  it('негодный телефон — отказ, ничего не записано', async () => {
-    expectErr(await edit('phone', '8701000'), 'COMPANY_BAD_PHONE');
-    expect(repo.saved).toEqual([]);
-  });
-
   it('руководитель сменился — личное прежнего людям не отдаём', async () => {
-    expectOk(await edit('phone', '+70000000000'));
+    expectOk(await edit('invitation', 'Я Нурболат'));
     expectOk(await edit('work', 'Приходи'));
     ledBy(ALIYA);
 
     const seen = await texts(ALIYA);
     expect(seen).toMatchObject({ work: 'Приходи', restorable: ['work'] });
-    expect(seen.phone).toBeUndefined();
+    expect(seen.invitation).toBeUndefined();
 
     ledBy(NURBOLAT);
-    expect((await texts()).phone).toBe('+70000000000');
+    expect((await texts()).invitation).toBe('Я Нурболат');
   });
 });
 

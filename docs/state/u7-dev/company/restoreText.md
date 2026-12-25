@@ -27,7 +27,7 @@
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `companyId` | string (uuid) | да | Идентификатор сущности |
-| `part` | "invitation" \| "phone" \| "replyTime" \| "order" \| "work" \| "howWeWork" | да | Часть «Приёмной» |
+| `part` | "invitation" \| "order" \| "orderContact" \| "work" \| "workContact" \| "howWeWork" | да | Часть «Приёмной» |
 
 ### `output`
 

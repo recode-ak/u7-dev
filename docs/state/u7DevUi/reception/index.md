@@ -16,7 +16,7 @@
 |---|---|
 | Сторис | 3 |
 | Экран | 12 |
-| Действие экрана | 41 |
+| Действие экрана | 40 |
 
 ## Сторис
 
@@ -34,13 +34,13 @@
 | [Хочу заказать](haveTask.md) `haveTask` | Заказчику: с какими задачами приходят и где узнать остальное. | examples: text |
 | [Помощь](help.md) `help` | Что умеет бот, как им пользоваться, что он хранит о человеке и кого спросить. | examples: text |
 | [Как мы работаем](howWeWork.md) `howWeWork` | Работа небольшими частями, оплата и когда договариваются о сумме. | examples: text |
-| [Руководитель](leader.md) `leader` | Кто руководит компанией, его приглашение и как ему написать. | examples: author, noNick, noPhone, silent, silentPhone, another, anotherUnnamed, anotherNoNick, anotherLater |
+| [Руководитель](leader.md) `leader` | Кто руководит компанией, его приглашение и как ему написать. | examples: starting, written, noContacts, another, anotherUnnamed, anotherNoContacts |
 | [Приёмная](lobby.md) `lobby` | С чего начать заказчику и тому, кто ищет работу. | examples: visitor, leader |
-| [Обсудить заказ](orderContact.md) `orderContact` | С кем говорить о заказе, ник и телефон. | examples: contacts, onlyNick, onlyPhone, noContacts |
-| [Править тексты](textList.md) `textList` | Руководитель выбирает, что поменять в «Приёмной». | examples: leaderEdits, notLeader |
-| [Текст](textPart.md) `textPart` | Руководитель смотрит текст, меняет его или возвращает прежний. | examples: page, empty, closed |
+| [Обсудить заказ](orderContact.md) `orderContact` | С кем говорить о заказе, и как с ним связаться. | examples: starting, written, noContacts |
+| [Править тексты](textList.md) `textList` | Руководитель выбирает, какую страницу поменять в «Приёмной». | examples: leaderEdits, notLeader |
+| [Текст](textPart.md) `textPart` | Руководитель смотрит текст, меняет его или возвращает прежний. | examples: page, starting, empty, closed |
 | [Старт](welcome.md) `welcome` | Приветствие по имени, чей это бот и вход в разделы. | examples: newcomer, bareCompany, companySilent, nameless, unrecognized, allSilent |
-| [Обсудить работу](workContact.md) `workContact` | С кем говорить о работе у нас, ник и телефон. | examples: contacts, onlyNick, onlyPhone, noContacts |
+| [Обсудить работу](workContact.md) `workContact` | С кем говорить о работе у нас, и как с ним связаться. | examples: starting, written, noContacts |
 | [Работать у нас](workWithUs.md) `workWithUs` | Тому, кто ищет работу: нужен ли опыт, как здесь работают и что написать о себе. | examples: text |
 
 ## Свойства

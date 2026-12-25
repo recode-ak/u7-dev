@@ -6,5 +6,4 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="company/COMPANY_BAD_PHONE"></a>Не похоже на номер: нужен плюс и цифры, например +70000000000 `u7-dev/company/company/COMPANY_BAD_PHONE` | Телефон записан не как международный номер. | kind: validation | ← Перехватывает ошибку: [Текст](../../u7DevUi/reception/textPart.md) (field: text)<br>← Отказывает ошибкой: [Изменить текст](editText.md) |
 | <a id="company/COMPANY_NOTHING_TO_RESTORE"></a>Возвращать нечего: этот текст ещё не меняли `u7-dev/company/company/COMPANY_NOTHING_TO_RESTORE` | Часть не правили, или её правил прежний руководитель. | kind: conflict | ← Отказывает ошибкой: [Вернуть прежний текст](restoreText.md) |

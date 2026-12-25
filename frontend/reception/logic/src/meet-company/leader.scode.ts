@@ -4,15 +4,9 @@ import {
   OrderContactScreenDef,
   WorkContactScreenDef,
 } from '@u7-dev/ui';
-import type { DomainError, Result } from 'dmg-core';
-import {
-  type ActionSteps,
-  type DataOf,
-  type LoadContext,
-  ScreenCode,
-} from 'dmg-ui';
+import { type ActionSteps, type LoadContext, ScreenCode } from 'dmg-ui';
 import type { OwnCompany } from '../shared/company-facts.types';
-import { leaderCard } from '../shared/leader-card';
+import { contactPage } from '../shared/contact-page';
 
 type Screen = typeof LeaderScreenDef;
 
@@ -27,11 +21,7 @@ export class LeaderScreenCode extends ScreenCode<Screen, AppUser> {
     talkWork: { done: () => WorkContactScreenDef.at({}) },
   };
 
-  override async load({
-    read,
-  }: LoadContext<Screen, AppUser>): Promise<
-    Result<DataOf<Screen>, DomainError>
-  > {
-    return leaderCard(this.company, read);
+  override load({ read }: LoadContext<Screen, AppUser>) {
+    return contactPage(this.company, read, 'invitation');
   }
 }

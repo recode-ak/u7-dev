@@ -57,12 +57,6 @@ describe('DevMode', () => {
     ]);
   });
 
-  it('телефон не похож на номер — отказ сразу', () => {
-    expect(() =>
-      make({ BOT_DEV_PHONE: 'позвони' }).env(new BotEnv(VARS).read()),
-    ).toThrow('BOT_DEV_PHONE');
-  });
-
   it('с настоящими данными не запускается', () => {
     const production = new BotEnv(VARS).read();
 

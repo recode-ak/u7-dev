@@ -48,8 +48,8 @@ describe('правка текстов руководителем', () => {
       return { people: [LEADER] };
     });
     await leaderWrites(world, {
-      Телефон: '+70000000000',
-      Приглашение: 'Я Нурболат, пиши мне.',
+      'Обсудить работу': 'Телефон: +70000000000',
+      Руководитель: 'Я Нурболат, пиши мне.',
     });
 
     const logs = [...new Bun.Glob('oplog/*').scanSync(dataDir)];
@@ -62,12 +62,10 @@ describe('правка текстов руководителем', () => {
     expect(log).not.toContain('пиши мне');
   });
 
-  it('длинные приглашение и срок ответа видны целиком', async () => {
+  it('длинное приглашение видно целиком', async () => {
     world = await botWorld(() => ({ people: [LEADER] }));
-    const long = (word: string) => `${`${word} `.repeat(400)}конец-${word}`;
     await leaderWrites(world, {
-      Приглашение: long('приду'),
-      'Срок ответа': long('скоро'),
+      Руководитель: `${'приду '.repeat(490)}конец`,
     });
     await opened('saule', 'Руководитель');
 
@@ -76,8 +74,7 @@ describe('правка текстов руководителем', () => {
       .lines()
       .map(({ text }) => text)
       .join('\n');
-    expect(shown).toContain('конец-приду');
-    expect(shown).toContain('конец-скоро');
+    expect(shown).toContain('конец');
   });
 
   it('кнопку «Править тексты» видит только руководитель', async () => {

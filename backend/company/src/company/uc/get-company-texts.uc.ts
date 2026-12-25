@@ -62,10 +62,10 @@ export class GetCompanyTextsUc extends UseCaseFromDef<
     const { canEditTexts } = CompanyPolicy.rules;
     return ok({
       invitation: text('invitation'),
-      phone: text('phone'),
-      replyTime: text('replyTime'),
       order: company.pageOf('order'),
+      orderContact: company.pageOf('orderContact'),
       work: company.pageOf('work'),
+      workContact: company.pageOf('workContact'),
       howWeWork: company.pageOf('howWeWork'),
       restorable: CompanyPart.options.filter((part) =>
         company.canRestore(part, leaderId),

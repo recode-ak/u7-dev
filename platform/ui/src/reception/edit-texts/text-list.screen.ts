@@ -7,7 +7,7 @@ import { TextPartScreenDef } from './text-part.screen';
 export const TextListScreenDef = ScreenDef.define({
   name: 'textList',
   label: 'Править тексты',
-  description: 'Руководитель выбирает, что поменять в «Приёмной».',
+  description: 'Руководитель выбирает, какую страницу поменять в «Приёмной».',
   reads: [GetCompanyTextsUcDef],
   data: v.object({
     canEdit: v.pipe(
@@ -17,18 +17,8 @@ export const TextListScreenDef = ScreenDef.define({
   }),
   actions: {
     invitation: {
-      label: 'Приглашение',
-      description: 'Личное приглашение на странице «Руководитель».',
-      to: (): readonly AnyScreenDef[] => [TextPartScreenDef],
-    },
-    phone: {
-      label: 'Телефон',
-      description: 'Номер на страницах контактов и на «Руководителе».',
-      to: (): readonly AnyScreenDef[] => [TextPartScreenDef],
-    },
-    replyTime: {
-      label: 'Срок ответа',
-      description: 'Как скоро отвечает руководитель.',
+      label: 'Руководитель',
+      description: 'Личное приглашение и контакты руководителя.',
       to: (): readonly AnyScreenDef[] => [TextPartScreenDef],
     },
     order: {
@@ -36,9 +26,19 @@ export const TextListScreenDef = ScreenDef.define({
       description: 'Текст страницы для заказчика.',
       to: (): readonly AnyScreenDef[] => [TextPartScreenDef],
     },
+    orderContact: {
+      label: 'Обсудить заказ',
+      description: 'Кто отвечает за заказы и как с ним связаться.',
+      to: (): readonly AnyScreenDef[] => [TextPartScreenDef],
+    },
     work: {
       label: 'Работать у нас',
       description: 'Текст страницы для того, кто ищет работу.',
+      to: (): readonly AnyScreenDef[] => [TextPartScreenDef],
+    },
+    workContact: {
+      label: 'Обсудить работу',
+      description: 'Кто расскажет о работе у нас и как с ним связаться.',
       to: (): readonly AnyScreenDef[] => [TextPartScreenDef],
     },
     howWeWork: {
@@ -50,7 +50,7 @@ export const TextListScreenDef = ScreenDef.define({
   examples: {
     leaderEdits: {
       label: 'Руководитель',
-      description: 'Можно выбрать любую часть.',
+      description: 'Можно выбрать любую страницу.',
       params: {},
       data: { canEdit: true },
     },

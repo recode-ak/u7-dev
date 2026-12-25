@@ -1,10 +1,16 @@
 import { F } from 'dmg-core';
 
 /** Личное руководителя: принадлежит написавшему и уходит вместе с ним. */
-export const PERSONAL_PARTS = ['invitation', 'phone', 'replyTime'] as const;
+export const PERSONAL_PARTS = ['invitation'] as const;
 
 /** Тексты страниц: принадлежат компании, при смене руководителя остаются. */
-export const PAGE_PARTS = ['order', 'work', 'howWeWork'] as const;
+export const PAGE_PARTS = [
+  'order',
+  'orderContact',
+  'work',
+  'workContact',
+  'howWeWork',
+] as const;
 
 export type PagePart = (typeof PAGE_PARTS)[number];
 

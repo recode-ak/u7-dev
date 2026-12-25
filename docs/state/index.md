@@ -19,7 +19,7 @@
 | Агрегат | 5 |
 | UC | 18 |
 | Событие | 11 |
-| Ошибка | 31 |
+| Ошибка | 30 |
 
 ### Модуль
 
@@ -35,7 +35,7 @@
 
 | Модуль | Файлы |
 |---|---|
-| [Компания](u7-dev/company/index.md) | [events.md](u7-dev/company/events.md) 2 · [errors.md](u7-dev/company/errors.md) 2 |
+| [Компания](u7-dev/company/index.md) | [events.md](u7-dev/company/events.md) 2 · [errors.md](u7-dev/company/errors.md) 1 |
 | [Труд (open-polis)](u7-dev/labor/index.md) (внешний модуль) | [errors.md](u7-dev/labor/errors.md) 1 |
 | [Полис (open-polis)](u7-dev/polis/index.md) (внешний модуль) | [events.md](u7-dev/polis/events.md) 6 · [errors.md](u7-dev/polis/errors.md) 15 |
 | [Проекты (open-polis)](u7-dev/projects/index.md) (внешний модуль) | [events.md](u7-dev/projects/events.md) 3 · [errors.md](u7-dev/projects/errors.md) 11 |
@@ -105,7 +105,7 @@
 |---|---|
 | Сторис | 4 |
 | Экран | 15 |
-| Действие экрана | 51 |
+| Действие экрана | 50 |
 | UI-модуль | 2 |
 
 ### UI-модуль

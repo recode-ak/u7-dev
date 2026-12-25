@@ -2,12 +2,12 @@ import { BaseEntityFields, F } from 'dmg-core';
 import * as v from 'valibot';
 import type { CompanyPart } from './company.parts';
 
-/** Больше Telegram в одно сообщение вместе с ником и телефоном не вместит. */
+/** Больше Telegram в одно сообщение вместе с ником не вместит. */
 export const TEXT_MAX = 3000;
 
 /**
- * Текст части «Приёмной», как его видят люди. Среди частей — телефон, поэтому
- * в журнал операций значение не идёт.
+ * Текст части «Приёмной», как его видят люди. В нём бывают личные
+ * телефоны, поэтому в журнал операций значение не идёт.
  */
 export const CompanyText = F.sensitive(
   v.pipe(
@@ -36,10 +36,10 @@ export const CompanyState = v.object({
   texts: v.pipe(
     v.object({
       invitation: part('Приглашение руководителя'),
-      phone: part('Телефон руководителя'),
-      replyTime: part('Срок ответа руководителя'),
       order: part('Страница «Хочу заказать»'),
+      orderContact: part('Страница «Обсудить заказ»'),
       work: part('Страница «Работать у нас»'),
+      workContact: part('Страница «Обсудить работу»'),
       howWeWork: part('Страница «Как мы работаем»'),
     } satisfies Record<CompanyPart, unknown>),
     v.description('Правленые части; нет части — её не правили'),

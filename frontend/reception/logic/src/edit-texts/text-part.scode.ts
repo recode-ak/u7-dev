@@ -11,6 +11,7 @@ import {
   ScreenCode,
 } from 'dmg-ui';
 import type { OwnCompany } from '../shared/company-facts.types';
+import { nickBelow } from '../shared/starting-contacts';
 
 type Screen = typeof TextPartScreenDef;
 
@@ -24,17 +25,6 @@ export class TextPartScreenCode extends ScreenCode<Screen, AppUser> {
 
   override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
     edit: {
-      command: ({ params: { part }, input: { text } }) => ({
-        companyId: this.company.polisId,
-        part,
-        text,
-      }),
-      done: ({ params }) => ({
-        to: TextPartScreenDef.at(params),
-        note: edited.with(),
-      }),
-    },
-    editPhone: {
       command: ({ params: { part }, input: { text } }) => ({
         companyId: this.company.polisId,
         part,
@@ -59,13 +49,7 @@ export class TextPartScreenCode extends ScreenCode<Screen, AppUser> {
 
   override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {
     edit: ({ data }) =>
-      data.canEdit && data.part !== 'phone'
-        ? Availability.yes()
-        : Availability.hidden(),
-    editPhone: ({ data }) =>
-      data.canEdit && data.part === 'phone'
-        ? Availability.yes()
-        : Availability.hidden(),
+      data.canEdit ? Availability.yes() : Availability.hidden(),
     restore: ({ data }) =>
       data.canEdit && data.restorable
         ? Availability.yes()
@@ -85,6 +69,7 @@ export class TextPartScreenCode extends ScreenCode<Screen, AppUser> {
     return ok({
       part,
       ...(text === undefined ? {} : { text }),
+      nickBelow: nickBelow(part, text),
       restorable: restorable.includes(part),
       canEdit,
     });

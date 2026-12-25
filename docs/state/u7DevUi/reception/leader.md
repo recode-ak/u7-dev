@@ -29,7 +29,7 @@
 
 ## Свойства
 
-- `examples`: author, noNick, noPhone, silent, silentPhone, another, anotherUnnamed, anotherNoNick, anotherLater
+- `examples`: starting, written, noContacts, another, anotherUnnamed, anotherNoContacts
 
 ### `params`
 
@@ -41,9 +41,7 @@ _Полей нет._
 
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
-| `invitation` | string | нет | Приглашение руководителя; нет — не написал |
-| `leader` | string | нет | Имя руководителя; нет — имя неизвестно |
-| `contact` | "open" \| "noNick" \| "later" | да | Можно ли написать: open — да, noNick — у руководителя нет ника, later — сейчас не узнать |
-| `nick` | string | нет | Ник в Telegram без @; нет — написать нельзя |
-| `phone` | string | нет | Телефон руководителя; нет — не показываем |
-| `replyTime` | string | нет | Как скоро отвечает; нет — не обещаем |
+| `text` | string | нет | Текст страницы; нет — руководитель о себе не написал |
+| `contact` | "inText" \| "nick" \| "none" | да | Где контакты: inText — в самом тексте, nick — ник руководителя под ним, none — ника нет или сейчас не узнать |
+| `leader` | string | нет | Имя руководителя; нет — не нужно или неизвестно |
+| `nick` | string | нет | Ник в Telegram без @; есть только при contact: nick |

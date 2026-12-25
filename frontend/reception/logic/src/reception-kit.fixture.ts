@@ -14,7 +14,6 @@ import { receptionCodes } from './reception-codes';
 export const POLIS_ID = testUuid('u7-dev');
 export const LEADER = testUuid('leader');
 export const MEMBER = testUuid('member');
-export const PHONE = '+70000000000';
 export const OUTSIDER = testUuid('outsider');
 
 const SINCE = Date.UTC(2026, 11, 24);
@@ -48,12 +47,10 @@ export const COMPANY: OutputOf<typeof GetPolisUcDef> = {
   ],
 };
 
-/** Ответ `getCompanyTexts` постороннему: руководитель написал о себе всё. */
+/** Ответ `getCompanyTexts` постороннему: руководитель написал о себе, контакты — начальные. */
 export const TEXTS: OutputOf<typeof GetCompanyTextsUcDef> = {
   ...STARTING_TEXTS,
   invitation: 'Я Нурболат',
-  phone: PHONE,
-  replyTime: 'Отвечаю в тот же день.',
   restorable: ['order'],
   canEdit: false,
 };

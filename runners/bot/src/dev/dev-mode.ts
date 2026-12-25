@@ -12,7 +12,6 @@ import type { UpdateTarget } from '../telegram/telegram-polling.types';
 import type { BotDevMode } from './dev-mode.types';
 import { PERSONS } from './dev-persons.const';
 import { devProjects } from './dev-projects';
-import { DEV_PHONE, devTexts } from './dev-texts';
 
 /** От апдейта нужен только отправитель; остальное идёт дальше как есть. */
 const Sent = v.looseObject({ from: v.looseObject({ id: v.number() }) });
@@ -29,9 +28,8 @@ const NICK = '0_nurbolat';
 /**
  * Dev-режим тестового бота: один аккаунт (`BOT_DEV_ACCOUNT`) играет людей
  * кейса. Люди и компания — в памяти, данные — в новом
- * временном каталоге: каждый запуск с чистого листа.
- * `BOT_DEV_NICK` и `BOT_DEV_PHONE` — контакты на страницах, чтобы проверить
- * переход и звонок; без них — ничьи.
+ * временном каталоге: каждый запуск с чистого листа, тексты — начальные, как в
+ * день выпуска. `BOT_DEV_NICK` — ник руководителя; без него — ничей.
  */
 export class DevMode implements BotDevMode {
   private readonly personas: DevPersonas;
@@ -56,8 +54,6 @@ export class DevMode implements BotDevMode {
     const leader = openPolis.companies[0]?.leader.personId;
     if (leader === undefined) throw new Error('dev-режим: компании нет');
     const dataDir = mkdtempSync(join(tmpdir(), 'u7-bot-dev-'));
-    const phone = this.vars.BOT_DEV_PHONE || DEV_PHONE;
-    devTexts({ dataDir, polisId: env.polisId, leader, phone }, Date.now());
     return {
       ...env,
       app: {
