@@ -8,6 +8,7 @@ import {
   NewProjectScreenDef,
   OrderContactScreenDef,
   ProjectCardScreenDef,
+  ProjectHistoryScreenDef,
   ProjectListScreenDef,
   ProjectWorkScreenDef,
 } from '@u7-dev/ui';
@@ -75,6 +76,12 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
     },
     next: { done: ({ data }) => ProjectCardScreenDef.at(place(data.next)) },
     list: { done: () => ProjectListScreenDef.at({}) },
+    history: {
+      done: ({ data: { projectId } }) =>
+        projectId === undefined
+          ? ProjectListScreenDef.at({})
+          : ProjectHistoryScreenDef.at({ projectId }),
+    },
     edit: {
       done: ({ data: { projectId } }) =>
         projectId === undefined
@@ -87,6 +94,7 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
 
   override readonly availability: Partial<AvailabilityFns<Screen>> = {
     work: shownIf(({ project }) => project !== undefined),
+    history: shownIf(({ project }) => project !== undefined),
     edit: shownIf(({ canEdit }) => canEdit),
     start: shownIf(({ canStart }) => canStart),
     // Координатору на пустой странице — завести, а не искать контакты.

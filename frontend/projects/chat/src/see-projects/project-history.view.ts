@@ -1,0 +1,87 @@
+import { whole } from '@u7-dev/chat-kit';
+import { ProjectHistoryScreenDef } from '@u7-dev/ui';
+import type { DataOf } from 'dmg-ui';
+import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
+
+type Entry = NonNullable<
+  DataOf<typeof ProjectHistoryScreenDef>['entries']
+>[number];
+
+const SILENT = 'История сейчас не открывается, загляни чуть позже.';
+
+/** Что случилось; у простой правки проекта хватает самих перемен. */
+const WHAT: Record<Entry['kind'], (about: string) => string | undefined> = {
+  created: () => 'Проект заведён',
+  changed: () => undefined,
+  managerAssigned: () => undefined,
+  stageAdded: (part) => `Новая часть: ${part}`,
+  stageChanged: (part) => `Часть «${part}»`,
+  stageDueMoved: (part) => `Часть «${part}»`,
+  stageSplit: (part) => `Часть «${part}» разделили`,
+  stageRemoved: (part) => `Часть «${part}» убрали`,
+  stageStarted: (part) => `Часть «${part}» начали`,
+  stageSubmitted: (part) => `Часть «${part}» сделана, ждёт приёмки`,
+  stageAccepted: (part) => `Часть «${part}» принята`,
+  stageReturned: (part) => `Часть «${part}» вернули доделать`,
+  completed: () => 'Проект выполнен',
+  stopped: () => 'Проект остановлен',
+  wordsCorrected: (day) => `Исправлены слова в записи за ${day}`,
+};
+
+/** Как назвать поле и что сказать, когда значения нет. */
+const FIELDS: Record<
+  Entry['changes'][number]['field'],
+  { readonly label: string; readonly none: string }
+> = {
+  name: { label: 'Имя', none: 'нет' },
+  result: { label: 'Результат', none: 'нет' },
+  customer: { label: 'Заказчик', none: 'нет, делаем для себя' },
+  due: { label: 'Срок', none: 'не назван' },
+  manager: { label: 'Ведёт', none: 'имя не открывается' },
+  check: { label: 'Как проверить', none: 'нет' },
+  words: { label: 'Стало', none: 'нет' },
+};
+
+const SAID: Record<Entry['said'][number]['as'], string> = {
+  reason: 'Причина',
+  ready: 'Готово',
+  where: 'Где посмотреть',
+  words: 'Как проверили',
+  remark: 'Что доделать',
+  customer: 'Со слов заказчика',
+};
+
+const lines = ({ kind, about = '', changes, said }: Entry): string[] => {
+  const what = WHAT[kind](about);
+  return [
+    ...(what === undefined ? [] : [what]),
+    ...changes.flatMap(({ field, now, was }) => {
+      const { label, none } = FIELDS[field];
+      return [`${label}: ${now ?? none}`, `Было: ${was ?? none}`];
+    }),
+    ...said.map(({ as, text }) => `${SAID[as]}: ${text}`),
+  ];
+};
+
+/** «История» в беседе: день и человек, под ними — что изменилось. */
+export const ProjectHistoryView = ScreenPresenter.of(ProjectHistoryScreenDef, {
+  render: ({ data }, kit) => {
+    const { label } = ProjectHistoryScreenDef;
+    if (data?.entries === undefined) {
+      return kit.message(
+        new TextBuilder().bold(label).paragraph().text(SILENT).build(),
+      );
+    }
+    const text = new TextBuilder().bold(`${data.name}. ${label}`);
+    for (const entry of data.entries) {
+      const { day, who } = entry;
+      text.paragraph().bold(who === undefined ? day : `${day}, ${who}`);
+      for (const line of lines(entry)) text.line().text(line);
+    }
+    const { options } = ViewRows.of(kit.options).join('turn', [
+      'newer',
+      'older',
+    ]);
+    return whole(kit, text.build(), options);
+  },
+});

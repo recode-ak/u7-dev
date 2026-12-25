@@ -111,12 +111,26 @@ describe('«Изменить»', () => {
     expect(leader.labels()).not.toContain('✅ Отправить');
   });
 
-  it('посторонний кнопки не видит', async () => {
-    await editing();
+  it('посторонний «Изменить» не видит, а в «Истории» — что, кто и почему', async () => {
+    const leader = await editing();
+    await leader.press('Срок');
+    await say('20.08.2027');
+    await say('Ждём камеру.');
+    await leader.press('✅ Отправить');
+
     await sayAs(world, 'saule', { first_name: 'Сауле' });
     const saule = world.person('saule');
     await saule.press('Проекты');
     expect(saule.last().text).toContain('Сайт пекарни');
     expect(saule.labels()).not.toContain('Изменить');
+
+    await saule.press('История');
+    const { text } = saule.last();
+    expect(text).toContain(', Нурболат');
+    expect(text).toContain('Срок: 20 августа 2027\nБыло: 15 июля 2027');
+    expect(text).toContain('Причина: Ждём камеру.');
+    expect(text.indexOf('Срок:')).toBeLessThan(text.indexOf('Проект заведён'));
+    await saule.press('Назад');
+    expect(saule.last().text).toContain('Ведёт: Нурболат');
   });
 });

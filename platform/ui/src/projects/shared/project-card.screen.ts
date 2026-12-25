@@ -9,6 +9,7 @@ import * as v from 'valibot';
 import { OrderContactScreenDef } from '../../reception/shared/order-contact.screen';
 import { EditProjectScreenDef } from '../run-projects/edit-project.screen';
 import { NewProjectScreenDef } from '../run-projects/new-project.screen';
+import { ProjectHistoryScreenDef } from '../see-projects/project-history.screen';
 import { ProjectWorkScreenDef } from '../see-projects/project-work.screen';
 import { CanStart } from './can-start';
 import { ProjectFacts } from './project-facts';
@@ -114,6 +115,17 @@ export const ProjectCardScreenDef = ScreenDef.define({
       description: 'Работа по проекту за неделю.',
       to: (): readonly AnyScreenDef[] => [ProjectWorkScreenDef],
     },
+    history: {
+      label: 'История',
+      description: 'Что меняли в проекте и почему.',
+      to: (): readonly AnyScreenDef[] => [ProjectHistoryScreenDef],
+    },
+    edit: {
+      label: 'Изменить',
+      description:
+        'Имя, результат, заказчик или срок; кнопку видит тот, кому можно.',
+      to: (): readonly AnyScreenDef[] => [EditProjectScreenDef],
+    },
     previous: {
       label: '« Пред.',
       description: 'Предыдущий проект.',
@@ -128,12 +140,6 @@ export const ProjectCardScreenDef = ScreenDef.define({
       label: 'Все проекты',
       description: 'Список, чтобы сразу открыть нужный.',
       to: (): readonly AnyScreenDef[] => [ProjectListScreenDef],
-    },
-    edit: {
-      label: 'Изменить',
-      description:
-        'Имя, результат, заказчик или срок; кнопку видит тот, кому можно.',
-      to: (): readonly AnyScreenDef[] => [EditProjectScreenDef],
     },
     start: {
       label: 'Завести проект',

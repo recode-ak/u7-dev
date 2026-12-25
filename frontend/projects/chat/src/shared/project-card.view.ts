@@ -83,6 +83,7 @@ export const ProjectCardView = ScreenPresenter.of(ProjectCardScreenDef, {
       return kit.message(data?.projectId === undefined ? ALL_SILENT : SILENT);
     }
     const { options } = ViewRows.of(kit.options)
+      .join('about', ['work', 'history'])
       .join('turn', ['previous', 'next'])
       .join('more', ['list', 'talkOrder']);
     const { project } = data;

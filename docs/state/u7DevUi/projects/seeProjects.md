@@ -4,7 +4,7 @@
 
 Вид: Сторис (`story`) · id: `u7DevUi/projects/seeProjects`
 
-Человек смотрит проекты компании, их части и что сделано за неделю.
+Человек смотрит проекты компании, их части, что сделано за неделю и что меняли.
 
 Код: `platform/ui/src/projects/see-projects/see-projects.story.ts`
 
@@ -25,13 +25,14 @@
 
 ## Переходы
 
-- [Проект](projectCard.md) → [Что меняем?](editProject.md) (Изменить), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (След. », « Пред.), [Проекты](projectList.md) (Все проекты), [Что сделано](projectWork.md) (Что сделано), [Обсудить заказ](../reception/orderContact.md) (Обсудить заказ)
+- [Проект](projectCard.md) → [Что меняем?](editProject.md) (Изменить), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (След. », « Пред.), [История](projectHistory.md) (История), [Проекты](projectList.md) (Все проекты), [Что сделано](projectWork.md) (Что сделано), [Обсудить заказ](../reception/orderContact.md) (Обсудить заказ)
+- [История](projectHistory.md) → [История](projectHistory.md) (« Новее, Раньше »)
 - [Проекты](projectList.md) → [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (Открыть проект), [Обсудить заказ](../reception/orderContact.md) (Обсудить заказ)
 - [Что сделано](projectWork.md) → [Что сделано](projectWork.md) (Выбрать дни, За неделю, За вчера)
 
 ## Связи
 
-- → Включает: [Проект](projectCard.md), [Проекты](projectList.md), [Что сделано](projectWork.md)
+- → Включает: [Проект](projectCard.md), [История](projectHistory.md), [Проекты](projectList.md), [Что сделано](projectWork.md)
 - → Ведёт в сторис: [Ведение проектов](runProjects.md), [Обсудить заказ](../reception/discussOrder.md)
 - ← Включает: [Бот компании u7-dev](../../index.md#u7DevBot)
 - ← Ведёт в сторис: [Знакомство с компанией](../reception/meetCompany.md)

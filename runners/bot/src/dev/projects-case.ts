@@ -3,7 +3,7 @@ import type { ChatCase } from 'dmg-ui/tg-bot/testing';
 /** Кейс «Проектов»: Сауле смотрит учебные проекты (`dev-projects.ts`). */
 export const projectsCase: ChatCase = {
   title: 'Проекты',
-  version: 5,
+  version: 6,
   steps: [
     {
       who: 'saule',
@@ -23,6 +23,7 @@ export const projectsCase: ChatCase = {
       ],
       expectBtn: [
         'Что сделано',
+        'История',
         'След. »',
         'Все проекты',
         'Обсудить заказ',
@@ -61,6 +62,12 @@ export const projectsCase: ChatCase = {
       who: 'saule',
       say: '3d',
       expect: ['Что сделано за дни:', 'Продавец теперь видит время'],
+    },
+    {
+      who: 'saule',
+      path: ['/start', 'Проекты', 'История'],
+      expect: ['Сайт пекарни. История', 'Часть «Оплата» начали'],
+      expectBtn: 'Назад',
     },
     {
       who: 'saule',

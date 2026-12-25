@@ -3,6 +3,7 @@ export { ProjectsUiModuleDef } from './projects/projects.ui-module';
 export { EditProjectScreenDef } from './projects/run-projects/edit-project.screen';
 export { NewProjectScreenDef } from './projects/run-projects/new-project.screen';
 export { RunProjectsStoryDef } from './projects/run-projects/run-projects.story';
+export { ProjectHistoryScreenDef } from './projects/see-projects/project-history.screen';
 export {
   ProjectWorkScreenDef,
   TOPICS_MAX,

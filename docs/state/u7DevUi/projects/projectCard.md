@@ -18,13 +18,14 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 7 |
+| Действие экрана | 8 |
 
 ## Действие экрана
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
 | <a id="edit"></a>Изменить `u7DevUi/projects/projectCard/edit` | Имя, результат, заказчик или срок; кнопку видит тот, кому можно. |  | → Ведёт на экран: [Что меняем?](editProject.md) |
+| <a id="history"></a>История `u7DevUi/projects/projectCard/history` | Что меняли в проекте и почему. |  | → Ведёт на экран: [История](projectHistory.md) |
 | <a id="list"></a>Все проекты `u7DevUi/projects/projectCard/list` | Список, чтобы сразу открыть нужный. |  | → Ведёт на экран: [Проекты](projectList.md) |
 | <a id="next"></a>След. » `u7DevUi/projects/projectCard/next` | Следующий проект. |  | → Ведёт на экран: [Проект](projectCard.md) |
 | <a id="previous"></a>« Пред. `u7DevUi/projects/projectCard/previous` | Предыдущий проект. |  | → Ведёт на экран: [Проект](projectCard.md) |
