@@ -84,10 +84,11 @@ export const ProjectCardView = ScreenPresenter.of(ProjectCardScreenDef, {
     if (data?.project === undefined) {
       return kit.message(data?.projectId === undefined ? ALL_SILENT : SILENT);
     }
-    const { options } = ViewRows.of(kit.options).join('turn', [
-      'previous',
-      'next',
-    ]);
+    // Не больше трёх рядов и «Назад»: на телефоне кнопки не теснят текст.
+    const { options } = ViewRows.of(kit.options)
+      .join('about', ['work', 'history'])
+      .join('more', ['edit', 'list'])
+      .join('turn', ['previous', 'next']);
     const { project } = data;
     const text = new TextBuilder()
       .bold(project.name)

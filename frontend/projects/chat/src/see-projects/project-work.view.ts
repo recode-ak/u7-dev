@@ -1,7 +1,7 @@
 import { whole } from '@u7-dev/chat-kit';
 import { ProjectWorkScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
-import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { duration } from '../shared/duration';
 
 type Data = DataOf<typeof ProjectWorkScreenDef>;
@@ -89,12 +89,17 @@ export const ProjectWorkView = ScreenPresenter.of(ProjectWorkScreenDef, {
   render: ({ data }, kit) => {
     if (data === undefined) return kit.message(ProjectWorkScreenDef.label);
     const { period, span, name, work } = data;
+    const { options } = ViewRows.of(kit.options).join('period', [
+      'yesterday',
+      'week',
+      'days',
+    ]);
     const text = new TextBuilder();
     if (name !== undefined) text.bold(name).line();
     text.text(`Работы ${PERIODS[period]}`);
     if (span !== undefined) text.text(`: ${span}`);
     if (work === undefined) {
-      return kit.message(text.paragraph().text(SILENT).build());
+      return kit.message(text.paragraph().text(SILENT).build(), options);
     }
     if (work.running) text.paragraph().text(RUNNING);
     if (work.topics.length > 0) topics(text, work);
@@ -108,6 +113,6 @@ export const ProjectWorkView = ScreenPresenter.of(ProjectWorkScreenDef, {
     if (spent(work)) time(text, work);
     if (work.waiting) text.paragraph().text(WAITING[period]);
     if (work.topics.length > 0) text.paragraph().text(RETOLD);
-    return whole(kit, text.build());
+    return whole(kit, text.build(), options);
   },
 });
