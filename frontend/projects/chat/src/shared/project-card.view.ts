@@ -10,22 +10,7 @@ type Project = NonNullable<DataOf<typeof ProjectCardScreenDef>['project']>;
 const ALL_SILENT = 'Проекты сейчас не открываются, загляни чуть позже.';
 const SILENT =
   'Проект сейчас не открывается. Загляни чуть позже или посмотри другие.';
-const NO_PARTS = 'Частей в плане сейчас нет.';
-
-const STATES = {
-  next: 'впереди',
-  started: 'в работе',
-  submitted: 'сделана, ждёт приёмки',
-  accepted: 'принята',
-} as const;
-
-/** Проект закрыт: «в работе» и «впереди» уже неправда. */
-const LEFT = {
-  next: 'не начата',
-  started: 'не закончена',
-  submitted: 'сделана, не принята',
-  accepted: 'принята',
-} as const;
+const NO_STAGES = 'Стадий в плане сейчас нет.';
 
 const CLOSED = {
   completed: 'Проект выполнен',
@@ -57,21 +42,16 @@ const closing = (text: TextBuilder, { state, closed, reason }: Project) => {
 };
 
 const plan = (text: TextBuilder, project: Project) => {
-  const { state, parts } = project;
-  if (parts.length === 0) {
-    if (state === 'open') text.paragraph().text(NO_PARTS);
+  const { state, total, started } = project;
+  if (total === 0) {
+    if (state === 'open') text.paragraph().text(NO_STAGES);
     return;
   }
   text.paragraph().bold(progress(project));
-  const states = state === 'open' ? STATES : LEFT;
-  for (const [index, part] of parts.entries()) {
-    const due =
-      part.due === undefined || part.state === 'accepted' || state !== 'open'
-        ? ''
-        : `, срок ${part.due}`;
+  if (started.length > 0) {
     text
       .line()
-      .text(`${index + 1}. ${part.name} — ${states[part.state]}${due}`);
+      .text(`Сейчас: ${started.map((name) => `«${name}»`).join(', ')}`);
   }
 };
 
@@ -86,8 +66,8 @@ export const ProjectCardView = ScreenPresenter.of(ProjectCardScreenDef, {
     }
     // Не больше трёх рядов и «Назад»: на телефоне кнопки не теснят текст.
     const { options } = ViewRows.of(kit.options)
-      .join('about', ['work', 'history'])
-      .join('more', ['edit', 'list'])
+      .join('about', ['stages', 'work', 'history'])
+      .join('more', ['edit', 'list', 'options'])
       .join('turn', ['previous', 'next']);
     const { project } = data;
     const text = new TextBuilder()

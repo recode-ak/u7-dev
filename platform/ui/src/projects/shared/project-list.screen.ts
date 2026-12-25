@@ -8,12 +8,14 @@ import { NewProjectScreenDef } from '../run-projects/new-project.screen';
 import { CanStart } from './can-start';
 import { IsMember } from './is-member';
 import { ProjectCardScreenDef } from './project-card.screen';
+import { ProjectsPlace } from './projects-place';
 
 /** «Проекты»: быстро найти нужный; подробности — на странице проекта. */
 export const ProjectListScreenDef = ScreenDef.define({
   name: 'projectList',
   label: 'Проекты',
-  description: 'Проекты компании: открытые сверху, законченные ниже.',
+  description: 'Все проекты компании, и закрытые тоже.',
+  params: v.strictObject(ProjectsPlace),
   reads: [ListProjectsUcDef, GetProjectRightsUcDef],
   data: v.object({
     canStart: CanStart,

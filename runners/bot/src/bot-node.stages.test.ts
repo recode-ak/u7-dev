@@ -1,0 +1,156 @@
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
+import {
+  AcceptStageUcDef,
+  ProjectsModuleDef,
+  StopProjectUcDef,
+} from '@u7-dev/domain/projects/contract';
+import { UserCaller } from 'dmg-core';
+import { HttpCommandTransport, Trace } from 'dmg-core/app';
+import { MemoryLogger, testUuid } from 'dmg-core/testing';
+import { project } from 'open-polis/connect';
+import {
+  type BotWorld,
+  botWorld,
+  COMPANY,
+  LEADER,
+  POLIS_ID,
+  sayAs,
+} from './bot-world.fixture';
+import { PolisService } from './polis-service.fixture';
+
+// Приёмка в проекте для себя; open-polis — за настоящим HTTP.
+
+const PROJECT = testUuid('u7-dev-project');
+const FROM = { first_name: 'Нурболат', username: '0_nurbolat' };
+const stage = (name: string) =>
+  ({
+    name,
+    result: 'Обещали',
+    check: 'Проверить',
+    state: 'submitted',
+  }) as const;
+
+let world: BotWorld;
+let service: PolisService;
+beforeEach(async () => {
+  service = new PolisService(
+    [COMPANY],
+    [
+      project({
+        projectId: PROJECT,
+        polisId: POLIS_ID,
+        name: 'u7-dev',
+        result: 'Бот компании.',
+        manager: testUuid('nurbolat'),
+        stages: [stage('Приёмная'), stage('Проекты')],
+      }),
+    ],
+  );
+  world = await botWorld(() => ({ people: [LEADER] }), {
+    url: service.url,
+    app: 'u7-dev',
+  });
+});
+afterEach(async () => {
+  await world.cleanup();
+  await service.stop();
+});
+
+const say = (text: string) => sayAs(world, 'nurbolat', FROM, text);
+const opened = async () => {
+  await say('/start');
+  const leader = world.person('nurbolat');
+  await leader.press('Проекты');
+  await leader.press('Стадии');
+  return leader;
+};
+/** То же действие мимо бота. */
+const elsewhere = async (uc: string, input: object) => {
+  const transport = new HttpCommandTransport({
+    url: service.url,
+    app: 'мимо бота',
+    logger: new MemoryLogger(),
+  });
+  const sent = await transport.send(
+    ProjectsModuleDef.name,
+    { uc, input: { projectId: PROJECT, ...input } },
+    new UserCaller({ uuid: testUuid('nurbolat') }),
+    Trace.fromRequest({ requestId: `мимо-${uc}` }),
+  );
+  if (!sent.ok) throw new Error(sent.error.code);
+};
+
+/** «Принять» обычными словами, до конца. */
+const acceptUsual = async () => {
+  const leader = world.person('nurbolat');
+  await leader.press('Принять');
+  await leader.press('След. ▶️');
+  await leader.press('Да');
+  return leader;
+};
+
+describe('приёмка стадий', () => {
+  it('без своих слов: предупреждает, пишет обычные, ведёт к следующей', async () => {
+    const leader = await opened();
+    expect(leader.last().text).toContain('1. Приёмная');
+
+    await leader.press('Принять');
+    expect(leader.last().text).toContain('запишем «Проверено, всё работает.»');
+    await leader.press('След. ▶️');
+    expect(leader.last().text).toContain('Отменить приёмку нельзя');
+    await leader.press('Да');
+    expect(leader.last().text).toContain('стадия «Приёмная» принята');
+    expect(leader.last().text).toContain('2. Проекты');
+
+    await leader.press('Все стадии');
+    await leader.press('1. Приёмная — принята');
+    expect(leader.last().text).toContain('Проверено, всё работает.');
+  });
+
+  it('приняли последнюю — остаёмся на ней', async () => {
+    await opened();
+    await acceptUsual();
+    const leader = await acceptUsual();
+    expect(leader.last().text).toContain('стадия «Проекты» принята');
+    expect(leader.last().text).toContain('2. Проекты');
+    expect(leader.labels()).not.toContain('Принять');
+  });
+
+  it('пока думал, решили без него — так и сказано', async () => {
+    const leader = await opened();
+    await leader.press('Принять');
+    await elsewhere(AcceptStageUcDef.name, {
+      stage: 1,
+      words: 'Принято раньше.',
+      basis: 'own',
+    });
+    await leader.press('След. ▶️');
+    await leader.press('Да');
+    expect(leader.last().text).toContain('Стадия уже не ждёт приёмки.');
+    expect(leader.last().text).toContain('Принято раньше.');
+  });
+
+  it('проект закрыли — решать поздно', async () => {
+    const leader = await opened();
+    await leader.press('Принять');
+    await elsewhere(StopProjectUcDef.name, { reason: 'Передумали.' });
+    await leader.press('След. ▶️');
+    await leader.press('Да');
+    expect(leader.last().text).toContain('Проект уже закрыт');
+    expect(leader.labels()).not.toContain('Принять');
+  });
+
+  it.each([
+    ['отказал', 'refused'],
+    ['ответ потерялся', 'lost'],
+  ] as const)(
+    'сервис %s — повторной кнопкой не врём',
+    async (_title, fault) => {
+      const leader = await opened();
+      service.faults.set(AcceptStageUcDef.name, fault);
+      await acceptUsual();
+      expect(leader.last().text).toContain('Не знаю, записалось ли.');
+      expect(leader.labels().includes('Принять')).toBe(fault === 'refused');
+    },
+  );
+});

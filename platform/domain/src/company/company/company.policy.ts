@@ -14,7 +14,7 @@ export const CompanyPolicy = PolicyDef.define({
   name: 'company',
   label: 'Права в компании',
   description:
-    'Тексты «Приёмной» правит нынешний руководитель, проекты заводит координатор, меняет он же или тот, кто проект ведёт.',
+    'Тексты «Приёмной» правит нынешний руководитель, проекты заводит координатор, меняет он же или тот, кто проект ведёт; стадии принимает координатор.',
   rules: {
     canEditTexts: Rule.of({
       name: 'canEditTexts',
@@ -27,6 +27,13 @@ export const CompanyPolicy = PolicyDef.define({
       name: 'canStartProject',
       label: 'Координатор проектов',
       denyMessage: 'Заводить проекты может только координатор.',
+      check: (subject: { readonly uuid: string }, ctx: CompanyCtx) =>
+        coordinatorsOf(ctx).includes(subject.uuid),
+    }),
+    canAcceptStage: Rule.of({
+      name: 'canAcceptStage',
+      label: 'Координатор проектов',
+      denyMessage: 'Принимать и возвращать стадии может только координатор.',
       check: (subject: { readonly uuid: string }, ctx: CompanyCtx) =>
         coordinatorsOf(ctx).includes(subject.uuid),
     }),

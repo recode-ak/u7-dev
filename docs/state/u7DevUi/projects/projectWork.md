@@ -12,7 +12,7 @@
 
 - → Читает UC: [Что сделано по проекту](../../u7-dev/labor/getProjectWork.md) (внешний модуль), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль)
 - ← Включает: [Проекты компании](seeProjects.md)
-- ← Ведёт на экран: [Работы по датам](projectCard.md#work), [Выбрать дни](projectWork.md#days), [За неделю](projectWork.md#week), [За вчера](projectWork.md#yesterday)
+- ← Ведёт на экран: [Работы](projectCard.md#work), [Выбрать дни](projectWork.md#days), [За неделю](projectWork.md#week), [За вчера](projectWork.md#yesterday)
 
 ## Состав
 

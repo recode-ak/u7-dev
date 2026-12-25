@@ -10,7 +10,7 @@
 
 ## Связи
 
-- ← Работает с агрегатом: [Изменить проект](editProject.md), [Изменить текст](editText.md), [Тексты компании](getCompanyTexts.md), [Права на проекты](getProjectRights.md), [Вернуть прежний текст](restoreText.md), [Завести проект](startProject.md)
+- ← Работает с агрегатом: [Принять стадию](acceptStage.md), [Изменить проект](editProject.md), [Изменить текст](editText.md), [Тексты компании](getCompanyTexts.md), [Права на проекты](getProjectRights.md), [Вернуть прежний текст](restoreText.md), [Вернуть стадию](returnStage.md), [Завести проект](startProject.md)
 
 ## Состав
 

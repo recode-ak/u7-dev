@@ -70,7 +70,8 @@ export class GetProjectRightsUc extends UseCaseFromDef<
     caller: Caller<Identified>,
   ) {
     if (leaderId === undefined) return ok({});
-    const { canStartProject, canEditProject } = CompanyPolicy.rules;
+    const { canStartProject, canEditProject, canAcceptStage } =
+      CompanyPolicy.rules;
     const subject = caller.subject();
     const canStart = canStartProject.evaluate(subject, { leaderId }).allowed;
     const uuid = subject?.uuid;
@@ -78,12 +79,13 @@ export class GetProjectRightsUc extends UseCaseFromDef<
       uuid !== undefined && (uuid === leaderId || memberIds.includes(uuid));
     if (project === undefined) return ok({ isMember, canStart });
     const { state, polis, manager, managerLeft } = project;
+    const ours = state === 'open' && polis.polisId === companyId;
     return ok({
       isMember,
       canStart,
+      canAccept: ours && canAcceptStage.evaluate(subject, { leaderId }).allowed,
       canEdit:
-        state === 'open' &&
-        polis.polisId === companyId &&
+        ours &&
         canEditProject.evaluate(subject, {
           leaderId,
           managerId: manager.personId,

@@ -126,7 +126,7 @@ describe('«Изменить»', () => {
     await leader.press('Без причины');
     await leader.press('✅ Отправить');
     expect(leader.last().text).toContain('Готово, изменил.');
-    await leader.press('История изменений');
+    await leader.press('История');
     expect(leader.last().text).toContain('Имя: Сайт булочной');
     expect(leader.last().text).not.toContain('Причина');
   });
@@ -243,7 +243,7 @@ describe('«Изменить»', () => {
     expect(saule.last().text).toContain('Сайт пекарни');
     expect(saule.labels()).not.toContain('Изменить');
 
-    await saule.press('История изменений');
+    await saule.press('История');
     const { text } = saule.last();
     expect(text).toContain(', Нурболат');
     expect(text).toContain('Срок: 20 августа 2027\nБыло: 15 июля 2027');

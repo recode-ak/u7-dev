@@ -12,6 +12,13 @@ export { SeeProjectsStoryDef } from './projects/see-projects/see-projects.story'
 export { type DayPoint, parseDays } from './projects/shared/days-text';
 export { ProjectCardScreenDef } from './projects/shared/project-card.screen';
 export { ProjectListScreenDef } from './projects/shared/project-list.screen';
+export { ProjectOptionsScreenDef } from './projects/shared/project-options.screen';
+export {
+  StageCardScreenDef,
+  USUAL_WORDS,
+} from './projects/shared/stage-card.screen';
+export { StageListScreenDef } from './projects/shared/stage-list.screen';
+export { StageOptionsScreenDef } from './projects/shared/stage-options.screen';
 export { DiscussOrderStoryDef } from './reception/discuss-order/discuss-order.story';
 export { EditTextsStoryDef } from './reception/edit-texts/edit-texts.story';
 export { TextListScreenDef } from './reception/edit-texts/text-list.screen';

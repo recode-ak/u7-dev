@@ -10,7 +10,9 @@ import {
   ProjectCardScreenDef,
   ProjectHistoryScreenDef,
   ProjectListScreenDef,
+  ProjectOptionsScreenDef,
   ProjectWorkScreenDef,
+  StageCardScreenDef,
 } from '@u7-dev/ui';
 import { type DomainError, type OutputOf, ok, type Result } from 'dmg-core';
 import {
@@ -42,11 +44,12 @@ const card = (
     dueMoves,
     ...(closed === undefined ? {} : { closed: calendar.at(closed.at) }),
     ...(closed?.reason === undefined ? {} : { reason: closed.reason.text }),
-    parts: stages.map(({ name, state, due }) => ({
-      name,
-      state,
-      ...(due === undefined ? {} : { due: calendar.day(due) }),
-    })),
+    started:
+      closed === undefined
+        ? stages.flatMap(({ name, state }) =>
+            state === 'started' ? [name] : [],
+          )
+        : [],
   };
 };
 
@@ -65,6 +68,12 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
   }
 
   override readonly actions: Partial<ActionSteps<Screen>> = {
+    stages: {
+      done: ({ data: { projectId } }) =>
+        projectId === undefined
+          ? ProjectListScreenDef.at({})
+          : StageCardScreenDef.at({ projectId }),
+    },
     work: {
       done: ({ data: { projectId } }) =>
         projectId === undefined
@@ -72,10 +81,21 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
           : ProjectWorkScreenDef.at({ projectId, period: 'week' }),
     },
     previous: {
-      done: ({ data }) => ProjectCardScreenDef.at(place(data.previous)),
+      done: ({ params, data }) =>
+        ProjectCardScreenDef.at({ ...params, ...place(data.previous) }),
     },
-    next: { done: ({ data }) => ProjectCardScreenDef.at(place(data.next)) },
-    list: { done: () => ProjectListScreenDef.at({}) },
+    next: {
+      done: ({ params, data }) =>
+        ProjectCardScreenDef.at({ ...params, ...place(data.next) }),
+    },
+    list: {
+      done: ({ params: { projectId: _, ...view } }) =>
+        ProjectListScreenDef.at(view),
+    },
+    options: {
+      done: ({ params, data }) =>
+        ProjectOptionsScreenDef.at({ ...params, ...place(data.projectId) }),
+    },
     history: {
       done: ({ data: { projectId } }) =>
         projectId === undefined
@@ -93,6 +113,7 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen>> = {
+    stages: shownIf(({ project }) => (project?.total ?? 0) > 0),
     work: shownIf(({ project }) => project !== undefined),
     history: shownIf(({ project }) => project !== undefined),
     edit: shownIf(({ canEdit }) => canEdit),
@@ -106,6 +127,7 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
     previous: shownIf(({ previous }) => previous !== undefined),
     next: shownIf(({ next }) => next !== undefined),
     list: shownIf(({ projectId }) => projectId !== undefined),
+    options: shownIf(({ projectId }) => projectId !== undefined),
   };
 
   override async load({
@@ -119,7 +141,11 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
       'проекты',
       await read(ListProjectsUcDef, { polisId }),
     );
-    const ids = inOrder(found ?? []).map(({ projectId }) => projectId);
+    const all = inOrder(found ?? [], params.order);
+    const going = all.filter(({ state }) => state === 'open');
+    // Открытых нет — показываем закрытые: пустая страница соврала бы.
+    const turned = params.closed || going.length === 0 ? all : going;
+    const ids = turned.map(({ projectId }) => projectId);
     const projectId = params.projectId ?? ids[0];
     const [opened, may] = await Promise.all([
       projectId === undefined
@@ -138,7 +164,7 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
     const project = answered(this.source, 'проект', opened);
     const index = ids.indexOf(projectId);
     const previous = index > 0 ? ids[index - 1] : undefined;
-    const next = index < 0 ? undefined : ids[index + 1];
+    const next = ids[index + 1];
     return ok({
       empty: false,
       canStart,

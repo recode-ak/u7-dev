@@ -15,18 +15,9 @@ import { CanStart } from './can-start';
 import { IsMember } from './is-member';
 import { ProjectFacts } from './project-facts';
 import { ProjectListScreenDef } from './project-list.screen';
-
-const Part = v.object({
-  name: v.pipe(v.string(), v.description('Имя части')),
-  state: v.pipe(
-    v.picklist(['next', 'started', 'submitted', 'accepted']),
-    v.description('Впереди, идёт, сдана и ждёт приёмки, принята'),
-  ),
-  due: v.pipe(
-    v.optional(v.string()),
-    v.description('Срок части, день словами; нет — не называли'),
-  ),
-});
+import { ProjectOptionsScreenDef } from './project-options.screen';
+import { ProjectsPlace } from './projects-place';
+import { StageCardScreenDef } from './stage-card.screen';
 
 const PROJECT = {
   name: 'Сайт пекарни',
@@ -40,11 +31,7 @@ const PROJECT = {
   accepted: 1,
   submitted: 0,
   total: 3,
-  parts: [
-    { name: 'Форма заказа', state: 'accepted' },
-    { name: 'Оплата', state: 'started', due: '1 марта' },
-    { name: 'Доставка', state: 'next' },
-  ],
+  started: ['Оплата'],
 } as const;
 
 /**
@@ -54,8 +41,11 @@ const PROJECT = {
 export const ProjectCardScreenDef = ScreenDef.define({
   name: 'projectCard',
   label: 'Проект',
-  description: 'Результат, заказчик, кто ведёт, срок и части проекта.',
-  params: v.strictObject({ projectId: v.optional(F.uuid('проекта')) }),
+  description: 'Результат, заказчик, кто ведёт, срок и сколько стадий принято.',
+  params: v.strictObject({
+    ...ProjectsPlace,
+    projectId: v.optional(F.uuid('проекта')),
+  }),
   reads: [GetProjectUcDef, ListProjectsUcDef, GetProjectRightsUcDef],
   data: v.object({
     canStart: CanStart,
@@ -102,9 +92,11 @@ export const ProjectCardScreenDef = ScreenDef.define({
             v.optional(v.string()),
             v.description('Почему остановили; нет — не останавливали'),
           ),
-          parts: v.pipe(
-            v.array(Part),
-            v.description('Части по порядку; пусто — в плане частей нет'),
+          started: v.pipe(
+            v.array(v.string()),
+            v.description(
+              'Имена стадий, которые идут сейчас; пусто — таких нет',
+            ),
           ),
         }),
       ),
@@ -112,13 +104,18 @@ export const ProjectCardScreenDef = ScreenDef.define({
     ),
   }),
   actions: {
+    stages: {
+      label: 'Стадии',
+      description: 'Карточка стадии, первой — та, что ждёт приёмки.',
+      to: (): readonly AnyScreenDef[] => [StageCardScreenDef],
+    },
     work: {
-      label: 'Работы по датам',
+      label: 'Работы',
       description: 'Работа по проекту за неделю.',
       to: (): readonly AnyScreenDef[] => [ProjectWorkScreenDef],
     },
     history: {
-      label: 'История изменений',
+      label: 'История',
       description: 'Что меняли в проекте и почему.',
       to: (): readonly AnyScreenDef[] => [ProjectHistoryScreenDef],
     },
@@ -143,6 +140,11 @@ export const ProjectCardScreenDef = ScreenDef.define({
       description: 'Список; там же заводят новый и заказывают.',
       to: (): readonly AnyScreenDef[] => [ProjectListScreenDef],
     },
+    options: {
+      label: 'Опции',
+      description: 'Порядок и показ закрытых.',
+      to: (): readonly AnyScreenDef[] => [ProjectOptionsScreenDef],
+    },
     start: {
       label: 'Завести проект',
       description: 'Первый проект компании; кнопку видит координатор.',
@@ -158,7 +160,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
   examples: {
     going: {
       label: 'Проект идёт',
-      description: 'Часть принята, часть в работе.',
+      description: 'Одна стадия принята, другая в работе.',
       params: { projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b' },
       data: {
         empty: false,
@@ -186,7 +188,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
     },
     moved: {
       label: 'Срок переносили, ведущий ушёл',
-      description: 'Часть сдана и ждёт приёмки.',
+      description: 'Стадия сдана и ждёт приёмки.',
       params: { projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b' },
       data: {
         empty: false,
@@ -201,13 +203,13 @@ export const ProjectCardScreenDef = ScreenDef.define({
           accepted: 0,
           submitted: 1,
           total: 1,
-          parts: [{ name: 'Форма заказа', state: 'submitted' }],
+          started: [],
         },
       },
     },
     fresh: {
       label: 'Только завели',
-      description: 'Проект для себя: ни частей, ни срока, имени не прочитать.',
+      description: 'Проект для себя: ни стадий, ни срока, имени не прочитать.',
       params: { projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02' },
       data: {
         empty: false,
@@ -224,7 +226,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
           accepted: 0,
           submitted: 0,
           total: 0,
-          parts: [],
+          started: [],
         },
       },
     },
@@ -245,13 +247,13 @@ export const ProjectCardScreenDef = ScreenDef.define({
           accepted: 1,
           submitted: 0,
           total: 1,
-          parts: [{ name: 'Форма заказа', state: 'accepted' }],
+          started: [],
         },
       },
     },
     stopped: {
       label: 'Проект остановлен',
-      description: 'Причина названа, две части не закончены.',
+      description: 'Причина названа, две стадии не закончены.',
       params: { projectId: '7a1c2e64-1b5d-4f0e-9c1a-2d8e6b4f3c03' },
       data: {
         empty: false,
@@ -265,6 +267,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
           state: 'stopped',
           closed: '20 мая',
           reason: 'Заказчик передумал.',
+          started: [],
           dueMoves: 1,
         },
       },
@@ -288,7 +291,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
           accepted: 0,
           submitted: 0,
           total: 0,
-          parts: [],
+          started: [],
         },
       },
     },

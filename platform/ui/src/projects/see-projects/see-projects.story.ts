@@ -3,17 +3,25 @@ import { DiscussOrderStoryDef } from '../../reception/discuss-order/discuss-orde
 import { RunProjectsStoryDef } from '../run-projects/run-projects.story';
 import { ProjectCardScreenDef } from '../shared/project-card.screen';
 import { ProjectListScreenDef } from '../shared/project-list.screen';
+import { ProjectOptionsScreenDef } from '../shared/project-options.screen';
+import { StageCardScreenDef } from '../shared/stage-card.screen';
+import { StageListScreenDef } from '../shared/stage-list.screen';
+import { StageOptionsScreenDef } from '../shared/stage-options.screen';
 import { ProjectHistoryScreenDef } from './project-history.screen';
 import { ProjectWorkScreenDef } from './project-work.screen';
 // gen:imports
 
-/** Чем занята компания. Исходов нет: человек смотрит и уходит, когда захочет. */
+/**
+ * Чем занята компания. Исходов нет: человек смотрит и уходит, когда захочет.
+ * Гостя нет: неопознанному бот отвечает разовым сообщением без кнопок, а на
+ * карточке стадии координатор ещё и решает.
+ */
 export const SeeProjectsStoryDef = StoryDef.define({
   name: 'seeProjects',
   label: 'Проекты компании',
   description:
-    'Человек смотрит проекты компании, их части, что сделано за неделю и что меняли.',
-  callers: ['guest', 'user'],
+    'Человек смотрит проекты компании, их стадии, что сделано за неделю и что меняли.',
+  callers: ['user'],
   goal: 'чтобы видеть, где проект, и никого об этом не расспрашивать',
   start: ProjectCardScreenDef,
   screens: [
@@ -21,6 +29,10 @@ export const SeeProjectsStoryDef = StoryDef.define({
     ProjectCardScreenDef,
     ProjectWorkScreenDef,
     ProjectHistoryScreenDef,
+    StageCardScreenDef,
+    StageListScreenDef,
+    StageOptionsScreenDef,
+    ProjectOptionsScreenDef,
     // gen:screens
   ],
   leads: () => [DiscussOrderStoryDef, RunProjectsStoryDef],

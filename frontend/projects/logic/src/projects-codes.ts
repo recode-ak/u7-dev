@@ -4,8 +4,12 @@ import {
   ProjectCardScreenDef,
   ProjectHistoryScreenDef,
   ProjectListScreenDef,
+  ProjectOptionsScreenDef,
   ProjectsUiModuleDef,
   ProjectWorkScreenDef,
+  StageCardScreenDef,
+  StageListScreenDef,
+  StageOptionsScreenDef,
 } from '@u7-dev/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
 import type { ProjectsSource } from './shared/projects-source.types';
@@ -55,6 +59,34 @@ export const projectsCodes = (source: ProjectsSource): CodeLoaders =>
         new (
           await import('./see-projects/project-history.scode')
         ).ProjectHistoryScreenCode(source),
+    ),
+    CodeLoader.screen(
+      StageCardScreenDef,
+      async () =>
+        new (await import('./shared/stage-card.scode')).StageCardScreenCode(
+          source,
+        ),
+    ),
+    CodeLoader.screen(
+      StageListScreenDef,
+      async () =>
+        new (await import('./shared/stage-list.scode')).StageListScreenCode(
+          source,
+        ),
+    ),
+    CodeLoader.screen(
+      StageOptionsScreenDef,
+      async () =>
+        new (
+          await import('./shared/stage-options.scode')
+        ).StageOptionsScreenCode(),
+    ),
+    CodeLoader.screen(
+      ProjectOptionsScreenDef,
+      async () =>
+        new (
+          await import('./shared/project-options.scode')
+        ).ProjectOptionsScreenCode(),
     ),
     // gen:codes
   ]);

@@ -28,7 +28,10 @@ export class ProjectListScreenCode extends ScreenCode<Screen> {
   }
 
   override readonly actions: Partial<ActionSteps<Screen>> = {
-    open: { done: ({ input }) => ProjectCardScreenDef.at(input) },
+    open: {
+      done: ({ params, input }) =>
+        ProjectCardScreenDef.at({ ...params, ...input }),
+    },
     start: { done: () => NewProjectScreenDef.at({}) },
     wantOrder: { done: () => HaveTaskScreenDef.at({}) },
   };
@@ -41,6 +44,7 @@ export class ProjectListScreenCode extends ScreenCode<Screen> {
   };
 
   override async load({
+    params: { order },
     read,
   }: LoadContext<Screen>): Promise<Result<DataOf<Screen>, DomainError>> {
     const { polisId } = this.source;
@@ -58,7 +62,7 @@ export class ProjectListScreenCode extends ScreenCode<Screen> {
       readable: true,
       canStart,
       isMember,
-      projects: inOrder(found).map(({ projectId, name }) => ({
+      projects: inOrder(found, order).map(({ projectId, name }) => ({
         projectId,
         name,
       })),

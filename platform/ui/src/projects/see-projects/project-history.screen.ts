@@ -71,7 +71,7 @@ const Entry = v.object({
   ),
   part: v.pipe(
     v.optional(v.string()),
-    v.description('О какой части запись; имя — каким было в тот день'),
+    v.description('О какой стадии запись; имя — каким было в тот день'),
   ),
   corrected: v.pipe(
     v.optional(v.string()),
@@ -170,8 +170,8 @@ export const ProjectHistoryScreenDef = ScreenDef.define({
       },
     },
     parts: {
-      label: 'Части',
-      description: 'Все записи о частях; есть и новее, и старше.',
+      label: 'Стадии',
+      description: 'Все записи о стадиях; есть и новее, и старше.',
       params: { projectId: ID, page: 2 },
       data: {
         name: 'Сайт пекарни',

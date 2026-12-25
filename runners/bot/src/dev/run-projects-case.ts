@@ -6,13 +6,13 @@ import type { ChatCase } from 'dmg-ui/tg-bot/testing';
  */
 export const runProjectsCase: ChatCase = {
   title: 'Завести и изменить проект',
-  version: 3,
+  version: 4,
   steps: [
     {
       who: 'nurbolat',
       path: ['/start', 'Проекты'],
       expect: 'Сайт пекарни',
-      expectBtn: ['История изменений', 'Изменить', 'Все проекты'],
+      expectBtn: ['История', 'Изменить', 'Все проекты'],
       absentBtn: 'Завести проект',
     },
     {
@@ -45,7 +45,7 @@ export const runProjectsCase: ChatCase = {
       who: 'nurbolat',
       press: 'Отправить',
       expect: ['Готово, проект уже видят все.', 'Ведёт: Нурболат'],
-      expectBtn: ['История изменений', 'Изменить'],
+      expectBtn: ['История', 'Изменить'],
     },
     {
       who: 'nurbolat',
@@ -103,7 +103,7 @@ export const runProjectsCase: ChatCase = {
     },
     {
       who: 'nurbolat',
-      press: 'История изменений',
+      press: 'История',
       expect: [
         'Запись в клинику. История изменений',
         'Было: Частная клиника',
@@ -145,7 +145,7 @@ export const runProjectsCase: ChatCase = {
       who: 'saule',
       path: ['/start', 'Проекты', 'Все проекты', 'Запись в клинику'],
       expect: 'Ведёт: Нурболат',
-      expectBtn: 'История изменений',
+      expectBtn: 'История',
       absentBtn: 'Изменить',
     },
   ],

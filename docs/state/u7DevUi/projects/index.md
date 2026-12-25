@@ -15,15 +15,15 @@
 | Вид | Узлов |
 |---|---|
 | Сторис | 2 |
-| Экран | 6 |
-| Действие экрана | 22 |
+| Экран | 10 |
+| Действие экрана | 42 |
 
 ## Сторис
 
 | Узел | Описание | Свойства |
 |---|---|---|
 | [Ведение проектов](runProjects.md) `runProjects` | Координатор заводит проект, он же или тот, кто проект ведёт, меняет договорённость. | callers: user; goal: чтобы договорённость сразу была там, где её видят заказчик и команда; start: u7DevUi/projects/newProject |
-| [Проекты компании](seeProjects.md) `seeProjects` | Человек смотрит проекты компании, их части, что сделано за неделю и что меняли. | callers: guest, user; goal: чтобы видеть, где проект, и никого об этом не расспрашивать; start: u7DevUi/projects/projectCard |
+| [Проекты компании](seeProjects.md) `seeProjects` | Человек смотрит проекты компании, их стадии, что сделано за неделю и что меняли. | callers: user; goal: чтобы видеть, где проект, и никого об этом не расспрашивать; start: u7DevUi/projects/projectCard |
 
 ## Экран
 
@@ -31,10 +31,14 @@
 |---|---|---|
 | [Что меняем?](editProject.md) `editProject` | Координатор или тот, кто ведёт проект, меняет в нём одно поле. | examples: ordered, own, closed, stranger, silent |
 | [Новый проект](newProject.md) `newProject` | Координатор заводит проект и сам его ведёт. | primary: start; examples: coordinator, stranger, silent |
-| [Проект](projectCard.md) `projectCard` | Результат, заказчик, кто ведёт, срок и части проекта. | examples: going, mine, moved, fresh, completed, stopped, dueDropped, projectSilent, noProjects, noneForMember, firstToStart |
+| [Проект](projectCard.md) `projectCard` | Результат, заказчик, кто ведёт, срок и сколько стадий принято. | examples: going, mine, moved, fresh, completed, stopped, dueDropped, projectSilent, noProjects, noneForMember, firstToStart |
 | [История изменений](projectHistory.md) `projectHistory` | Записи проекта: день, кто, что изменилось и почему. | examples: agreement, parts, wordy, silent |
-| [Проекты](projectList.md) `projectList` | Проекты компании: открытые сверху, законченные ниже. | examples: several, noProjects, seenByMember, projectsSilent |
+| [Проекты](projectList.md) `projectList` | Все проекты компании, и закрытые тоже. | examples: several, noProjects, seenByMember, projectsSilent |
+| [Опции](projectOptions.md) `projectOptions` | В каком порядке листать проекты и показывать ли закрытые. | examples: usual, changed |
 | [Работы по датам](projectWork.md) `projectWork` | Сделанное по темам, помехи и время людей и агентов. | examples: chosenDays, busyWeek, manyTopics, quietWeek, noRecords, pastMidnight, freshToday, agentsOnly, workSilent |
+| [Стадия](stageCard.md) `stageCard` | Что обещали, что готово и где посмотреть; координатор принимает или возвращает. | examples: toDecide, own, seen, returned, accepted, unfinished, allAccepted, none, silent |
+| [Все стадии](stageList.md) `stageList` | Стадии проекта и что с каждой. | examples: several, none, silent |
+| [Опции](stageOptions.md) `stageOptions` | В каком порядке листать стадии и показывать ли принятые. | examples: usual, changed |
 
 ## Свойства
 

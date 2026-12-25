@@ -4,7 +4,7 @@
 
 Вид: Экран (`screen`) · id: `u7DevUi/projects/projectList`
 
-Проекты компании: открытые сверху, законченные ниже.
+Все проекты компании, и закрытые тоже.
 
 Код: `platform/ui/src/projects/shared/project-list.screen.ts`, `frontend/projects/logic/src/shared/project-list.scode.ts`, `frontend/projects/chat/src/shared/project-list.view.ts`
 
@@ -34,7 +34,10 @@
 
 ### `params`
 
-_Полей нет._
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `order` | "priority" \| "since" \| "due" | нет | Порядок проектов; нет — по приоритету |
+| `closed` | boolean | нет | Листать ли и закрытые проекты; нет — только открытые |
 
 Незнакомые поля — отказ.
 

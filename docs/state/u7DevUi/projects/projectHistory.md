@@ -12,7 +12,7 @@
 
 - → Читает UC: [История](../../u7-dev/history/getHistory.md) (внешний модуль), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль)
 - ← Включает: [Проекты компании](seeProjects.md)
-- ← Ведёт на экран: [История изменений](projectCard.md#history), [« Пред.](projectHistory.md#newer), [След. »](projectHistory.md#older)
+- ← Ведёт на экран: [История](projectCard.md#history), [« Пред.](projectHistory.md#newer), [След. »](projectHistory.md#older)
 
 ## Состав
 
@@ -47,4 +47,4 @@
 | `name` | string | нет | Имя проекта; нет — не прочитать |
 | `page` | integer | да | Какая страница открыта |
 | `more` | boolean | да | Есть ли записи старше |
-| `entries` | object[] (поля — в Def, отпечаток 2553) | нет | Записи от новых к старым; нет — не прочитать |
+| `entries` | object[] (поля — в Def, отпечаток 64bd) | нет | Записи от новых к старым; нет — не прочитать |

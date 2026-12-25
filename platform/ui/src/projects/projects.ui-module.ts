@@ -7,6 +7,10 @@ import { ProjectWorkScreenDef } from './see-projects/project-work.screen';
 import { SeeProjectsStoryDef } from './see-projects/see-projects.story';
 import { ProjectCardScreenDef } from './shared/project-card.screen';
 import { ProjectListScreenDef } from './shared/project-list.screen';
+import { ProjectOptionsScreenDef } from './shared/project-options.screen';
+import { StageCardScreenDef } from './shared/stage-card.screen';
+import { StageListScreenDef } from './shared/stage-list.screen';
+import { StageOptionsScreenDef } from './shared/stage-options.screen';
 // gen:imports
 
 /** Раздел «Проекты»: смотреть и вести; сами проекты и работу хранит open-polis. */
@@ -22,6 +26,10 @@ export const ProjectsUiModuleDef = UiModuleDef.define({
     ProjectHistoryScreenDef,
     NewProjectScreenDef,
     EditProjectScreenDef,
+    StageCardScreenDef,
+    StageListScreenDef,
+    StageOptionsScreenDef,
+    ProjectOptionsScreenDef,
     // gen:screens
   ],
   stories: [

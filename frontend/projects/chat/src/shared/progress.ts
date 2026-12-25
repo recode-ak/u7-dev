@@ -1,4 +1,4 @@
-type Parts = {
+type Stages = {
   readonly state: 'open' | 'completed' | 'stopped';
   readonly accepted: number;
   readonly submitted: number;
@@ -14,8 +14,8 @@ export const progress = ({
   accepted,
   submitted,
   total,
-}: Parts): string => {
+}: Stages): string => {
   const waiting =
     state === 'open' && submitted > 0 ? `, ждут приёмки: ${submitted}` : '';
-  return `Принято частей: ${accepted} из ${total}${waiting}`;
+  return `Принято стадий: ${accepted} из ${total}${waiting}`;
 };

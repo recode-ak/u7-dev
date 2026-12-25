@@ -21,12 +21,16 @@
 
 - [Что меняем?](editProject.md) → [Проект](projectCard.md) (Заказчик, Срок, Имя, Результат)
 - [Новый проект](newProject.md) → [Проект](projectCard.md) (Начать), [Проекты](projectList.md) (Начать)
-- [Проект](projectCard.md) → [Что меняем?](editProject.md) (Изменить), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (След. », « Пред.), [История изменений](projectHistory.md) (История изменений), [Проекты](projectList.md) (Все проекты), [Работы по датам](projectWork.md) (Работы по датам), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
+- [Проект](projectCard.md) → [Что меняем?](editProject.md) (Изменить), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (След. », « Пред.), [История изменений](projectHistory.md) (История), [Проекты](projectList.md) (Все проекты), [Опции](projectOptions.md) (Опции), [Работы по датам](projectWork.md) (Работы), [Стадия](stageCard.md) (Стадии), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
 - [Проекты](projectList.md) → [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (Открыть проект), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
+- [Опции](projectOptions.md) → [Проект](projectCard.md) (По сроку, Скрыть закрытые, По приоритету, Показать закрытые, По дате)
+- [Стадия](stageCard.md) → [Стадия](stageCard.md) (Принять, Вернуть, След. », « Пред.), [Все стадии](stageList.md) (Все стадии), [Опции](stageOptions.md) (Опции)
+- [Все стадии](stageList.md) → [Стадия](stageCard.md) (Открыть стадию)
+- [Опции](stageOptions.md) → [Стадия](stageCard.md) (По сроку, Скрыть принятые, По плану, По приоритету, Показать принятые)
 
 ## Связи
 
-- → Включает: [Что меняем?](editProject.md), [Новый проект](newProject.md), [Проект](projectCard.md), [Проекты](projectList.md)
+- → Включает: [Что меняем?](editProject.md), [Новый проект](newProject.md), [Проект](projectCard.md), [Проекты](projectList.md), [Опции](projectOptions.md), [Стадия](stageCard.md), [Все стадии](stageList.md), [Опции](stageOptions.md)
 - ← Включает: [Бот компании u7-dev](../../index.md#u7DevBot)
 - ← Ведёт в сторис: [Проекты компании](seeProjects.md)
 

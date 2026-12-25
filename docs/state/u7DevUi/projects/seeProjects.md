@@ -4,7 +4,7 @@
 
 Вид: Сторис (`story`) · id: `u7DevUi/projects/seeProjects`
 
-Человек смотрит проекты компании, их части, что сделано за неделю и что меняли.
+Человек смотрит проекты компании, их стадии, что сделано за неделю и что меняли.
 
 Код: `platform/ui/src/projects/see-projects/see-projects.story.ts`
 
@@ -26,19 +26,23 @@
 
 ## Переходы
 
-- [Проект](projectCard.md) → [Что меняем?](editProject.md) (Изменить), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (След. », « Пред.), [История изменений](projectHistory.md) (История изменений), [Проекты](projectList.md) (Все проекты), [Работы по датам](projectWork.md) (Работы по датам), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
+- [Проект](projectCard.md) → [Что меняем?](editProject.md) (Изменить), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (След. », « Пред.), [История изменений](projectHistory.md) (История), [Проекты](projectList.md) (Все проекты), [Опции](projectOptions.md) (Опции), [Работы по датам](projectWork.md) (Работы), [Стадия](stageCard.md) (Стадии), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
 - [История изменений](projectHistory.md) → [История изменений](projectHistory.md) (« Пред., След. »)
 - [Проекты](projectList.md) → [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (Открыть проект), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
+- [Опции](projectOptions.md) → [Проект](projectCard.md) (По сроку, Скрыть закрытые, По приоритету, Показать закрытые, По дате)
 - [Работы по датам](projectWork.md) → [Работы по датам](projectWork.md) (Выбрать дни, За неделю, За вчера)
+- [Стадия](stageCard.md) → [Стадия](stageCard.md) (Принять, Вернуть, След. », « Пред.), [Все стадии](stageList.md) (Все стадии), [Опции](stageOptions.md) (Опции)
+- [Все стадии](stageList.md) → [Стадия](stageCard.md) (Открыть стадию)
+- [Опции](stageOptions.md) → [Стадия](stageCard.md) (По сроку, Скрыть принятые, По плану, По приоритету, Показать принятые)
 
 ## Связи
 
-- → Включает: [Проект](projectCard.md), [История изменений](projectHistory.md), [Проекты](projectList.md), [Работы по датам](projectWork.md)
+- → Включает: [Проект](projectCard.md), [История изменений](projectHistory.md), [Проекты](projectList.md), [Опции](projectOptions.md), [Работы по датам](projectWork.md), [Стадия](stageCard.md), [Все стадии](stageList.md), [Опции](stageOptions.md)
 - → Ведёт в сторис: [Ведение проектов](runProjects.md), [Обсудить заказ](../reception/discussOrder.md)
 - ← Включает: [Бот компании u7-dev](../../index.md#u7DevBot)
 - ← Ведёт в сторис: [Знакомство с компанией](../reception/meetCompany.md)
 
 ## Свойства
 
-- `callers`: guest, user
+- `callers`: user
 - `goal`: чтобы видеть, где проект, и никого об этом не расспрашивать

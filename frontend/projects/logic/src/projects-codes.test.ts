@@ -96,7 +96,7 @@ describe('список', () => {
       canEdit: false,
       projectId: PROJECT_ID,
     });
-    expect(gone.actions.map(({ name }) => name)).toEqual(['list']);
+    expect(gone.actions.map(({ name }) => name)).toEqual(['list', 'options']);
     expect(broken.logger.records).toHaveLength(1);
   });
 });
@@ -133,26 +133,46 @@ describe('листание', () => {
     return kit;
   };
 
-  it('раздел открывается первым из открытых; закрытый — последний', async () => {
+  it('закрытый не листается, пока его не включат', async () => {
     const [closed, first, last] = ids;
     const kit = three();
+    const at = async (params: Parameters<typeof ProjectCardScreenDef.at>[0]) =>
+      (await view(kit, ProjectCardScreenDef.at(params))).data;
 
-    const start = await view(kit, ProjectCardScreenDef.at({}));
-    expect(start.data).toMatchObject({ projectId: first, next: last });
-    expect(start.data).not.toHaveProperty('previous');
+    const start = await at({});
+    expect(start).toMatchObject({ projectId: first, next: last });
+    expect(start).not.toHaveProperty('previous');
+    expect(await at({ projectId: testUuid('в') })).not.toHaveProperty('next');
 
-    const end = await view(
-      kit,
-      ProjectCardScreenDef.at({ projectId: testUuid('а') }),
+    const all = await at({ projectId: testUuid('в'), closed: true });
+    expect(all).toMatchObject({ previous: first, next: closed });
+    expect(await at({ order: 'since', closed: true })).toMatchObject({
+      projectId: closed,
+      next: first,
+    });
+  });
+
+  it('первым — где есть что принять; открытых нет — листаем закрытые', async () => {
+    const [, first, last] = ids;
+    const { kit } = projectsKit();
+    const [quiet, waiting] = [first, last].map((projectId = '') => ({
+      ...SUMMARY,
+      projectId,
+    }));
+    if (!quiet || !waiting) throw new Error('проектов два');
+    const submitted = { ...SUMMARY.progress, submitted: 1 };
+    kit.ucs.answer(
+      ListProjectsUcDef,
+      ok([quiet, { ...waiting, progress: submitted }]),
     );
-    expect(end.data).toMatchObject({ projectId: closed, previous: last });
-    expect(end.data).not.toHaveProperty('next');
+    const card = ProjectCardScreenDef.at({});
+    expect((await view(kit, card)).data).toMatchObject({
+      projectId: last,
+      next: first,
+    });
 
-    const middle = await view(
-      kit,
-      ProjectCardScreenDef.at({ projectId: last }),
-    );
-    expect(middle.data).toMatchObject({ previous: first, next: closed });
+    kit.ucs.answer(ListProjectsUcDef, ok([{ ...quiet, state: 'stopped' }]));
+    expect((await view(kit, card)).data).toMatchObject({ projectId: first });
   });
 
   it('проекта больше нет — остаётся путь к списку', async () => {
@@ -212,7 +232,7 @@ describe('страница проекта', () => {
         manager: 'Нурлан',
         managerLeft: false,
         dueMoves: 1,
-        parts: [{ name: 'Форма', state: 'started', due: '1 марта' }],
+        started: ['Форма'],
       },
     });
   });

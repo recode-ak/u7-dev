@@ -31,7 +31,7 @@ const said = (as: Said['as'], words: { readonly text: string }): Said => ({
 });
 
 /**
- * Имя части в каждой записи о ней — каким оно было в тот день: у
+ * Имя стадии в каждой записи о ней — каким оно было в тот день: у
  * переименования — прежнее.
  */
 const partNames = (records: Records): ReadonlyMap<number, string> => {
@@ -49,7 +49,7 @@ const partNames = (records: Records): ReadonlyMap<number, string> => {
   return named;
 };
 
-/** Записи open-polis → строки «Истории»: имена частей и дни словами. */
+/** Записи open-polis → строки «Истории»: имена стадий и дни словами. */
 export class HistoryEntries {
   private readonly parts: ReadonlyMap<number, string>;
 

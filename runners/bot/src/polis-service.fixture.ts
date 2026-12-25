@@ -29,8 +29,11 @@ export class PolisService {
   private entry: CommandEndpoint;
   private readonly server: ReturnType<typeof Bun.serve>;
 
-  constructor(companies: CompaniesSource['companies']) {
-    this.entry = PolisService.entryOf(companies);
+  constructor(
+    companies: CompaniesSource['companies'],
+    projects: CompaniesSource['projects'] = [],
+  ) {
+    this.entry = PolisService.entryOf({ companies, projects });
     this.server = Bun.serve({
       hostname: '127.0.0.1',
       port: 0,
@@ -44,7 +47,7 @@ export class PolisService {
 
   /** В сервисе теперь другие данные. */
   replace(companies: CompaniesSource['companies']): void {
-    this.entry = PolisService.entryOf(companies);
+    this.entry = PolisService.entryOf({ companies });
   }
 
   stop(): Promise<void> {
@@ -61,10 +64,9 @@ export class PolisService {
     return fault === 'lost' ? new Response('', { status: 503 }) : response;
   }
 
-  private static entryOf(companies: CompaniesSource['companies']) {
+  private static entryOf(source: CompaniesSource) {
     const { app } = testAppContext();
     // Источник один на все модули: «Проекты» и «История» видят ту же компанию.
-    const source = { companies };
     const api = new ApiApp<Identified>(app, [
       polis(source),
       projects(source),
