@@ -12,6 +12,7 @@ import { NewProjectScreenDef } from '../run-projects/new-project.screen';
 import { ProjectHistoryScreenDef } from '../see-projects/project-history.screen';
 import { ProjectWorkScreenDef } from '../see-projects/project-work.screen';
 import { CanStart } from './can-start';
+import { IsMember } from './is-member';
 import { ProjectFacts } from './project-facts';
 import { ProjectListScreenDef } from './project-list.screen';
 
@@ -58,6 +59,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
   reads: [GetProjectUcDef, ListProjectsUcDef, GetProjectRightsUcDef],
   data: v.object({
     canStart: CanStart,
+    isMember: IsMember,
     canEdit: v.pipe(
       v.boolean(),
       v.description('Может ли человек менять этот проект'),
@@ -149,7 +151,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
     wantOrder: {
       label: 'Хочу заказать',
       description:
-        'С чем приходят и с кем говорить; только пока проекта на странице нет.',
+        'С чем приходят и с кем говорить; сотрудник кнопку не видит; только пока проекта на странице нет.',
       to: (): readonly AnyScreenDef[] => [HaveTaskScreenDef],
     },
   },
@@ -161,6 +163,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
       data: {
         empty: false,
         canStart: false,
+        isMember: false,
         canEdit: false,
         projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b',
         next: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
@@ -174,6 +177,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
       data: {
         empty: false,
         canStart: true,
+        isMember: true,
         canEdit: true,
         projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b',
         next: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
@@ -187,6 +191,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
       data: {
         empty: false,
         canStart: false,
+        isMember: false,
         canEdit: false,
         projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b',
         project: {
@@ -207,6 +212,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
       data: {
         empty: false,
         canStart: false,
+        isMember: false,
         canEdit: false,
         projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
         project: {
@@ -229,6 +235,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
       data: {
         empty: false,
         canStart: false,
+        isMember: false,
         canEdit: false,
         projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
         project: {
@@ -249,6 +256,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
       data: {
         empty: false,
         canStart: false,
+        isMember: false,
         canEdit: false,
         projectId: '7a1c2e64-1b5d-4f0e-9c1a-2d8e6b4f3c03',
         previous: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
@@ -268,6 +276,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
       data: {
         empty: false,
         canStart: false,
+        isMember: false,
         canEdit: false,
         projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
         project: {
@@ -290,6 +299,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
       data: {
         empty: false,
         canStart: false,
+        isMember: false,
         canEdit: false,
         projectId: '7a1c2e64-1b5d-4f0e-9c1a-2d8e6b4f3c03',
       },
@@ -298,13 +308,19 @@ export const ProjectCardScreenDef = ScreenDef.define({
       label: 'Проектов нет',
       description: 'Компания только начинает.',
       params: {},
-      data: { empty: true, canStart: false, canEdit: false },
+      data: { empty: true, canStart: false, isMember: false, canEdit: false },
+    },
+    noneForMember: {
+      label: 'Проектов нет, смотрит сотрудник',
+      description: 'Ни заводить, ни заказывать ему не предлагают.',
+      params: {},
+      data: { empty: true, canStart: false, isMember: true, canEdit: false },
     },
     firstToStart: {
       label: 'Проектов нет, смотрит координатор',
       description: 'Ему предлагают завести первый.',
       params: {},
-      data: { empty: true, canStart: true, canEdit: false },
+      data: { empty: true, canStart: true, isMember: true, canEdit: false },
     },
   },
 });

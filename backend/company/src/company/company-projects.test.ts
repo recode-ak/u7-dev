@@ -88,14 +88,15 @@ const canEdit = async (who?: string) =>
   ).canEdit;
 const project = (now: object) =>
   projects.answer(GetProjectUcDef, () => ok({ ...OPEN, ...now }));
-const canStart = async (who?: string) =>
+const rights = async (who?: string) =>
   expectOk(
     await new GetProjectRightsUc(deps, CompanyModuleDef).handle(
       { companyId: ID },
       who === undefined ? new GuestCaller() : as(who),
       trace,
     ),
-  ).canStart;
+  );
+const canStart = async (who?: string) => (await rights(who)).canStart;
 
 beforeEach(() => {
   sent = [];
@@ -106,7 +107,7 @@ beforeEach(() => {
       name: 'u7-dev',
       since: Date.UTC(2026, 11, 24),
       leader: { personId: NURBOLAT },
-      members: [],
+      members: [{ person: { personId: NURLAN }, since: 0, voice: false }],
     }),
   );
   projects = new StubFacade(ProjectsModuleDef);
@@ -252,11 +253,20 @@ describe('getProjectRights', () => {
     expect(await canStart()).toBe(false);
   });
 
+  it.each([
+    ['руководитель', NURBOLAT, true],
+    ['член компании', NURLAN, true],
+    ['посторонний', testUuid('saule'), false],
+    ['гость', undefined, false],
+  ])('сотрудник ли: %s', async (_who, uuid, isMember) => {
+    expect((await rights(uuid)).isMember).toBe(isMember);
+  });
+
   it('open-polis молчит — ни да, ни нет, но и не отказ', async () => {
     polis.answer(GetPolisUcDef, () =>
       CoreErrors.SERVICE_UNAVAILABLE.err({ service: 'polis' }),
     );
-    expect(await canStart(NURBOLAT)).toBeUndefined();
+    expect(await rights(NURBOLAT)).toEqual({});
     expect(await canEdit(NURBOLAT)).toBeUndefined();
   });
 });

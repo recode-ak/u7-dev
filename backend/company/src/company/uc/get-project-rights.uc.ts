@@ -23,6 +23,7 @@ type Input = ParsedInputOf<typeof GetProjectRightsUcDef>;
 /** Кто руководит и что за проект; open-polis не ответил — не знаем. */
 type Fetched = {
   readonly leaderId: string | undefined;
+  readonly memberIds: readonly string[];
   readonly project: OutputOf<typeof GetProjectUcDef> | undefined;
 };
 
@@ -55,13 +56,16 @@ export class GetProjectRightsUc extends UseCaseFromDef<
     ]);
     return ok({
       leaderId: polis.ok ? polis.value.leader.personId : undefined,
+      memberIds: polis.ok
+        ? polis.value.members.map(({ person }) => person.personId)
+        : [],
       project: project?.ok ? project.value : undefined,
     });
   }
 
   protected async execute(
     { companyId }: Input,
-    { leaderId, project }: Fetched,
+    { leaderId, memberIds, project }: Fetched,
     _uow: UnitOfWork,
     caller: Caller<Identified>,
   ) {
@@ -69,9 +73,13 @@ export class GetProjectRightsUc extends UseCaseFromDef<
     const { canStartProject, canEditProject } = CompanyPolicy.rules;
     const subject = caller.subject();
     const canStart = canStartProject.evaluate(subject, { leaderId }).allowed;
-    if (project === undefined) return ok({ canStart });
+    const uuid = subject?.uuid;
+    const isMember =
+      uuid !== undefined && (uuid === leaderId || memberIds.includes(uuid));
+    if (project === undefined) return ok({ isMember, canStart });
     const { state, polis, manager, managerLeft } = project;
     return ok({
+      isMember,
       canStart,
       canEdit:
         state === 'open' &&

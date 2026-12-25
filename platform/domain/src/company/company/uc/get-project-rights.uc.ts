@@ -10,7 +10,7 @@ export const GetProjectRightsUcDef = UseCaseDef.define({
   name: 'getProjectRights',
   label: 'Права на проекты',
   description:
-    'Что вызывающему можно делать с проектами компании. Чего open-polis не дал узнать, того в ответе нет.',
+    'Что вызывающему можно делать с проектами компании и сотрудник ли он. Чего open-polis не дал узнать, того в ответе нет.',
   type: 'query',
   aggregate: CompanyArDef,
   callers: ['guest', 'user', 'system'],
@@ -24,6 +24,9 @@ export const GetProjectRightsUcDef = UseCaseDef.define({
     ),
   }),
   output: v.object({
+    isMember: v.optional(
+      F.boolean('Состоит ли в компании или руководит ею; нет — не узнали'),
+    ),
     canStart: v.optional(
       F.boolean('Может ли заводить проекты; нет — не узнали'),
     ),

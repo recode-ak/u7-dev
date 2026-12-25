@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
 import { GetProjectWorkUcDef } from '@u7-dev/domain/labor/contract';
 import {
   GetProjectUcDef,
@@ -70,7 +71,12 @@ describe('список', () => {
     const quiet = projectsKit();
     quiet.kit.ucs.answer(ListProjectsUcDef, SILENT);
     const { data } = await view(quiet.kit, ProjectListScreenDef.at({}));
-    expect(data).toEqual({ readable: false, canStart: false, projects: [] });
+    expect(data).toEqual({
+      readable: false,
+      canStart: false,
+      isMember: false,
+      projects: [],
+    });
     expect(quiet.logger.records).toEqual([]);
 
     const broken = projectsKit();
@@ -86,11 +92,28 @@ describe('список', () => {
     expect(gone.data).toEqual({
       empty: false,
       canStart: false,
+      isMember: false,
       canEdit: false,
       projectId: PROJECT_ID,
     });
     expect(gone.actions.map(({ name }) => name)).toEqual(['list']);
     expect(broken.logger.records).toHaveLength(1);
+  });
+});
+
+describe('«Хочу заказать»', () => {
+  it.each([
+    ['сотруднику не видно', true],
+    ['остальным видно', false],
+  ])('%s', async (_title, isMember) => {
+    const { kit } = projectsKit();
+    kit.ucs.answer(GetProjectRightsUcDef, ok({ canStart: false, isMember }));
+    const shown = async (at: Parameters<typeof view>[1]) =>
+      (await view(kit, at)).actions.some(({ name }) => name === 'wantOrder');
+
+    expect(await shown(ProjectListScreenDef.at({}))).toBe(!isMember);
+    kit.ucs.answer(ListProjectsUcDef, ok([]));
+    expect(await shown(ProjectCardScreenDef.at({}))).toBe(!isMember);
   });
 });
 
@@ -149,13 +172,19 @@ describe('листание', () => {
     const { kit } = projectsKit();
     kit.ucs.answer(ListProjectsUcDef, ok([]));
     const none = await view(kit, ProjectCardScreenDef.at({}));
-    expect(none.data).toEqual({ empty: true, canStart: false, canEdit: false });
+    expect(none.data).toEqual({
+      empty: true,
+      canStart: false,
+      isMember: false,
+      canEdit: false,
+    });
 
     kit.ucs.answer(ListProjectsUcDef, SILENT);
     const silent = await view(kit, ProjectCardScreenDef.at({}));
     expect(silent.data).toEqual({
       empty: false,
       canStart: false,
+      isMember: false,
       canEdit: false,
     });
   });
@@ -168,6 +197,7 @@ describe('страница проекта', () => {
     expect(data).toEqual({
       empty: false,
       canStart: false,
+      isMember: false,
       canEdit: false,
       projectId: PROJECT_ID,
       project: {

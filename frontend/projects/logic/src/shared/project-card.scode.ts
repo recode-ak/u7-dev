@@ -100,10 +100,8 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
     start: shownIf(
       ({ projectId, canStart }) => projectId === undefined && canStart,
     ),
-    // Координатору на пустой странице — завести, а не заказывать.
     wantOrder: shownIf(
-      ({ projectId, empty, canStart }) =>
-        projectId === undefined && !(empty && canStart),
+      ({ projectId, isMember }) => projectId === undefined && !isMember,
     ),
     previous: shownIf(({ previous }) => previous !== undefined),
     next: shownIf(({ next }) => next !== undefined),
@@ -129,10 +127,13 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
         : read(GetProjectUcDef, { projectId }),
       read(GetProjectRightsUcDef, { companyId: polisId, ...place(projectId) }),
     ]);
-    const { canStart = false, canEdit = false } =
-      answered(this.source, 'права на проекты', may) ?? {};
+    const {
+      canStart = false,
+      canEdit = false,
+      isMember = false,
+    } = answered(this.source, 'права на проекты', may) ?? {};
     if (projectId === undefined || opened === undefined) {
-      return ok({ empty: found !== undefined, canStart, canEdit });
+      return ok({ empty: found !== undefined, canStart, isMember, canEdit });
     }
     const project = answered(this.source, 'проект', opened);
     const index = ids.indexOf(projectId);
@@ -141,6 +142,7 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
     return ok({
       empty: false,
       canStart,
+      isMember,
       canEdit: canEdit && project !== undefined,
       projectId,
       ...(previous === undefined ? {} : { previous }),

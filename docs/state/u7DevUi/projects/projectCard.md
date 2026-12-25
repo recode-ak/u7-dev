@@ -30,12 +30,12 @@
 | <a id="next"></a>След. » `u7DevUi/projects/projectCard/next` | Следующий проект. |  | → Ведёт на экран: [Проект](projectCard.md) |
 | <a id="previous"></a>« Пред. `u7DevUi/projects/projectCard/previous` | Предыдущий проект. |  | → Ведёт на экран: [Проект](projectCard.md) |
 | <a id="start"></a>Завести проект `u7DevUi/projects/projectCard/start` | Первый проект компании; кнопку видит координатор. |  | → Ведёт на экран: [Новый проект](newProject.md) |
-| <a id="wantOrder"></a>Хочу заказать `u7DevUi/projects/projectCard/wantOrder` | С чем приходят и с кем говорить; только пока проекта на странице нет. |  | → Ведёт на экран: [Хочу заказать](../reception/haveTask.md) |
+| <a id="wantOrder"></a>Хочу заказать `u7DevUi/projects/projectCard/wantOrder` | С чем приходят и с кем говорить; сотрудник кнопку не видит; только пока проекта на странице нет. |  | → Ведёт на экран: [Хочу заказать](../reception/haveTask.md) |
 | <a id="work"></a>Работы по датам `u7DevUi/projects/projectCard/work` | Работа по проекту за неделю. |  | → Ведёт на экран: [Работы по датам](projectWork.md) |
 
 ## Свойства
 
-- `examples`: going, mine, moved, fresh, completed, stopped, dueDropped, projectSilent, noProjects, firstToStart
+- `examples`: going, mine, moved, fresh, completed, stopped, dueDropped, projectSilent, noProjects, noneForMember, firstToStart
 
 ### `params`
 
@@ -50,6 +50,7 @@
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `canStart` | boolean | да | Может ли человек заводить проекты |
+| `isMember` | boolean | да | Сотрудник ли это; не узнать — нет |
 | `canEdit` | boolean | да | Может ли человек менять этот проект |
 | `empty` | boolean | да | Проектов ещё не заводили |
 | `projectId` | string (uuid) | нет | Какой проект открыт; нет — никакой |

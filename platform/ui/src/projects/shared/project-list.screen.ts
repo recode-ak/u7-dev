@@ -6,6 +6,7 @@ import * as v from 'valibot';
 import { HaveTaskScreenDef } from '../../reception/shared/have-task.screen';
 import { NewProjectScreenDef } from '../run-projects/new-project.screen';
 import { CanStart } from './can-start';
+import { IsMember } from './is-member';
 import { ProjectCardScreenDef } from './project-card.screen';
 
 /** «Проекты»: быстро найти нужный; подробности — на странице проекта. */
@@ -16,6 +17,7 @@ export const ProjectListScreenDef = ScreenDef.define({
   reads: [ListProjectsUcDef, GetProjectRightsUcDef],
   data: v.object({
     canStart: CanStart,
+    isMember: IsMember,
     readable: v.pipe(
       v.boolean(),
       v.description('Ответил ли open-polis; нет — проекты сейчас не прочитать'),
@@ -45,7 +47,8 @@ export const ProjectListScreenDef = ScreenDef.define({
     },
     wantOrder: {
       label: 'Хочу заказать',
-      description: 'С чем приходят и с кем говорить.',
+      description:
+        'С чем приходят и с кем говорить; сотрудник кнопку не видит.',
       to: (): readonly AnyScreenDef[] => [HaveTaskScreenDef],
     },
   },
@@ -57,6 +60,7 @@ export const ProjectListScreenDef = ScreenDef.define({
       data: {
         readable: true,
         canStart: false,
+        isMember: false,
         projects: [
           {
             projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b',
@@ -77,13 +81,29 @@ export const ProjectListScreenDef = ScreenDef.define({
       label: 'Проектов нет',
       description: 'Компания только начинает.',
       params: {},
-      data: { readable: true, canStart: false, projects: [] },
+      data: { readable: true, canStart: false, isMember: false, projects: [] },
+    },
+    seenByMember: {
+      label: 'Проекты есть, смотрит сотрудник',
+      description: 'Заказать ему не предлагают.',
+      params: {},
+      data: {
+        readable: true,
+        canStart: false,
+        isMember: true,
+        projects: [
+          {
+            projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b',
+            name: 'Сайт пекарни',
+          },
+        ],
+      },
     },
     projectsSilent: {
       label: 'Проекты не прочитать',
       description: 'open-polis молчит или прежней версии.',
       params: {},
-      data: { readable: false, canStart: false, projects: [] },
+      data: { readable: false, canStart: false, isMember: false, projects: [] },
     },
   },
 });

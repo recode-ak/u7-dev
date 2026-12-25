@@ -31,9 +31,9 @@
 |---|---|---|
 | [Что меняем?](editProject.md) `editProject` | Координатор или тот, кто ведёт проект, меняет в нём одно поле. | examples: ordered, own, closed, stranger, silent |
 | [Новый проект](newProject.md) `newProject` | Координатор заводит проект и сам его ведёт. | primary: start; examples: coordinator, stranger, silent |
-| [Проект](projectCard.md) `projectCard` | Результат, заказчик, кто ведёт, срок и части проекта. | examples: going, mine, moved, fresh, completed, stopped, dueDropped, projectSilent, noProjects, firstToStart |
+| [Проект](projectCard.md) `projectCard` | Результат, заказчик, кто ведёт, срок и части проекта. | examples: going, mine, moved, fresh, completed, stopped, dueDropped, projectSilent, noProjects, noneForMember, firstToStart |
 | [История изменений](projectHistory.md) `projectHistory` | Записи проекта: день, кто, что изменилось и почему. | examples: agreement, parts, wordy, silent |
-| [Проекты](projectList.md) `projectList` | Проекты компании: открытые сверху, законченные ниже. | examples: several, noProjects, projectsSilent |
+| [Проекты](projectList.md) `projectList` | Проекты компании: открытые сверху, законченные ниже. | examples: several, noProjects, seenByMember, projectsSilent |
 | [Работы по датам](projectWork.md) `projectWork` | Сделанное по темам, помехи и время людей и агентов. | examples: chosenDays, busyWeek, manyTopics, quietWeek, noRecords, pastMidnight, freshToday, agentsOnly, workSilent |
 
 ## Свойства

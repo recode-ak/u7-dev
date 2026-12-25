@@ -36,11 +36,8 @@ export class ProjectListScreenCode extends ScreenCode<Screen> {
   override readonly availability: Partial<AvailabilityFns<Screen>> = {
     start: ({ data }) =>
       data.canStart ? Availability.yes() : Availability.hidden(),
-    // Координатору на пустой странице — завести, а не заказывать.
-    wantOrder: ({ data: { readable, canStart, projects } }) =>
-      readable && canStart && projects.length === 0
-        ? Availability.hidden()
-        : Availability.yes(),
+    wantOrder: ({ data }) =>
+      data.isMember ? Availability.hidden() : Availability.yes(),
   };
 
   override async load({
@@ -48,18 +45,19 @@ export class ProjectListScreenCode extends ScreenCode<Screen> {
   }: LoadContext<Screen>): Promise<Result<DataOf<Screen>, DomainError>> {
     const { polisId } = this.source;
     const rights = await read(GetProjectRightsUcDef, { companyId: polisId });
-    const canStart =
-      answered(this.source, 'права на проекты', rights)?.canStart ?? false;
+    const { canStart = false, isMember = false } =
+      answered(this.source, 'права на проекты', rights) ?? {};
     const found = answered(
       this.source,
       'проекты',
       await read(ListProjectsUcDef, { polisId }),
     );
     if (found === undefined)
-      return ok({ readable: false, canStart, projects: [] });
+      return ok({ readable: false, canStart, isMember, projects: [] });
     return ok({
       readable: true,
       canStart,
+      isMember,
       projects: inOrder(found).map(({ projectId, name }) => ({
         projectId,
         name,

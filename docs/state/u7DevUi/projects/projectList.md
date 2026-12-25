@@ -26,11 +26,11 @@
 |---|---|---|---|
 | <a id="open"></a>Открыть проект `u7DevUi/projects/projectList/open` | Страница проекта из строки списка. | input: { projectId: string (uuid) } | → Ведёт на экран: [Проект](projectCard.md) |
 | <a id="start"></a>Завести проект `u7DevUi/projects/projectList/start` | Новый проект компании; кнопку видит координатор. |  | → Ведёт на экран: [Новый проект](newProject.md) |
-| <a id="wantOrder"></a>Хочу заказать `u7DevUi/projects/projectList/wantOrder` | С чем приходят и с кем говорить. |  | → Ведёт на экран: [Хочу заказать](../reception/haveTask.md) |
+| <a id="wantOrder"></a>Хочу заказать `u7DevUi/projects/projectList/wantOrder` | С чем приходят и с кем говорить; сотрудник кнопку не видит. |  | → Ведёт на экран: [Хочу заказать](../reception/haveTask.md) |
 
 ## Свойства
 
-- `examples`: several, noProjects, projectsSilent
+- `examples`: several, noProjects, seenByMember, projectsSilent
 
 ### `params`
 
@@ -43,5 +43,6 @@ _Полей нет._
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `canStart` | boolean | да | Может ли человек заводить проекты |
+| `isMember` | boolean | да | Сотрудник ли это; не узнать — нет |
 | `readable` | boolean | да | Ответил ли open-polis; нет — проекты сейчас не прочитать |
 | `projects` | object[] (поля — в Def, отпечаток 4744) | да | Проекты компании; пусто — ещё не заводили |
