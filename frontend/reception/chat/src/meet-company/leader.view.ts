@@ -32,7 +32,7 @@ export const LeaderView = ScreenPresenter.of(LeaderScreenDef, {
       text.text('Telegram: ').link(`@${nick}`, `https://t.me/${nick}`);
     }
     if (phone !== undefined) text.line().text(`Телефон: ${phone}`);
-    if (replyTime !== undefined && contact === 'open') {
+    if (replyTime !== undefined && (nick ?? phone) !== undefined) {
       marked(text.paragraph(), replyTime);
     }
     return whole(kit, text.build());

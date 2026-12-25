@@ -85,7 +85,7 @@ const WORK = {
   waiting: true,
 } as const;
 
-/** Что сделано по проекту за неделю или вчера. */
+/** Что сделано по проекту за неделю, вчера или выбранные дни. */
 export const ProjectWorkScreenDef = ScreenDef.define({
   name: 'projectWork',
   label: 'Что сделано',

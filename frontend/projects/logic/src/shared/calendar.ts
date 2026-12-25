@@ -5,6 +5,13 @@ type Place = { readonly locale: string; readonly timeZone: string };
 /** Промежуток, о котором спрашивают open-polis: `to` не входит. */
 export type Span = { readonly from: Timestamp; readonly to?: Timestamp };
 
+/** Дни, которые назвал человек. */
+export type Chosen = Span & {
+  readonly words: string;
+  /** Среди них сегодня: свежее ещё может добавиться. */
+  readonly current: boolean;
+};
+
 /** Дни человека: начинаются в полночь его пояса, а не сервера. */
 export class Calendar {
   private readonly today: Temporal.PlainDate;
@@ -29,19 +36,22 @@ export class Calendar {
   }
 
   /** Дни подряд, последний входит; назвали наоборот — меняем местами. */
-  days(one: string, other: string): Span & { readonly words: string } {
+  days(one: string, other: string): Chosen {
     const [from, to] = [one, other]
       .map((iso) => Temporal.PlainDate.from(iso))
       .sort(Temporal.PlainDate.compare) as [
       Temporal.PlainDate,
       Temporal.PlainDate,
     ];
+    const { compare } = Temporal.PlainDate;
+    const years = from.year !== to.year;
     return {
       from: this.midnight(from),
       to: this.midnight(to.add({ days: 1 })),
+      current: compare(from, this.today) <= 0 && compare(this.today, to) <= 0,
       words: from.equals(to)
         ? this.words(from)
-        : `${this.words(from)} – ${this.words(to)}`,
+        : `${this.words(from, years)} – ${this.words(to, years)}`,
     };
   }
 
@@ -55,11 +65,14 @@ export class Calendar {
     return this.words(Temporal.PlainDate.from(iso));
   }
 
-  private words(day: Temporal.PlainDate): string {
+  private words(
+    day: Temporal.PlainDate,
+    year = day.year !== this.today.year,
+  ): string {
     const words = day.toLocaleString(this.place.locale, {
       day: 'numeric',
       month: 'long',
-      ...(day.year === this.today.year ? {} : { year: 'numeric' }),
+      ...(year ? { year: 'numeric' as const } : {}),
     });
     // Русский год идёт с «г.», а дата стоит и перед точкой.
     return words.replace(/\sг\.$/, '');

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import {
   GetCompanyTextsUcDef,
+  STARTING_INVITATION,
   STARTING_TEXTS,
 } from '@u7-dev/domain/company/contract';
 import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
@@ -89,6 +90,31 @@ describe('экран leader', () => {
         ...named,
         contact: 'open',
         nick: '0_aliya',
+      });
+    },
+  );
+
+  it.each([
+    ['Нурболат', { invitation: STARTING_INVITATION }],
+    ['Алия', {}],
+  ])(
+    'начальное приглашение, руководит %s: чужих слов о себе нет',
+    async (name, shown) => {
+      const { view } = await open({
+        polis: ok({ ...COMPANY, leader: { personId: LEADER, name } }),
+        texts: ok({
+          ...STARTING_TEXTS,
+          invitation: STARTING_INVITATION,
+          restorable: [],
+          canEdit: false,
+        }),
+      });
+
+      expect(view.data).toEqual({
+        ...shown,
+        leader: name,
+        contact: 'open',
+        nick: '0_nurbolat',
       });
     },
   );

@@ -112,11 +112,18 @@ export class ProjectWorkScreenCode extends ScreenCode<Screen> {
     ]);
     const name = answered(this.source, 'имя проекта', project)?.name;
     const done = answered(this.source, 'работа по проекту', work);
+    // Прошедшим дням «прямо сейчас» и свежая работа не принадлежат.
+    const past = chosen?.current === false && {
+      running: false,
+      waiting: false,
+    };
     return ok({
       period: shown,
       ...(chosen === undefined ? {} : { span: chosen.words }),
       ...(name === undefined ? {} : { name }),
-      ...(done === undefined ? {} : { work: summary(done, calendar) }),
+      ...(done === undefined
+        ? {}
+        : { work: { ...summary(done, calendar), ...past } }),
     });
   }
 }

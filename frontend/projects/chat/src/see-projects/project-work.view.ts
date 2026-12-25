@@ -98,7 +98,7 @@ export const ProjectWorkView = ScreenPresenter.of(ProjectWorkScreenDef, {
     if (work.topics.length > 0) topics(text, work);
     else if (
       spent(work) ||
-      period !== 'week' ||
+      period === 'yesterday' ||
       !(work.running || work.waiting)
     ) {
       text.paragraph().text(nothing(work, period));

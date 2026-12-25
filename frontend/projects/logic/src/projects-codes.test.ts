@@ -84,7 +84,7 @@ describe('список', () => {
     );
     const gone = await view(broken.kit, card);
     expect(gone.data).toEqual({ empty: false, projectId: PROJECT_ID });
-    expect(gone.actions.map(({ name }) => name)).toEqual(['talkOrder']);
+    expect(gone.actions.map(({ name }) => name)).toEqual(['list', 'talkOrder']);
     expect(broken.logger.records).toHaveLength(1);
   });
 });
@@ -119,6 +119,25 @@ describe('листание', () => {
     );
     expect(end.data).toMatchObject({ projectId: closed, previous: last });
     expect(end.data).not.toHaveProperty('next');
+
+    const middle = await view(
+      kit,
+      ProjectCardScreenDef.at({ projectId: last }),
+    );
+    expect(middle.data).toMatchObject({ previous: first, next: closed });
+  });
+
+  it('проекта больше нет — остаётся путь к списку', async () => {
+    const kit = three();
+    kit.ucs.answer(GetProjectUcDef, SILENT);
+
+    const { data, actions } = await view(
+      kit,
+      ProjectCardScreenDef.at({ projectId: testUuid('пропал') }),
+    );
+
+    expect(data).not.toHaveProperty('project');
+    expect(actions.map(({ name }) => name)).toContain('list');
   });
 
   it('проектов нет — так и сказано; сервис молчит — не «нет»', async () => {
@@ -205,6 +224,23 @@ describe('что сделано', () => {
         input: { projectId: PROJECT_ID, ...span },
       }),
     );
+  });
+
+  it('дни прошли — «прямо сейчас» и свежей работы на экране нет; дней нет — неделя', async () => {
+    const { kit } = projectsKit();
+    kit.ucs.answer(GetProjectWorkUcDef, ok({ ...WORK, running: true }));
+    const at = (day?: string) =>
+      ProjectWorkScreenDef.at({
+        projectId: PROJECT_ID,
+        period: 'days',
+        ...(day === undefined ? {} : { from: day, to: day }),
+      });
+    const now = (await view(kit, at('2026-12-24'))).data;
+    const past = (await view(kit, at('2026-12-01'))).data;
+
+    expect(now).toMatchObject({ work: { running: true } });
+    expect(past).toMatchObject({ work: { running: false, waiting: false } });
+    expect((await view(kit, at())).data).toMatchObject({ period: 'week' });
   });
 
   it('пять тем, остальные числом; о теме — последнее; время порознь', async () => {

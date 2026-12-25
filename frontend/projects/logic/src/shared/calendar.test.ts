@@ -26,6 +26,7 @@ describe('Calendar', () => {
       from: midnight(20),
       to: midnight(23),
       words: '20 декабря – 22 декабря',
+      current: false,
     };
 
     expect(calendar.days('2026-12-20', '2026-12-22')).toEqual(chosen);
@@ -34,6 +35,11 @@ describe('Calendar', () => {
       from: midnight(20),
       to: midnight(21),
       words: '20 декабря',
+      current: false,
+    });
+    expect(calendar.days('2026-12-24', '2027-01-02')).toMatchObject({
+      words: '24 декабря 2026 – 2 января 2027',
+      current: true,
     });
   });
 

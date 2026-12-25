@@ -8,7 +8,8 @@ import { progress } from '../shared/progress';
 type Project = NonNullable<DataOf<typeof ProjectCardScreenDef>['project']>;
 
 const ALL_SILENT = 'Проекты сейчас не открываются, загляни чуть позже.';
-const SILENT = 'Проект сейчас не открывается, загляни чуть позже.';
+const SILENT =
+  'Проект сейчас не открывается. Загляни чуть позже или посмотри другие.';
 const NO_PARTS = 'Частей в плане сейчас нет.';
 
 const STATES = {

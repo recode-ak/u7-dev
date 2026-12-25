@@ -80,7 +80,11 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
     previous: shownIf(({ previous }) => previous !== undefined),
     next: shownIf(({ next }) => next !== undefined),
     list: shownIf(
-      ({ previous, next }) => previous !== undefined || next !== undefined,
+      ({ projectId, project, previous, next }) =>
+        previous !== undefined ||
+        next !== undefined ||
+        // Не открылся или его больше нет: путь дальше — через список.
+        (projectId !== undefined && project === undefined),
     ),
   };
 
