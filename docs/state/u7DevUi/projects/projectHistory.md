@@ -1,6 +1,6 @@
 <!-- dmg-core docs gen — не править -->
 
-# История
+# История изменений
 
 Вид: Экран (`screen`) · id: `u7DevUi/projects/projectHistory`
 
@@ -12,7 +12,7 @@
 
 - → Читает UC: [Проект](../../u7-dev/projects/getProject.md) (внешний модуль), [История проекта](../../u7-dev/projects/getProjectHistory.md) (внешний модуль)
 - ← Включает: [Проекты компании](seeProjects.md)
-- ← Ведёт на экран: [История](projectCard.md#history), [« Новее](projectHistory.md#newer), [Раньше »](projectHistory.md#older)
+- ← Ведёт на экран: [История изменений](projectCard.md#history), [« Пред.](projectHistory.md#newer), [След. »](projectHistory.md#older)
 
 ## Состав
 
@@ -24,8 +24,8 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="newer"></a>« Новее `u7DevUi/projects/projectHistory/newer` | Записи новее этих. |  | → Ведёт на экран: [История](projectHistory.md) |
-| <a id="older"></a>Раньше » `u7DevUi/projects/projectHistory/older` | Записи старше этих. |  | → Ведёт на экран: [История](projectHistory.md) |
+| <a id="newer"></a>« Пред. `u7DevUi/projects/projectHistory/newer` | Записи новее этих. |  | → Ведёт на экран: [История изменений](projectHistory.md) |
+| <a id="older"></a>След. » `u7DevUi/projects/projectHistory/older` | Записи старше этих. |  | → Ведёт на экран: [История изменений](projectHistory.md) |
 
 ## Свойства
 

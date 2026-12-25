@@ -6,13 +6,20 @@ import type { ChatCase } from 'dmg-ui/tg-bot/testing';
  */
 export const runProjectsCase: ChatCase = {
   title: 'Завести и изменить проект',
-  version: 1,
+  version: 2,
   steps: [
     {
       who: 'nurbolat',
       path: ['/start', 'Проекты'],
       expect: 'Сайт пекарни',
-      expectBtn: ['История', 'Изменить', 'Завести проект'],
+      expectBtn: ['История изменений', 'Изменить', 'Все проекты'],
+      absentBtn: 'Завести проект',
+    },
+    {
+      who: 'nurbolat',
+      press: 'Все проекты',
+      expect: 'Вот чем мы заняты.',
+      expectBtn: ['Завести проект', 'Обсудить заказ'],
     },
     {
       who: 'nurbolat',
@@ -37,7 +44,7 @@ export const runProjectsCase: ChatCase = {
       who: 'nurbolat',
       press: 'Отправить',
       expect: ['Готово, проект уже видят все.', 'Ведёт: Нурболат'],
-      expectBtn: ['История', 'Изменить'],
+      expectBtn: ['История изменений', 'Изменить'],
     },
     {
       who: 'nurbolat',
@@ -95,9 +102,9 @@ export const runProjectsCase: ChatCase = {
     },
     {
       who: 'nurbolat',
-      press: 'История',
+      press: 'История изменений',
       expect: [
-        'Запись в клинику. История',
+        'Запись в клинику. История изменений',
         'Было: Частная клиника',
         'Причина: Клиника позже даст расписание врачей.',
         'Проект заведён',
@@ -110,6 +117,14 @@ export const runProjectsCase: ChatCase = {
       expectBtn: 'Изменить',
       absentBtn: 'Завести проект',
     },
+    {
+      who: 'nurlan',
+      press: 'Все проекты',
+      expect: 'Вот чем мы заняты.',
+      expectBtn: 'Сайт пекарни',
+      absentBtn: 'Завести проект',
+    },
+    { who: 'nurlan', press: 'Сайт пекарни', expect: 'Ведёт: Нурлан' },
     { who: 'nurlan', press: 'Изменить', expect: 'Что меняем?' },
     { who: 'nurlan', press: 'Срок', expect: 'Шаг 1/2: Срок' },
     { who: 'nurlan', say: '15.06.2027', expect: 'Почему меняем срок?' },
@@ -129,7 +144,7 @@ export const runProjectsCase: ChatCase = {
       who: 'saule',
       path: ['/start', 'Проекты', 'Все проекты', 'Запись в клинику'],
       expect: 'Ведёт: Нурболат',
-      expectBtn: 'История',
+      expectBtn: 'История изменений',
       absentBtn: 'Изменить',
     },
   ],

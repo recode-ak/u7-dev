@@ -1,6 +1,6 @@
 <!-- dmg-core docs gen — не править -->
 
-# Что сделано
+# Работы по датам
 
 Вид: Экран (`screen`) · id: `u7DevUi/projects/projectWork`
 
@@ -12,7 +12,7 @@
 
 - → Читает UC: [Что сделано по проекту](../../u7-dev/labor/getProjectWork.md) (внешний модуль), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль)
 - ← Включает: [Проекты компании](seeProjects.md)
-- ← Ведёт на экран: [Что сделано](projectCard.md#work), [Выбрать дни](projectWork.md#days), [За неделю](projectWork.md#week), [За вчера](projectWork.md#yesterday)
+- ← Ведёт на экран: [Работы по датам](projectCard.md#work), [Выбрать дни](projectWork.md#days), [За неделю](projectWork.md#week), [За вчера](projectWork.md#yesterday)
 
 ## Состав
 
@@ -24,9 +24,9 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="days"></a>Выбрать дни `u7DevUi/projects/projectWork/days` | То же за дни, которые назвал человек. | input: { days: string } | → Ведёт на экран: [Что сделано](projectWork.md) |
-| <a id="week"></a>За неделю `u7DevUi/projects/projectWork/week` | То же за неделю. |  | → Ведёт на экран: [Что сделано](projectWork.md) |
-| <a id="yesterday"></a>За вчера `u7DevUi/projects/projectWork/yesterday` | То же за вчерашний день. |  | → Ведёт на экран: [Что сделано](projectWork.md) |
+| <a id="days"></a>Выбрать дни `u7DevUi/projects/projectWork/days` | То же за дни, которые назвал человек. | input: { days: string } | → Ведёт на экран: [Работы по датам](projectWork.md) |
+| <a id="week"></a>За неделю `u7DevUi/projects/projectWork/week` | То же за неделю. |  | → Ведёт на экран: [Работы по датам](projectWork.md) |
+| <a id="yesterday"></a>За вчера `u7DevUi/projects/projectWork/yesterday` | То же за вчерашний день. |  | → Ведёт на экран: [Работы по датам](projectWork.md) |
 
 ## Свойства
 

@@ -11,7 +11,7 @@
 - → Отказывает ошибкой: [Компании нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Проекта нет](errors.md#project/PROJECT_NOT_FOUND) (внешний модуль)
 - → Работает с агрегатом: [Проект](project.md) (внешний модуль)
 - ← Вызывает UC: [Изменить проект](../company/editProject.md), [Права на проекты](../company/getProjectRights.md)
-- ← Читает UC: [Что меняем?](../../u7DevUi/projects/editProject.md), [Проект](../../u7DevUi/projects/projectCard.md), [История](../../u7DevUi/projects/projectHistory.md), [Что сделано](../../u7DevUi/projects/projectWork.md)
+- ← Читает UC: [Что меняем?](../../u7DevUi/projects/editProject.md), [Проект](../../u7DevUi/projects/projectCard.md), [История изменений](../../u7DevUi/projects/projectHistory.md), [Работы по датам](../../u7DevUi/projects/projectWork.md)
 
 ## Свойства
 

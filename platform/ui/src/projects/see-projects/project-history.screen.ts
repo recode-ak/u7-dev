@@ -91,7 +91,7 @@ const ID = 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b';
 /** «История»: что меняли в проекте и почему, от новых записей к старым. */
 export const ProjectHistoryScreenDef = ScreenDef.define({
   name: 'projectHistory',
-  label: 'История',
+  label: 'История изменений',
   description: 'Записи проекта: день, кто, что изменилось и почему.',
   params: v.strictObject({
     projectId: F.uuid('проекта'),
@@ -115,12 +115,12 @@ export const ProjectHistoryScreenDef = ScreenDef.define({
   }),
   actions: {
     newer: {
-      label: '« Новее',
+      label: '« Пред.',
       description: 'Записи новее этих.',
       to: (): readonly AnyScreenDef[] => [ProjectHistoryScreenDef],
     },
     older: {
-      label: 'Раньше »',
+      label: 'След. »',
       description: 'Записи старше этих.',
       to: (): readonly AnyScreenDef[] => [ProjectHistoryScreenDef],
     },

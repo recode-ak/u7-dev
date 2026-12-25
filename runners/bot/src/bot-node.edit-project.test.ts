@@ -70,6 +70,10 @@ const editing = async (name = 'Сайт пекарни', due = '15.07.2027') => 
   await say('/start');
   const leader = world.person('nurbolat');
   await leader.press('Проекты');
+  // Первый заводят прямо отсюда, следующие — из списка.
+  if (leader.labels().includes('Все проекты')) {
+    await leader.press('Все проекты');
+  }
   await leader.press('Завести проект');
   for (const text of [name, 'Заказы с сайта.', 'Пекарня']) {
     await say(text);
@@ -122,7 +126,7 @@ describe('«Изменить»', () => {
     await leader.press('Без причины');
     await leader.press('✅ Отправить');
     expect(leader.last().text).toContain('Готово, изменил.');
-    await leader.press('История');
+    await leader.press('История изменений');
     expect(leader.last().text).toContain('Имя: Сайт булочной');
     expect(leader.last().text).not.toContain('Причина');
   });
@@ -239,7 +243,7 @@ describe('«Изменить»', () => {
     expect(saule.last().text).toContain('Сайт пекарни');
     expect(saule.labels()).not.toContain('Изменить');
 
-    await saule.press('История');
+    await saule.press('История изменений');
     const { text } = saule.last();
     expect(text).toContain(', Нурболат');
     expect(text).toContain('Срок: 20 августа 2027\nБыло: 15 июля 2027');
@@ -287,7 +291,9 @@ describe('«Изменить», проект заведён мимо бота', 
   it('ведёт, но не координатор: меняет свой, заводить не может', async () => {
     const manager = await opened('Сайт пекарни');
     expect(manager.labels()).toContain('Изменить');
+    await manager.press('Все проекты');
     expect(manager.labels()).not.toContain('Завести проект');
+    await manager.press('Сайт пекарни');
     await manager.press('Изменить');
     await manager.press('Имя');
     await sayAs(made, 'nurbolat', FROM, 'Сайт булочной');

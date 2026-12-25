@@ -96,18 +96,18 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
     work: shownIf(({ project }) => project !== undefined),
     history: shownIf(({ project }) => project !== undefined),
     edit: shownIf(({ canEdit }) => canEdit),
-    start: shownIf(({ canStart }) => canStart),
+    // На странице проекта — только о нём: завести и обсудить — в списке.
+    start: shownIf(
+      ({ projectId, canStart }) => projectId === undefined && canStart,
+    ),
     // Координатору на пустой странице — завести, а не искать контакты.
-    talkOrder: shownIf(({ empty, canStart }) => !(empty && canStart)),
+    talkOrder: shownIf(
+      ({ projectId, empty, canStart }) =>
+        projectId === undefined && !(empty && canStart),
+    ),
     previous: shownIf(({ previous }) => previous !== undefined),
     next: shownIf(({ next }) => next !== undefined),
-    list: shownIf(
-      ({ projectId, project, previous, next }) =>
-        previous !== undefined ||
-        next !== undefined ||
-        // Не открылся или его больше нет: путь дальше — через список.
-        (projectId !== undefined && project === undefined),
-    ),
+    list: shownIf(({ projectId }) => projectId !== undefined),
   };
 
   override async load({

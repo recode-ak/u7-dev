@@ -89,7 +89,7 @@ describe('список', () => {
       canEdit: false,
       projectId: PROJECT_ID,
     });
-    expect(gone.actions.map(({ name }) => name)).toEqual(['list', 'talkOrder']);
+    expect(gone.actions.map(({ name }) => name)).toEqual(['list']);
     expect(broken.logger.records).toHaveLength(1);
   });
 });

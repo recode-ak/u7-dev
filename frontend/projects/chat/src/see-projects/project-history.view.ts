@@ -7,7 +7,7 @@ type Entry = NonNullable<
   DataOf<typeof ProjectHistoryScreenDef>['entries']
 >[number];
 
-const SILENT = 'История сейчас не открывается, загляни чуть позже.';
+const SILENT = 'История изменений сейчас не открывается, загляни чуть позже.';
 
 /** Что случилось; у простой правки проекта хватает самих перемен. */
 const WHAT: Record<Entry['kind'], (part: string) => string | undefined> = {

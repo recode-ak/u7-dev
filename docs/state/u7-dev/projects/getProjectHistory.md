@@ -10,7 +10,7 @@
 
 - → Отказывает ошибкой: [Проекта нет](errors.md#project/PROJECT_NOT_FOUND) (внешний модуль)
 - → Работает с агрегатом: [Проект](project.md) (внешний модуль)
-- ← Читает UC: [История](../../u7DevUi/projects/projectHistory.md)
+- ← Читает UC: [История изменений](../../u7DevUi/projects/projectHistory.md)
 
 ## Свойства
 

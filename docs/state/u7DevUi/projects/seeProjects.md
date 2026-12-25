@@ -26,14 +26,14 @@
 
 ## Переходы
 
-- [Проект](projectCard.md) → [Что меняем?](editProject.md) (Изменить), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (След. », « Пред.), [История](projectHistory.md) (История), [Проекты](projectList.md) (Все проекты), [Что сделано](projectWork.md) (Что сделано), [Обсудить заказ](../reception/orderContact.md) (Обсудить заказ)
-- [История](projectHistory.md) → [История](projectHistory.md) (« Новее, Раньше »)
+- [Проект](projectCard.md) → [Что меняем?](editProject.md) (Изменить), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (След. », « Пред.), [История изменений](projectHistory.md) (История изменений), [Проекты](projectList.md) (Все проекты), [Работы по датам](projectWork.md) (Работы по датам), [Обсудить заказ](../reception/orderContact.md) (Обсудить заказ)
+- [История изменений](projectHistory.md) → [История изменений](projectHistory.md) (« Пред., След. »)
 - [Проекты](projectList.md) → [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (Открыть проект), [Обсудить заказ](../reception/orderContact.md) (Обсудить заказ)
-- [Что сделано](projectWork.md) → [Что сделано](projectWork.md) (Выбрать дни, За неделю, За вчера)
+- [Работы по датам](projectWork.md) → [Работы по датам](projectWork.md) (Выбрать дни, За неделю, За вчера)
 
 ## Связи
 
-- → Включает: [Проект](projectCard.md), [История](projectHistory.md), [Проекты](projectList.md), [Что сделано](projectWork.md)
+- → Включает: [Проект](projectCard.md), [История изменений](projectHistory.md), [Проекты](projectList.md), [Работы по датам](projectWork.md)
 - → Ведёт в сторис: [Ведение проектов](runProjects.md), [Обсудить заказ](../reception/discussOrder.md)
 - ← Включает: [Бот компании u7-dev](../../index.md#u7DevBot)
 - ← Ведёт в сторис: [Знакомство с компанией](../reception/meetCompany.md)

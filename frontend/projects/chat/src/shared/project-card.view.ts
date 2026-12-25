@@ -84,10 +84,10 @@ export const ProjectCardView = ScreenPresenter.of(ProjectCardScreenDef, {
     if (data?.project === undefined) {
       return kit.message(data?.projectId === undefined ? ALL_SILENT : SILENT);
     }
-    const { options } = ViewRows.of(kit.options)
-      .join('about', ['work', 'history'])
-      .join('turn', ['previous', 'next'])
-      .join('more', ['list', 'talkOrder']);
+    const { options } = ViewRows.of(kit.options).join('turn', [
+      'previous',
+      'next',
+    ]);
     const { project } = data;
     const text = new TextBuilder()
       .bold(project.name)

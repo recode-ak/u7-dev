@@ -111,12 +111,12 @@ export const ProjectCardScreenDef = ScreenDef.define({
   }),
   actions: {
     work: {
-      label: 'Что сделано',
+      label: 'Работы по датам',
       description: 'Работа по проекту за неделю.',
       to: (): readonly AnyScreenDef[] => [ProjectWorkScreenDef],
     },
     history: {
-      label: 'История',
+      label: 'История изменений',
       description: 'Что меняли в проекте и почему.',
       to: (): readonly AnyScreenDef[] => [ProjectHistoryScreenDef],
     },
@@ -138,17 +138,18 @@ export const ProjectCardScreenDef = ScreenDef.define({
     },
     list: {
       label: 'Все проекты',
-      description: 'Список, чтобы сразу открыть нужный.',
+      description: 'Список; там же заводят новый и обсуждают заказ.',
       to: (): readonly AnyScreenDef[] => [ProjectListScreenDef],
     },
     start: {
       label: 'Завести проект',
-      description: 'Новый проект компании; кнопку видит координатор.',
+      description: 'Первый проект компании; кнопку видит координатор.',
       to: (): readonly AnyScreenDef[] => [NewProjectScreenDef],
     },
     talkOrder: {
       label: 'Обсудить заказ',
-      description: 'Контакты того, кто отвечает за заказы.',
+      description:
+        'Контакты того, кто отвечает за заказы; только пока проекта на странице нет.',
       to: (): readonly AnyScreenDef[] => [OrderContactScreenDef],
     },
   },
