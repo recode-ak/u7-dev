@@ -26,7 +26,7 @@
 |---|---|---|---|
 | <a id="open"></a>Открыть проект `u7DevUi/projects/projectList/open` | Страница проекта из строки списка. | input: { projectId: string (uuid) } | → Ведёт на экран: [Проект](projectCard.md) |
 | <a id="start"></a>Завести проект `u7DevUi/projects/projectList/start` | Новый проект компании; кнопку видит координатор. |  | → Ведёт на экран: [Новый проект](newProject.md) |
-| <a id="talkOrder"></a>Обсудить заказ `u7DevUi/projects/projectList/talkOrder` | Контакты того, кто отвечает за заказы. |  | → Ведёт на экран: [Обсудить заказ](../reception/orderContact.md) |
+| <a id="wantOrder"></a>Хочу заказать `u7DevUi/projects/projectList/wantOrder` | С чем приходят и с кем говорить. |  | → Ведёт на экран: [Хочу заказать](../reception/haveTask.md) |
 
 ## Свойства
 

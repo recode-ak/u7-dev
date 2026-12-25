@@ -26,9 +26,9 @@
 
 ## Переходы
 
-- [Проект](projectCard.md) → [Что меняем?](editProject.md) (Изменить), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (След. », « Пред.), [История изменений](projectHistory.md) (История изменений), [Проекты](projectList.md) (Все проекты), [Работы по датам](projectWork.md) (Работы по датам), [Обсудить заказ](../reception/orderContact.md) (Обсудить заказ)
+- [Проект](projectCard.md) → [Что меняем?](editProject.md) (Изменить), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (След. », « Пред.), [История изменений](projectHistory.md) (История изменений), [Проекты](projectList.md) (Все проекты), [Работы по датам](projectWork.md) (Работы по датам), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
 - [История изменений](projectHistory.md) → [История изменений](projectHistory.md) (« Пред., След. »)
-- [Проекты](projectList.md) → [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (Открыть проект), [Обсудить заказ](../reception/orderContact.md) (Обсудить заказ)
+- [Проекты](projectList.md) → [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (Открыть проект), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
 - [Работы по датам](projectWork.md) → [Работы по датам](projectWork.md) (Выбрать дни, За неделю, За вчера)
 
 ## Связи

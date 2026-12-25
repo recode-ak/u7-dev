@@ -28,7 +28,7 @@ export const projectsCase: ChatCase = {
         'Все проекты',
         'Назад',
       ],
-      absentBtn: ['« Пред.', 'Обсудить заказ'],
+      absentBtn: ['« Пред.', 'Хочу заказать'],
     },
     {
       who: 'saule',
@@ -84,7 +84,7 @@ export const projectsCase: ChatCase = {
       who: 'saule',
       path: ['/start', 'Проекты', 'Все проекты'],
       expect: 'Вот чем мы заняты.',
-      expectBtn: ['Сайт пекарни', 'Бот компании', 'Обсудить заказ', 'Назад'],
+      expectBtn: ['Сайт пекарни', 'Бот компании', 'Хочу заказать', 'Назад'],
     },
     {
       who: 'saule',

@@ -4,7 +4,6 @@ import { EditTextsStoryDef } from './edit-texts/edit-texts.story';
 import { TextListScreenDef } from './edit-texts/text-list.screen';
 import { TextPartScreenDef } from './edit-texts/text-part.screen';
 import { AboutCompanyScreenDef } from './meet-company/about-company.screen';
-import { HaveTaskScreenDef } from './meet-company/have-task.screen';
 import { HelpScreenDef } from './meet-company/help.screen';
 import { HowWeWorkScreenDef } from './meet-company/how-we-work.screen';
 import { LeaderScreenDef } from './meet-company/leader.screen';
@@ -13,6 +12,7 @@ import { MeetCompanyStoryDef } from './meet-company/meet-company.story';
 import { WelcomeScreenDef } from './meet-company/welcome.screen';
 import { WorkContactScreenDef } from './meet-company/work-contact.screen';
 import { WorkWithUsScreenDef } from './meet-company/work-with-us.screen';
+import { HaveTaskScreenDef } from './shared/have-task.screen';
 import { OrderContactScreenDef } from './shared/order-contact.screen';
 // gen:imports
 

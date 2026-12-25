@@ -1,8 +1,8 @@
 import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
 import { ListProjectsUcDef } from '@u7-dev/domain/projects/contract';
 import {
+  HaveTaskScreenDef,
   NewProjectScreenDef,
-  OrderContactScreenDef,
   ProjectCardScreenDef,
   type ProjectListScreenDef,
 } from '@u7-dev/ui';
@@ -30,14 +30,14 @@ export class ProjectListScreenCode extends ScreenCode<Screen> {
   override readonly actions: Partial<ActionSteps<Screen>> = {
     open: { done: ({ input }) => ProjectCardScreenDef.at(input) },
     start: { done: () => NewProjectScreenDef.at({}) },
-    talkOrder: { done: () => OrderContactScreenDef.at({}) },
+    wantOrder: { done: () => HaveTaskScreenDef.at({}) },
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen>> = {
     start: ({ data }) =>
       data.canStart ? Availability.yes() : Availability.hidden(),
-    // Координатору на пустой странице — завести, а не искать контакты.
-    talkOrder: ({ data: { readable, canStart, projects } }) =>
+    // Координатору на пустой странице — завести, а не заказывать.
+    wantOrder: ({ data: { readable, canStart, projects } }) =>
       readable && canStart && projects.length === 0
         ? Availability.hidden()
         : Availability.yes(),

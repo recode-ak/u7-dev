@@ -5,8 +5,8 @@ import {
 } from '@u7-dev/domain/projects/contract';
 import {
   EditProjectScreenDef,
+  HaveTaskScreenDef,
   NewProjectScreenDef,
-  OrderContactScreenDef,
   ProjectCardScreenDef,
   ProjectHistoryScreenDef,
   ProjectListScreenDef,
@@ -89,19 +89,19 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
           : EditProjectScreenDef.at({ projectId }),
     },
     start: { done: () => NewProjectScreenDef.at({}) },
-    talkOrder: { done: () => OrderContactScreenDef.at({}) },
+    wantOrder: { done: () => HaveTaskScreenDef.at({}) },
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen>> = {
     work: shownIf(({ project }) => project !== undefined),
     history: shownIf(({ project }) => project !== undefined),
     edit: shownIf(({ canEdit }) => canEdit),
-    // На странице проекта — только о нём: завести и обсудить — в списке.
+    // На странице проекта — только о нём: завести и заказать — в списке.
     start: shownIf(
       ({ projectId, canStart }) => projectId === undefined && canStart,
     ),
-    // Координатору на пустой странице — завести, а не искать контакты.
-    talkOrder: shownIf(
+    // Координатору на пустой странице — завести, а не заказывать.
+    wantOrder: shownIf(
       ({ projectId, empty, canStart }) =>
         projectId === undefined && !(empty && canStart),
     ),

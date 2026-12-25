@@ -6,7 +6,7 @@ import {
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { OrderContactScreenDef } from '../../reception/shared/order-contact.screen';
+import { HaveTaskScreenDef } from '../../reception/shared/have-task.screen';
 import { EditProjectScreenDef } from '../run-projects/edit-project.screen';
 import { NewProjectScreenDef } from '../run-projects/new-project.screen';
 import { ProjectHistoryScreenDef } from '../see-projects/project-history.screen';
@@ -138,7 +138,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
     },
     list: {
       label: 'Все проекты',
-      description: 'Список; там же заводят новый и обсуждают заказ.',
+      description: 'Список; там же заводят новый и заказывают.',
       to: (): readonly AnyScreenDef[] => [ProjectListScreenDef],
     },
     start: {
@@ -146,11 +146,11 @@ export const ProjectCardScreenDef = ScreenDef.define({
       description: 'Первый проект компании; кнопку видит координатор.',
       to: (): readonly AnyScreenDef[] => [NewProjectScreenDef],
     },
-    talkOrder: {
-      label: 'Обсудить заказ',
+    wantOrder: {
+      label: 'Хочу заказать',
       description:
-        'Контакты того, кто отвечает за заказы; только пока проекта на странице нет.',
-      to: (): readonly AnyScreenDef[] => [OrderContactScreenDef],
+        'С чем приходят и с кем говорить; только пока проекта на странице нет.',
+      to: (): readonly AnyScreenDef[] => [HaveTaskScreenDef],
     },
   },
   examples: {

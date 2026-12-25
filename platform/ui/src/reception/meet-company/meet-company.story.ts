@@ -1,9 +1,9 @@
 import { StoryDef } from 'dmg-ui';
 import { SeeProjectsStoryDef } from '../../projects/see-projects/see-projects.story';
 import { EditTextsStoryDef } from '../edit-texts/edit-texts.story';
+import { HaveTaskScreenDef } from '../shared/have-task.screen';
 import { OrderContactScreenDef } from '../shared/order-contact.screen';
 import { AboutCompanyScreenDef } from './about-company.screen';
-import { HaveTaskScreenDef } from './have-task.screen';
 import { HelpScreenDef } from './help.screen';
 import { HowWeWorkScreenDef } from './how-we-work.screen';
 import { LeaderScreenDef } from './leader.screen';

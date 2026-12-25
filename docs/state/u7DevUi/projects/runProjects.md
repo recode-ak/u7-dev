@@ -21,8 +21,8 @@
 
 - [Что меняем?](editProject.md) → [Проект](projectCard.md) (Заказчик, Срок, Имя, Результат)
 - [Новый проект](newProject.md) → [Проект](projectCard.md) (Начать), [Проекты](projectList.md) (Начать)
-- [Проект](projectCard.md) → [Что меняем?](editProject.md) (Изменить), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (След. », « Пред.), [История изменений](projectHistory.md) (История изменений), [Проекты](projectList.md) (Все проекты), [Работы по датам](projectWork.md) (Работы по датам), [Обсудить заказ](../reception/orderContact.md) (Обсудить заказ)
-- [Проекты](projectList.md) → [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (Открыть проект), [Обсудить заказ](../reception/orderContact.md) (Обсудить заказ)
+- [Проект](projectCard.md) → [Что меняем?](editProject.md) (Изменить), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (След. », « Пред.), [История изменений](projectHistory.md) (История изменений), [Проекты](projectList.md) (Все проекты), [Работы по датам](projectWork.md) (Работы по датам), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
+- [Проекты](projectList.md) → [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (Открыть проект), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
 
 ## Связи
 

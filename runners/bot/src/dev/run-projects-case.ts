@@ -19,7 +19,7 @@ export const runProjectsCase: ChatCase = {
       who: 'nurbolat',
       press: 'Все проекты',
       expect: 'Вот чем мы заняты.',
-      expectBtn: ['Завести проект', 'Обсудить заказ'],
+      expectBtn: ['Завести проект', 'Хочу заказать'],
     },
     {
       who: 'nurbolat',

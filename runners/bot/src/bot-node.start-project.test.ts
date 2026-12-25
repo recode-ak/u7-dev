@@ -84,7 +84,7 @@ describe('«Завести проект»', () => {
       'Назад',
     ]);
     await saule.press('Все проекты');
-    expect(saule.labels()).toContain('Обсудить заказ');
+    expect(saule.labels()).toContain('Хочу заказать');
     expect(saule.labels()).not.toContain('Завести проект');
   });
 

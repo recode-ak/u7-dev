@@ -12,8 +12,8 @@
 
 - Старт: [Старт](welcome.md)
 - Вход приложения [Бот компании u7-dev](../../index.md#u7DevBot) (`start`) → [Старт](welcome.md)
-- Действие [Обсудить заказ](../projects/projectCard.md#talkOrder) на экране [Проект](../projects/projectCard.md) → [Обсудить заказ](orderContact.md)
-- Действие [Обсудить заказ](../projects/projectList.md#talkOrder) на экране [Проекты](../projects/projectList.md) → [Обсудить заказ](orderContact.md)
+- Действие [Хочу заказать](../projects/projectCard.md#wantOrder) на экране [Проект](../projects/projectCard.md) → [Хочу заказать](haveTask.md)
+- Действие [Хочу заказать](../projects/projectList.md#wantOrder) на экране [Проекты](../projects/projectList.md) → [Хочу заказать](haveTask.md)
 
 ## Переходы
 

@@ -3,7 +3,7 @@ import { ListProjectsUcDef } from '@u7-dev/domain/projects/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { OrderContactScreenDef } from '../../reception/shared/order-contact.screen';
+import { HaveTaskScreenDef } from '../../reception/shared/have-task.screen';
 import { NewProjectScreenDef } from '../run-projects/new-project.screen';
 import { CanStart } from './can-start';
 import { ProjectCardScreenDef } from './project-card.screen';
@@ -43,10 +43,10 @@ export const ProjectListScreenDef = ScreenDef.define({
       description: 'Новый проект компании; кнопку видит координатор.',
       to: (): readonly AnyScreenDef[] => [NewProjectScreenDef],
     },
-    talkOrder: {
-      label: 'Обсудить заказ',
-      description: 'Контакты того, кто отвечает за заказы.',
-      to: (): readonly AnyScreenDef[] => [OrderContactScreenDef],
+    wantOrder: {
+      label: 'Хочу заказать',
+      description: 'С чем приходят и с кем говорить.',
+      to: (): readonly AnyScreenDef[] => [HaveTaskScreenDef],
     },
   },
   examples: {

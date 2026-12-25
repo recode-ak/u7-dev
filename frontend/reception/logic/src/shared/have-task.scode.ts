@@ -14,7 +14,7 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import type { OwnCompany } from '../shared/company-facts.types';
+import type { OwnCompany } from './company-facts.types';
 
 type Screen = typeof HaveTaskScreenDef;
 

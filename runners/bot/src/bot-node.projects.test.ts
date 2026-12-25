@@ -20,8 +20,10 @@ describe('«Проекты»', () => {
     const saule = await openProjects();
 
     expect(saule.last().text).toContain('Проектов пока нет');
-    expect(saule.labels()).toEqual(['Обсудить заказ', 'Назад']);
+    expect(saule.labels()).toEqual(['Хочу заказать', 'Назад']);
 
+    await saule.press('Хочу заказать');
+    expect(saule.last().text).toStartWith('Хочу заказать\n');
     await saule.press('Обсудить заказ');
     expect(saule.last().text).toStartWith('Обсудить заказ\n');
   });

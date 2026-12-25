@@ -5,9 +5,9 @@ import {
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ProjectCardScreenDef } from '../../projects/shared/project-card.screen';
-import { OrderContactScreenDef } from '../shared/order-contact.screen';
-import { AboutCompanyScreenDef } from './about-company.screen';
-import { HowWeWorkScreenDef } from './how-we-work.screen';
+import { AboutCompanyScreenDef } from '../meet-company/about-company.screen';
+import { HowWeWorkScreenDef } from '../meet-company/how-we-work.screen';
+import { OrderContactScreenDef } from './order-contact.screen';
 
 /** «Хочу заказать»: с чем приходят и куда идти дальше. */
 export const HaveTaskScreenDef = ScreenDef.define({

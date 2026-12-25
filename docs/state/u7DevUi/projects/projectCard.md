@@ -26,11 +26,11 @@
 |---|---|---|---|
 | <a id="edit"></a>Изменить `u7DevUi/projects/projectCard/edit` | Имя, результат, заказчик или срок; кнопку видит тот, кому можно. |  | → Ведёт на экран: [Что меняем?](editProject.md) |
 | <a id="history"></a>История изменений `u7DevUi/projects/projectCard/history` | Что меняли в проекте и почему. |  | → Ведёт на экран: [История изменений](projectHistory.md) |
-| <a id="list"></a>Все проекты `u7DevUi/projects/projectCard/list` | Список; там же заводят новый и обсуждают заказ. |  | → Ведёт на экран: [Проекты](projectList.md) |
+| <a id="list"></a>Все проекты `u7DevUi/projects/projectCard/list` | Список; там же заводят новый и заказывают. |  | → Ведёт на экран: [Проекты](projectList.md) |
 | <a id="next"></a>След. » `u7DevUi/projects/projectCard/next` | Следующий проект. |  | → Ведёт на экран: [Проект](projectCard.md) |
 | <a id="previous"></a>« Пред. `u7DevUi/projects/projectCard/previous` | Предыдущий проект. |  | → Ведёт на экран: [Проект](projectCard.md) |
 | <a id="start"></a>Завести проект `u7DevUi/projects/projectCard/start` | Первый проект компании; кнопку видит координатор. |  | → Ведёт на экран: [Новый проект](newProject.md) |
-| <a id="talkOrder"></a>Обсудить заказ `u7DevUi/projects/projectCard/talkOrder` | Контакты того, кто отвечает за заказы; только пока проекта на странице нет. |  | → Ведёт на экран: [Обсудить заказ](../reception/orderContact.md) |
+| <a id="wantOrder"></a>Хочу заказать `u7DevUi/projects/projectCard/wantOrder` | С чем приходят и с кем говорить; только пока проекта на странице нет. |  | → Ведёт на экран: [Хочу заказать](../reception/haveTask.md) |
 | <a id="work"></a>Работы по датам `u7DevUi/projects/projectCard/work` | Работа по проекту за неделю. |  | → Ведёт на экран: [Работы по датам](projectWork.md) |
 
 ## Свойства
