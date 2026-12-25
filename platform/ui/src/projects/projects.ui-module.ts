@@ -1,4 +1,5 @@
 import { UiModuleDef } from 'dmg-ui';
+import { EditProjectScreenDef } from './run-projects/edit-project.screen';
 import { NewProjectScreenDef } from './run-projects/new-project.screen';
 import { RunProjectsStoryDef } from './run-projects/run-projects.story';
 import { ProjectWorkScreenDef } from './see-projects/project-work.screen';
@@ -18,6 +19,7 @@ export const ProjectsUiModuleDef = UiModuleDef.define({
     ProjectCardScreenDef,
     ProjectWorkScreenDef,
     NewProjectScreenDef,
+    EditProjectScreenDef,
     // gen:screens
   ],
   stories: [

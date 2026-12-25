@@ -1,0 +1,126 @@
+import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
+import {
+  GetProjectUcDef,
+  ProjectErrors,
+} from '@u7-dev/domain/projects/contract';
+import { EditProjectScreenDef, ProjectCardScreenDef } from '@u7-dev/ui';
+import { type DomainError, ok, type Result } from 'dmg-core';
+import {
+  type ActionSteps,
+  Availability,
+  type AvailabilityFns,
+  type DataOf,
+  type FieldValues,
+  type LoadContext,
+  ScreenCode,
+} from 'dmg-ui';
+import { answered } from '../shared/answered';
+import { Calendar } from '../shared/calendar';
+import type { ProjectsSource } from '../shared/projects-source.types';
+
+type Screen = typeof EditProjectScreenDef;
+type Place = { readonly params: { readonly projectId: string } };
+
+const { changed, same, closed, changeUnknown } = EditProjectScreenDef.notes;
+
+const allowed = ({ data }: { readonly data: DataOf<Screen> }) =>
+  data.canEdit ? Availability.yes() : Availability.hidden();
+
+/** Любой конец правки — страница проекта с заметкой. */
+const finish = {
+  done: ({ params }: Place) => ({
+    to: ProjectCardScreenDef.at(params),
+    note: changed.with(),
+  }),
+  caught: ({ params }: Place, { code }: DomainError) => ({
+    to: ProjectCardScreenDef.at(params),
+    note:
+      code === ProjectErrors.NOTHING_CHANGED.code
+        ? same.with()
+        : code === ProjectErrors.CLOSED.code
+          ? closed.with()
+          : changeUnknown.with(),
+  }),
+};
+
+/** Код «Изменить»: одно поле и причина. */
+export class EditProjectScreenCode extends ScreenCode<Screen> {
+  constructor(private readonly source: ProjectsSource) {
+    super();
+  }
+
+  override readonly actions: Partial<ActionSteps<Screen>> = {
+    name: {
+      command: ({ params, input }) => ({ ...this.whose(params), ...input }),
+      ...finish,
+    },
+    result: {
+      command: ({ params, input }) => ({ ...this.whose(params), ...input }),
+      ...finish,
+    },
+    // Убранное поле мастер не присылает, а open-polis ждёт null.
+    customer: {
+      command: ({ params, input: { customer = null, reason } }) => ({
+        ...this.whose(params),
+        customer,
+        reason,
+      }),
+      ...finish,
+    },
+    due: {
+      command: ({ params, input: { due = null, reason } }) => ({
+        ...this.whose(params),
+        due,
+        reason,
+      }),
+      ...finish,
+    },
+  };
+
+  override readonly availability: Partial<AvailabilityFns<Screen>> = {
+    name: allowed,
+    result: allowed,
+    customer: allowed,
+    due: allowed,
+  };
+
+  /** Прежнее значение — сразу в поле: правят его, а не пишут заново. */
+  override defaults(name: string, { project }: DataOf<Screen>): FieldValues {
+    if (project === undefined) return {};
+    const { name: named, result, customer, due } = project;
+    const now: FieldValues = { name: named, result, customer, due };
+    return now[name] === undefined ? {} : { [name]: now[name] };
+  }
+
+  override async load({
+    params: { projectId },
+    read,
+    context,
+  }: LoadContext<Screen>): Promise<Result<DataOf<Screen>, DomainError>> {
+    const { polisId: companyId, clock } = this.source;
+    const [found, may] = await Promise.all([
+      read(GetProjectUcDef, { projectId }),
+      read(GetProjectRightsUcDef, { companyId, projectId }),
+    ]);
+    const project = answered(this.source, 'проект', found);
+    const rights = answered(this.source, 'права на проекты', may);
+    if (project === undefined) return ok({});
+    const { state, name, result, customer, due } = project;
+    return ok({
+      ...(rights?.canEdit === undefined ? {} : { canEdit: rights.canEdit }),
+      project: {
+        open: state === 'open',
+        name,
+        result,
+        ...(customer === undefined ? {} : { customer }),
+        ...(due === undefined
+          ? {}
+          : { due, dueWords: new Calendar(context, clock()).day(due) }),
+      },
+    });
+  }
+
+  private whose({ projectId }: Place['params']) {
+    return { companyId: this.source.polisId, projectId };
+  }
+}

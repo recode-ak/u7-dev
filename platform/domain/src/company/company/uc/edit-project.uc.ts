@@ -1,0 +1,48 @@
+import { UseCaseDef } from 'dmg-core';
+import * as v from 'valibot';
+import { GetPolisUcDef, PolisErrors } from '../../../polis/contract';
+import {
+  ChangeProjectUcDef,
+  GetProjectUcDef,
+  ProjectErrors,
+} from '../../../projects/contract';
+import { CompanyArDef } from '../company.ar';
+import { CompanyErrors } from '../company.errors';
+import { CompanyPolicy } from '../company.policy';
+import { CompanyState } from '../company.state';
+import { fitsName, fitsResult } from '../project-limits';
+
+const { projectId, name, result, customer, due, reason } =
+  ChangeProjectUcDef.input.entries;
+
+export const EditProjectUcDef = UseCaseDef.define({
+  name: 'editProject',
+  label: 'Изменить проект',
+  description:
+    'Координатор или тот, кто ведёт проект, меняет в нём имя, результат, заказчика или срок; чего не назвать, то прежнее, null снимает заказчика или срок. Записывает open-polis, прежнее остаётся в его истории.',
+  type: 'command',
+  aggregate: CompanyArDef,
+  callers: ['user'],
+  visible: true,
+  policy: CompanyPolicy.rules.canEditProject,
+  input: v.object({
+    companyId: CompanyState.entries.uuid,
+    projectId,
+    name: v.pipe(name, fitsName()),
+    result: v.pipe(result, fitsResult()),
+    customer,
+    due,
+    reason,
+  }),
+  output: ChangeProjectUcDef.output,
+  errors: [
+    CompanyErrors.PROJECT_NOT_SENT,
+    PolisErrors.NOT_FOUND,
+    ProjectErrors.NOT_FOUND,
+    ProjectErrors.CLOSED,
+    ProjectErrors.NAME_TAKEN,
+    ProjectErrors.NOTHING_CHANGED,
+  ],
+  emits: [],
+  calls: [GetPolisUcDef, GetProjectUcDef, ChangeProjectUcDef],
+});

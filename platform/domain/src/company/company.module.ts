@@ -2,6 +2,7 @@ import { ModuleDef } from 'dmg-core';
 import { PolisModuleDef } from '../polis/contract';
 import { ProjectsModuleDef } from '../projects/contract';
 import { CompanyArDef } from './company/company.ar';
+import { EditProjectUcDef } from './company/uc/edit-project.uc';
 import { EditTextUcDef } from './company/uc/edit-text.uc';
 import { GetCompanyTextsUcDef } from './company/uc/get-company-texts.uc';
 import { GetProjectRightsUcDef } from './company/uc/get-project-rights.uc';
@@ -13,7 +14,7 @@ export const CompanyModuleDef = ModuleDef.define({
   name: 'company',
   label: 'Компания',
   description:
-    'Хранит, что компания говорит о себе в «Приёмной», и решает, кому это править и кому заводить проекты.',
+    'Хранит, что компания говорит о себе в «Приёмной», и решает, кому это править и кому заводить и менять проекты.',
   dependsOn: [
     PolisModuleDef,
     ProjectsModuleDef,
@@ -28,6 +29,7 @@ export const CompanyModuleDef = ModuleDef.define({
     RestoreTextUcDef,
     GetCompanyTextsUcDef,
     StartProjectUcDef,
+    EditProjectUcDef,
     GetProjectRightsUcDef,
     // gen:defs:useCases
   ],

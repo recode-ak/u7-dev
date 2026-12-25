@@ -78,7 +78,10 @@ export const projectsKit = () => {
       ForeignCodes.of(ReceptionUiModuleDef),
     ]),
   );
-  kit.ucs.answer(GetProjectRightsUcDef, ok({ canStart: false }));
+  kit.ucs.answer(
+    GetProjectRightsUcDef,
+    ok({ canStart: false, canEdit: false }),
+  );
   kit.ucs.answer(ListProjectsUcDef, ok([SUMMARY]));
   kit.ucs.answer(GetProjectUcDef, ok(PROJECT));
   kit.ucs.answer(GetProjectWorkUcDef, ok(WORK));

@@ -36,6 +36,11 @@ export class ProjectListScreenCode extends ScreenCode<Screen> {
   override readonly availability: Partial<AvailabilityFns<Screen>> = {
     start: ({ data }) =>
       data.canStart ? Availability.yes() : Availability.hidden(),
+    // Координатору на пустой странице — завести, а не искать контакты.
+    talkOrder: ({ data: { readable, canStart, projects } }) =>
+      readable && canStart && projects.length === 0
+        ? Availability.hidden()
+        : Availability.yes(),
   };
 
   override async load({

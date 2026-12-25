@@ -11,6 +11,10 @@
 ## Вход
 
 - Старт: [Проект](projectCard.md)
+- Действие [Заказчик](editProject.md#customer) на экране [Что меняем?](editProject.md) → [Проект](projectCard.md)
+- Действие [Срок](editProject.md#due) на экране [Что меняем?](editProject.md) → [Проект](projectCard.md)
+- Действие [Имя](editProject.md#name) на экране [Что меняем?](editProject.md) → [Проект](projectCard.md)
+- Действие [Результат](editProject.md#result) на экране [Что меняем?](editProject.md) → [Проект](projectCard.md)
 - Действие [Начать](newProject.md#start) на экране [Новый проект](newProject.md) → [Проект](projectCard.md)
 - Действие [Начать](newProject.md#start) на экране [Новый проект](newProject.md) → [Проекты](projectList.md)
 - Действие [Проекты](../reception/aboutCompany.md#projects) на экране [О компании](../reception/aboutCompany.md) → [Проект](projectCard.md)
@@ -21,7 +25,7 @@
 
 ## Переходы
 
-- [Проект](projectCard.md) → [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (След. », « Пред.), [Проекты](projectList.md) (Все проекты), [Что сделано](projectWork.md) (Что сделано), [Обсудить заказ](../reception/orderContact.md) (Обсудить заказ)
+- [Проект](projectCard.md) → [Что меняем?](editProject.md) (Изменить), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (След. », « Пред.), [Проекты](projectList.md) (Все проекты), [Что сделано](projectWork.md) (Что сделано), [Обсудить заказ](../reception/orderContact.md) (Обсудить заказ)
 - [Проекты](projectList.md) → [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (Открыть проект), [Обсудить заказ](../reception/orderContact.md) (Обсудить заказ)
 - [Что сделано](projectWork.md) → [Что сделано](projectWork.md) (Выбрать дни, За неделю, За вчера)
 

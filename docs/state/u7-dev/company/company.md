@@ -10,14 +10,14 @@
 
 ## Связи
 
-- ← Работает с агрегатом: [Изменить текст](editText.md), [Тексты компании](getCompanyTexts.md), [Права на проекты](getProjectRights.md), [Вернуть прежний текст](restoreText.md), [Завести проект](startProject.md)
+- ← Работает с агрегатом: [Изменить проект](editProject.md), [Изменить текст](editText.md), [Тексты компании](getCompanyTexts.md), [Права на проекты](getProjectRights.md), [Вернуть прежний текст](restoreText.md), [Завести проект](startProject.md)
 
 ## Состав
 
 | Вид | Узлов |
 |---|---|
 | [Событие](events.md) | 2 |
-| [Ошибка](errors.md) | 1 |
+| [Ошибка](errors.md) | 2 |
 
 ## Свойства
 

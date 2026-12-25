@@ -4,7 +4,7 @@
 
 Вид: Сторис (`story`) · id: `u7DevUi/projects/runProjects`
 
-Координатор заводит проект компании.
+Координатор заводит проект, он же или тот, кто проект ведёт, меняет договорённость.
 
 Код: `platform/ui/src/projects/run-projects/run-projects.story.ts`
 
@@ -19,13 +19,14 @@
 
 ## Переходы
 
+- [Что меняем?](editProject.md) → [Проект](projectCard.md) (Заказчик, Срок, Имя, Результат)
 - [Новый проект](newProject.md) → [Проект](projectCard.md) (Начать), [Проекты](projectList.md) (Начать)
-- [Проект](projectCard.md) → [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (След. », « Пред.), [Проекты](projectList.md) (Все проекты), [Что сделано](projectWork.md) (Что сделано), [Обсудить заказ](../reception/orderContact.md) (Обсудить заказ)
+- [Проект](projectCard.md) → [Что меняем?](editProject.md) (Изменить), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (След. », « Пред.), [Проекты](projectList.md) (Все проекты), [Что сделано](projectWork.md) (Что сделано), [Обсудить заказ](../reception/orderContact.md) (Обсудить заказ)
 - [Проекты](projectList.md) → [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (Открыть проект), [Обсудить заказ](../reception/orderContact.md) (Обсудить заказ)
 
 ## Связи
 
-- → Включает: [Новый проект](newProject.md), [Проект](projectCard.md), [Проекты](projectList.md)
+- → Включает: [Что меняем?](editProject.md), [Новый проект](newProject.md), [Проект](projectCard.md), [Проекты](projectList.md)
 - ← Включает: [Бот компании u7-dev](../../index.md#u7DevBot)
 - ← Ведёт в сторис: [Проекты компании](seeProjects.md)
 

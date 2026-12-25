@@ -12,18 +12,19 @@
 
 - → Читает UC: [Права на проекты](../../u7-dev/company/getProjectRights.md), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль), [Проекты компании](../../u7-dev/projects/listProjects.md) (внешний модуль)
 - ← Включает: [Ведение проектов](runProjects.md), [Проекты компании](seeProjects.md)
-- ← Ведёт на экран: [Начать](newProject.md#start), [След. »](projectCard.md#next), [« Пред.](projectCard.md#previous), [Открыть проект](projectList.md#open), [Проекты](../reception/aboutCompany.md#projects), [Проекты](../reception/haveTask.md#projects), [Проекты](../reception/lobby.md#projects), [Проекты](../reception/welcome.md#projects), [Проекты](../reception/workWithUs.md#projects)
+- ← Ведёт на экран: [Заказчик](editProject.md#customer), [Срок](editProject.md#due), [Имя](editProject.md#name), [Результат](editProject.md#result), [Начать](newProject.md#start), [След. »](projectCard.md#next), [« Пред.](projectCard.md#previous), [Открыть проект](projectList.md#open), [Проекты](../reception/aboutCompany.md#projects), [Проекты](../reception/haveTask.md#projects), [Проекты](../reception/lobby.md#projects), [Проекты](../reception/welcome.md#projects), [Проекты](../reception/workWithUs.md#projects)
 
 ## Состав
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 6 |
+| Действие экрана | 7 |
 
 ## Действие экрана
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
+| <a id="edit"></a>Изменить `u7DevUi/projects/projectCard/edit` | Имя, результат, заказчик или срок; кнопку видит тот, кому можно. |  | → Ведёт на экран: [Что меняем?](editProject.md) |
 | <a id="list"></a>Все проекты `u7DevUi/projects/projectCard/list` | Список, чтобы сразу открыть нужный. |  | → Ведёт на экран: [Проекты](projectList.md) |
 | <a id="next"></a>След. » `u7DevUi/projects/projectCard/next` | Следующий проект. |  | → Ведёт на экран: [Проект](projectCard.md) |
 | <a id="previous"></a>« Пред. `u7DevUi/projects/projectCard/previous` | Предыдущий проект. |  | → Ведёт на экран: [Проект](projectCard.md) |
@@ -33,7 +34,7 @@
 
 ## Свойства
 
-- `examples`: going, moved, fresh, completed, stopped, dueDropped, projectSilent, noProjects, firstToStart
+- `examples`: going, mine, moved, fresh, completed, stopped, dueDropped, projectSilent, noProjects, firstToStart
 
 ### `params`
 
@@ -48,6 +49,7 @@
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `canStart` | boolean | да | Может ли человек заводить проекты |
+| `canEdit` | boolean | да | Может ли человек менять этот проект |
 | `empty` | boolean | да | Проектов ещё не заводили |
 | `projectId` | string (uuid) | нет | Какой проект открыт; нет — никакой |
 | `previous` | string (uuid) | нет | Проект перед этим; нет — этот первый |

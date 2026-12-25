@@ -1,0 +1,56 @@
+<!-- dmg-core docs gen — не править -->
+
+# Что меняем?
+
+Вид: Экран (`screen`) · id: `u7DevUi/projects/editProject`
+
+Координатор или тот, кто ведёт проект, меняет в нём одно поле.
+
+Код: `platform/ui/src/projects/run-projects/edit-project.screen.ts`, `frontend/projects/logic/src/run-projects/edit-project.scode.ts`, `frontend/projects/chat/src/run-projects/edit-project.view.ts`
+
+## Связи
+
+- → Перехватывает ошибку: `dmg-core/SERVICE_UNAVAILABLE`, [Проект закрыт](../../u7-dev/projects/errors.md#project/PROJECT_CLOSED) (внешний модуль), [Имя занято](../../u7-dev/projects/errors.md#project/PROJECT_NAME_TAKEN) (внешний модуль) (field: name), [Ничего не меняется](../../u7-dev/projects/errors.md#project/PROJECT_NOTHING_CHANGED) (внешний модуль)
+- → Читает UC: [Права на проекты](../../u7-dev/company/getProjectRights.md), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль)
+- ← Включает: [Ведение проектов](runProjects.md)
+- ← Ведёт на экран: [Изменить](projectCard.md#edit)
+
+## Состав
+
+| Вид | Узлов |
+|---|---|
+| Действие экрана | 4 |
+
+## Действие экрана
+
+| Узел | Описание | Свойства | Связи |
+|---|---|---|---|
+| <a id="customer"></a>Заказчик `u7DevUi/projects/editProject/customer` | Другой заказчик или проект для себя. | input: { customer: string, reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md) |
+| <a id="due"></a>Срок `u7DevUi/projects/editProject/due` | Назвать, перенести или снять срок. | input: { due: string (date), reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md) |
+| <a id="name"></a>Имя `u7DevUi/projects/editProject/name` | Новое имя; прежнее останется занятым. | input: { name: string, reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md) |
+| <a id="result"></a>Результат `u7DevUi/projects/editProject/result` | Что получится в итоге. | input: { result: string, reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md) |
+
+## Свойства
+
+- `examples`: ordered, own, closed, stranger, silent
+
+### `params`
+
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `projectId` | string (uuid) | да | Идентификатор проекта |
+
+Незнакомые поля — отказ.
+
+### `data`
+
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `canEdit` | boolean | нет | Может ли человек менять этот проект; нет — не узнали |
+| `project` | object (поля — в Def, отпечаток c5cc) | нет | Проект сейчас; нет — не прочитать |
+
+### `notes`
+
+```json
+[{"name":"changed","label":"Готово, изменил.","description":"Правка записана."},{"name":"same","label":"Так уже и записано.","description":"Новое не отличается от нынешнего."},{"name":"closed","label":"Проект уже закрыт, изменить его нельзя.","description":"Проект закрыли, пока человек писал."},{"name":"changeUnknown","label":"Не знаю, записалось ли. Подожди полминуты и открой проект снова.","description":"open-polis не ответил: записана ли правка, неизвестно."}]
+```

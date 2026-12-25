@@ -1,16 +1,25 @@
 import { PolisModuleDef } from '@u7-dev/domain/polis/contract';
+import { ProjectsModuleDef } from '@u7-dev/domain/projects/contract';
 import type { Identified } from 'dmg-core';
 import { ApiApp, CommandEndpoint } from 'dmg-core/app';
 import { testAppContext } from 'dmg-core/testing';
-import { type CompaniesSource, polis } from 'open-polis/connect';
+import { type CompaniesSource, polis, projects } from 'open-polis/connect';
+import * as v from 'valibot';
+
+const Named = v.object({ uc: v.string() });
 
 /**
- * open-polis за настоящим HTTP на 127.0.0.1: модуль пакета за входом ядра.
+ * open-polis за настоящим HTTP на 127.0.0.1: модули пакета за входом ядра.
  * Компании и состояние тест меняет посреди пути.
  */
 export class PolisService {
   /** `silent` — отвечает 503, `hung` — не отвечает вовсе. */
   state: 'alive' | 'silent' | 'hung' = 'alive';
+  /**
+   * Сбой одной операции, по имени: `refused` — 503 сразу, `lost` — исполнена,
+   * но ответ не дошёл.
+   */
+  readonly faults = new Map<string, 'refused' | 'lost'>();
   private entry: CommandEndpoint;
   private readonly server: ReturnType<typeof Bun.serve>;
 
@@ -36,15 +45,22 @@ export class PolisService {
     return this.server.stop(true);
   }
 
-  private answer(request: Request): Response | Promise<Response> {
+  private async answer(request: Request): Promise<Response> {
     if (this.state === 'silent') return new Response('', { status: 503 });
     if (this.state === 'hung') return new Promise(() => {});
-    return this.entry.handle(request);
+    const { uc } = v.parse(Named, await request.clone().json());
+    const fault = this.faults.get(uc);
+    if (fault === 'refused') return new Response('', { status: 503 });
+    const response = await this.entry.handle(request);
+    return fault === 'lost' ? new Response('', { status: 503 }) : response;
   }
 
   private static entryOf(companies: CompaniesSource['companies']) {
     const { app } = testAppContext();
-    const api = new ApiApp<Identified>(app, [polis({ companies })]);
-    return new CommandEndpoint(api, [PolisModuleDef], app.logger);
+    // Источник один на оба модуля: «Проекты» видят ту же компанию.
+    const source = { companies };
+    const api = new ApiApp<Identified>(app, [polis(source), projects(source)]);
+    const modules = [PolisModuleDef, ProjectsModuleDef];
+    return new CommandEndpoint(api, modules, app.logger);
   }
 }

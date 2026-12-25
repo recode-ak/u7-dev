@@ -55,6 +55,7 @@ export class NewProjectScreenCode extends ScreenCode<Screen> {
       'права на проекты',
       await read(GetProjectRightsUcDef, { companyId }),
     );
-    return ok({ canStart: rights?.canStart ?? false });
+    const canStart = rights?.canStart;
+    return ok(canStart === undefined ? {} : { canStart });
   }
 }

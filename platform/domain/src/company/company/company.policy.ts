@@ -4,11 +4,17 @@ import { coordinatorsOf } from './coordinators';
 /** Контекст права: кто сейчас руководит компанией по open-polis. */
 export type CompanyCtx = { readonly leaderId: string };
 
+/** Ещё и проект: кто его ведёт и не вышел ли из компании. */
+export type CompanyProjectCtx = CompanyCtx & {
+  readonly managerId: string;
+  readonly managerLeft: boolean;
+};
+
 export const CompanyPolicy = PolicyDef.define({
   name: 'company',
   label: 'Права в компании',
   description:
-    'Тексты «Приёмной» правит нынешний руководитель, проекты заводит координатор.',
+    'Тексты «Приёмной» правит нынешний руководитель, проекты заводит координатор, меняет он же или тот, кто проект ведёт.',
   rules: {
     canEditTexts: Rule.of({
       name: 'canEditTexts',
@@ -23,6 +29,14 @@ export const CompanyPolicy = PolicyDef.define({
       denyMessage: 'Заводить проекты может только координатор.',
       check: (subject: { readonly uuid: string }, ctx: CompanyCtx) =>
         coordinatorsOf(ctx).includes(subject.uuid),
+    }),
+    canEditProject: Rule.of({
+      name: 'canEditProject',
+      label: 'Координатор проектов или тот, кто ведёт этот проект',
+      denyMessage: 'Менять проект может координатор или тот, кто его ведёт.',
+      check: (subject: { readonly uuid: string }, ctx: CompanyProjectCtx) =>
+        coordinatorsOf(ctx).includes(subject.uuid) ||
+        (subject.uuid === ctx.managerId && !ctx.managerLeft),
     }),
   },
 });

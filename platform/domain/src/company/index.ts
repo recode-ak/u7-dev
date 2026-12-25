@@ -6,6 +6,10 @@ export {
   type CreateCompany,
 } from './company/company.ar';
 export { CompanyEvents } from './company/company.events';
-export { type CompanyCtx, CompanyPolicy } from './company/company.policy';
+export {
+  type CompanyCtx,
+  CompanyPolicy,
+  type CompanyProjectCtx,
+} from './company/company.policy';
 export * from './contract';
 // gen:exports

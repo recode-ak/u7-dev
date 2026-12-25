@@ -1,4 +1,5 @@
 import {
+  EditProjectScreenDef,
   NewProjectScreenDef,
   ProjectCardScreenDef,
   ProjectListScreenDef,
@@ -39,6 +40,13 @@ export const projectsCodes = (source: ProjectsSource): CodeLoaders =>
         new (
           await import('./run-projects/new-project.scode')
         ).NewProjectScreenCode(source),
+    ),
+    CodeLoader.screen(
+      EditProjectScreenDef,
+      async () =>
+        new (
+          await import('./run-projects/edit-project.scode')
+        ).EditProjectScreenCode(source),
     ),
     // gen:codes
   ]);

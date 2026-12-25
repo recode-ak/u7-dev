@@ -30,7 +30,7 @@
 ## Свойства
 
 - `primary`: start
-- `examples`: coordinator, stranger
+- `examples`: coordinator, stranger, silent
 
 ### `params`
 
@@ -42,7 +42,7 @@ _Полей нет._
 
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
-| `canStart` | boolean | да | Может ли человек заводить проекты |
+| `canStart` | boolean | нет | Может ли человек заводить; нет — не узнали |
 
 ### `notes`
 

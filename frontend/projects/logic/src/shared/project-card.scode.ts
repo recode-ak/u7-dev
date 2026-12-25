@@ -4,6 +4,7 @@ import {
   ListProjectsUcDef,
 } from '@u7-dev/domain/projects/contract';
 import {
+  EditProjectScreenDef,
   NewProjectScreenDef,
   OrderContactScreenDef,
   ProjectCardScreenDef,
@@ -74,12 +75,19 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
     },
     next: { done: ({ data }) => ProjectCardScreenDef.at(place(data.next)) },
     list: { done: () => ProjectListScreenDef.at({}) },
+    edit: {
+      done: ({ data: { projectId } }) =>
+        projectId === undefined
+          ? ProjectListScreenDef.at({})
+          : EditProjectScreenDef.at({ projectId }),
+    },
     start: { done: () => NewProjectScreenDef.at({}) },
     talkOrder: { done: () => OrderContactScreenDef.at({}) },
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen>> = {
     work: shownIf(({ project }) => project !== undefined),
+    edit: shownIf(({ canEdit }) => canEdit),
     start: shownIf(({ canStart }) => canStart),
     // Координатору на пустой странице — завести, а не искать контакты.
     talkOrder: shownIf(({ empty, canStart }) => !(empty && canStart)),
@@ -100,9 +108,6 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
     context,
   }: LoadContext<Screen>): Promise<Result<DataOf<Screen>, DomainError>> {
     const { polisId, clock } = this.source;
-    const rights = await read(GetProjectRightsUcDef, { companyId: polisId });
-    const canStart =
-      answered(this.source, 'права на проекты', rights)?.canStart ?? false;
     const found = answered(
       this.source,
       'проекты',
@@ -110,20 +115,25 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
     );
     const ids = inOrder(found ?? []).map(({ projectId }) => projectId);
     const projectId = params.projectId ?? ids[0];
-    if (projectId === undefined) {
-      return ok({ empty: found !== undefined, canStart });
+    const [opened, may] = await Promise.all([
+      projectId === undefined
+        ? undefined
+        : read(GetProjectUcDef, { projectId }),
+      read(GetProjectRightsUcDef, { companyId: polisId, ...place(projectId) }),
+    ]);
+    const { canStart = false, canEdit = false } =
+      answered(this.source, 'права на проекты', may) ?? {};
+    if (projectId === undefined || opened === undefined) {
+      return ok({ empty: found !== undefined, canStart, canEdit });
     }
-    const project = answered(
-      this.source,
-      'проект',
-      await read(GetProjectUcDef, { projectId }),
-    );
+    const project = answered(this.source, 'проект', opened);
     const index = ids.indexOf(projectId);
     const previous = index > 0 ? ids[index - 1] : undefined;
     const next = index < 0 ? undefined : ids[index + 1];
     return ok({
       empty: false,
       canStart,
+      canEdit: canEdit && project !== undefined,
       projectId,
       ...(previous === undefined ? {} : { previous }),
       ...(next === undefined ? {} : { next }),

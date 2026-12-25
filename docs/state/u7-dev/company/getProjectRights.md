@@ -4,15 +4,15 @@
 
 Вид: UC (`useCase`) · id: `u7-dev/company/getProjectRights` · открыт человеку
 
-Что вызывающему можно делать с проектами компании. open-polis молчит — ничего нельзя.
+Что вызывающему можно делать с проектами компании. Чего open-polis не дал узнать, того в ответе нет.
 
 Код: `platform/domain/src/company/company/uc/get-project-rights.uc.ts`, `backend/company/src/company/uc/get-project-rights.uc.ts`
 
 ## Связи
 
-- → Вызывает UC: [Компания](../polis/getPolis.md) (внешний модуль)
+- → Вызывает UC: [Компания](../polis/getPolis.md) (внешний модуль), [Проект](../projects/getProject.md) (внешний модуль)
 - → Работает с агрегатом: [Компания](company.md)
-- ← Читает UC: [Новый проект](../../u7DevUi/projects/newProject.md), [Проект](../../u7DevUi/projects/projectCard.md), [Проекты](../../u7DevUi/projects/projectList.md)
+- ← Читает UC: [Что меняем?](../../u7DevUi/projects/editProject.md), [Новый проект](../../u7DevUi/projects/newProject.md), [Проект](../../u7DevUi/projects/projectCard.md), [Проекты](../../u7DevUi/projects/projectList.md)
 
 ## Свойства
 
@@ -25,9 +25,11 @@
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `companyId` | string (uuid) | да | Идентификатор сущности |
+| `projectId` | string (uuid) | нет | О каком проекте речь; нет — только можно ли завести |
 
 ### `output`
 
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
-| `canStart` | boolean | да | Может ли заводить проекты |
+| `canStart` | boolean | нет | Может ли заводить проекты; нет — не узнали |
+| `canEdit` | boolean | нет | Может ли менять этот проект; закрытый — никто; нет — не узнали |

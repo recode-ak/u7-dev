@@ -4,7 +4,14 @@ import {
   GetProjectRightsUcDef,
 } from '@u7-dev/domain/company';
 import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
-import { type Caller, type Identified, ok, type Trace } from 'dmg-core';
+import { GetProjectUcDef } from '@u7-dev/domain/projects/contract';
+import {
+  type Caller,
+  type Identified,
+  type OutputOf,
+  ok,
+  type Trace,
+} from 'dmg-core';
 import {
   type ParsedInputOf,
   type UnitOfWork,
@@ -13,8 +20,11 @@ import {
 import type { CompanyDeps } from '../../company.module';
 
 type Input = ParsedInputOf<typeof GetProjectRightsUcDef>;
-/** Кто руководит; open-polis не ответил — не знаем. */
-type Fetched = { readonly leaderId: string | undefined };
+/** Кто руководит и что за проект; open-polis не ответил — не знаем. */
+type Fetched = {
+  readonly leaderId: string | undefined;
+  readonly project: OutputOf<typeof GetProjectUcDef> | undefined;
+};
 
 export class GetProjectRightsUc extends UseCaseFromDef<
   typeof GetProjectRightsUcDef,
@@ -32,26 +42,45 @@ export class GetProjectRightsUc extends UseCaseFromDef<
   }
 
   protected override async fetch(
-    { companyId: polisId }: Input,
+    { companyId: polisId, projectId }: Input,
     _loaded: undefined,
     caller: Caller<Identified>,
     trace: Trace,
   ) {
-    const polis = await this.call(GetPolisUcDef, { polisId }, caller, trace);
-    return ok({ leaderId: polis.ok ? polis.value.leader.personId : undefined });
+    const [polis, project] = await Promise.all([
+      this.call(GetPolisUcDef, { polisId }, caller, trace),
+      projectId === undefined
+        ? undefined
+        : this.call(GetProjectUcDef, { projectId }, caller, trace),
+    ]);
+    return ok({
+      leaderId: polis.ok ? polis.value.leader.personId : undefined,
+      project: project?.ok ? project.value : undefined,
+    });
   }
 
   protected async execute(
-    _input: Input,
-    { leaderId }: Fetched,
+    { companyId }: Input,
+    { leaderId, project }: Fetched,
     _uow: UnitOfWork,
     caller: Caller<Identified>,
   ) {
-    const { canStartProject } = CompanyPolicy.rules;
+    if (leaderId === undefined) return ok({});
+    const { canStartProject, canEditProject } = CompanyPolicy.rules;
+    const subject = caller.subject();
+    const canStart = canStartProject.evaluate(subject, { leaderId }).allowed;
+    if (project === undefined) return ok({ canStart });
+    const { state, polis, manager, managerLeft } = project;
     return ok({
-      canStart:
-        leaderId !== undefined &&
-        canStartProject.evaluate(caller.subject(), { leaderId }).allowed,
+      canStart,
+      canEdit:
+        state === 'open' &&
+        polis.polisId === companyId &&
+        canEditProject.evaluate(subject, {
+          leaderId,
+          managerId: manager.personId,
+          managerLeft,
+        }).allowed,
     });
   }
 }

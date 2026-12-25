@@ -6,7 +6,7 @@
 
 Вид: Модуль (`module`) · id: `u7-dev/company`
 
-Хранит, что компания говорит о себе в «Приёмной», и решает, кому это править и кому заводить проекты.
+Хранит, что компания говорит о себе в «Приёмной», и решает, кому это править и кому заводить и менять проекты.
 
 Код: `platform/domain/src/company/company.module.ts`, `backend/company/src/company.module.ts`
 
@@ -19,9 +19,9 @@
 | Вид | Узлов |
 |---|---|
 | Агрегат | 1 |
-| UC | 5 |
+| UC | 6 |
 | [Событие](events.md) | 2 |
-| [Ошибка](errors.md) | 1 |
+| [Ошибка](errors.md) | 2 |
 
 ## Агрегат
 
@@ -33,8 +33,9 @@
 
 | Узел | Описание | Свойства |
 |---|---|---|
+| [Изменить проект](editProject.md) `editProject` | Координатор или тот, кто ведёт проект, меняет в нём имя, результат, заказчика или срок; чего не назвать, то прежнее, null снимает заказчика или срок. Записывает open-polis, прежнее остаётся в его истории. | type: command; callers: user |
 | [Изменить текст](editText.md) `editText` | Руководитель записывает новый текст части «Приёмной»: люди видят его сразу. | type: command; callers: user |
 | [Тексты компании](getCompanyTexts.md) `getCompanyTexts` | Что компания говорит о себе в «Приёмной». Личное прежнего руководителя не отдаёт; open-polis молчит — отдаёт последнее записанное. | type: query; callers: guest, user, system |
-| [Права на проекты](getProjectRights.md) `getProjectRights` | Что вызывающему можно делать с проектами компании. open-polis молчит — ничего нельзя. | type: query; callers: guest, user, system |
+| [Права на проекты](getProjectRights.md) `getProjectRights` | Что вызывающему можно делать с проектами компании. Чего open-polis не дал узнать, того в ответе нет. | type: query; callers: guest, user, system |
 | [Вернуть прежний текст](restoreText.md) `restoreText` | Руководитель меняет местами текст части и прежний: повтор возвращает как было. | type: command; callers: user |
 | [Завести проект](startProject.md) `startProject` | Координатор заводит проект компании в open-polis и ведёт его сам. Своей записи нет: проект хранит open-polis, его сразу видят все. | type: command; callers: user |

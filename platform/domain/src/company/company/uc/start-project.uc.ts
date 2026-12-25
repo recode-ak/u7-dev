@@ -3,17 +3,12 @@ import * as v from 'valibot';
 import { GetPolisUcDef, PolisErrors } from '../../../polis/contract';
 import { CreateProjectUcDef, ProjectErrors } from '../../../projects/contract';
 import { CompanyArDef } from '../company.ar';
+import { CompanyErrors } from '../company.errors';
 import { CompanyPolicy } from '../company.policy';
 import { CompanyState } from '../company.state';
+import { fitsName, fitsResult } from '../project-limits';
 
 const { name, result, customer, due } = CreateProjectUcDef.input.entries;
-
-/** Длиннее имя не помещается на кнопку списка. */
-const NAME_MAX = 60;
-/** Проект целиком — одно сообщение. */
-const RESULT_MAX = 1000;
-
-const upTo = (max: number) => (text: string) => text.length <= max;
 
 export const StartProjectUcDef = UseCaseDef.define({
   name: 'startProject',
@@ -27,22 +22,14 @@ export const StartProjectUcDef = UseCaseDef.define({
   policy: CompanyPolicy.rules.canStartProject,
   input: v.object({
     companyId: CompanyState.entries.uuid,
-    name: v.pipe(
-      name,
-      v.check(upTo(NAME_MAX), `Слишком длинно: можно до ${NAME_MAX} знаков`),
-    ),
-    result: v.pipe(
-      result,
-      v.check(
-        upTo(RESULT_MAX),
-        `Слишком длинно: можно до ${RESULT_MAX} знаков`,
-      ),
-    ),
+    name: v.pipe(name, fitsName()),
+    result: v.pipe(result, fitsResult()),
     customer,
     due,
   }),
   output: CreateProjectUcDef.output,
   errors: [
+    CompanyErrors.PROJECT_NOT_SENT,
     PolisErrors.NOT_FOUND,
     ProjectErrors.MANAGER_NOT_MEMBER,
     ProjectErrors.NAME_TAKEN,

@@ -86,6 +86,7 @@ describe('список', () => {
     expect(gone.data).toEqual({
       empty: false,
       canStart: false,
+      canEdit: false,
       projectId: PROJECT_ID,
     });
     expect(gone.actions.map(({ name }) => name)).toEqual(['list', 'talkOrder']);
@@ -148,11 +149,15 @@ describe('листание', () => {
     const { kit } = projectsKit();
     kit.ucs.answer(ListProjectsUcDef, ok([]));
     const none = await view(kit, ProjectCardScreenDef.at({}));
-    expect(none.data).toEqual({ empty: true, canStart: false });
+    expect(none.data).toEqual({ empty: true, canStart: false, canEdit: false });
 
     kit.ucs.answer(ListProjectsUcDef, SILENT);
     const silent = await view(kit, ProjectCardScreenDef.at({}));
-    expect(silent.data).toEqual({ empty: false, canStart: false });
+    expect(silent.data).toEqual({
+      empty: false,
+      canStart: false,
+      canEdit: false,
+    });
   });
 });
 
@@ -163,6 +168,7 @@ describe('страница проекта', () => {
     expect(data).toEqual({
       empty: false,
       canStart: false,
+      canEdit: false,
       projectId: PROJECT_ID,
       project: {
         name: 'Сайт пекарни',

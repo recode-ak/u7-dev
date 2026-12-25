@@ -7,6 +7,7 @@ import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { OrderContactScreenDef } from '../../reception/shared/order-contact.screen';
+import { EditProjectScreenDef } from '../run-projects/edit-project.screen';
 import { NewProjectScreenDef } from '../run-projects/new-project.screen';
 import { ProjectWorkScreenDef } from '../see-projects/project-work.screen';
 import { CanStart } from './can-start';
@@ -56,6 +57,10 @@ export const ProjectCardScreenDef = ScreenDef.define({
   reads: [GetProjectUcDef, ListProjectsUcDef, GetProjectRightsUcDef],
   data: v.object({
     canStart: CanStart,
+    canEdit: v.pipe(
+      v.boolean(),
+      v.description('Может ли человек менять этот проект'),
+    ),
     empty: v.pipe(v.boolean(), v.description('Проектов ещё не заводили')),
     projectId: v.pipe(
       v.optional(F.uuid('проекта')),
@@ -124,6 +129,12 @@ export const ProjectCardScreenDef = ScreenDef.define({
       description: 'Список, чтобы сразу открыть нужный.',
       to: (): readonly AnyScreenDef[] => [ProjectListScreenDef],
     },
+    edit: {
+      label: 'Изменить',
+      description:
+        'Имя, результат, заказчик или срок; кнопку видит тот, кому можно.',
+      to: (): readonly AnyScreenDef[] => [EditProjectScreenDef],
+    },
     start: {
       label: 'Завести проект',
       description: 'Новый проект компании; кнопку видит координатор.',
@@ -143,6 +154,20 @@ export const ProjectCardScreenDef = ScreenDef.define({
       data: {
         empty: false,
         canStart: false,
+        canEdit: false,
+        projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b',
+        next: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
+        project: PROJECT,
+      },
+    },
+    mine: {
+      label: 'Проект идёт, смотрит координатор',
+      description: 'Можно изменить этот и завести новый.',
+      params: { projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b' },
+      data: {
+        empty: false,
+        canStart: true,
+        canEdit: true,
         projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b',
         next: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
         project: PROJECT,
@@ -155,6 +180,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
       data: {
         empty: false,
         canStart: false,
+        canEdit: false,
         projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b',
         project: {
           ...PROJECT,
@@ -174,6 +200,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
       data: {
         empty: false,
         canStart: false,
+        canEdit: false,
         projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
         project: {
           name: 'Бот компании',
@@ -195,6 +222,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
       data: {
         empty: false,
         canStart: false,
+        canEdit: false,
         projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
         project: {
           ...PROJECT,
@@ -214,6 +242,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
       data: {
         empty: false,
         canStart: false,
+        canEdit: false,
         projectId: '7a1c2e64-1b5d-4f0e-9c1a-2d8e6b4f3c03',
         previous: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
         project: {
@@ -232,6 +261,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
       data: {
         empty: false,
         canStart: false,
+        canEdit: false,
         projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
         project: {
           name: 'Бот компании',
@@ -253,6 +283,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
       data: {
         empty: false,
         canStart: false,
+        canEdit: false,
         projectId: '7a1c2e64-1b5d-4f0e-9c1a-2d8e6b4f3c03',
       },
     },
@@ -260,13 +291,13 @@ export const ProjectCardScreenDef = ScreenDef.define({
       label: 'Проектов нет',
       description: 'Компания только начинает.',
       params: {},
-      data: { empty: true, canStart: false },
+      data: { empty: true, canStart: false, canEdit: false },
     },
     firstToStart: {
       label: 'Проектов нет, смотрит координатор',
       description: 'Ему предлагают завести первый.',
       params: {},
-      data: { empty: true, canStart: true },
+      data: { empty: true, canStart: true, canEdit: false },
     },
   },
 });

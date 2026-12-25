@@ -11,7 +11,7 @@
 ## Связи
 
 - → Вызывает UC: [Компания](../polis/getPolis.md) (внешний модуль), [Завести проект](../projects/createProject.md) (внешний модуль)
-- → Отказывает ошибкой: [Компании нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Вести проект может только член компании](../projects/errors.md#project/PROJECT_MANAGER_NOT_MEMBER) (внешний модуль), [Имя занято](../projects/errors.md#project/PROJECT_NAME_TAKEN) (внешний модуль)
+- → Отказывает ошибкой: [Сейчас не записать, и ничего не записано. Попробуй ещё раз чуть позже.](errors.md#company/COMPANY_PROJECT_NOT_SENT), [Компании нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Вести проект может только член компании](../projects/errors.md#project/PROJECT_MANAGER_NOT_MEMBER) (внешний модуль), [Имя занято](../projects/errors.md#project/PROJECT_NAME_TAKEN) (внешний модуль)
 - → Работает с агрегатом: [Компания](company.md)
 - ← Вызывает UC: [Начать](../../u7DevUi/projects/newProject.md#start)
 

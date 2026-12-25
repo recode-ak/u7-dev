@@ -13,6 +13,7 @@ import {
 } from 'dmg-core';
 import { type ParsedInputOf, UseCaseFromDef } from 'dmg-core/app';
 import type { CompanyDeps } from '../../company.module';
+import { beforeWrite, ofWrite } from '../write-outcome';
 
 type Input = ParsedInputOf<typeof StartProjectUcDef>;
 type Loaded = { readonly leaderId: string };
@@ -37,7 +38,9 @@ export class StartProjectUc extends UseCaseFromDef<
   ) {
     // biome-ignore lint/plugin: API-07 — кто координатор, нужно праву
     const polis = await this.call(GetPolisUcDef, { polisId }, caller, trace);
-    return polis.ok ? ok({ leaderId: polis.value.leader.personId }) : polis;
+    return polis.ok
+      ? ok({ leaderId: polis.value.leader.personId })
+      : beforeWrite(polis);
   }
 
   /** Запись — у open-polis, своей нет; ведёт проект тот, кто завёл. */
@@ -53,7 +56,7 @@ export class StartProjectUc extends UseCaseFromDef<
       caller,
       trace,
     );
-    return created.ok ? ok({ created: created.value }) : created;
+    return created.ok ? ok({ created: created.value }) : ofWrite(created);
   }
 
   protected async execute(_input: Input, { created }: Loaded & Fetched) {
