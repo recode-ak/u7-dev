@@ -27,7 +27,7 @@
 |---|---|---|---|
 | `companyId` | string (uuid) | да | Идентификатор сущности |
 | `part` | "description" \| "voicePath" | да | Запись о компании |
-| `text` | string | да | Описание компании |
+| `text` | string | да | Новый текст |
 
 ### `output`
 

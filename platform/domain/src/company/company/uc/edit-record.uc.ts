@@ -27,9 +27,11 @@ export const EditRecordUcDef = UseCaseDef.define({
     companyId: CompanyState.entries.uuid,
     part: CompanyRecord,
     text: v.pipe(
-      DescribePolisUcDef.input.entries.description,
-      fitsRecord(),
+      // Наш предел — раньше предела open-polis: отказ называет его.
+      v.string(),
       v.description('Новый текст'),
+      fitsRecord(),
+      DescribePolisUcDef.input.entries.description,
     ),
   }),
   output: v.object({}),

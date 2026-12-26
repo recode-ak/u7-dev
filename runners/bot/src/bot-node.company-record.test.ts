@@ -75,10 +75,19 @@ describe('описание компании и слова о Голосе', () =
     expect(saule.last().text).toContain('Сделай дело — получишь Голос.');
   });
 
-  it('до ввода сказано, что прежнее останется в истории', async () => {
+  it('до ввода сказано про предел и историю; длиннее — отказ с тем же пределом', async () => {
     const leader = await opened(DESCRIPTION);
     await leader.press('Изменить');
-    expect(leader.last().text).toContain('прежний останется в истории');
+    const { text } = leader.last();
+    expect(text).toContain('до 3000 знаков');
+    expect(text).toContain('люди увидят только последнюю');
+    expect(text).toContain('навсегда останется в истории компании');
+
+    await say('я'.repeat(4050));
+    expect(leader.last().text).toContain(
+      'Слишком длинно: можно до 3000 знаков',
+    );
+    expect(leader.last().text).not.toContain('4000');
   });
 
   it.each([
@@ -95,7 +104,7 @@ describe('описание компании и слова о Голосе', () =
 
       service.faults.set(uc, 'lost');
       await leaderWrites(world, { [label]: 'Другое.' });
-      expect(leader.last().text).toContain('Не знаю, записалось ли.');
+      expect(leader.last().text).toContain('Ниже — то, что записано сейчас.');
       expect(leader.last().text).not.toContain('Готово');
       expect(leader.labels()).toEqual(['Изменить', 'Назад']);
     },

@@ -21,12 +21,12 @@ export const EditProjectView = ScreenPresenter.of(EditProjectScreenDef, {
     if (project === undefined || data?.canEdit === undefined) {
       return kit.message(SILENT);
     }
-    const { open, name, result, customer, dueWords } = project;
+    const { open, name, result, customer, dueWords, promised } = project;
     if (!open) return kit.message(CLOSED);
     if (!data.canEdit) return kit.message(NOT_YOURS);
     const {
       name: named,
-      result: promised,
+      result: goal,
       customer: whose,
       due,
     } = EditProjectScreenDef.actions;
@@ -35,11 +35,11 @@ export const EditProjectView = ScreenPresenter.of(EditProjectScreenDef, {
       .paragraph()
       .text(`${named.label}: ${name}`)
       .line()
-      .text(`${promised.label}: ${result}`)
+      .text(`${goal.label}: ${result}`)
       .line()
       .text(`${whose.label}: ${customer ?? 'нет, делаем для себя'}`)
       .line()
-      .text(`${due.label}: ${dueWords ?? 'нет'}`)
+      .text(`${due.label}: ${dueWords ?? (promised ? 'сняли' : 'нет')}`)
       .paragraph()
       .text(KEPT);
     const { options } = ViewRows.of(kit.options)

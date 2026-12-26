@@ -149,6 +149,7 @@ describe('«Изменить»', () => {
     const leader = await editing('Сайт пекарни', '');
     await leader.press('Срок');
     expect(leader.last().text).toContain('К какому дню обещаем?');
+    expect(leader.last().text).toContain('Запишу сразу, и срок увидят все.');
     expect(leader.last().text).toContain('Пример: 01.06.2027');
     expect(leader.labels()).not.toContain('Без срока');
     await say('20.08.2027');
@@ -185,7 +186,9 @@ describe('«Изменить»', () => {
     await leader.press('Срок');
     await elsewhere(ChangeProjectUcDef.name, { due: '2027-07-01' });
     await say('20.08.2027');
-    expect(leader.last().text).toContain('Срок уже назвали, пока ты писал.');
+    expect(leader.last().text).toContain(
+      'Пока ты писал, срок поменял кто-то другой.',
+    );
     expect(leader.last().text).toContain('Срок: 1 июля 2027');
     expect(leader.labels()).toContain('Изменить');
   });

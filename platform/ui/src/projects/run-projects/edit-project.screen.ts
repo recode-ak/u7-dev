@@ -40,6 +40,15 @@ const DUE_REASON = {
   },
 } as const;
 
+/** Поле одно, и уходит оно без «Итога»: об этом — до ввода. */
+const FIRST_DAY = {
+  ...DUE_DAY,
+  meaning: {
+    ...DUE_DAY.meaning,
+    hint: 'К какому дню обещаем? Запишу сразу, и срок увидят все. Перенести потом можно, но с причиной.',
+  },
+} as const;
+
 /** Срок обещали и сняли: open-polis помнит это и просит причину. */
 const AGAIN_REASON = {
   ...DUE_REASON,
@@ -116,7 +125,7 @@ export const EditProjectScreenDef = ScreenDef.define({
       label: 'Срок',
       description: 'Назвать срок впервые.',
       uc: EditProjectUcDef,
-      fields: [DUE_DAY],
+      fields: [FIRST_DAY],
       to: CARD,
     },
     dueAgain: {
@@ -154,8 +163,9 @@ export const EditProjectScreenDef = ScreenDef.define({
     },
     dueNamed: {
       label:
-        'Срок уже назвали, пока ты писал. Твой не записан: чтобы перенести, нажми «Изменить».',
-      description: 'Срок появился, пока человек называл его впервые.',
+        'Пока ты писал, срок поменял кто-то другой. Твой не записан: нажми «Изменить» и назови его с причиной.',
+      description:
+        'Срок назвали, а может, и сняли, пока человек называл его впервые.',
     },
     closed: {
       label: 'Проект уже закрыт, изменить его нельзя.',
