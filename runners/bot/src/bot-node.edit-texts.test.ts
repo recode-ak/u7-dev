@@ -76,6 +76,41 @@ describe('правка текстов руководителем', () => {
     expect(leader.last().text).toContain('Скопируй его, поправь слова');
   });
 
+  it.each(['Обсудить заказ', 'Обсудить работу', 'Руководитель'])(
+    '%s: поправил слово в начальном тексте — сказано, что контактов нет; дописал ник — молчит',
+    async (part) => {
+      world = await botWorld(() => ({ people: [LEADER] }));
+      const from = { first_name: 'Нурболат', username: '0_nurbolat' };
+      const leader = world.person('nurbolat');
+      await sayAs(world, 'nurbolat', from);
+      await leader.press('Приёмная');
+      await leader.press('Править тексты');
+      await leader.press(part);
+      expect(leader.last().text).not.toContain('нет ни ника');
+      await leader.press('Изменить');
+      const before = leader.lines().at(-2)?.text ?? '';
+
+      await sayAs(world, 'nurbolat', from, before);
+      expect(leader.last().text).toContain('Ничего не изменилось');
+
+      const mended = before
+        .replace('в личку', 'лично')
+        .replace('рад', 'счастлив');
+      await sayAs(world, 'nurbolat', from, mended);
+      expect(leader.last().text).toContain('нет ни ника, ни телефона');
+
+      await leader.press('Изменить');
+      await sayAs(
+        world,
+        'nurbolat',
+        from,
+        `${mended} @0_nurbolat, @nurbolat_u7`,
+      );
+      expect(leader.last().text).toContain('Готово');
+      expect(leader.last().text).not.toContain('нет ни ника');
+    },
+  );
+
   it('номер и слова руководителя в журнал операций не попадают', async () => {
     let dataDir = '';
     world = await botWorld((dir) => {

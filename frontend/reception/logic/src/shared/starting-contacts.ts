@@ -25,3 +25,19 @@ export const nickBelow = (
   text: string | undefined,
 ): boolean =>
   isContact(part) && (text === undefined || text === STARTING[part]);
+
+/** Ник, номер из десяти цифр и больше или ссылка. */
+const ADDRESS = /@[a-z]\w{4,}|(?:\d[ ()-]{0,2}){10}|https?:\/\/|\bt\.me\//i;
+
+/**
+ * Написал свои контакты без единого адреса: ник бот уже не ставит, и людям
+ * некуда писать. Так бывает, когда в начальном тексте поправили одно слово.
+ */
+export const unreachable = (
+  part: CompanyPart,
+  text: string | undefined,
+): boolean =>
+  isContact(part) &&
+  text !== undefined &&
+  !nickBelow(part, text) &&
+  !ADDRESS.test(text);

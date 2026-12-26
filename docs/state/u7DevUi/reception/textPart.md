@@ -29,7 +29,7 @@
 
 ## Свойства
 
-- `examples`: page, starting, empty, closed
+- `examples`: page, starting, empty, unreachable, closed
 
 ### `params`
 
@@ -46,6 +46,7 @@
 | `part` | "invitation" \| "order" \| "orderContact" \| "work" \| "workContact" \| "howWeWork" | да | Часть «Приёмной» |
 | `text` | string | нет | Текст, как его видят люди; нет — не заполнен |
 | `nickBelow` | boolean | да | Ставит ли бот под этим текстом ник руководителя сам |
+| `unreachable` | boolean | да | Свой текст контактов, а в нём ни ника, ни телефона, ни ссылки |
 | `restorable` | boolean | да | Есть ли прежний текст |
 | `canEdit` | boolean | да | Руководитель ли это |
 

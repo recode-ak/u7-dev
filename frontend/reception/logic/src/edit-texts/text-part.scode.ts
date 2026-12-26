@@ -13,7 +13,7 @@ import {
   ScreenCode,
 } from 'dmg-ui';
 import type { OwnCompany } from '../shared/company-facts.types';
-import { nickBelow } from '../shared/starting-contacts';
+import { nickBelow, unreachable } from '../shared/starting-contacts';
 
 type Screen = typeof TextPartScreenDef;
 
@@ -84,6 +84,7 @@ export class TextPartScreenCode extends ScreenCode<Screen, AppUser> {
       part,
       ...(text === undefined ? {} : { text }),
       nickBelow: nickBelow(part, text),
+      unreachable: unreachable(part, text),
       restorable: restorable.includes(part),
       canEdit,
     });
