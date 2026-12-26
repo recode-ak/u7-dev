@@ -3,7 +3,7 @@ import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { ONLY_LEADER } from './only-leader.const';
 
 const WHAT =
-  'Какую страницу меняем? Всё, что напишешь, люди увидят как есть, вместе с контактами.';
+  'Что меняем? Всё, что напишешь, люди увидят как есть, вместе с контактами.';
 
 /** «Править тексты» в беседе. */
 export const TextListView = ScreenPresenter.of(TextListScreenDef, {
@@ -14,8 +14,10 @@ export const TextListView = ScreenPresenter.of(TextListScreenDef, {
       .text(data?.canEdit === false ? ONLY_LEADER : WHAT)
       .build();
     const { options } = ViewRows.of(kit.options)
+      .join('company', ['invitation', 'howWeWork'])
       .join('orders', ['order', 'orderContact'])
-      .join('jobs', ['work', 'workContact']);
+      .join('jobs', ['work', 'workContact'])
+      .join('records', ['description', 'voicePath']);
     return kit.message(text, options);
   },
 });

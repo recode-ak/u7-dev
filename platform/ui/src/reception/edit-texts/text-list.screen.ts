@@ -1,13 +1,14 @@
 import { GetCompanyTextsUcDef } from '@u7-dev/domain/company/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { CompanyRecordScreenDef } from './company-record.screen';
 import { TextPartScreenDef } from './text-part.screen';
 
 /** «Править тексты»: что из слов компании поменять. */
 export const TextListScreenDef = ScreenDef.define({
   name: 'textList',
   label: 'Править тексты',
-  description: 'Руководитель выбирает, какую страницу поменять в «Приёмной».',
+  description: 'Руководитель выбирает, что из слов о компании поменять.',
   reads: [GetCompanyTextsUcDef],
   data: v.object({
     canEdit: v.pipe(
@@ -46,11 +47,21 @@ export const TextListScreenDef = ScreenDef.define({
       description: 'Текст о работе частями и оплате.',
       to: (): readonly AnyScreenDef[] => [TextPartScreenDef],
     },
+    description: {
+      label: 'Описание компании',
+      description: 'Чем занята компания: «Старт» и «О компании».',
+      to: (): readonly AnyScreenDef[] => [CompanyRecordScreenDef],
+    },
+    voicePath: {
+      label: 'Слова о Голосе',
+      description: 'Как у нас получают Голос: «О компании».',
+      to: (): readonly AnyScreenDef[] => [CompanyRecordScreenDef],
+    },
   },
   examples: {
     leaderEdits: {
       label: 'Руководитель',
-      description: 'Можно выбрать любую страницу.',
+      description: 'Можно выбрать любой текст.',
       params: {},
       data: { canEdit: true },
     },

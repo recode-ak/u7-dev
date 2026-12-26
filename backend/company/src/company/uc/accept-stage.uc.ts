@@ -60,7 +60,7 @@ export class AcceptStageUc extends UseCaseFromDef<
       caller,
       trace,
     );
-    return sent.ok ? ok({}) : ofWrite(sent);
+    return sent.ok ? ok({}) : ofWrite(sent, 'projects');
   }
 
   protected async execute() {

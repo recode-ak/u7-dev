@@ -15,6 +15,8 @@
 - Действие [Заказчик](editProject.md#customer) на экране [Что меняем?](editProject.md) → [Проекты](projectList.md)
 - Действие [Срок](editProject.md#due) на экране [Что меняем?](editProject.md) → [Проект](projectCard.md)
 - Действие [Срок](editProject.md#due) на экране [Что меняем?](editProject.md) → [Проекты](projectList.md)
+- Действие [Срок](editProject.md#dueAgain) на экране [Что меняем?](editProject.md) → [Проект](projectCard.md)
+- Действие [Срок](editProject.md#dueAgain) на экране [Что меняем?](editProject.md) → [Проекты](projectList.md)
 - Действие [Срок](editProject.md#firstDue) на экране [Что меняем?](editProject.md) → [Проект](projectCard.md)
 - Действие [Срок](editProject.md#firstDue) на экране [Что меняем?](editProject.md) → [Проекты](projectList.md)
 - Действие [Имя](editProject.md#name) на экране [Что меняем?](editProject.md) → [Проект](projectCard.md)

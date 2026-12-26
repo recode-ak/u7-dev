@@ -145,15 +145,18 @@ describe('«Изменить»', () => {
     expect(leader.last().text).toContain('Порядок: по сроку');
   });
 
-  it('срок впервые — без причины, а снять и назвать снова — с ней', async () => {
+  it('срок впервые — один вопрос: ни «Без срока», ни причины', async () => {
     const leader = await editing('Сайт пекарни', '');
     await leader.press('Срок');
+    expect(leader.last().text).toContain('К какому дню обещаем?');
+    expect(leader.labels()).not.toContain('Без срока');
     await say('20.08.2027');
-    await leader.press('Без причины');
-    await leader.press('✅ Отправить');
+    expect(leader.last().text).toContain('Готово, изменил.');
     expect(leader.last().text).toContain('Срок: 20 августа 2027');
+  });
 
-    await leader.press('Изменить');
+  it('срок сняли — назвать снова: «Без срока» нет, а причина нужна', async () => {
+    const leader = await editing();
     await leader.press('Срок');
     await leader.press('Очистить');
     await leader.press('Без срока');
@@ -165,22 +168,25 @@ describe('«Изменить»', () => {
 
     await leader.press('Изменить');
     await leader.press('Срок');
+    expect(leader.last().text).toContain('Шаг 1/2');
+    expect(leader.labels()).not.toContain('Без срока');
     await say('01.09.2027');
+    expect(leader.last().text).toContain('Почему называем его снова?');
     expect(leader.labels()).not.toContain('Без причины');
-  });
-
-  it('срок назвали, пока человек писал, — просит причину, новое цело', async () => {
-    const leader = await editing('Сайт пекарни', '');
-    await leader.press('Срок');
-    await say('20.08.2027');
-    await leader.press('Без причины');
-    await elsewhere(ChangeProjectUcDef.name, { due: '2027-07-01' });
-    await leader.press('✅ Отправить');
-    expect(leader.last().text).toContain('поэтому нужна причина');
-    await say('Ждём камеру.');
+    await say('Клиент назвал день.');
     await leader.press('✅ Отправить');
     expect(leader.last().text).toContain('Готово, изменил.');
-    expect(leader.last().text).toContain('Срок: 20 августа 2027');
+    expect(leader.last().text).toContain('Срок: 1 сентября 2027');
+  });
+
+  it('срок назвали, пока человек писал, — его не перебили, так и сказано', async () => {
+    const leader = await editing('Сайт пекарни', '');
+    await leader.press('Срок');
+    await elsewhere(ChangeProjectUcDef.name, { due: '2027-07-01' });
+    await say('20.08.2027');
+    expect(leader.last().text).toContain('Срок уже назвали, пока ты писал.');
+    expect(leader.last().text).toContain('Срок: 1 июля 2027');
+    expect(leader.labels()).toContain('Изменить');
   });
 
   it('имя занято — снова имя, причина цела', async () => {
@@ -326,8 +332,6 @@ describe('«Изменить», проект заведён мимо бота', 
     await manager.press('❌ Отмена');
     await manager.press('Срок');
     await sayAs(made, 'nurbolat', FROM, '20.08.2027');
-    await sayAs(made, 'nurbolat', FROM, 'Договорились.');
-    await manager.press('✅ Отправить');
     expect(manager.last().text).toContain('Готово, изменил.');
     expect(manager.last().text).toContain('Срок: 20 августа 2027');
   });

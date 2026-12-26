@@ -143,8 +143,8 @@ describe('решение о стадии', () => {
     polis.answer(GetPolisUcDef, () =>
       CoreErrors.SERVICE_UNAVAILABLE.err({ service: 'polis' }),
     );
-    expectErr(await accept(NURBOLAT), 'COMPANY_PROJECT_NOT_SENT');
-    expectErr(await giveBack(NURBOLAT), 'COMPANY_PROJECT_NOT_SENT');
+    expectErr(await accept(NURBOLAT), 'COMPANY_NOT_SENT');
+    expectErr(await giveBack(NURBOLAT), 'COMPANY_NOT_SENT');
     expect(sent).toEqual([]);
   });
 

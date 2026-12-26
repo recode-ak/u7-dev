@@ -12,7 +12,7 @@
 
 - → Вызывает UC: [Полис](../polis/getPolis.md) (внешний модуль)
 - → Работает с агрегатом: [Компания](company.md)
-- ← Читает UC: [Хочу заказать](../../u7DevUi/reception/haveTask.md), [Как мы работаем](../../u7DevUi/reception/howWeWork.md), [Руководитель](../../u7DevUi/reception/leader.md), [Обсудить заказ](../../u7DevUi/reception/orderContact.md), [Править тексты](../../u7DevUi/reception/textList.md), [Текст](../../u7DevUi/reception/textPart.md), [Обсудить работу](../../u7DevUi/reception/workContact.md), [Работать у нас](../../u7DevUi/reception/workWithUs.md)
+- ← Читает UC: [Запись о компании](../../u7DevUi/reception/companyRecord.md), [Хочу заказать](../../u7DevUi/reception/haveTask.md), [Как мы работаем](../../u7DevUi/reception/howWeWork.md), [Руководитель](../../u7DevUi/reception/leader.md), [Обсудить заказ](../../u7DevUi/reception/orderContact.md), [Править тексты](../../u7DevUi/reception/textList.md), [Текст](../../u7DevUi/reception/textPart.md), [Обсудить работу](../../u7DevUi/reception/workContact.md), [Работать у нас](../../u7DevUi/reception/workWithUs.md)
 
 ## Свойства
 

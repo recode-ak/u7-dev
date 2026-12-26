@@ -8,11 +8,14 @@ type Failed = { readonly ok: false; readonly error: DomainError };
 /** Отказ до записи: open-polis молчит — записи точно не было. */
 export const beforeWrite = <F extends Failed>(failed: F) =>
   failed.error.code === CoreErrors.SERVICE_UNAVAILABLE.code
-    ? CompanyErrors.PROJECT_NOT_SENT.err()
+    ? CompanyErrors.NOT_SENT.err()
     : failed;
 
 /** Отказ самой записи: ответ не разобрать — она могла и пройти. */
-export const ofWrite = <F extends Failed>(failed: F) =>
+export const ofWrite = <F extends Failed>(
+  failed: F,
+  service: 'polis' | 'projects',
+) =>
   failed.error.code === CoreErrors.SERVER_INTERNAL.code
-    ? CoreErrors.SERVICE_UNAVAILABLE.err({ service: 'projects' })
+    ? CoreErrors.SERVICE_UNAVAILABLE.err({ service })
     : failed;

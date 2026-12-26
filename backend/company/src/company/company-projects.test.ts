@@ -172,14 +172,14 @@ describe('open-polis подвёл', () => {
 
   it('молчит до записи — точно не записано', async () => {
     polis.answer(GetPolisUcDef, silent);
-    expectErr(await start(NURBOLAT), 'COMPANY_PROJECT_NOT_SENT');
-    expectErr(await edit(NURBOLAT), 'COMPANY_PROJECT_NOT_SENT');
+    expectErr(await start(NURBOLAT), 'COMPANY_NOT_SENT');
+    expectErr(await edit(NURBOLAT), 'COMPANY_NOT_SENT');
     expect(sent).toEqual([]);
   });
 
   it('проект не прочитать — правка не ушла', async () => {
     projects.answer(GetProjectUcDef, silent);
-    expectErr(await edit(NURBOLAT), 'COMPANY_PROJECT_NOT_SENT');
+    expectErr(await edit(NURBOLAT), 'COMPANY_NOT_SENT');
     expect(sent).toEqual([]);
   });
 

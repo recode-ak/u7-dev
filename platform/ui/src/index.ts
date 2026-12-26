@@ -20,6 +20,7 @@ export {
 export { StageListScreenDef } from './projects/shared/stage-list.screen';
 export { StageOptionsScreenDef } from './projects/shared/stage-options.screen';
 export { DiscussOrderStoryDef } from './reception/discuss-order/discuss-order.story';
+export { CompanyRecordScreenDef } from './reception/edit-texts/company-record.screen';
 export { EditTextsStoryDef } from './reception/edit-texts/edit-texts.story';
 export { TextListScreenDef } from './reception/edit-texts/text-list.screen';
 export { TextPartScreenDef } from './reception/edit-texts/text-part.screen';

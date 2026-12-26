@@ -33,7 +33,7 @@ export const AcceptStageUcDef = UseCaseDef.define({
   }),
   output: ExternalAcceptStageUcDef.output,
   errors: [
-    CompanyErrors.PROJECT_NOT_SENT,
+    CompanyErrors.NOT_SENT,
     PolisErrors.NOT_FOUND,
     ProjectErrors.NOT_FOUND,
     ProjectErrors.CLOSED,

@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+import { TEXT_MAX } from './company.state';
 
 const upTo =
   (max: number) =>
@@ -12,3 +13,5 @@ const upTo =
 export const fitsName = upTo(60);
 /** Проект целиком — одно сообщение. */
 export const fitsResult = upTo(1000);
+/** Описание и слова о Голосе — тот же предел, что у текстов «Приёмной». */
+export const fitsRecord = upTo(TEXT_MAX);

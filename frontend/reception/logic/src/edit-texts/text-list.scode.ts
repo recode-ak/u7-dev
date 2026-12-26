@@ -1,6 +1,10 @@
 import { GetCompanyTextsUcDef } from '@u7-dev/domain/company/contract';
 import type { AppUser } from '@u7-dev/kernel';
-import { type TextListScreenDef, TextPartScreenDef } from '@u7-dev/ui';
+import {
+  CompanyRecordScreenDef,
+  type TextListScreenDef,
+  TextPartScreenDef,
+} from '@u7-dev/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
@@ -32,6 +36,10 @@ export class TextListScreenCode extends ScreenCode<Screen, AppUser> {
     work: { done: () => TextPartScreenDef.at({ part: 'work' }) },
     workContact: { done: () => TextPartScreenDef.at({ part: 'workContact' }) },
     howWeWork: { done: () => TextPartScreenDef.at({ part: 'howWeWork' }) },
+    description: {
+      done: () => CompanyRecordScreenDef.at({ part: 'description' }),
+    },
+    voicePath: { done: () => CompanyRecordScreenDef.at({ part: 'voicePath' }) },
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {
@@ -41,6 +49,8 @@ export class TextListScreenCode extends ScreenCode<Screen, AppUser> {
     work: forLeader,
     workContact: forLeader,
     howWeWork: forLeader,
+    description: forLeader,
+    voicePath: forLeader,
   };
 
   override async load({

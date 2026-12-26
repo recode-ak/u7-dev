@@ -60,7 +60,7 @@ export class EditProjectUc extends UseCaseFromDef<
     trace: Trace,
   ) {
     const changed = await this.call(ChangeProjectUcDef, change, caller, trace);
-    return changed.ok ? ok({}) : ofWrite(changed);
+    return changed.ok ? ok({}) : ofWrite(changed, 'projects');
   }
 
   protected async execute() {

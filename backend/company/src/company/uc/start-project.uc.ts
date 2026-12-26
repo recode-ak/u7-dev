@@ -56,7 +56,9 @@ export class StartProjectUc extends UseCaseFromDef<
       caller,
       trace,
     );
-    return created.ok ? ok({ created: created.value }) : ofWrite(created);
+    return created.ok
+      ? ok({ created: created.value })
+      : ofWrite(created, 'projects');
   }
 
   protected async execute(_input: Input, { created }: Loaded & Fetched) {

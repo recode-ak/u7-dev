@@ -6,7 +6,7 @@
 
 /** Кто: экраны «Приёмной». Зачем: показать и править тексты. */
 export { CompanyErrors } from './company/company.errors';
-export { CompanyPart } from './company/company.parts';
+export { CompanyPart, CompanyRecord } from './company/company.parts';
 export { CompanyText } from './company/company.state';
 /** Кто: примеры экранов. Зачем: тексты страниц до первой правки. */
 export {
@@ -17,6 +17,8 @@ export {
 export { AcceptStageUcDef } from './company/uc/accept-stage.uc';
 /** Кто: экран «Изменить» в «Проектах». Зачем: правка проекта. */
 export { EditProjectUcDef } from './company/uc/edit-project.uc';
+/** Кто: экран записи о компании. Зачем: описание и слова о Голосе. */
+export { EditRecordUcDef } from './company/uc/edit-record.uc';
 export { EditTextUcDef } from './company/uc/edit-text.uc';
 export { GetCompanyTextsUcDef } from './company/uc/get-company-texts.uc';
 /** Кто: экраны «Проектов». Зачем: завести проект и знать, кому это можно. */

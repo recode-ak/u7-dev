@@ -11,7 +11,7 @@ import { CoreErrors, F } from 'dmg-core';
 import { type AnyScreenDef, fieldSkip, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ProjectCardScreenDef } from '../shared/project-card.screen';
-import { PROJECT_FIELDS } from '../shared/project-fields';
+import { DUE_DAY, PROJECT_FIELDS } from '../shared/project-fields';
 import { ProjectListScreenDef } from '../shared/project-list.screen';
 import { ProjectsPlace } from '../shared/projects-place';
 
@@ -37,6 +37,15 @@ const DUE_REASON = {
   meaning: {
     label: 'Причина',
     hint: 'Почему меняем срок? Хватит одной фразы, её тоже увидят все.',
+  },
+} as const;
+
+/** Срок обещали и сняли: open-polis помнит это и просит причину. */
+const AGAIN_REASON = {
+  ...DUE_REASON,
+  meaning: {
+    label: 'Причина',
+    hint: 'Срок раньше снимали. Почему называем его снова? Хватит одной фразы, её тоже увидят все.',
   },
 } as const;
 
@@ -107,18 +116,25 @@ export const EditProjectScreenDef = ScreenDef.define({
       label: 'Срок',
       description: 'Назвать срок впервые.',
       uc: EditProjectUcDef,
-      fields: [PROJECT_FIELDS.due, REASON],
+      fields: [DUE_DAY],
+      to: CARD,
+    },
+    dueAgain: {
+      label: 'Срок',
+      description: 'Назвать срок снова, когда его сняли.',
+      uc: EditProjectUcDef,
+      fields: [DUE_DAY, AGAIN_REASON],
       to: CARD,
     },
     due: {
       label: 'Срок',
-      description: 'Перенести, снять или назвать снова.',
+      description: 'Перенести или снять.',
       uc: EditProjectUcDef,
       fields: [PROJECT_FIELDS.due, DUE_REASON],
       to: CARD,
     },
   },
-  // Занятое имя и нехватка причины возвращают к полю, проекта у нас нет — к списку, остальное — к странице проекта.
+  // Занятое имя и нехватка причины возвращают к полю (у срока впервые поля причины нет — к проекту), проекта у нас нет — к списку, остальное — к странице проекта.
   catches: [
     { error: ProjectErrors.NAME_TAKEN, field: 'name' },
     { error: ProjectErrors.REASON_REQUIRED, field: 'reason' },
@@ -135,6 +151,11 @@ export const EditProjectScreenDef = ScreenDef.define({
     same: {
       label: 'Так уже и записано.',
       description: 'Новое не отличается от нынешнего.',
+    },
+    dueNamed: {
+      label:
+        'Срок уже назвали, пока ты писал. Твой не записан: чтобы перенести, нажми «Изменить».',
+      description: 'Срок появился, пока человек называл его впервые.',
     },
     closed: {
       label: 'Проект уже закрыт, изменить его нельзя.',

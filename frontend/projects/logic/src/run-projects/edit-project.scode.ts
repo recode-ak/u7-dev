@@ -30,11 +30,18 @@ import type { ProjectsSource } from '../shared/projects-source.types';
 type Screen = typeof EditProjectScreenDef;
 type Place = { readonly params: ParamsOf<Screen> };
 
-const { changed, same, closed, projectGone, changeUnknown } =
+const { changed, same, dueNamed, closed, projectGone, changeUnknown } =
   EditProjectScreenDef.notes;
 
 const allowed = ({ data }: { readonly data: DataOf<Screen> }) =>
   data.canEdit ? Availability.yes() : Availability.hidden();
+
+/** Что сказать на отказ; любого другого исхода мы не знаем. */
+const REFUSED: Readonly<Record<string, () => ReturnType<typeof same.with>>> = {
+  [ProjectErrors.NOTHING_CHANGED.code]: () => same.with(),
+  [ProjectErrors.REASON_REQUIRED.code]: () => dueNamed.with(),
+  [ProjectErrors.CLOSED.code]: () => closed.with(),
+};
 
 /** Любой конец правки — страница проекта с заметкой; порядок листания цел. */
 const finish = {
@@ -47,12 +54,7 @@ const finish = {
       ? { to: ProjectListScreenDef.at(view), note: projectGone.with() }
       : {
           to: ProjectCardScreenDef.at({ ...view, projectId }),
-          note:
-            code === ProjectErrors.NOTHING_CHANGED.code
-              ? same.with()
-              : code === ProjectErrors.CLOSED.code
-                ? closed.with()
-                : changeUnknown.with(),
+          note: (REFUSED[code] ?? (() => changeUnknown.with()))(),
         },
 };
 
@@ -81,11 +83,11 @@ export class EditProjectScreenCode extends ScreenCode<Screen> {
       ...finish,
     },
     firstDue: {
-      command: ({ params, input: { due = null, reason } }) => ({
-        ...this.whose(params),
-        due,
-        reason,
-      }),
+      command: ({ params, input }) => ({ ...this.whose(params), ...input }),
+      ...finish,
+    },
+    dueAgain: {
+      command: ({ params, input }) => ({ ...this.whose(params), ...input }),
       ...finish,
     },
     due: {
@@ -104,8 +106,14 @@ export class EditProjectScreenCode extends ScreenCode<Screen> {
     customer: allowed,
     firstDue: (place) =>
       place.data.project?.promised ? Availability.hidden() : allowed(place),
+    dueAgain: (place) =>
+      place.data.project?.promised && place.data.project.due === undefined
+        ? allowed(place)
+        : Availability.hidden(),
     due: (place) =>
-      place.data.project?.promised ? allowed(place) : Availability.hidden(),
+      place.data.project?.due === undefined
+        ? Availability.hidden()
+        : allowed(place),
   };
 
   /**

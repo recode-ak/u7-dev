@@ -44,7 +44,7 @@ export const EditProjectView = ScreenPresenter.of(EditProjectScreenDef, {
       .text(KEPT);
     const { options } = ViewRows.of(kit.options)
       .join('what', ['name', 'result'])
-      .join('terms', ['customer', 'firstDue', 'due']);
+      .join('terms', ['customer', 'firstDue', 'dueAgain', 'due']);
     return whole(kit, text.build(), options);
   },
 });

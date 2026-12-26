@@ -4,6 +4,7 @@ import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import type { CompanyRepo } from './company/company.repo';
 import { AcceptStageUc } from './company/uc/accept-stage.uc';
 import { EditProjectUc } from './company/uc/edit-project.uc';
+import { EditRecordUc } from './company/uc/edit-record.uc';
 import { EditTextUc } from './company/uc/edit-text.uc';
 import { GetCompanyTextsUc } from './company/uc/get-company-texts.uc';
 import { GetProjectRightsUc } from './company/uc/get-project-rights.uc';
@@ -23,6 +24,7 @@ export const companyMap = {
   useCases: {
     editText: EditTextUc,
     restoreText: RestoreTextUc,
+    editRecord: EditRecordUc,
     getCompanyTexts: GetCompanyTextsUc,
     startProject: StartProjectUc,
     editProject: EditProjectUc,

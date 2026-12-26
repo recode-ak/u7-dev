@@ -19,15 +19,16 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 5 |
+| Действие экрана | 6 |
 
 ## Действие экрана
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
 | <a id="customer"></a>Заказчик `u7DevUi/projects/editProject/customer` | Другой заказчик или проект для себя. | input: { customer: string, reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Проекты](projectList.md) |
-| <a id="due"></a>Срок `u7DevUi/projects/editProject/due` | Перенести, снять или назвать снова. | input: { due: string (date), reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Проекты](projectList.md) |
-| <a id="firstDue"></a>Срок `u7DevUi/projects/editProject/firstDue` | Назвать срок впервые. | input: { due: string (date), reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Проекты](projectList.md) |
+| <a id="due"></a>Срок `u7DevUi/projects/editProject/due` | Перенести или снять. | input: { due: string (date), reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Проекты](projectList.md) |
+| <a id="dueAgain"></a>Срок `u7DevUi/projects/editProject/dueAgain` | Назвать срок снова, когда его сняли. | input: { due: string (date), reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Проекты](projectList.md) |
+| <a id="firstDue"></a>Срок `u7DevUi/projects/editProject/firstDue` | Назвать срок впервые. | input: { due: string (date) } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Проекты](projectList.md) |
 | <a id="name"></a>Имя `u7DevUi/projects/editProject/name` | Новое имя; прежнее останется занятым. | input: { name: string, reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Проекты](projectList.md) |
 | <a id="result"></a>Результат `u7DevUi/projects/editProject/result` | Что получится в итоге. | input: { result: string, reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Проекты](projectList.md) |
 
@@ -55,5 +56,5 @@
 ### `notes`
 
 ```json
-[{"name":"changed","label":"Готово, изменил.","description":"Правка записана."},{"name":"same","label":"Так уже и записано.","description":"Новое не отличается от нынешнего."},{"name":"closed","label":"Проект уже закрыт, изменить его нельзя.","description":"Проект закрыли, пока человек писал."},{"name":"projectGone","label":"Проект теперь не у нашей компании, ничего не записано.","description":"Проект передали, пока человек писал."},{"name":"changeUnknown","label":"Не знаю, записалось ли. Подожди полминуты и открой проект снова.","description":"open-polis не ответил: записана ли правка, неизвестно."}]
+[{"name":"changed","label":"Готово, изменил.","description":"Правка записана."},{"name":"same","label":"Так уже и записано.","description":"Новое не отличается от нынешнего."},{"name":"dueNamed","label":"Срок уже назвали, пока ты писал. Твой не записан: чтобы перенести, нажми «Изменить».","description":"Срок появился, пока человек называл его впервые."},{"name":"closed","label":"Проект уже закрыт, изменить его нельзя.","description":"Проект закрыли, пока человек писал."},{"name":"projectGone","label":"Проект теперь не у нашей компании, ничего не записано.","description":"Проект передали, пока человек писал."},{"name":"changeUnknown","label":"Не знаю, записалось ли. Подожди полминуты и открой проект снова.","description":"open-polis не ответил: записана ли правка, неизвестно."}]
 ```

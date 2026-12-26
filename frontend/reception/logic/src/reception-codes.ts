@@ -1,5 +1,6 @@
 import {
   AboutCompanyScreenDef,
+  CompanyRecordScreenDef,
   HaveTaskScreenDef,
   HelpScreenDef,
   HowWeWorkScreenDef,
@@ -105,6 +106,13 @@ export const receptionCodes = (company: OwnCompany): CodeLoaders =>
         new (await import('./edit-texts/text-part.scode')).TextPartScreenCode(
           company,
         ),
+    ),
+    CodeLoader.screen(
+      CompanyRecordScreenDef,
+      async () =>
+        new (
+          await import('./edit-texts/company-record.scode')
+        ).CompanyRecordScreenCode(company),
     ),
     // gen:codes
   ]);

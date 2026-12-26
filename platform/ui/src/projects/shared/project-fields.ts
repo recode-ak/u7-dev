@@ -1,4 +1,5 @@
 import { StartProjectUcDef } from '@u7-dev/domain/company/contract';
+import { F } from 'dmg-core';
 import { fieldShow, fieldSkip } from 'dmg-ui';
 
 const { name, result, customer, due } = StartProjectUcDef.input.entries;
@@ -43,4 +44,11 @@ export const PROJECT_FIELDS = {
     },
     show: [fieldSkip('Без срока'), fieldShow({ example: true })],
   },
+} as const;
+
+/** День, когда срока сейчас нет: убирать нечего, поэтому и пропуска нет. */
+export const DUE_DAY = {
+  ...PROJECT_FIELDS.due,
+  schema: F.day('Срок'),
+  show: [fieldShow({ example: true })],
 } as const;

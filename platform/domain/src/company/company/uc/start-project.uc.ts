@@ -6,7 +6,7 @@ import { CompanyArDef } from '../company.ar';
 import { CompanyErrors } from '../company.errors';
 import { CompanyPolicy } from '../company.policy';
 import { CompanyState } from '../company.state';
-import { fitsName, fitsResult } from '../project-limits';
+import { fitsName, fitsResult } from '../text-limits';
 
 const { name, result, customer, due } = CreateProjectUcDef.input.entries;
 
@@ -29,7 +29,7 @@ export const StartProjectUcDef = UseCaseDef.define({
   }),
   output: CreateProjectUcDef.output,
   errors: [
-    CompanyErrors.PROJECT_NOT_SENT,
+    CompanyErrors.NOT_SENT,
     PolisErrors.NOT_FOUND,
     ProjectErrors.MANAGER_NOT_MEMBER,
     ProjectErrors.NAME_TAKEN,

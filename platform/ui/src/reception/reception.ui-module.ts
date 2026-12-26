@@ -1,5 +1,6 @@
 import { UiModuleDef } from 'dmg-ui';
 import { DiscussOrderStoryDef } from './discuss-order/discuss-order.story';
+import { CompanyRecordScreenDef } from './edit-texts/company-record.screen';
 import { EditTextsStoryDef } from './edit-texts/edit-texts.story';
 import { TextListScreenDef } from './edit-texts/text-list.screen';
 import { TextPartScreenDef } from './edit-texts/text-part.screen';
@@ -37,6 +38,7 @@ export const ReceptionUiModuleDef = UiModuleDef.define({
     HelpScreenDef,
     TextListScreenDef,
     TextPartScreenDef,
+    CompanyRecordScreenDef,
     // gen:screens
   ],
   stories: [
