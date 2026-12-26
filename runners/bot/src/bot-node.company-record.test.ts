@@ -104,7 +104,9 @@ describe('описание компании и слова о Голосе', () =
 
       service.faults.set(uc, 'lost');
       await leaderWrites(world, { [label]: 'Другое.' });
-      expect(leader.last().text).toContain('Ниже — то, что записано сейчас.');
+      expect(leader.last().text).toContain(
+        'Не знаю, записалось ли. Если ниже нет нового текста',
+      );
       expect(leader.last().text).not.toContain('Готово');
       expect(leader.labels()).toEqual(['Изменить', 'Назад']);
     },
