@@ -100,12 +100,7 @@ describe('правка текстов руководителем', () => {
       expect(leader.last().text).toContain('нет ни ника, ни телефона');
 
       await leader.press('Изменить');
-      await sayAs(
-        world,
-        'nurbolat',
-        from,
-        `${mended} @0_nurbolat, @nurbolat_u7`,
-      );
+      await sayAs(world, 'nurbolat', from, `${mended} @0_nurbolat`);
       expect(leader.last().text).toContain('Готово');
       expect(leader.last().text).not.toContain('нет ни ника');
     },
