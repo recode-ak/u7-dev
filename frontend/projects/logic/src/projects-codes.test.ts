@@ -95,6 +95,7 @@ describe('список', () => {
       isMember: false,
       canEdit: false,
       projectId: PROJECT_ID,
+      place: { number: 1, of: 1 },
     });
     expect(gone.actions.map(({ name }) => name)).toEqual(['list', 'options']);
     expect(broken.logger.records).toHaveLength(1);
@@ -140,10 +141,15 @@ describe('листание', () => {
       (await view(kit, ProjectCardScreenDef.at(params))).data;
 
     const start = await at({});
-    expect(start).toMatchObject({ projectId: first, next: last });
+    expect(start).toMatchObject({
+      projectId: first,
+      next: last,
+      place: { number: 1, of: 2 },
+    });
     expect(start).not.toHaveProperty('previous');
     expect(await at({ projectId: testUuid('в') })).not.toHaveProperty('next');
 
+    expect(await at({ projectId: closed ?? '' })).not.toHaveProperty('place');
     const all = await at({ projectId: testUuid('в'), closed: true });
     expect(all).toMatchObject({ previous: first, next: closed });
     expect(await at({ order: 'since', closed: true })).toMatchObject({
@@ -220,7 +226,9 @@ describe('страница проекта', () => {
       isMember: false,
       canEdit: false,
       projectId: PROJECT_ID,
+      place: { number: 1, of: 1 },
       project: {
+        company: 'u7-dev',
         name: 'Сайт пекарни',
         customer: 'Пекарня',
         state: 'open',
@@ -232,8 +240,32 @@ describe('страница проекта', () => {
         manager: 'Нурлан',
         managerLeft: false,
         dueMoves: 1,
+        waiting: [],
         started: ['Форма'],
       },
+    });
+  });
+
+  it('стадии по именам: что ждёт приёмки и что в работе', async () => {
+    const { kit } = projectsKit();
+    const [stage] = PROJECT.stages;
+    if (!stage) throw new Error('стадия есть');
+    kit.ucs.answer(
+      GetProjectUcDef,
+      ok({
+        ...PROJECT,
+        stages: [
+          { ...stage, stage: 1, name: 'Принята', state: 'accepted' },
+          { ...stage, stage: 2, name: 'Сдана', state: 'submitted' },
+          { ...stage, stage: 3, name: 'Идёт', state: 'started' },
+          { ...stage, stage: 4, name: 'Впереди', state: 'next' },
+        ],
+      }),
+    );
+
+    expect((await view(kit, card)).data?.project).toMatchObject({
+      waiting: ['Сдана'],
+      started: ['Идёт'],
     });
   });
 

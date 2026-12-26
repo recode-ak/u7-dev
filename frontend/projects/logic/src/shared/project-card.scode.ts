@@ -35,21 +35,23 @@ const card = (
   project: OutputOf<typeof GetProjectUcDef>,
   calendar: Calendar,
 ): NonNullable<DataOf<Screen>['project']> => {
-  const { result, manager, managerLeft, dueMoves, closed, stages } = project;
+  const { polis, result, manager, managerLeft, dueMoves, closed, stages } =
+    project;
+  const named = (wanted: (typeof stages)[number]['state']) =>
+    closed === undefined
+      ? stages.flatMap(({ name, state }) => (state === wanted ? [name] : []))
+      : [];
   return {
     ...projectFacts(project, calendar),
+    company: polis.name,
     result,
     ...(manager.name === undefined ? {} : { manager: manager.name }),
     managerLeft,
     dueMoves,
     ...(closed === undefined ? {} : { closed: calendar.at(closed.at) }),
     ...(closed?.reason === undefined ? {} : { reason: closed.reason.text }),
-    started:
-      closed === undefined
-        ? stages.flatMap(({ name, state }) =>
-            state === 'started' ? [name] : [],
-          )
-        : [],
+    waiting: named('submitted'),
+    started: named('started'),
   };
 };
 
@@ -173,6 +175,7 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
       projectId,
       ...(previous === undefined ? {} : { previous }),
       ...(next === undefined ? {} : { next }),
+      ...(index < 0 ? {} : { place: { number: index + 1, of: ids.length } }),
       ...(project === undefined
         ? {}
         : { project: card(project, new Calendar(context, clock())) }),

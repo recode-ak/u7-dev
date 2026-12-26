@@ -31,7 +31,9 @@ const PROJECT = {
   accepted: 1,
   submitted: 0,
   total: 3,
+  waiting: [],
   started: ['Оплата'],
+  company: 'Мастерская',
 } as const;
 
 /**
@@ -67,10 +69,18 @@ export const ProjectCardScreenDef = ScreenDef.define({
       v.optional(F.uuid('проекта')),
       v.description('Проект после этого; нет — этот последний'),
     ),
+    place: v.pipe(
+      v.optional(v.object({ number: v.number(), of: v.number() })),
+      v.description('Который из листаемых; нет — открыт не из них'),
+    ),
     project: v.pipe(
       v.optional(
         v.object({
           ...ProjectFacts,
+          company: v.pipe(
+            v.string(),
+            v.description('Чей проект: она и заказчик, если делают для себя'),
+          ),
           result: v.pipe(v.string(), v.description('Что получится')),
           manager: v.pipe(
             v.optional(v.string()),
@@ -91,6 +101,10 @@ export const ProjectCardScreenDef = ScreenDef.define({
           reason: v.pipe(
             v.optional(v.string()),
             v.description('Почему остановили; нет — не останавливали'),
+          ),
+          waiting: v.pipe(
+            v.array(v.string()),
+            v.description('Имена стадий, которые ждут приёмки; пусто — нет'),
           ),
           started: v.pipe(
             v.array(v.string()),
@@ -169,6 +183,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
         canEdit: false,
         projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b',
         next: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
+        place: { number: 1, of: 2 },
         project: PROJECT,
       },
     },
@@ -183,6 +198,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
         canEdit: true,
         projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b',
         next: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
+        place: { number: 1, of: 2 },
         project: PROJECT,
       },
     },
@@ -196,6 +212,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
         isMember: false,
         canEdit: false,
         projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b',
+        place: { number: 1, of: 1 },
         project: {
           ...PROJECT,
           managerLeft: true,
@@ -203,6 +220,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
           accepted: 0,
           submitted: 1,
           total: 1,
+          waiting: ['Оплата'],
           started: [],
         },
       },
@@ -217,6 +235,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
         isMember: false,
         canEdit: false,
         projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
+        place: { number: 1, of: 1 },
         project: {
           name: 'Бот компании',
           result: 'Люди приходят к нам через бота.',
@@ -226,7 +245,9 @@ export const ProjectCardScreenDef = ScreenDef.define({
           accepted: 0,
           submitted: 0,
           total: 0,
+          waiting: [],
           started: [],
+          company: 'Мастерская',
         },
       },
     },
@@ -262,6 +283,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
         canEdit: false,
         projectId: '7a1c2e64-1b5d-4f0e-9c1a-2d8e6b4f3c03',
         previous: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
+        place: { number: 2, of: 2 },
         project: {
           ...PROJECT,
           state: 'stopped',
@@ -282,6 +304,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
         isMember: false,
         canEdit: false,
         projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
+        place: { number: 1, of: 1 },
         project: {
           name: 'Бот компании',
           result: 'Люди приходят к нам через бота.',
@@ -291,7 +314,9 @@ export const ProjectCardScreenDef = ScreenDef.define({
           accepted: 0,
           submitted: 0,
           total: 0,
+          waiting: [],
           started: [],
+          company: 'Мастерская',
         },
       },
     },

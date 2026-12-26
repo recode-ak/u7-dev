@@ -6,7 +6,7 @@ import type { ChatCase } from 'dmg-ui/tg-bot/testing';
  */
 export const runProjectsCase: ChatCase = {
   title: 'Завести и изменить проект',
-  version: 4,
+  version: 5,
   steps: [
     {
       who: 'nurbolat',
@@ -85,7 +85,7 @@ export const runProjectsCase: ChatCase = {
     {
       who: 'nurbolat',
       press: 'Отправить',
-      expect: ['Готово, изменил.', 'Делаем для себя'],
+      expect: ['Готово, изменил.', 'Заказчик: u7-dev'],
     },
     { who: 'nurbolat', press: 'Изменить', expect: 'Что меняем?' },
     { who: 'nurbolat', press: 'Имя', expect: 'Сейчас: Запись к врачу' },

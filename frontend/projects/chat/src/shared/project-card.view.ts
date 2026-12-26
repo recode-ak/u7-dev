@@ -3,7 +3,6 @@ import { ProjectCardScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { noProjects } from './no-projects';
-import { progress } from './progress';
 
 type Project = NonNullable<DataOf<typeof ProjectCardScreenDef>['project']>;
 
@@ -17,20 +16,30 @@ const CLOSED = {
   stopped: 'Проект остановлен',
 } as const;
 
+const title = (
+  { name }: Project,
+  place: DataOf<typeof ProjectCardScreenDef>['place'],
+): string =>
+  place === undefined
+    ? `Проект: ${name}`
+    : `Проект ${place.number} из ${place.of}: ${name}`;
+
+const fact = (text: TextBuilder, label: string, value: string | number) =>
+  text.bold(`${label}:`).text(` ${value}`);
+
 const facts = (text: TextBuilder, project: Project) => {
-  const { customer, manager, managerLeft, state, due, dueMoves } = project;
-  text.text(
-    customer === undefined ? 'Делаем для себя' : `Заказчик: ${customer}`,
-  );
+  const { customer, company, manager, managerLeft } = project;
+  const { state, due, dueMoves } = project;
+  fact(text, 'Заказчик', customer ?? company);
   if (manager !== undefined) {
     const left = managerLeft ? ', уже не в компании' : '';
-    text.line().text(`Ведёт: ${manager}${left}`);
+    fact(text.line(), 'Ведёт', `${manager}${left}`);
   }
   if (state !== 'open') return;
-  if (due !== undefined) text.line().text(`Срок: ${due}`);
+  if (due !== undefined) fact(text.line(), 'Срок', due);
   else if (dueMoves > 0) text.line().text('Срок сняли');
   if (due !== undefined && dueMoves > 0) {
-    text.line().text(`Срок меняли, раз: ${dueMoves}`);
+    fact(text.line(), 'Срок меняли, раз', dueMoves);
   }
 };
 
@@ -41,17 +50,24 @@ const closing = (text: TextBuilder, { state, closed, reason }: Project) => {
   if (reason !== undefined) text.line().text(`Причина: ${reason}`);
 };
 
+const names = (text: TextBuilder, stages: readonly string[]) => {
+  for (const name of stages) text.line().text(`• ${name}`);
+};
+
 const plan = (text: TextBuilder, project: Project) => {
-  const { state, total, started } = project;
+  const { state, accepted, submitted, total, waiting, started } = project;
   if (total === 0) {
     if (state === 'open') text.paragraph().text(NO_STAGES);
     return;
   }
-  text.paragraph().bold(progress(project));
+  fact(text.paragraph(), 'Принято стадий', `${accepted} из ${total}`);
+  // У закрытого проекта приёмки уже не ждут и ничего не делают.
+  if (state !== 'open') return;
+  if (submitted > 0) {
+    names(fact(text.paragraph(), 'Ждут приёмки', submitted), waiting);
+  }
   if (started.length > 0) {
-    text
-      .line()
-      .text(`Сейчас: ${started.map((name) => `«${name}»`).join(', ')}`);
+    names(text.paragraph().bold('В работе:'), started);
   }
 };
 
@@ -70,12 +86,9 @@ export const ProjectCardView = ScreenPresenter.of(ProjectCardScreenDef, {
       .join('more', ['edit', 'list', 'options'])
       .join('turn', ['previous', 'next']);
     const { project } = data;
-    const text = new TextBuilder()
-      .bold(project.name)
-      .paragraph()
-      .text(project.result)
-      .paragraph();
+    const text = new TextBuilder().bold(title(project, data.place)).paragraph();
     facts(text, project);
+    text.paragraph().text(project.result);
     closing(text, project);
     plan(text, project);
     return whole(kit, text.build(), options, NOTE_ROOM);
