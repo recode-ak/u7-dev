@@ -2,8 +2,8 @@
   "name": "@u7-dev/u7-dev",
   "private": true,
   "dependencies": {
-    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.30.3",
-    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.57.0"
+    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.33.0",
+    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.62.0"
   },
   "version": "0.1.0",
   "type": "module",
@@ -41,6 +41,6 @@
     "@u7-dev/bot": "workspace:*"
   },
   "overrides": {
-    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.30.3"
+    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.33.0"
   }
 }

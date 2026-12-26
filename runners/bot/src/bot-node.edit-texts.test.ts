@@ -27,7 +27,7 @@ describe('правка текстов руководителем', () => {
   it('новый текст страницы видят люди; «Вернуть прежний» — снова начальный', async () => {
     world = await botWorld(() => ({ people: [LEADER] }));
     const leader = await leaderWrites(world, {
-      'Работать у нас': 'Приходи, *научим*.',
+      'Работать у нас': 'Приходи, **научим**.',
     });
     expect(leader.last().text).toContain('Готово, люди уже видят новый текст.');
 
@@ -39,6 +39,41 @@ describe('правка текстов руководителем', () => {
     expect((await opened('saule', 'Работать у нас')).text).toContain(
       'Заказы у нас настоящие',
     );
+  });
+
+  it('оформление Telegram видят люди; для правки прежний текст приходит со знаками', async () => {
+    world = await botWorld(() => ({ people: [LEADER] }));
+    const from = { first_name: 'Нурболат', username: '0_nurbolat' };
+    await leaderWrites(world, {});
+    const leader = world.person('nurbolat');
+    await sayAs(world, 'nurbolat', from);
+    await leader.press('Приёмная');
+    await leader.press('Править тексты');
+    await leader.press('Работать у нас');
+    await leader.press('Изменить');
+    expect(leader.labels()).toContain('Как оформить');
+
+    await sayAs(world, 'nurbolat', from, 'Научим всему, пиши', [
+      { type: 'bold', offset: 0, length: 6 },
+      { type: 'italic', offset: 7, length: 5 },
+      { type: 'text_link', offset: 14, length: 4, url: 'https://example.com' },
+    ]);
+    expect(leader.last().text).toContain('Готово, люди уже видят новый текст.');
+
+    expect((await opened('saule', 'Работать у нас')).text).toBe(
+      'Работать у нас\n\nНаучим всему, пиши',
+    );
+    expect(
+      world
+        .person('saule')
+        .last()
+        .entities?.map(({ type }) => type),
+    ).toEqual(['bold', 'bold', 'italic', 'text_link']);
+
+    await leader.press('Изменить');
+    const before = leader.lines().at(-2)?.text;
+    expect(before).toBe('**Научим** *всему*, [пиши](https://example.com)');
+    expect(leader.last().text).toContain('Скопируй его, поправь слова');
   });
 
   it('номер и слова руководителя в журнал операций не попадают', async () => {

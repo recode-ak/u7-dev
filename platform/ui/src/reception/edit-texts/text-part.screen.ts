@@ -5,7 +5,7 @@ import {
   RestoreTextUcDef,
   STARTING_TEXTS,
 } from '@u7-dev/domain/company/contract';
-import { type AnyScreenDef, fieldShow, ScreenDef } from 'dmg-ui';
+import { type AnyScreenDef, fieldMarked, fieldShow, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 
 /** Одна часть «Приёмной»: текст, как его видят люди, и его правка. */
@@ -38,9 +38,9 @@ export const TextPartScreenDef = ScreenDef.define({
           name: 'text',
           meaning: {
             label: 'Новый текст',
-            hint: 'Пришли новый текст одним сообщением. Слова между *звёздочками* станут жирными. Длинный текст Telegram разобьёт на части, и люди увидят только последнюю.',
+            hint: 'Пришли новый текст одним сообщением. Жирный, курсив и ссылки сделай прямо в Telegram — люди увидят так же. Длинный текст Telegram разобьёт на части, и люди увидят только последнюю.',
           },
-          show: [fieldShow({ label: false })],
+          show: [fieldShow({ label: false }), fieldMarked()],
         },
       ],
       to: (): readonly AnyScreenDef[] => [TextPartScreenDef],

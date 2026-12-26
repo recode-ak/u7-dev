@@ -5,8 +5,8 @@
     "": {
       "name": "@u7-dev/u7-dev",
       "dependencies": {
-        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.30.3",
-        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.57.0",
+        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.33.0",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.62.0",
       },
       "devDependencies": {
         "@biomejs/biome": "2.5.13",
@@ -23,14 +23,14 @@
       "name": "@u7-dev/be-company",
       "dependencies": {
         "@u7-dev/domain": "workspace:*",
-        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.30.3",
+        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.33.0",
         "valibot": "^1.5.0",
       },
     },
     "frontend/chat-kit": {
       "name": "@u7-dev/chat-kit",
       "dependencies": {
-        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.57.0",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.62.0",
       },
     },
     "frontend/projects/chat": {
@@ -39,7 +39,7 @@
         "@u7-dev/chat-kit": "workspace:*",
         "@u7-dev/domain": "workspace:*",
         "@u7-dev/ui": "workspace:*",
-        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.57.0",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.62.0",
       },
       "devDependencies": {
         "@u7-dev/fe-projects": "workspace:*",
@@ -50,8 +50,8 @@
       "dependencies": {
         "@u7-dev/domain": "workspace:*",
         "@u7-dev/ui": "workspace:*",
-        "dmg-core": "^0.30.3",
-        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.57.0",
+        "dmg-core": "^0.33.0",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.62.0",
         "valibot": "^1.5.0",
       },
     },
@@ -61,8 +61,8 @@
         "@u7-dev/chat-kit": "workspace:*",
         "@u7-dev/domain": "workspace:*",
         "@u7-dev/ui": "workspace:*",
-        "dmg-core": "^0.30.3",
-        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.57.0",
+        "dmg-core": "^0.33.0",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.62.0",
       },
       "devDependencies": {
         "@u7-dev/fe-reception": "workspace:*",
@@ -74,14 +74,14 @@
         "@u7-dev/domain": "workspace:*",
         "@u7-dev/kernel": "workspace:*",
         "@u7-dev/ui": "workspace:*",
-        "dmg-core": "^0.30.3",
-        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.57.0",
+        "dmg-core": "^0.33.0",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.62.0",
       },
     },
     "platform/domain": {
       "name": "@u7-dev/domain",
       "dependencies": {
-        "dmg-core": "^0.30.3",
+        "dmg-core": "^0.33.0",
         "open-polis": "git+ssh://git@github.com/recode-ak/polis.git#v0.9.0",
         "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.3.2",
         "valibot": "^1.5.0",
@@ -90,7 +90,7 @@
     "platform/kernel": {
       "name": "@u7-dev/kernel",
       "dependencies": {
-        "dmg-core": "^0.30.3",
+        "dmg-core": "^0.33.0",
         "valibot": "^1.5.0",
       },
     },
@@ -98,8 +98,8 @@
       "name": "@u7-dev/ui",
       "dependencies": {
         "@u7-dev/domain": "workspace:*",
-        "dmg-core": "^0.30.3",
-        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.57.0",
+        "dmg-core": "^0.33.0",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.62.0",
         "valibot": "^1.5.0",
       },
     },
@@ -109,7 +109,7 @@
         "@u7-dev/be-company": "workspace:*",
         "@u7-dev/domain": "workspace:*",
         "@u7-dev/kernel": "workspace:*",
-        "dmg-core": "^0.30.3",
+        "dmg-core": "^0.33.0",
         "open-polis": "git+ssh://git@github.com/recode-ak/polis.git#v0.9.0",
         "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.3.2",
         "valibot": "^1.5.0",
@@ -126,8 +126,8 @@
         "@u7-dev/fe-reception-chat": "workspace:*",
         "@u7-dev/kernel": "workspace:*",
         "@u7-dev/ui": "workspace:*",
-        "dmg-core": "^0.30.3",
-        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.57.0",
+        "dmg-core": "^0.33.0",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.62.0",
         "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.3.2",
         "valibot": "^1.5.0",
       },
@@ -140,14 +140,14 @@
       "dependencies": {
         "@u7-dev/assembly": "workspace:*",
         "@u7-dev/domain": "workspace:*",
-        "dmg-core": "^0.30.3",
+        "dmg-core": "^0.33.0",
         "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.3.2",
         "valibot": "^1.5.0",
       },
     },
   },
   "overrides": {
-    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.30.3",
+    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.33.0",
   },
   "packages": {
     "@biomejs/biome": ["@biomejs/biome@2.5.13", "", { "optionalDependencies": { "@biomejs/cli-darwin-arm64": "2.5.13", "@biomejs/cli-darwin-x64": "2.5.13", "@biomejs/cli-linux-arm64": "2.5.13", "@biomejs/cli-linux-arm64-musl": "2.5.13", "@biomejs/cli-linux-x64": "2.5.13", "@biomejs/cli-linux-x64-musl": "2.5.13", "@biomejs/cli-win32-arm64": "2.5.13", "@biomejs/cli-win32-x64": "2.5.13" }, "bin": { "biome": "bin/biome" } }, "sha512-+SEC/mFk1a+5mvUANZgbZTaiZXs1nj4iMhL/PHiqDT5TPUEPFIlliEtkKKZB4N862yylHC3UI+/Sj2I0HJEqhA=="],
@@ -246,9 +246,9 @@
 
     "bun-types": ["bun-types@1.5.0", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-HRxf3tNMrtEtkN0nxmBQYyMGxXufB67mFDxuDqxjvBsPsl7w1sdegPZbB7m8I57YhK+wMCNQt3yaKI4NFATr6w=="],
 
-    "dmg-core": ["dmg-core@git+ssh://git@github.com/recode-ak/dmg-core.git#1b7ecf65df9ac6f666d518990682a51a7713867e", { "dependencies": { "@dagrejs/dagre": "3.1.5" }, "peerDependencies": { "@valibot/to-json-schema": "^1.8.0", "valibot": "^1.5.0" }, "hasInstallScript": true, "bin": { "dmg-core": "src/cli/main.ts" } }, "1b7ecf65df9ac6f666d518990682a51a7713867e"],
+    "dmg-core": ["dmg-core@git+ssh://git@github.com/recode-ak/dmg-core.git#53d85003d592a9383aefd3441e2976102e21e674", { "dependencies": { "@dagrejs/dagre": "3.1.5" }, "peerDependencies": { "@valibot/to-json-schema": "^1.8.0", "valibot": "^1.5.0" }, "hasInstallScript": true, "bin": { "dmg-core": "src/cli/main.ts" } }, "53d85003d592a9383aefd3441e2976102e21e674"],
 
-    "dmg-ui": ["dmg-ui@git+ssh://git@github.com/recode-ak/dmg-ui.git#5b4943b1f7667de8a0f019fe1d565d508f2eb445", { "peerDependencies": { "dmg-core": ">=0.30.1 <0.31.0", "valibot": "^1.5.0" }, "hasInstallScript": true }, "5b4943b1f7667de8a0f019fe1d565d508f2eb445"],
+    "dmg-ui": ["dmg-ui@git+ssh://git@github.com/recode-ak/dmg-ui.git#d5ffffa3036374b5ab4f5ffdec85fb9b1739d34c", { "peerDependencies": { "dmg-core": ">=0.33.0 <0.34.0", "valibot": "^1.5.0" }, "hasInstallScript": true }, "d5ffffa3036374b5ab4f5ffdec85fb9b1739d34c"],
 
     "open-polis": ["open-polis@git+ssh://git@github.com/recode-ak/polis.git#78a3913f64b69e32038bc8fcea9158bc06a33bff", { "dependencies": { "@polis/be-app": "file:./backend/app", "@polis/be-apps": "file:./backend/apps", "@polis/be-artifacts": "file:./backend/artifacts", "@polis/be-history": "file:./backend/history", "@polis/be-labor": "file:./backend/labor", "@polis/be-polis": "file:./backend/polis", "@polis/be-projects": "file:./backend/projects", "@polis/domain": "file:./platform/domain", "@polis/kernel": "file:./platform/kernel", "open-users": "git+ssh://git@github.com/recode-ak/open-users.git#v0.3.2" }, "peerDependencies": { "dmg-core": ">=0.30.1", "valibot": "^1.5.0" } }, "78a3913f64b69e32038bc8fcea9158bc06a33bff"],
 

@@ -11,8 +11,8 @@
   "dependencies": {
     "@u7-dev/domain": "workspace:*",
     "@u7-dev/ui": "workspace:*",
-    "dmg-core": "^0.30.3",
-    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.57.0",
+    "dmg-core": "^0.33.0",
+    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.62.0",
     "valibot": "^1.5.0"
   }
 }

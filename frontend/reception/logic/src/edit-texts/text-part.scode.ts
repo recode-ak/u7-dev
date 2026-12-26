@@ -3,10 +3,12 @@ import type { AppUser } from '@u7-dev/kernel';
 import { TextPartScreenDef } from '@u7-dev/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
+  type ActionEditing,
   type ActionSteps,
   Availability,
   type AvailabilityFns,
   type DataOf,
+  type FieldValues,
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
@@ -55,6 +57,18 @@ export class TextPartScreenCode extends ScreenCode<Screen, AppUser> {
         ? Availability.yes()
         : Availability.hidden(),
   };
+
+  /** Прежний текст приходит в чат: его копируют и правят, а не пишут заново. */
+  override defaults(name: string, { text }: DataOf<Screen>): FieldValues {
+    return name === 'edit' && text !== undefined ? { text } : {};
+  }
+
+  override editing(
+    name: string,
+    { text }: DataOf<Screen>,
+  ): ActionEditing | undefined {
+    return name === 'edit' && text !== undefined ? {} : undefined;
+  }
 
   override async load({
     params: { part },

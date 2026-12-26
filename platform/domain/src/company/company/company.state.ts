@@ -6,14 +6,15 @@ import type { CompanyPart } from './company.parts';
 export const TEXT_MAX = 3000;
 
 /**
- * Текст части «Приёмной», как его видят люди. В нём бывают личные
+ * Текст части «Приёмной», как его видят люди, строкой с лёгким markdown: предел
+ * считает и знаки. В нём бывают личные
  * телефоны, поэтому в журнал операций значение не идёт.
  */
 export const CompanyText = F.sensitive(
   v.pipe(
     v.string(),
     v.regex(/\S/, 'Текст пустой'),
-    v.maxLength(TEXT_MAX, `Не длиннее ${TEXT_MAX} знаков`),
+    v.maxLength(TEXT_MAX, `Не длиннее ${TEXT_MAX} знаков вместе с оформлением`),
     v.description('Текст'),
   ),
 );

@@ -9,6 +9,6 @@
     "test": "bun test --pass-with-no-tests"
   },
   "dependencies": {
-    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.57.0"
+    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.62.0"
   }
 }

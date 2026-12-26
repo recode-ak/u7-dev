@@ -13,14 +13,12 @@ import {
 } from 'dmg-ui/chat-ui';
 import { ApiAppDispatch, LoggedUiObserver, UiServer } from 'dmg-ui/server';
 import {
-  TelegramEntryTable,
   TelegramMenu,
   TelegramMessenger,
   TelegramUpdates,
 } from 'dmg-ui/tg-bot';
 import { ENTRY_POINTS } from './bot-entries.const';
 import type { BotNodeSpec } from './bot-node.types';
-import { BOT_TEXTS } from './bot-texts.const';
 import { errorTrace } from './error-trace';
 import { GuestReply } from './guest-reply';
 import { type PersonalUpdate, personalUpdate } from './personal-update';
@@ -95,8 +93,6 @@ export class BotNode {
       peers: async () => undefined,
       callers: app.callers,
       places: { place: async () => PLACE },
-      texts: BOT_TEXTS,
-      start: new TelegramEntryTable(ENTRY_POINTS).start(),
       ...spec.ids,
     });
     this.updates = new TelegramUpdates({

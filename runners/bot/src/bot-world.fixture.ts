@@ -73,8 +73,9 @@ export const sayAs = (
   key: keyof typeof PERSONS,
   from: { readonly first_name: string; readonly username?: string },
   text = '/start',
+  entities: Parameters<BotWorld['updates']['text']>[2] = undefined,
 ) => {
-  const update = world.updates.text(PERSONS[key].telegram, text);
+  const update = world.updates.text(PERSONS[key].telegram, text, entities);
   const { message } = update;
   return world.receive({
     ...update,

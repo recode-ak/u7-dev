@@ -131,7 +131,7 @@ describe('«Помощь»', () => {
 });
 
 describe('текст вместо кнопки', () => {
-  it('ответ и тот же экран с кнопками — одним сообщением', async () => {
+  it('ответ отдельным сообщением, кнопки экрана работают', async () => {
     await start();
     await sayAs(world, 'saule', { first_name: 'Сауле' });
     const saule = world.person('saule');
@@ -139,9 +139,10 @@ describe('текст вместо кнопки', () => {
     await saule.say('привет');
 
     expect(saule.last().text).toBe(
-      `Текст я здесь не разбираю — нажми кнопку ниже.\n\n${HELLO('Привет, Сауле!')}`,
+      'Сейчас я не жду текста, поэтому сообщение не принято — его никто не прочтёт. Выбери кнопку выше.',
     );
-    expect(saule.labels()).toEqual(['Приёмная', 'Проекты', 'Помощь']);
+    await saule.press('Приёмная');
+    expect(saule.last().text).toContain('Заходи, располагайся');
   });
 
   it('справка называет ввод и /cancel, но не то, чего в боте нет: номера и сообщения первым', async () => {
@@ -152,15 +153,10 @@ describe('текст вместо кнопки', () => {
     await saule.say('/help');
 
     const help = () => `${saule.last().text}\n${saule.labels().join('\n')}`;
-    expect(help()).toContain('Как со мной работать:');
-    expect(help()).toContain('Ввод и отмена');
+    expect(help()).toContain('Как работать с ботом');
+    expect(help()).toContain('/cancel — бросить ввод.');
     expect(help()).not.toContain('номера');
     expect(help()).not.toContain('Сообщения от меня');
-
-    await saule.press('Команды');
-
-    expect(help()).toContain('/help — эта справка.');
-    expect(help()).toContain('/cancel — бросить ввод.');
   });
 });
 
