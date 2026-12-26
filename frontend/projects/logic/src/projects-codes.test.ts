@@ -263,9 +263,8 @@ describe('страница проекта', () => {
       }),
     );
 
-    expect((await view(kit, card)).data?.project).toMatchObject({
-      waiting: ['Сдана'],
-      started: ['Идёт'],
+    expect((await view(kit, card)).data).toMatchObject({
+      project: { waiting: ['Сдана'], started: ['Идёт'] },
     });
   });
 
