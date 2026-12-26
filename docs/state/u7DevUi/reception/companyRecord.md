@@ -29,7 +29,7 @@
 
 ## Свойства
 
-- `examples`: description, empty, closed, silent
+- `examples`: description, empty, closed, emptyClosed, silent
 
 ### `params`
 

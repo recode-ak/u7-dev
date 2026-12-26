@@ -149,6 +149,7 @@ describe('«Изменить»', () => {
     const leader = await editing('Сайт пекарни', '');
     await leader.press('Срок');
     expect(leader.last().text).toContain('К какому дню обещаем?');
+    expect(leader.last().text).toContain('Пример: 01.06.2027');
     expect(leader.labels()).not.toContain('Без срока');
     await say('20.08.2027');
     expect(leader.last().text).toContain('Готово, изменил.');

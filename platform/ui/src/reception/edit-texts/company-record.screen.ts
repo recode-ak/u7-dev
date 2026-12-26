@@ -95,6 +95,12 @@ export const CompanyRecordScreenDef = ScreenDef.define({
         canEdit: false,
       },
     },
+    emptyClosed: {
+      label: 'Пусто, и не руководитель',
+      description: 'Писать не зовём.',
+      params: { part: 'voicePath' },
+      data: { part: 'voicePath', readable: true, canEdit: false },
+    },
     silent: {
       label: 'open-polis молчит',
       description: 'Текста не видно, менять нельзя.',

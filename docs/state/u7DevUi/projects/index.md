@@ -29,7 +29,7 @@
 
 | Узел | Описание | Свойства |
 |---|---|---|
-| [Что меняем?](editProject.md) `editProject` | Координатор или тот, кто ведёт проект, меняет в нём одно поле. | examples: ordered, own, closed, stranger, silent |
+| [Что меняем?](editProject.md) `editProject` | Координатор или тот, кто ведёт проект, меняет в нём одно поле. | examples: ordered, own, lifted, closed, stranger, silent |
 | [Новый проект](newProject.md) `newProject` | Координатор заводит проект и сам его ведёт. | primary: start; examples: coordinator, stranger, silent |
 | [Проект](projectCard.md) `projectCard` | Результат, заказчик, кто ведёт, срок и сколько стадий принято. | examples: going, mine, moved, fresh, completed, stopped, dueDropped, projectSilent, noProjects, noneForMember, firstToStart |
 | [История изменений](projectHistory.md) `projectHistory` | Записи проекта: день, кто, что изменилось и почему. | examples: agreement, parts, wordy, silent |

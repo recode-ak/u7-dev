@@ -31,7 +31,7 @@
 | Узел | Описание | Свойства |
 |---|---|---|
 | [О компании](aboutCompany.md) `aboutCompany` | Чем занимается компания, кто в ней и как получают голос в общих решениях. | examples: alone, crowded, bare, silent |
-| [Запись о компании](companyRecord.md) `companyRecord` | Руководитель смотрит описание компании или слова о Голосе и меняет их. | examples: description, empty, closed, silent |
+| [Запись о компании](companyRecord.md) `companyRecord` | Руководитель смотрит описание компании или слова о Голосе и меняет их. | examples: description, empty, closed, emptyClosed, silent |
 | [Хочу заказать](haveTask.md) `haveTask` | Заказчику: с какими задачами приходят и где узнать остальное. | examples: text |
 | [Помощь](help.md) `help` | Что умеет бот, как им пользоваться, что он хранит о человеке и кого спросить. | examples: text |
 | [Как мы работаем](howWeWork.md) `howWeWork` | Работа небольшими частями, оплата и когда договариваются о сумме. | examples: text |

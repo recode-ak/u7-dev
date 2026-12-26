@@ -202,6 +202,21 @@ export const EditProjectScreenDef = ScreenDef.define({
         },
       },
     },
+    lifted: {
+      label: 'Срок сняли',
+      description: 'Срок можно назвать снова, но с причиной.',
+      params: { projectId: ID },
+      data: {
+        canEdit: true,
+        project: {
+          open: true,
+          promised: true,
+          name: 'Сайт пекарни',
+          result: 'Заказы приходят с сайта, а не по телефону.',
+          customer: 'Пекарня',
+        },
+      },
+    },
     closed: {
       label: 'Проект закрыли',
       description: 'Пришёл по старой кнопке.',

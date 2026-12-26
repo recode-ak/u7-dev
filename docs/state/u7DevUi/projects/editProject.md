@@ -34,7 +34,7 @@
 
 ## Свойства
 
-- `examples`: ordered, own, closed, stranger, silent
+- `examples`: ordered, own, lifted, closed, stranger, silent
 
 ### `params`
 
