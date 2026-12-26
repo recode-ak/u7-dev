@@ -10,7 +10,7 @@
 
 ## Связи
 
-- → Вызывает UC: [Компания](../polis/getPolis.md) (внешний модуль), [Проект](../projects/getProject.md) (внешний модуль)
+- → Вызывает UC: [Полис](../polis/getPolis.md) (внешний модуль), [Проект](../projects/getProject.md) (внешний модуль)
 - → Работает с агрегатом: [Компания](company.md)
 - ← Читает UC: [Что меняем?](../../u7DevUi/projects/editProject.md), [Новый проект](../../u7DevUi/projects/newProject.md), [Проект](../../u7DevUi/projects/projectCard.md), [Проекты](../../u7DevUi/projects/projectList.md), [Стадия](../../u7DevUi/projects/stageCard.md)
 

@@ -9,8 +9,8 @@
 ## Связи
 
 - → Публикует: [Слова исправлены](events.md#polis/wordsCorrected) (внешний модуль)
-- → Отказывает ошибкой: [У этой записи нет основания](errors.md#polis/POLIS_BASIS_ABSENT) (внешний модуль), [Основание уже такое](errors.md#polis/POLIS_BASIS_SAME) (внешний модуль), [Компании нет](errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Записи нет](errors.md#polis/POLIS_RECORD_NOT_FOUND) (внешний модуль)
-- → Работает с агрегатом: [Компания](polis.md) (внешний модуль)
+- → Отказывает ошибкой: [У этой записи нет основания](errors.md#polis/POLIS_BASIS_ABSENT) (внешний модуль), [Основание уже такое](errors.md#polis/POLIS_BASIS_SAME) (внешний модуль), [Полиса нет](errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Записи нет](errors.md#polis/POLIS_RECORD_NOT_FOUND) (внешний модуль)
+- → Работает с агрегатом: [Полис](polis.md) (внешний модуль)
 
 ## Свойства
 

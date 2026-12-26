@@ -10,9 +10,9 @@
 
 ## Связи
 
-- → Вызывает UC: [Компания](../polis/getPolis.md) (внешний модуль)
+- → Вызывает UC: [Полис](../polis/getPolis.md) (внешний модуль)
 - → Публикует: [Текст изменён](events.md#company/textEdited)
-- → Отказывает ошибкой: [Компании нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль)
+- → Отказывает ошибкой: [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль)
 - → Работает с агрегатом: [Компания](company.md)
 - ← Вызывает UC: [Изменить](../../u7DevUi/reception/textPart.md#edit)
 

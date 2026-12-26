@@ -10,7 +10,7 @@
 
 - → Проверяет правило: [Руководитель проекта — член компании](project.md#managerIsMember) (внешний модуль), [Имя свободно в компании](project.md#nameFree) (внешний модуль)
 - → Публикует: [Проект заведён](events.md#project/created) (внешний модуль)
-- → Отказывает ошибкой: [Компании нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Вести проект может только член компании](errors.md#project/PROJECT_MANAGER_NOT_MEMBER) (внешний модуль), [Имя занято](errors.md#project/PROJECT_NAME_TAKEN) (внешний модуль)
+- → Отказывает ошибкой: [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Вести проект может только член компании](errors.md#project/PROJECT_MANAGER_NOT_MEMBER) (внешний модуль), [Имя занято](errors.md#project/PROJECT_NAME_TAKEN) (внешний модуль)
 - → Работает с агрегатом: [Проект](project.md) (внешний модуль)
 - ← Вызывает UC: [Завести проект](../company/startProject.md)
 

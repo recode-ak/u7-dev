@@ -22,6 +22,8 @@ const SINCE = Date.UTC(2026, 11, 24);
 export const COMPANY: OutputOf<typeof GetPolisUcDef> = {
   polisId: POLIS_ID,
   name: 'u7-dev',
+  kind: 'company',
+  inside: [],
   description: { text: 'Делаем приложения', since: SINCE },
   since: SINCE,
   leader: { personId: LEADER, name: 'Нурболат' },

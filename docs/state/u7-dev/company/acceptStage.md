@@ -10,8 +10,8 @@
 
 ## Связи
 
-- → Вызывает UC: [Компания](../polis/getPolis.md) (внешний модуль), [Принять стадию](../projects/acceptStage.md) (внешний модуль), [Проект](../projects/getProject.md) (внешний модуль)
-- → Отказывает ошибкой: [Сейчас не записать, и ничего не записано. Попробуй ещё раз чуть позже.](errors.md#company/COMPANY_PROJECT_NOT_SENT), [Компании нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Проект закрыт](../projects/errors.md#project/PROJECT_CLOSED) (внешний модуль), [У проекта нет заказчика](../projects/errors.md#project/PROJECT_CUSTOMER_ABSENT) (внешний модуль), [Проекта нет](../projects/errors.md#project/PROJECT_NOT_FOUND) (внешний модуль), [Стадии нет](../projects/errors.md#project/PROJECT_STAGE_NOT_FOUND) (внешний модуль), [Стадия не в том состоянии](../projects/errors.md#project/PROJECT_STAGE_WRONG_STATE) (внешний модуль)
+- → Вызывает UC: [Полис](../polis/getPolis.md) (внешний модуль), [Принять стадию](../projects/acceptStage.md) (внешний модуль), [Проект](../projects/getProject.md) (внешний модуль)
+- → Отказывает ошибкой: [Сейчас не записать, и ничего не записано. Попробуй ещё раз чуть позже.](errors.md#company/COMPANY_PROJECT_NOT_SENT), [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Проект закрыт](../projects/errors.md#project/PROJECT_CLOSED) (внешний модуль), [У проекта нет заказчика](../projects/errors.md#project/PROJECT_CUSTOMER_ABSENT) (внешний модуль), [Проекта нет](../projects/errors.md#project/PROJECT_NOT_FOUND) (внешний модуль), [Стадии нет](../projects/errors.md#project/PROJECT_STAGE_NOT_FOUND) (внешний модуль), [Стадия не в том состоянии](../projects/errors.md#project/PROJECT_STAGE_WRONG_STATE) (внешний модуль)
 - → Работает с агрегатом: [Компания](company.md)
 - ← Вызывает UC: [Принять](../../u7DevUi/projects/stageCard.md#accept), [Принять](../../u7DevUi/projects/stageCard.md#acceptOrdered)
 

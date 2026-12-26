@@ -10,8 +10,8 @@
 
 - → Проверяет правило: [Человека знает сервис людей](polis.md#personKnown) (внешний модуль)
 - → Публикует: [Человек принят](events.md#polis/accepted) (внешний модуль)
-- → Отказывает ошибкой: [Уже член компании](errors.md#polis/POLIS_ALREADY_MEMBER) (внешний модуль), [Компании нет](errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Человек не найден](errors.md#polis/POLIS_PERSON_UNKNOWN) (внешний модуль)
-- → Работает с агрегатом: [Компания](polis.md) (внешний модуль)
+- → Отказывает ошибкой: [Уже член компании](errors.md#polis/POLIS_ALREADY_MEMBER) (внешний модуль), [Полиса нет](errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Человек не найден](errors.md#polis/POLIS_PERSON_UNKNOWN) (внешний модуль)
+- → Работает с агрегатом: [Полис](polis.md) (внешний модуль)
 
 ## Свойства
 

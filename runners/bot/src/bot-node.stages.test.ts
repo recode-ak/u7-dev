@@ -10,7 +10,7 @@ import {
 import { UserCaller } from 'dmg-core';
 import { HttpCommandTransport, Trace } from 'dmg-core/app';
 import { MemoryLogger, testUuid } from 'dmg-core/testing';
-import { project } from 'open-polis/connect';
+import { company, project } from 'open-polis/connect';
 import {
   type BotWorld,
   botWorld,
@@ -33,22 +33,20 @@ const stage = (name: string) =>
     state: 'submitted',
   }) as const;
 
+const theProject = (polisId: string, manager = 'nurbolat') =>
+  project({
+    projectId: PROJECT,
+    polisId,
+    name: 'u7-dev',
+    result: 'Бот компании.',
+    manager: testUuid(manager),
+    stages: [stage('Приёмная'), stage('Проекты')],
+  });
+
 let world: BotWorld;
 let service: PolisService;
 beforeEach(async () => {
-  service = new PolisService(
-    [COMPANY],
-    [
-      project({
-        projectId: PROJECT,
-        polisId: POLIS_ID,
-        name: 'u7-dev',
-        result: 'Бот компании.',
-        manager: testUuid('nurbolat'),
-        stages: [stage('Приёмная'), stage('Проекты')],
-      }),
-    ],
-  );
+  service = new PolisService([COMPANY], [theProject(POLIS_ID)]);
   world = await botWorld(() => ({ people: [LEADER] }), {
     url: service.url,
     app: 'u7-dev',
@@ -180,4 +178,33 @@ describe('приёмка стадий', () => {
     expect(shown).toContain('4. Длинная');
     expect(long.filter((one) => !shown.includes(one))).toEqual([]);
   });
+
+  it.each([
+    ['принимает', ['Принять', 'След. ▶️', 'Да']],
+    ['возвращает', ['Вернуть', 'Не готово.']],
+    ['меняет имя', ['Имя', 'Другое', 'Без причины', '✅ Отправить']],
+  ])(
+    'проект ушёл в другую компанию, пока %s, — к списку',
+    async (what, way) => {
+      const leader = await opened();
+      if (what === 'меняет имя') {
+        await leader.press('Назад');
+        await leader.press('Изменить');
+      }
+      const other = company({
+        polisId: testUuid('gis-expert'),
+        name: 'gis-expert',
+        leader: { personId: testUuid('dana'), name: 'Дана' },
+      });
+      service.replace([COMPANY, other], [theProject(other.polisId, 'dana')]);
+      for (const step of way) {
+        await (leader.labels().includes(step) ? leader.press(step) : say(step));
+      }
+
+      expect(leader.last().text).toContain(
+        'Проект теперь не у нашей компании, ничего не записано.',
+      );
+      expect(leader.labels()).toEqual(['Завести проект', 'Назад']);
+    },
+  );
 });

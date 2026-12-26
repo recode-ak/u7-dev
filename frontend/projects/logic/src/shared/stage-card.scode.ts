@@ -4,6 +4,7 @@ import {
   ProjectErrors,
 } from '@u7-dev/domain/projects/contract';
 import {
+  ProjectListScreenDef,
   StageCardScreenDef,
   StageListScreenDef,
   StageOptionsScreenDef,
@@ -36,6 +37,7 @@ const {
   accepted,
   returned,
   projectClosed,
+  projectGone,
   decided,
   noCustomer,
   decisionUnknown,
@@ -52,11 +54,14 @@ const REFUSED: Record<string, () => ReturnType<typeof decided.with>> = {
   [ProjectErrors.CUSTOMER_ABSENT.code]: () => noCustomer.with(),
 };
 
-/** Не вышло — та же стадия: видно, что с ней сейчас. */
-const caught = ({ params, data }: Place, { code }: DomainError) => ({
-  to: to(params, data.stage?.stage),
-  note: (REFUSED[code] ?? (() => decisionUnknown.with()))(),
-});
+/** Не вышло — та же стадия: видно, что с ней сейчас; проекта у нас нет — список. */
+const caught = ({ params, data }: Place, { code }: DomainError) =>
+  code === ProjectErrors.NOT_FOUND.code
+    ? { to: ProjectListScreenDef.at({}), note: projectGone.with() }
+    : {
+        to: to(params, data.stage?.stage),
+        note: (REFUSED[code] ?? (() => decisionUnknown.with()))(),
+      };
 
 /** Решили — следующая, что ждёт приёмки; нет такой — эта же. */
 const after = ({ params, data }: Place) =>

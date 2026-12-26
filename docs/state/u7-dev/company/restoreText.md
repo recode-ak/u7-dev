@@ -10,9 +10,9 @@
 
 ## Связи
 
-- → Вызывает UC: [Компания](../polis/getPolis.md) (внешний модуль)
+- → Вызывает UC: [Полис](../polis/getPolis.md) (внешний модуль)
 - → Публикует: [Возвращён прежний текст](events.md#company/textRestored)
-- → Отказывает ошибкой: [Возвращать нечего: этот текст ещё не меняли](errors.md#company/COMPANY_NOTHING_TO_RESTORE), [Компании нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль)
+- → Отказывает ошибкой: [Возвращать нечего: этот текст ещё не меняли](errors.md#company/COMPANY_NOTHING_TO_RESTORE), [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль)
 - → Работает с агрегатом: [Компания](company.md)
 - ← Вызывает UC: [Вернуть прежний](../../u7DevUi/reception/textPart.md#restore)
 

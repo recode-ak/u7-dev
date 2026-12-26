@@ -46,8 +46,11 @@ export class PolisService {
   }
 
   /** В сервисе теперь другие данные. */
-  replace(companies: CompaniesSource['companies']): void {
-    this.entry = PolisService.entryOf({ companies });
+  replace(
+    companies: CompaniesSource['companies'],
+    projects: CompaniesSource['projects'] = [],
+  ): void {
+    this.entry = PolisService.entryOf({ companies, projects });
   }
 
   stop(): Promise<void> {

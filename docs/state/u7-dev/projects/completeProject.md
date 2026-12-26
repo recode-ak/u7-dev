@@ -9,7 +9,7 @@
 ## Связи
 
 - → Публикует: [Проект выполнен](events.md#project/completed) (внешний модуль)
-- → Отказывает ошибкой: [Компании нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Проект закрыт](errors.md#project/PROJECT_CLOSED) (внешний модуль), [Проекта нет](errors.md#project/PROJECT_NOT_FOUND) (внешний модуль), [Приняты не все стадии](errors.md#project/PROJECT_STAGES_NOT_ACCEPTED) (внешний модуль)
+- → Отказывает ошибкой: [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Проект закрыт](errors.md#project/PROJECT_CLOSED) (внешний модуль), [Проекта нет](errors.md#project/PROJECT_NOT_FOUND) (внешний модуль), [Приняты не все стадии](errors.md#project/PROJECT_STAGES_NOT_ACCEPTED) (внешний модуль)
 - → Работает с агрегатом: [Проект](project.md) (внешний модуль)
 
 ## Свойства

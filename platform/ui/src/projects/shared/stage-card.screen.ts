@@ -10,11 +10,18 @@ import {
 import { CoreErrors } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { ProjectListScreenDef } from './project-list.screen';
 import { StageListScreenDef } from './stage-list.screen';
 import { StageOptionsScreenDef } from './stage-options.screen';
 import { StageNumber, StagePlace } from './stage-place';
 
 const CARD = (): readonly AnyScreenDef[] => [StageCardScreenDef];
+
+/** Проект могли передать другой компании, пока человек писал: тогда — к списку. */
+const DECIDED = (): readonly AnyScreenDef[] => [
+  StageCardScreenDef,
+  ProjectListScreenDef,
+];
 
 /** Обычные слова приёмки: чаще всего больше сказать нечего. */
 export const USUAL_WORDS = 'Проверено, всё работает.';
@@ -111,7 +118,7 @@ export const StageCardScreenDef = ScreenDef.define({
       uc: AcceptStageUcDef,
       fields: [WORDS],
       confirm: FOREVER,
-      to: CARD,
+      to: DECIDED,
     },
     acceptOrdered: {
       label: 'Принять',
@@ -125,7 +132,7 @@ export const StageCardScreenDef = ScreenDef.define({
         WORDS,
       ],
       confirm: FOREVER,
-      to: CARD,
+      to: DECIDED,
     },
     giveBack: {
       label: 'Вернуть',
@@ -140,7 +147,7 @@ export const StageCardScreenDef = ScreenDef.define({
           },
         },
       ],
-      to: CARD,
+      to: DECIDED,
     },
     previous: {
       label: '« Пред.',
@@ -160,6 +167,7 @@ export const StageCardScreenDef = ScreenDef.define({
     },
   },
   catches: [
+    ProjectErrors.NOT_FOUND,
     ProjectErrors.CLOSED,
     ProjectErrors.STAGE_NOT_FOUND,
     ProjectErrors.STAGE_WRONG_STATE,
@@ -184,6 +192,10 @@ export const StageCardScreenDef = ScreenDef.define({
     projectClosed: {
       label: 'Проект уже закрыт, решать о стадии поздно.',
       description: 'Проект закрыли, пока человек писал.',
+    },
+    projectGone: {
+      label: 'Проект теперь не у нашей компании, ничего не записано.',
+      description: 'Проект передали, пока человек писал.',
     },
     decided: {
       label: 'Стадия уже не ждёт приёмки.',

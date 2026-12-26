@@ -9,8 +9,8 @@
 ## Связи
 
 - → Публикует: [Голос дан](events.md#polis/voiceGranted) (внешний модуль)
-- → Отказывает ошибкой: [Компании нет](errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Не член компании](errors.md#polis/POLIS_NOT_MEMBER) (внешний модуль), [Голос уже есть](errors.md#polis/POLIS_VOICE_ALREADY) (внешний модуль)
-- → Работает с агрегатом: [Компания](polis.md) (внешний модуль)
+- → Отказывает ошибкой: [Полиса нет](errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Не член компании](errors.md#polis/POLIS_NOT_MEMBER) (внешний модуль), [Голос уже есть](errors.md#polis/POLIS_VOICE_ALREADY) (внешний модуль)
+- → Работает с агрегатом: [Полис](polis.md) (внешний модуль)
 
 ## Свойства
 

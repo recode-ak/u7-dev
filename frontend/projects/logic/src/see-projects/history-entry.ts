@@ -92,7 +92,7 @@ export class HistoryEntries {
   private changes(record: HistoryRecord): Change[] {
     switch (record.kind) {
       case 'changed': {
-        const { name, result, customer, due, was } = record;
+        const { name, result, customer, due, polis, was } = record;
         return [
           ...(name === undefined ? [] : [change('name', name, was.name)]),
           ...(result === undefined
@@ -102,6 +102,10 @@ export class HistoryEntries {
             ? []
             : [change('customer', customer, was.customer)]),
           ...(due === undefined ? [] : [this.due(due, was.due)]),
+          // Проект передали другому полису.
+          ...(polis === undefined
+            ? []
+            : [change('polis', polis.name, was.polis?.name)]),
         ];
       }
       case 'managerAssigned':

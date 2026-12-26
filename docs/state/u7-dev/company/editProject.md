@@ -10,8 +10,8 @@
 
 ## Связи
 
-- → Вызывает UC: [Компания](../polis/getPolis.md) (внешний модуль), [Изменить проект](../projects/changeProject.md) (внешний модуль), [Проект](../projects/getProject.md) (внешний модуль)
-- → Отказывает ошибкой: [Сейчас не записать, и ничего не записано. Попробуй ещё раз чуть позже.](errors.md#company/COMPANY_PROJECT_NOT_SENT), [Компании нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Проект закрыт](../projects/errors.md#project/PROJECT_CLOSED) (внешний модуль), [Имя занято](../projects/errors.md#project/PROJECT_NAME_TAKEN) (внешний модуль), [Ничего не меняется](../projects/errors.md#project/PROJECT_NOTHING_CHANGED) (внешний модуль), [Проекта нет](../projects/errors.md#project/PROJECT_NOT_FOUND) (внешний модуль), [Нужна причина](../projects/errors.md#project/PROJECT_REASON_REQUIRED) (внешний модуль)
+- → Вызывает UC: [Полис](../polis/getPolis.md) (внешний модуль), [Изменить проект](../projects/changeProject.md) (внешний модуль), [Проект](../projects/getProject.md) (внешний модуль)
+- → Отказывает ошибкой: [Сейчас не записать, и ничего не записано. Попробуй ещё раз чуть позже.](errors.md#company/COMPANY_PROJECT_NOT_SENT), [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Проект закрыт](../projects/errors.md#project/PROJECT_CLOSED) (внешний модуль), [Имя занято](../projects/errors.md#project/PROJECT_NAME_TAKEN) (внешний модуль), [Ничего не меняется](../projects/errors.md#project/PROJECT_NOTHING_CHANGED) (внешний модуль), [Проекта нет](../projects/errors.md#project/PROJECT_NOT_FOUND) (внешний модуль), [Нужна причина](../projects/errors.md#project/PROJECT_REASON_REQUIRED) (внешний модуль)
 - → Работает с агрегатом: [Компания](company.md)
 - ← Вызывает UC: [Заказчик](../../u7DevUi/projects/editProject.md#customer), [Срок](../../u7DevUi/projects/editProject.md#due), [Срок](../../u7DevUi/projects/editProject.md#firstDue), [Имя](../../u7DevUi/projects/editProject.md#name), [Результат](../../u7DevUi/projects/editProject.md#result)
 

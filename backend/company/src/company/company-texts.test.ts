@@ -43,6 +43,8 @@ const ledBy = (personId: string) =>
       since: SINCE,
       leader: { personId },
       members: [],
+      kind: 'company',
+      inside: [],
     }),
   );
 const silent = () =>

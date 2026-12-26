@@ -6,7 +6,11 @@ import {
   GetProjectUcDef,
   ProjectErrors,
 } from '@u7-dev/domain/projects/contract';
-import { EditProjectScreenDef, ProjectCardScreenDef } from '@u7-dev/ui';
+import {
+  EditProjectScreenDef,
+  ProjectCardScreenDef,
+  ProjectListScreenDef,
+} from '@u7-dev/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
@@ -26,7 +30,8 @@ import type { ProjectsSource } from '../shared/projects-source.types';
 type Screen = typeof EditProjectScreenDef;
 type Place = { readonly params: ParamsOf<Screen> };
 
-const { changed, same, closed, changeUnknown } = EditProjectScreenDef.notes;
+const { changed, same, closed, projectGone, changeUnknown } =
+  EditProjectScreenDef.notes;
 
 const allowed = ({ data }: { readonly data: DataOf<Screen> }) =>
   data.canEdit ? Availability.yes() : Availability.hidden();
@@ -37,15 +42,18 @@ const finish = {
     to: ProjectCardScreenDef.at(params),
     note: changed.with(),
   }),
-  caught: ({ params }: Place, { code }: DomainError) => ({
-    to: ProjectCardScreenDef.at(params),
-    note:
-      code === ProjectErrors.NOTHING_CHANGED.code
-        ? same.with()
-        : code === ProjectErrors.CLOSED.code
-          ? closed.with()
-          : changeUnknown.with(),
-  }),
+  caught: ({ params: { projectId, ...view } }: Place, { code }: DomainError) =>
+    code === ProjectErrors.NOT_FOUND.code
+      ? { to: ProjectListScreenDef.at(view), note: projectGone.with() }
+      : {
+          to: ProjectCardScreenDef.at({ ...view, projectId }),
+          note:
+            code === ProjectErrors.NOTHING_CHANGED.code
+              ? same.with()
+              : code === ProjectErrors.CLOSED.code
+                ? closed.with()
+                : changeUnknown.with(),
+        },
 };
 
 /** Код «Изменить»: одно поле и причина, если её назвали. */

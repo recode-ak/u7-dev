@@ -94,6 +94,8 @@ beforeEach(() => {
       since: Date.UTC(2026, 11, 24),
       leader: { personId: NURBOLAT },
       members: [{ person: { personId: NURLAN }, since: 0, voice: false }],
+      kind: 'company',
+      inside: [],
     }),
   );
   projects = new StubFacade(ProjectsModuleDef);

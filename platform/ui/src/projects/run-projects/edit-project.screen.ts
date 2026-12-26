@@ -12,9 +12,14 @@ import { type AnyScreenDef, fieldSkip, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ProjectCardScreenDef } from '../shared/project-card.screen';
 import { PROJECT_FIELDS } from '../shared/project-fields';
+import { ProjectListScreenDef } from '../shared/project-list.screen';
 import { ProjectsPlace } from '../shared/projects-place';
 
-const CARD = (): readonly AnyScreenDef[] => [ProjectCardScreenDef];
+/** Проект могли передать другой компании, пока человек писал: тогда — к списку. */
+const CARD = (): readonly AnyScreenDef[] => [
+  ProjectCardScreenDef,
+  ProjectListScreenDef,
+];
 
 const REASON = {
   name: 'reason',
@@ -113,10 +118,11 @@ export const EditProjectScreenDef = ScreenDef.define({
       to: CARD,
     },
   },
-  // Занятое имя и нехватка причины возвращают к полю, остальное — к странице проекта.
+  // Занятое имя и нехватка причины возвращают к полю, проекта у нас нет — к списку, остальное — к странице проекта.
   catches: [
     { error: ProjectErrors.NAME_TAKEN, field: 'name' },
     { error: ProjectErrors.REASON_REQUIRED, field: 'reason' },
+    ProjectErrors.NOT_FOUND,
     ProjectErrors.CLOSED,
     ProjectErrors.NOTHING_CHANGED,
     CoreErrors.SERVICE_UNAVAILABLE,
@@ -133,6 +139,10 @@ export const EditProjectScreenDef = ScreenDef.define({
     closed: {
       label: 'Проект уже закрыт, изменить его нельзя.',
       description: 'Проект закрыли, пока человек писал.',
+    },
+    projectGone: {
+      label: 'Проект теперь не у нашей компании, ничего не записано.',
+      description: 'Проект передали, пока человек писал.',
     },
     changeUnknown: {
       label: 'Не знаю, записалось ли. Подожди полминуты и открой проект снова.',

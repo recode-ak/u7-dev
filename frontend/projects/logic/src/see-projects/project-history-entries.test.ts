@@ -3,6 +3,7 @@ import { GetHistoryUcDef } from '@u7-dev/domain/history/contract';
 import { GetProjectUcDef } from '@u7-dev/domain/projects/contract';
 import { ProjectHistoryScreenDef } from '@u7-dev/ui';
 import { CoreErrors, ErrorDef, err, type OutputOf, ok } from 'dmg-core';
+import { testUuid } from 'dmg-core/testing';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import * as v from 'valibot';
 import { MANAGER, NOW, PROJECT_ID, projectsKit } from '../projects-kit.fixture';
@@ -94,6 +95,25 @@ describe('«История»', () => {
           changes: [],
           said: [],
         },
+      ],
+    });
+  });
+
+  it('проект передали — кому и от кого', async () => {
+    const { data } = await open([
+      CREATED(2),
+      {
+        kind: 'changed',
+        ...head(2, 2),
+        polis: { polisId: testUuid('gis'), name: 'gis-expert' },
+        reason: words('Их дело.'),
+        was: { polis: { polisId: testUuid('u7'), name: 'u7-dev' } },
+      },
+    ]);
+    expect(data).toMatchObject({
+      entries: [
+        { changes: [{ field: 'polis', now: 'gis-expert', was: 'u7-dev' }] },
+        {},
       ],
     });
   });

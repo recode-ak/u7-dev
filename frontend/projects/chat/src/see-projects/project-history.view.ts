@@ -37,6 +37,7 @@ const FIELDS: Record<
   result: { label: 'Результат', none: 'нет' },
   customer: { label: 'Заказчик', none: 'нет, делаем для себя' },
   due: { label: 'Срок', none: 'не назван' },
+  polis: { label: 'Чей проект', none: 'имя не открывается' },
   manager: { label: 'Ведёт', none: 'имя не открывается' },
   check: { label: 'Как проверить', none: 'нет' },
   reason: { label: 'Причина', none: 'нет' },

@@ -11,6 +11,7 @@ const Change = v.object({
       'result',
       'customer',
       'due',
+      'polis',
       'manager',
       'check',
       'reason',
@@ -128,13 +129,21 @@ export const ProjectHistoryScreenDef = ScreenDef.define({
   examples: {
     agreement: {
       label: 'Меняли договорённость',
-      description: 'Срок перенесли, заказчика сняли, проект завели.',
+      description:
+        'Проект передали, срок перенесли, заказчика сняли, проект завели.',
       params: { projectId: ID },
       data: {
         name: 'Сайт пекарни',
         page: 1,
         more: false,
         entries: [
+          {
+            kind: 'changed',
+            day: '25 марта',
+            who: 'Нурболат',
+            changes: [{ field: 'polis', now: 'gis-expert', was: 'u7-dev' }],
+            said: [{ as: 'reason', text: 'Теперь это их дело.' }],
+          },
           {
             kind: 'changed',
             day: '20 марта',

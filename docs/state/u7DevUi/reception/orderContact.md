@@ -10,7 +10,7 @@
 
 ## Связи
 
-- → Читает UC: [Тексты компании](../../u7-dev/company/getCompanyTexts.md), [Компания](../../u7-dev/polis/getPolis.md) (внешний модуль), [Люди по списку uuid](../../u7-dev/user/getUsersByIds.md) (внешний модуль)
+- → Читает UC: [Тексты компании](../../u7-dev/company/getCompanyTexts.md), [Полис](../../u7-dev/polis/getPolis.md) (внешний модуль), [Люди по списку uuid](../../u7-dev/user/getUsersByIds.md) (внешний модуль)
 - ← Включает: [Обсудить заказ](discussOrder.md), [Знакомство с компанией](meetCompany.md)
 - ← Ведёт на экран: [Обсудить заказ](aboutCompany.md#talkOrder), [Обсудить заказ](haveTask.md#talkOrder), [Обсудить заказ](help.md#talkOrder), [Обсудить заказ](howWeWork.md#talkOrder), [Обсудить заказ](leader.md#talkOrder)
 
