@@ -1,4 +1,4 @@
-import { whole } from '@u7-dev/chat-kit';
+import { NOTE_ROOM, whole } from '@u7-dev/chat-kit';
 import { ProjectCardScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
@@ -78,6 +78,6 @@ export const ProjectCardView = ScreenPresenter.of(ProjectCardScreenDef, {
     facts(text, project);
     closing(text, project);
     plan(text, project);
-    return whole(kit, text.build(), options);
+    return whole(kit, text.build(), options, NOTE_ROOM);
   },
 });

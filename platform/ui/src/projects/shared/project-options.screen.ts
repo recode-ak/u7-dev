@@ -30,7 +30,7 @@ export const ProjectOptionsScreenDef = ScreenDef.define({
       to: CARD,
     },
     since: {
-      label: 'По дате',
+      label: 'Как заводили',
       description: 'В том порядке, в котором проекты завели.',
       to: CARD,
     },
@@ -58,7 +58,7 @@ export const ProjectOptionsScreenDef = ScreenDef.define({
       data: { order: 'priority', closed: false },
     },
     changed: {
-      label: 'По дате и с закрытыми',
+      label: 'Как заводили и с закрытыми',
       description: 'Можно вернуть, как было.',
       params: { order: 'since', closed: true },
       data: { order: 'since', closed: true },

@@ -1,4 +1,4 @@
-import { whole } from '@u7-dev/chat-kit';
+import { NOTE_ROOM, whole } from '@u7-dev/chat-kit';
 import { StageCardScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
@@ -60,6 +60,6 @@ export const StageCardView = ScreenPresenter.of(StageCardScreenDef, {
     if (data.total === 0) return kit.message(NONE);
     if (data.stage === undefined)
       return whole(kit, new TextBuilder().text(ALL_ACCEPTED).build(), options);
-    return whole(kit, about(data.stage, data.open), options);
+    return whole(kit, about(data.stage, data.open), options, NOTE_ROOM);
   },
 });

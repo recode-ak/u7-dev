@@ -189,18 +189,18 @@ export class StageCardScreenCode extends ScreenCode<Screen> {
       return ok({ open: false, canAccept: false, ordered: false });
     }
     const { stages, state, customer } = project;
-    const turned = stagesInOrder(stages, params.order).filter(
+    const all = stagesInOrder(stages, params.order);
+    const turned = all.filter(
       (one) => params.accepted === true || one.state !== 'accepted',
     );
+    // Номер из адреса могли убрать из плана — тогда первая.
     const shown =
-      params.stage === undefined
-        ? turned[0]
-        : stages.find(({ stage }) => stage === params.stage);
+      stages.find(({ stage }) => stage === params.stage) ?? turned[0];
     // Скрытой в листании нет: от неё — к первой.
     const index = turned.findIndex(({ stage }) => stage === shown?.stage);
     const previous = turned[index - 1]?.stage;
     const next = turned[index + 1]?.stage;
-    const waiting = stages.find(
+    const waiting = all.find(
       (one) => one.state === 'submitted' && one.stage !== shown?.stage,
     )?.stage;
     return ok({

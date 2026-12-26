@@ -1,8 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import {
   AcceptStageUcDef,
+  AddStageUcDef,
   ProjectsModuleDef,
+  StartStageUcDef,
   StopProjectUcDef,
+  SubmitStageUcDef,
 } from '@u7-dev/domain/projects/contract';
 import { UserCaller } from 'dmg-core';
 import { HttpCommandTransport, Trace } from 'dmg-core/app';
@@ -75,7 +78,7 @@ const elsewhere = async (uc: string, input: object) => {
     ProjectsModuleDef.name,
     { uc, input: { projectId: PROJECT, ...input } },
     new UserCaller({ uuid: testUuid('nurbolat') }),
-    Trace.fromRequest({ requestId: `мимо-${uc}` }),
+    Trace.fromRequest({ requestId: crypto.randomUUID() }),
   );
   if (!sent.ok) throw new Error(sent.error.code);
 };
@@ -153,4 +156,28 @@ describe('приёмка стадий', () => {
       expect(leader.labels().includes('Принять')).toBe(fault === 'refused');
     },
   );
+
+  it('длинная стадия под заметкой с длинным именем не теряет ни слова', async () => {
+    const long = Array.from({ length: 300 }, (_, no) => `Обещаем ${no + 1}.`);
+    const submitted = async (no: number, name: string, result: string) => {
+      const stage = { stage: no };
+      await elsewhere(AddStageUcDef.name, { name, result, check: 'Да' });
+      await elsewhere(StartStageUcDef.name, stage);
+      const said = { ready: 'Готово', where: 'Тут' };
+      await elsewhere(SubmitStageUcDef.name, { ...stage, ...said });
+    };
+    await submitted(3, 'Имя '.repeat(110).trim(), 'Обещали');
+    await submitted(4, 'Длинная', long.join(' '));
+
+    await opened();
+    await acceptUsual();
+    await acceptUsual();
+    const leader = await acceptUsual();
+    const shown = leader
+      .lines()
+      .map(({ text }) => text)
+      .join('\n');
+    expect(shown).toContain('4. Длинная');
+    expect(long.filter((one) => !shown.includes(one))).toEqual([]);
+  });
 });

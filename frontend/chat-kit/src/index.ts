@@ -1,3 +1,3 @@
 // Общее представлений беседы: нужно не одному разделу.
 
-export { whole } from './whole';
+export { NOTE_ROOM, whole } from './whole';

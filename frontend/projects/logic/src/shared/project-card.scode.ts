@@ -103,10 +103,10 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
           : ProjectHistoryScreenDef.at({ projectId }),
     },
     edit: {
-      done: ({ data: { projectId } }) =>
+      done: ({ params, data: { projectId } }) =>
         projectId === undefined
           ? ProjectListScreenDef.at({})
-          : EditProjectScreenDef.at({ projectId }),
+          : EditProjectScreenDef.at({ ...params, projectId }),
     },
     start: { done: () => NewProjectScreenDef.at({}) },
     wantOrder: { done: () => HaveTaskScreenDef.at({}) },

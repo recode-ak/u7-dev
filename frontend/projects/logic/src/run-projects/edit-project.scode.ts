@@ -15,6 +15,7 @@ import {
   type DataOf,
   type FieldValues,
   type LoadContext,
+  type ParamsOf,
   ScreenCode,
 } from 'dmg-ui';
 import * as v from 'valibot';
@@ -23,14 +24,14 @@ import { Calendar } from '../shared/calendar';
 import type { ProjectsSource } from '../shared/projects-source.types';
 
 type Screen = typeof EditProjectScreenDef;
-type Place = { readonly params: { readonly projectId: string } };
+type Place = { readonly params: ParamsOf<Screen> };
 
 const { changed, same, closed, changeUnknown } = EditProjectScreenDef.notes;
 
 const allowed = ({ data }: { readonly data: DataOf<Screen> }) =>
   data.canEdit ? Availability.yes() : Availability.hidden();
 
-/** Любой конец правки — страница проекта с заметкой. */
+/** Любой конец правки — страница проекта с заметкой; порядок листания цел. */
 const finish = {
   done: ({ params }: Place) => ({
     to: ProjectCardScreenDef.at(params),

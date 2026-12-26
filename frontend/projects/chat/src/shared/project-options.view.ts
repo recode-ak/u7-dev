@@ -21,7 +21,9 @@ export const ProjectOptionsView = ScreenPresenter.of(ProjectOptionsScreenDef, {
       .paragraph()
       .text(`Порядок: ${ORDERS[data.order]}.`)
       .line()
-      .text(`Закрытые проекты: ${data.closed ? 'видны' : 'скрыты'}.`);
+      .text(
+        `Закрытые проекты: ${data.closed ? 'видны' : 'скрыты, пока есть открытые'}.`,
+      );
     return kit.message(text.build(), options);
   },
 });

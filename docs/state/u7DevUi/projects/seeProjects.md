@@ -29,7 +29,7 @@
 - [Проект](projectCard.md) → [Что меняем?](editProject.md) (Изменить), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (След. », « Пред.), [История изменений](projectHistory.md) (История), [Проекты](projectList.md) (Все проекты), [Опции](projectOptions.md) (Опции), [Работы по датам](projectWork.md) (Работы), [Стадия](stageCard.md) (Стадии), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
 - [История изменений](projectHistory.md) → [История изменений](projectHistory.md) (« Пред., След. »)
 - [Проекты](projectList.md) → [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (Открыть проект), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
-- [Опции](projectOptions.md) → [Проект](projectCard.md) (По сроку, Скрыть закрытые, По приоритету, Показать закрытые, По дате)
+- [Опции](projectOptions.md) → [Проект](projectCard.md) (По сроку, Скрыть закрытые, По приоритету, Показать закрытые, Как заводили)
 - [Работы по датам](projectWork.md) → [Работы по датам](projectWork.md) (Выбрать дни, За неделю, За вчера)
 - [Стадия](stageCard.md) → [Стадия](stageCard.md) (Принять, Вернуть, След. », « Пред.), [Все стадии](stageList.md) (Все стадии), [Опции](stageOptions.md) (Опции)
 - [Все стадии](stageList.md) → [Стадия](stageCard.md) (Открыть стадию)

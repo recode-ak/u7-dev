@@ -131,6 +131,20 @@ describe('«Изменить»', () => {
     expect(leader.last().text).not.toContain('Причина');
   });
 
+  it('порядок из «Опций» правку переживает', async () => {
+    const leader = await editing();
+    await leader.press('Назад');
+    await leader.press('Опции');
+    await leader.press('По сроку');
+    await leader.press('Изменить');
+    await leader.press('Имя');
+    await say('Сайт булочной');
+    await leader.press('Без причины');
+    await leader.press('✅ Отправить');
+    await leader.press('Опции');
+    expect(leader.last().text).toContain('Порядок: по сроку');
+  });
+
   it('срок впервые — без причины, а снять и назвать снова — с ней', async () => {
     const leader = await editing('Сайт пекарни', '');
     await leader.press('Срок');

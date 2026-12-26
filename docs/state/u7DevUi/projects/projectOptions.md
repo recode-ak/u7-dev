@@ -27,7 +27,7 @@
 | <a id="hideClosed"></a>Скрыть закрытые `u7DevUi/projects/projectOptions/hideClosed` | Листать только открытые проекты. |  | → Ведёт на экран: [Проект](projectCard.md) |
 | <a id="priority"></a>По приоритету `u7DevUi/projects/projectOptions/priority` | Сначала те, где есть что принять. |  | → Ведёт на экран: [Проект](projectCard.md) |
 | <a id="showClosed"></a>Показать закрытые `u7DevUi/projects/projectOptions/showClosed` | Листать и закрытые проекты. |  | → Ведёт на экран: [Проект](projectCard.md) |
-| <a id="since"></a>По дате `u7DevUi/projects/projectOptions/since` | В том порядке, в котором проекты завели. |  | → Ведёт на экран: [Проект](projectCard.md) |
+| <a id="since"></a>Как заводили `u7DevUi/projects/projectOptions/since` | В том порядке, в котором проекты завели. |  | → Ведёт на экран: [Проект](projectCard.md) |
 
 ## Свойства
 

@@ -28,6 +28,22 @@ const LEFT = {
   accepted: 'принята',
 } as const;
 
+/** Длиннее кнопка обрезает сама, а вместе с концом строки — и состояние. */
+const LINE = 64;
+
+/** Номер, имя и состояние; не помещаются — короче становится имя. */
+const lineOf = (stage: number, name: string, state: string) => {
+  const room = LINE - `${stage}.  — ${state}`.length;
+  const short =
+    name.length <= room
+      ? name
+      : `${name
+          .slice(0, room - 1)
+          .replace(/[\uD800-\uDBFF]$/, '')
+          .trimEnd()}…`;
+  return `${stage}. ${short} — ${state}`;
+};
+
 /** Код «Всех стадий»: номер — по плану, место — по выбранному порядку. */
 export class StageListScreenCode extends ScreenCode<Screen> {
   constructor(private readonly source: ProjectsSource) {
@@ -57,7 +73,7 @@ export class StageListScreenCode extends ScreenCode<Screen> {
       stages: stagesInOrder(project.stages, order).map(
         ({ stage, name, state }) => ({
           stage,
-          line: `${stage}. ${name} — ${states[state]}`,
+          line: lineOf(stage, name, states[state]),
         }),
       ),
     });

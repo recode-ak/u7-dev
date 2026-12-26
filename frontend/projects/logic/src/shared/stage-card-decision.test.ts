@@ -98,6 +98,10 @@ describe('карточка стадии', () => {
     expect(seen).not.toHaveProperty('previous');
   });
 
+  it('стадию из адреса убрали — первая, а не «все приняты»', async () => {
+    expect(await data(at({ stage: 9 }))).toMatchObject({ stage: { stage: 3 } });
+  });
+
   it('всё принято — стадии на карточке нет, а сколько их, известно', async () => {
     plan([stage(1, 'accepted')]);
     const seen = await data(at());
@@ -176,6 +180,18 @@ describe('решение', () => {
     });
   });
 
+  it('следующая ждущая — в выбранном порядке', async () => {
+    plan([
+      stage(1, 'submitted', { due: '2027-05-01' }),
+      stage(2, 'submitted', { due: '2027-02-01' }),
+      stage(3, 'submitted', { due: '2027-03-01' }),
+    ]);
+    expect(await data(at({ order: 'due' }))).toMatchObject({
+      stage: { stage: 2 },
+      waiting: 3,
+    });
+  });
+
   it('вернули, а больше никто не ждёт — остаёмся на ней', async () => {
     plan([stage(1, 'accepted'), stage(3, 'submitted')]);
     expect(await act(at(), 'giveBack', { words: 'Нет чека' })).toMatchObject({
@@ -219,6 +235,15 @@ describe('«Все стадии» и «Опции»', () => {
         { stage: 1, line: '1. Стадия 1 — принята' },
       ],
     });
+  });
+
+  it('длинное имя — короче имя, состояние видно', async () => {
+    plan([stage(1, 'submitted', { name: 'Имя '.repeat(100).trim() })]);
+    const seen = await data(StageListScreenDef.at({ projectId: PROJECT_ID }));
+    expect(seen).toMatchObject({
+      stages: [{ line: expect.stringMatching(/^1\. Имя .*… — ждёт приёмки$/) }],
+    });
+    expect(JSON.stringify(seen).length).toBeLessThan(200);
   });
 
   it('из списка — на карточку, порядок цел', async () => {

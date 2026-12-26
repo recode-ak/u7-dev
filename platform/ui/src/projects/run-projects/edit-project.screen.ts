@@ -12,6 +12,7 @@ import { type AnyScreenDef, fieldSkip, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ProjectCardScreenDef } from '../shared/project-card.screen';
 import { PROJECT_FIELDS } from '../shared/project-fields';
+import { ProjectsPlace } from '../shared/projects-place';
 
 const CARD = (): readonly AnyScreenDef[] => [ProjectCardScreenDef];
 
@@ -41,7 +42,7 @@ export const EditProjectScreenDef = ScreenDef.define({
   name: 'editProject',
   label: 'Что меняем?',
   description: 'Координатор или тот, кто ведёт проект, меняет в нём одно поле.',
-  params: v.strictObject({ projectId: F.uuid('проекта') }),
+  params: v.strictObject({ ...ProjectsPlace, projectId: F.uuid('проекта') }),
   reads: [GetProjectUcDef, GetProjectRightsUcDef],
   data: v.object({
     canEdit: v.pipe(
