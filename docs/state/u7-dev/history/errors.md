@@ -6,4 +6,4 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="history/HISTORY_NOT_FOUND"></a>Истории нет `u7-dev/history/history/HISTORY_NOT_FOUND` | Ни полиса, ни проекта с таким id нет. | kind: not_found; payload: { objectId: string (uuid) — Идентификатор объекта } | ← Отказывает ошибкой: [История](getHistory.md) (внешний модуль) |
+| <a id="history/HISTORY_NOT_FOUND"></a>Истории нет `u7-dev/history/history/HISTORY_NOT_FOUND` | Ни полиса, ни проекта, ни задачи с таким id нет. | kind: not_found; payload: { objectId: string (uuid) — Идентификатор объекта } | ← Отказывает ошибкой: [История](getHistory.md) (внешний модуль) |
