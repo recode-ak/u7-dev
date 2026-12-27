@@ -89,9 +89,13 @@ async function answerStart(
 
 describe('BotRunner', () => {
   it('/start с провода — «Старт» в ответ; остановка — код 0', async () => {
-    const { code, lines, sent } = await answerStart();
+    const { code, lines, sent, logger } = await answerStart();
 
     expect(code).toBe(0);
+    // Задания заводит процесс бота; остановка их дождалась — код 0.
+    expect(logger.records.map(({ message }) => message)).toContainEqual(
+      expect.stringContaining("Зарегистрирован job 'syncStageTasks'"),
+    );
     expect(lines).toEqual(['out: Готов: @u7_bot']);
     expect(sent).toHaveLength(1);
     expect(sent[0]?.body.chat_id).toBe(7001);

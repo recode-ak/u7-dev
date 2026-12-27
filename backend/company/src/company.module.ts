@@ -2,6 +2,7 @@ import { CompanyModuleDef } from '@u7-dev/domain/company';
 import type { Identified } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import type { CompanyRepo } from './company/company.repo';
+import { SyncStageTasksJob } from './company/job/sync-stage-tasks.job';
 import { AcceptStageUc } from './company/uc/accept-stage.uc';
 import { EditProjectUc } from './company/uc/edit-project.uc';
 import { EditRecordUc } from './company/uc/edit-record.uc';
@@ -16,6 +17,8 @@ import { StartProjectUc } from './company/uc/start-project.uc';
 /** Резолвер модуля: зависимости фреймворка (`ModuleDeps`) + репозитории. */
 export type CompanyDeps = ModuleDeps & {
   readonly companyRepo: CompanyRepo;
+  /** Наша компания: о ней задания; нет — им нечего делать. */
+  readonly companyId?: string | undefined;
   // gen:deps
 };
 
@@ -37,6 +40,7 @@ export const companyMap = {
     // gen:defs:reactions
   },
   jobs: {
+    syncStageTasks: SyncStageTasksJob,
     // gen:defs:jobs
   },
 } satisfies ModuleMap<typeof CompanyModuleDef, CompanyDeps, Identified>;

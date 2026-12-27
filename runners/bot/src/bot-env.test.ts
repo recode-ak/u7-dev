@@ -33,6 +33,7 @@ describe('BotEnv.read', () => {
         dataDir: '/tmp/app',
         users: { people: [], file: '/tmp/app/users-bot.json' },
         openPolis: { url: 'http://127.0.0.1:4200', app: 'u7-dev' },
+        companyId: POLIS_ID,
       },
       token: TOKEN,
       polisId: POLIS_ID,

@@ -78,6 +78,7 @@ export class BotRunner {
       polisId,
     });
     const unsubscribe = app.start();
+    app.jobs.start();
     try {
       await node.start();
       out(`Готов: @${me.username}`);
@@ -87,6 +88,7 @@ export class BotRunner {
     } catch (error) {
       return this.refused(error, logger);
     } finally {
+      await app.jobs.stop();
       await node.close();
       unsubscribe();
     }

@@ -12,5 +12,11 @@ export {
   type CompanyProjectCtx,
   type CompanyStageCtx,
 } from './company/company.policy';
+export { SyncStageTasksJobDef } from './company/job/sync-stage-tasks.job';
+export {
+  StageTaskKind,
+  type StageTasks,
+  stageTasks,
+} from './company/stage-tasks';
 export * from './contract';
 // gen:exports

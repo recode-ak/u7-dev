@@ -9,8 +9,10 @@ import {
   ConsoleLogger,
   InProcEventBus,
   InProcInbox,
+  InProcJobScheduler,
   InProcOutbox,
   InProcReplayStore,
+  type JobScheduler,
   JsonlOperationLog,
   type ModuleFactory,
   systemClock,
@@ -34,6 +36,8 @@ export class App {
   readonly visitors: Visitors<AppUser>;
   /** Общее с каналом раннера: шина, журнал и часы. */
   readonly context: Pick<AppContext, 'bus' | 'logger' | 'clock'>;
+  /** Задания по расписанию: заводит один процесс — бот, не CLI. */
+  readonly jobs: JobScheduler;
 
   constructor(env: AppEnv, ports: AppPorts = {}) {
     const context = App.context(env, ports);
@@ -54,6 +58,7 @@ export class App {
             companyRepo: CompanyJsonRepo.opened(
               join(env.dataDir, 'company.company.json'),
             ),
+            companyId: env.companyId,
             // gen:repos:company
           }),
       },
@@ -62,6 +67,12 @@ export class App {
     this.api = new ApiApp(context, modules);
     const { bus, logger, clock } = context;
     this.context = { bus, logger, clock };
+    this.jobs = new InProcJobScheduler({
+      api: this.api,
+      modules: [CompanyModuleDef],
+      clock,
+      logger,
+    });
     this.visitors = new Visitors<AppUser>({
       api: this.api,
       logger: context.logger,

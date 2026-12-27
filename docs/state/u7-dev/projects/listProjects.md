@@ -10,6 +10,7 @@
 
 - → Отказывает ошибкой: [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль)
 - → Работает с агрегатом: [Проект](project.md) (внешний модуль)
+- ← Вызывает UC: [Сверить задачи о стадиях](../company/index.md#syncStageTasks)
 - ← Читает UC: [Проект](../../u7DevUi/projects/projectCard.md), [Проекты](../../u7DevUi/projects/projectList.md)
 
 ## Свойства

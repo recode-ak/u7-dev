@@ -24,6 +24,8 @@ export type AppEnv = {
   readonly users: UsersSource;
   /** Откуда компании: сервис open-polis или примеры в памяти. */
   readonly openPolis: OpenPolisSource;
+  /** Наша компания в open-polis: о ней задания; нет — им нечего делать. */
+  readonly companyId?: string;
 };
 
 /**

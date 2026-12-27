@@ -2,6 +2,7 @@ import { ModuleDef } from 'dmg-core';
 import { PolisModuleDef } from '../polis/contract';
 import { ProjectsModuleDef } from '../projects/contract';
 import { CompanyArDef } from './company/company.ar';
+import { SyncStageTasksJobDef } from './company/job/sync-stage-tasks.job';
 import { AcceptStageUcDef } from './company/uc/accept-stage.uc';
 import { EditProjectUcDef } from './company/uc/edit-project.uc';
 import { EditRecordUcDef } from './company/uc/edit-record.uc';
@@ -43,6 +44,7 @@ export const CompanyModuleDef = ModuleDef.define({
     // gen:defs:reactions
   ],
   jobs: [
+    SyncStageTasksJobDef,
     // gen:defs:jobs
   ],
 });

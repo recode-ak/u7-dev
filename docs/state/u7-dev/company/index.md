@@ -20,6 +20,7 @@
 |---|---|
 | Агрегат | 1 |
 | UC | 9 |
+| Задание | 1 |
 | [Событие](events.md) | 2 |
 | [Ошибка](errors.md) | 2 |
 
@@ -42,3 +43,9 @@
 | [Вернуть прежний текст](restoreText.md) `restoreText` | Руководитель меняет местами текст части и прежний: повтор возвращает как было. | type: command; callers: user |
 | [Вернуть стадию](returnStage.md) `returnStage` | Принимающий, а не назван — координатор, возвращает сданную стадию с замечанием: она снова в работе. Записывает open-polis, слова видят все. | type: command; callers: user |
 | [Завести проект](startProject.md) `startProject` | Координатор заводит проект компании в open-polis и ведёт его сам. Своей записи нет: проект хранит open-polis, его сразу видят все. | type: command; callers: user |
+
+## Задание
+
+| Узел | Описание | Свойства | Связи | Код |
+|---|---|---|---|---|
+| <a id="syncStageTasks"></a>Сверить задачи о стадиях `u7-dev/company/syncStageTasks` | При старте и раз в сутки приводит задачи «Прими стадию» и «Доделай стадию» в open-polis к тому, что сейчас в проектах компании: недостающие открывает, лишние закрывает. Хоть один проект не прочитан — не меняет ничего: неполный список закрыл бы нужные. |  | → Вызывает UC: [Полис](../polis/getPolis.md) (внешний модуль), [Проект](../projects/getProject.md) (внешний модуль), [Проекты компании](../projects/listProjects.md) (внешний модуль), [Сверить задачи приложения](../projects/syncAppTasks.md) (внешний модуль) | `platform/domain/src/company/company/job/sync-stage-tasks.job.ts`, `backend/company/src/company/job/sync-stage-tasks.job.ts` |
