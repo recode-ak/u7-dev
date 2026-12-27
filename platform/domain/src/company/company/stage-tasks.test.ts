@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import type { GetProjectUcDef } from '@u7-dev/domain/projects/contract';
 import type { OutputOf } from 'dmg-core';
 import { testUuid } from 'dmg-core/testing';
-import { stageTasks } from './stage-tasks';
+import { isStageTaskDone, stageTasks } from './stage-tasks';
 
 // Кого какая стадия ждёт: список для сверки с open-polis.
 
@@ -151,4 +151,45 @@ it('проект закрыт — никто ничего не ждёт', () => 
     state: 'stopped',
   });
   expect(of(closed)).toEqual({ accept: [], rework: [] });
+});
+
+describe('дело сделано', () => {
+  const task = (stage: number, since: number) => ({
+    refs: { projectId: PROJECT, stage: String(stage) },
+    since,
+  });
+  const done = (kind: 'accept' | 'rework', one: Project, since: number) =>
+    isStageTaskDone(kind, one, task(1, since));
+  const accepted = stage(1, { state: 'accepted' });
+
+  it('«Принять»: приняли или вернули; ждёт той же сдачи — нет', () => {
+    expect(done('accept', project([submitted(1)]), SUBMITTED_AT)).toBe(false);
+    expect(done('accept', project([accepted]), SUBMITTED_AT)).toBe(true);
+    const back = project([returned(1, LEADER)]);
+    expect(done('accept', back, SUBMITTED_AT)).toBe(true);
+  });
+
+  it('«Доделать»: сдали или приняли; ждёт после того же возврата — нет', () => {
+    const back = project([returned(1, LEADER)]);
+    expect(done('rework', back, RETURNED_AT)).toBe(false);
+    expect(done('rework', project([submitted(1)]), RETURNED_AT)).toBe(true);
+    expect(done('rework', project([accepted]), RETURNED_AT)).toBe(true);
+  });
+
+  it('задача о прошлой сдаче или прошлом возврате — сделана: нужна новая', () => {
+    const [again, back] = [submitted(1), returned(1, LEADER)];
+    expect(done('accept', project([again]), SUBMITTED_AT - 1)).toBe(true);
+    expect(done('rework', project([back]), RETURNED_AT - 1)).toBe(true);
+  });
+
+  it('стадию убрали или проект остановили — не сделано', () => {
+    expect(done('accept', project([]), SUBMITTED_AT)).toBe(false);
+    const stopped = project([submitted(1)], { state: 'stopped' });
+    expect(done('accept', stopped, SUBMITTED_AT)).toBe(false);
+  });
+
+  it('проект закрыли, но стадию приняли — сделано', () => {
+    const completed = project([accepted], { state: 'completed' });
+    expect(done('accept', completed, SUBMITTED_AT)).toBe(true);
+  });
 });

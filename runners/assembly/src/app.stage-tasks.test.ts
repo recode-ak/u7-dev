@@ -2,11 +2,12 @@ import { describe, expect, it } from 'bun:test';
 import { CompanyModuleDef } from '@u7-dev/domain/company/contract';
 import {
   AcceptStageUcDef,
+  ListTasksUcDef,
   ProjectsModuleDef,
   SyncAppTasksUcDef,
 } from '@u7-dev/domain/projects/contract';
 import type { AppUser } from '@u7-dev/kernel';
-import { SystemCaller, UserCaller } from 'dmg-core';
+import { GuestCaller, SystemCaller, UserCaller } from 'dmg-core';
 import { Trace } from 'dmg-core/app';
 import {
   AwaitingBus,
@@ -95,7 +96,7 @@ describe('сверка задач о стадиях', () => {
     expect(await closeAll()).toBe(2);
   });
 
-  it('стадию приняли — её задачу закрывает следующая сверка', async () => {
+  it('стадию приняли — следующая сверка закрывает задачу выполненной', async () => {
     const { api, sync, closeAll } = setUp('u7-dev');
     await sync();
     expectOk(
@@ -112,6 +113,16 @@ describe('сверка задач о стадиях', () => {
       ),
     );
     await sync();
+    const tasks = expectOk(
+      await api.dispatch(
+        ProjectsModuleDef,
+        ListTasksUcDef.command({ polisId: POLIS }),
+        new GuestCaller<AppUser>(),
+        Trace.fromRequest({ requestId: 'r-2' }),
+      ),
+    );
+    const states = tasks.map(({ app, state }) => [app?.refs?.stage, state]);
+    expect(Object.fromEntries(states)).toEqual({ '1': 'done', '2': 'open' });
     expect(await closeAll()).toBe(1);
   });
 

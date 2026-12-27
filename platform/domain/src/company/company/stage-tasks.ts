@@ -70,3 +70,30 @@ export const stageTasks = (
   );
   return { accept, rework };
 };
+
+/** Открытая задача о стадии, какой её отдаёт open-polis. */
+export type OpenStageTask = {
+  readonly refs?: Readonly<Record<string, string>> | undefined;
+  readonly since: number;
+};
+
+/**
+ * Сделано ли то, о чём просила открытая задача; нет — она ещё ждёт или больше
+ * не нужна. Другое `since` — задача о прошлой сдаче или прошлом возврате.
+ */
+export const isStageTaskDone = (
+  kind: keyof typeof StageTaskKind,
+  { stages }: Project,
+  { refs, since }: OpenStageTask,
+): boolean => {
+  const stage = stages.find((one) => String(one.stage) === refs?.stage);
+  if (stage === undefined) return false;
+  if (stage.state === 'accepted') return true;
+  const isBack = stage.state === 'started' && stage.returned !== undefined;
+  if (kind === 'accept') {
+    if (stage.state !== 'submitted') return isBack;
+    return stage.submission?.at !== since;
+  }
+  if (stage.state === 'submitted') return true;
+  return isBack && stage.returned?.at !== since;
+};

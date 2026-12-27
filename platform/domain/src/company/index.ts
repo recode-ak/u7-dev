@@ -14,6 +14,7 @@ export {
 } from './company/company.policy';
 export { SyncStageTasksJobDef } from './company/job/sync-stage-tasks.job';
 export {
+  isStageTaskDone,
   StageTaskKind,
   type StageTasks,
   stageTasks,

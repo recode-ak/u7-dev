@@ -8,6 +8,8 @@
 export { CompanyErrors } from './company/company.errors';
 export { CompanyPart, CompanyRecord } from './company/company.parts';
 export { CompanyText } from './company/company.state';
+/** Кто: сборка — подпись вызовов. Зачем: имя одно с тем, по которому ищем свои задачи. */
+export { OUR_APP } from './company/our-app.const';
 /** Кто: примеры экранов. Зачем: тексты страниц до первой правки. */
 export {
   STARTING_INVITATION,

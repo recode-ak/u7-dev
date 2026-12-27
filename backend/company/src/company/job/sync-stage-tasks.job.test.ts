@@ -2,8 +2,11 @@ import { beforeEach, describe, expect, it } from 'bun:test';
 import { CompanyModuleDef, SyncStageTasksJobDef } from '@u7-dev/domain/company';
 import { GetPolisUcDef, PolisModuleDef } from '@u7-dev/domain/polis/contract';
 import {
+  CloseAppTaskUcDef,
   GetProjectUcDef,
+  ListAppTasksUcDef,
   ListProjectsUcDef,
+  ProjectErrors,
   ProjectsModuleDef,
   SyncAppTasksUcDef,
 } from '@u7-dev/domain/projects/contract';
@@ -84,6 +87,8 @@ let all: Project[];
 let projects: StubFacade<typeof ProjectsModuleDef>;
 let polis: StubFacade<typeof PolisModuleDef>;
 let sent: Synced[];
+let closed: InputOf<typeof CloseAppTaskUcDef>[];
+let open: OutputOf<typeof ListAppTasksUcDef>;
 let ctx: ReturnType<typeof testAppContext>;
 
 beforeEach(() => {
@@ -93,6 +98,8 @@ beforeEach(() => {
     project(OLD, { state: 'completed', stages: [submitted] }),
   ];
   sent = [];
+  closed = [];
+  open = [];
   ctx = testAppContext();
   polis = new StubFacade(PolisModuleDef).answer(GetPolisUcDef, () =>
     ok({
@@ -113,10 +120,37 @@ beforeEach(() => {
     const one = all.find((it) => it.projectId === projectId);
     return one ? ok(one) : CoreErrors.SERVICE_UNAVAILABLE.err({ service: 'x' });
   });
+  projects.answer(ListAppTasksUcDef, ({ app, kind }) =>
+    ok(open.filter((it) => it.app?.name === app && it.app.kind === kind)),
+  );
+  projects.answer(CloseAppTaskUcDef, (input) => {
+    closed.push(input);
+    return ok({ closed: true });
+  });
   projects.answer(SyncAppTasksUcDef, (input) => {
     sent.push(input);
     return ok({ opened: 0, closed: 0, refused: [] });
   });
+});
+
+const task = (
+  projectId: string,
+  kind = 'projects.acceptStage',
+): (typeof open)[number] => ({
+  taskId: testUuid(`${kind} ${projectId}`),
+  polis: { polisId: ID, name: 'u7-dev' },
+  text: 'Стадия',
+  state: 'open',
+  since: AT,
+  people: [],
+  vacant: false,
+  app: {
+    name: 'u7-dev',
+    kind,
+    key: `${projectId}:1`,
+    refs: { projectId, stage: '1' },
+    since: AT,
+  },
 });
 
 const run = async (companyId: string | undefined = ID) =>
@@ -192,5 +226,45 @@ describe('сверка задач о стадиях', () => {
     });
     expect(await run()).toEqual({ processed: 1, failed: 1 });
     expect(keys()).toEqual([['projects.reworkStage', [`${GYM}:1`]]]);
+  });
+
+  it('сделанное закрывается выполненным до сверки, ждущее не тронуто', async () => {
+    const accepted = { ...stage, state: 'accepted' as const };
+    all = [
+      project(BAKERY, { stages: [submitted] }),
+      project(OLD, { state: 'completed', stages: [accepted] }),
+    ];
+    open = [task(BAKERY), task(OLD), task(BAKERY, 'projects.reworkStage')];
+    expect(await run()).toEqual({ processed: 2, failed: 0 });
+    expect(closed).toEqual([
+      { kind: 'projects.acceptStage', key: `${OLD}:1`, outcome: 'done' },
+      { kind: 'projects.reworkStage', key: `${BAKERY}:1`, outcome: 'done' },
+    ]);
+    const order = projects.received.map(({ def }) => def);
+    expect(order.indexOf(CloseAppTaskUcDef)).toBeLessThan(
+      order.indexOf(SyncAppTasksUcDef),
+    );
+  });
+
+  it('проекта задачи больше нет — её отменит сверка', async () => {
+    projects.answer(GetProjectUcDef, ({ projectId }) =>
+      projectId === OLD
+        ? ProjectErrors.NOT_FOUND.err({ projectId })
+        : ok(project(projectId)),
+    );
+    open = [task(OLD)];
+    expect(await run()).toEqual({ processed: 2, failed: 0 });
+    expect(closed).toEqual([]);
+    expect(sent).toHaveLength(2);
+  });
+
+  it('сделанное не закрылось — вид не сверяем: записал бы отменённым', async () => {
+    projects.answer(CloseAppTaskUcDef, () =>
+      CoreErrors.SERVICE_UNAVAILABLE.err({ service: 'projects' }),
+    );
+    all = [project(BAKERY, { stages: [returned] })];
+    open = [task(BAKERY)];
+    expect(await run()).toEqual({ processed: 1, failed: 1 });
+    expect(keys()).toEqual([['projects.reworkStage', [`${BAKERY}:1`]]]);
   });
 });

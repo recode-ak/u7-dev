@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { OUR_APP } from '@u7-dev/domain/company/contract';
 import { F } from 'dmg-core';
 import type { AppMode } from 'dmg-core/app';
 import type { OpenPolisSource } from 'open-polis/connect';
@@ -7,9 +8,6 @@ import * as v from 'valibot';
 import type { AppEnv } from './app.types';
 import { devCompany } from './dev-company';
 import type { EnvVars, RunnerName } from './env-vars.types';
-
-/** Имя приложения в журналах сервисов. */
-const APP = 'u7-dev';
 
 const PolisId = F.uuid('компании');
 
@@ -59,14 +57,14 @@ export class AppEnvVars {
     }
     // Сервис спрашивают всегда, копия отвечает только на сбой.
     const copy = join(dataDir, `users-copy-${this.runner}.json`);
-    return { url, app: APP, copy, copyMaxAge: 0 };
+    return { url, app: OUR_APP, copy, copyMaxAge: 0 };
   }
 
   private openPolis(mode: AppMode): OpenPolisSource {
     const url = this.url('POLIS_URL', mode, 'сервиса компаний');
     return url === undefined
       ? { companies: [devCompany(this.polisId())] }
-      : { url, app: APP };
+      : { url, app: OUR_APP };
   }
 
   /**
