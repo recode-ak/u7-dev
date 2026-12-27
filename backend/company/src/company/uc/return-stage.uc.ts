@@ -1,6 +1,6 @@
 import {
-  type CompanyCtx,
   type CompanyModuleDef,
+  type CompanyStageCtx,
   ReturnStageUcDef,
 } from '@u7-dev/domain/company';
 import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
@@ -19,7 +19,7 @@ type Input = ParsedInputOf<typeof ReturnStageUcDef>;
 export class ReturnStageUc extends UseCaseFromDef<
   typeof ReturnStageUcDef,
   CompanyDeps,
-  CompanyCtx,
+  CompanyStageCtx,
   Identified,
   object
 > {
@@ -44,13 +44,18 @@ export class ReturnStageUc extends UseCaseFromDef<
     if (project.value.polis.polisId !== polisId) {
       return ProjectErrors.NOT_FOUND.err({ projectId });
     }
-    return ok({ leaderId: polis.value.leader.personId });
+    const { acceptor, ownPolisId } = project.value;
+    return ok({
+      leaderId: polis.value.leader.personId,
+      acceptorId: acceptor?.personId,
+      ownPolisId,
+    });
   }
 
   /** Запись — у open-polis, своей нет. */
   protected override async fetch(
     { companyId: _, ...decision }: Input,
-    _loaded: CompanyCtx,
+    _loaded: CompanyStageCtx,
     caller: Caller<Identified>,
     trace: Trace,
   ) {

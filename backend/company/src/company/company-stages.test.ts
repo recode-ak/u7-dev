@@ -170,6 +170,25 @@ describe('canAccept', () => {
     expect(await canAccept(NURLAN)).toBe(false);
   });
 
+  it('назван принимающий — только ему, и решение тоже', async () => {
+    project({ acceptor: { personId: NURLAN } });
+    expect(await canAccept(NURLAN)).toBe(true);
+    expect(await canAccept(NURBOLAT)).toBe(false);
+    expectErr(await accept(NURBOLAT), 'ACCESS_DENIED');
+    expectErr(await giveBack(NURBOLAT), 'ACCESS_DENIED');
+    expect(sent).toEqual([]);
+    expectOk(await accept(NURLAN));
+    expectOk(await giveBack(NURLAN));
+    expect(sent).toHaveLength(2);
+  });
+
+  it('у проекта своя команда — решает она, координатор нет', async () => {
+    project({ ownPolisId: testUuid('bakery-team') });
+    expect(await canAccept(NURBOLAT)).toBe(false);
+    expectErr(await accept(NURBOLAT), 'ACCESS_DENIED');
+    expect(sent).toEqual([]);
+  });
+
   it('проект закрыт — никому', async () => {
     project({ state: 'completed' });
     expect(await canAccept(NURBOLAT)).toBe(false);

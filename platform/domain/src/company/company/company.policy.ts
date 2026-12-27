@@ -1,5 +1,9 @@
 import { PolicyDef, Rule } from 'dmg-core';
-import { coordinatorsOf } from './coordinators';
+import {
+  acceptorsOf,
+  coordinatorsOf,
+  type StageDeciders,
+} from './coordinators';
 
 /** Контекст права: кто сейчас руководит компанией по open-polis. */
 export type CompanyCtx = { readonly leaderId: string };
@@ -10,11 +14,14 @@ export type CompanyProjectCtx = CompanyCtx & {
   readonly managerLeft: boolean;
 };
 
+/** Ещё и проект: кто решает о его стадиях. */
+export type CompanyStageCtx = CompanyCtx & StageDeciders;
+
 export const CompanyPolicy = PolicyDef.define({
   name: 'company',
   label: 'Права в компании',
   description:
-    'Тексты «Приёмной» и запись о компании в open-polis правит нынешний руководитель, проекты заводит координатор, меняет он же или тот, кто проект ведёт; стадии принимает координатор.',
+    'Тексты «Приёмной» и запись о компании в open-polis правит нынешний руководитель, проекты заводит координатор, меняет он же или тот, кто проект ведёт; стадии принимает названный принимающий, а не назван — координатор; у проекта со своим полисом — его команда.',
   rules: {
     canEditTexts: Rule.of({
       name: 'canEditTexts',
@@ -32,10 +39,11 @@ export const CompanyPolicy = PolicyDef.define({
     }),
     canAcceptStage: Rule.of({
       name: 'canAcceptStage',
-      label: 'Координатор проектов',
-      denyMessage: 'Принимать и возвращать стадии может только координатор.',
-      check: (subject: { readonly uuid: string }, ctx: CompanyCtx) =>
-        coordinatorsOf(ctx).includes(subject.uuid),
+      label: 'Принимающий, а не назван — координатор',
+      denyMessage:
+        'Решает о стадии тот, кого назвали принимающим; не назвали — координатор.',
+      check: (subject: { readonly uuid: string }, ctx: CompanyStageCtx) =>
+        acceptorsOf(ctx).includes(subject.uuid),
     }),
     canEditProject: Rule.of({
       name: 'canEditProject',

@@ -10,6 +10,7 @@ export {
   type CompanyCtx,
   CompanyPolicy,
   type CompanyProjectCtx,
+  type CompanyStageCtx,
 } from './company/company.policy';
 export * from './contract';
 // gen:exports

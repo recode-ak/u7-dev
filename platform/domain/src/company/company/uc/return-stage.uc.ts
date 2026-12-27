@@ -17,7 +17,7 @@ export const ReturnStageUcDef = UseCaseDef.define({
   name: 'returnStage',
   label: 'Вернуть стадию',
   description:
-    'Координатор возвращает сданную стадию с замечанием: она снова в работе. Записывает open-polis, слова видят все.',
+    'Принимающий, а не назван — координатор, возвращает сданную стадию с замечанием: она снова в работе. Записывает open-polis, слова видят все.',
   type: 'command',
   aggregate: CompanyArDef,
   callers: ['user'],

@@ -78,12 +78,19 @@ export class GetProjectRightsUc extends UseCaseFromDef<
     const isMember =
       uuid !== undefined && (uuid === leaderId || memberIds.includes(uuid));
     if (project === undefined) return ok({ isMember, canStart });
-    const { state, polis, manager, managerLeft } = project;
+    const { state, polis, manager, managerLeft, acceptor, ownPolisId } =
+      project;
     const ours = state === 'open' && polis.polisId === companyId;
     return ok({
       isMember,
       canStart,
-      canAccept: ours && canAcceptStage.evaluate(subject, { leaderId }).allowed,
+      canAccept:
+        ours &&
+        canAcceptStage.evaluate(subject, {
+          leaderId,
+          acceptorId: acceptor?.personId,
+          ownPolisId,
+        }).allowed,
       canEdit:
         ours &&
         canEditProject.evaluate(subject, {
