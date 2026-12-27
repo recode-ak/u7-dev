@@ -8,9 +8,9 @@
 
 ## Связи
 
-- → Проверяет правило: [Имя свободно в компании](project.md#nameFree) (внешний модуль)
+- → Проверяет правило: [Меняет приложение-хозяин](../polis/polis.md#sentByPolisOwner) (внешний модуль), [Имя свободно в полисе](project.md#nameFree) (внешний модуль)
 - → Публикует: [Проект изменён](events.md#project/changed) (внешний модуль)
-- → Отказывает ошибкой: [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Проект закрыт](errors.md#project/PROJECT_CLOSED) (внешний модуль), [Имя занято](errors.md#project/PROJECT_NAME_TAKEN) (внешний модуль), [Ничего не меняется](errors.md#project/PROJECT_NOTHING_CHANGED) (внешний модуль), [Проекта нет](errors.md#project/PROJECT_NOT_FOUND) (внешний модуль), [Нужна причина](errors.md#project/PROJECT_REASON_REQUIRED) (внешний модуль)
+- → Отказывает ошибкой: [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Полис ведёт другое приложение](../polis/errors.md#polis/POLIS_OWNER_APP_OTHER) (внешний модуль), [Проект закрыт](errors.md#project/PROJECT_CLOSED) (внешний модуль), [Имя занято](errors.md#project/PROJECT_NAME_TAKEN) (внешний модуль), [Ничего не меняется](errors.md#project/PROJECT_NOTHING_CHANGED) (внешний модуль), [Проекта нет](errors.md#project/PROJECT_NOT_FOUND) (внешний модуль), [Нужна причина](errors.md#project/PROJECT_REASON_REQUIRED) (внешний модуль)
 - → Работает с агрегатом: [Проект](project.md) (внешний модуль)
 - ← Вызывает UC: [Изменить проект](../company/editProject.md)
 
@@ -18,7 +18,7 @@
 
 - `type`: command
 - `callers`: user, system
-- `policy`: `canManage` — Организатор компании или руководитель проекта: `canOrganize` — Организатор компании или `isManager` — Руководитель проекта, пока он член компании; отказ: «Это может только организатор этой компании или руководитель проекта.»
+- `policy`: `canManage` — Организатор управляющего полиса или руководитель проекта: `canOrganize` — Организатор управляющего полиса или `isManager` — Руководитель проекта, пока он член полиса; отказ: «Это может только организатор полиса, который управляет делом, или руководитель проекта. У проекта со своим полисом это его полис: нужно решать — стань организатором полиса проекта.»
 
 ### `input`
 

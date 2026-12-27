@@ -38,6 +38,7 @@ export const EditProjectUcDef = UseCaseDef.define({
   errors: [
     CompanyErrors.NOT_SENT,
     PolisErrors.NOT_FOUND,
+    PolisErrors.OWNER_APP_OTHER,
     ProjectErrors.NOT_FOUND,
     ProjectErrors.CLOSED,
     ProjectErrors.NAME_TAKEN,

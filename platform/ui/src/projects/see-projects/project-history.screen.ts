@@ -13,6 +13,7 @@ const Change = v.object({
       'due',
       'polis',
       'manager',
+      'acceptor',
       'check',
       'reason',
       'ready',
@@ -48,6 +49,8 @@ const Entry = v.object({
       'created',
       'changed',
       'managerAssigned',
+      'acceptorAssigned',
+      'ownPolisGiven',
       'stageAdded',
       'stageChanged',
       'stageDueMoved',
@@ -130,13 +133,30 @@ export const ProjectHistoryScreenDef = ScreenDef.define({
     agreement: {
       label: 'Меняли договорённость',
       description:
-        'Проект передали, срок перенесли, заказчика сняли, проект завели.',
+        'Проекту дали свой полис, назвали принимающего, проект передали, срок перенесли, заказчика сняли, проект завели.',
       params: { projectId: ID },
       data: {
         name: 'Сайт пекарни',
         page: 1,
         more: false,
         entries: [
+          {
+            kind: 'ownPolisGiven',
+            day: '28 марта',
+            who: 'Нурболат',
+            changes: [
+              { field: 'manager', now: 'Сауле', was: 'Нурлан' },
+              { field: 'acceptor', was: 'Айгуль' },
+            ],
+            said: [{ as: 'reason', text: 'Команда ведёт дело сама.' }],
+          },
+          {
+            kind: 'acceptorAssigned',
+            day: '27 марта',
+            who: 'Нурболат',
+            changes: [{ field: 'acceptor', now: 'Айгуль' }],
+            said: [{ as: 'reason', text: 'Проверяет заказчик.' }],
+          },
           {
             kind: 'changed',
             day: '25 марта',

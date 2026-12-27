@@ -8,15 +8,16 @@
 
 ## Связи
 
+- → Проверяет правило: [Меняет приложение-хозяин](polis.md#sentByOwner) (внешний модуль)
 - → Публикует: [Выведен из организаторов](events.md#polis/organizerRemoved) (внешний модуль)
-- → Отказывает ошибкой: [Руководителя нельзя исключить, лишить голоса или вывести из организаторов](errors.md#polis/POLIS_LEADER_PROTECTED) (внешний модуль), [Полиса нет](errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Не организатор](errors.md#polis/POLIS_ORGANIZER_ABSENT) (внешний модуль)
+- → Отказывает ошибкой: [Полис закрыт](errors.md#polis/POLIS_CLOSED) (внешний модуль), [Руководителя нельзя исключить, лишить голоса или вывести из организаторов](errors.md#polis/POLIS_LEADER_PROTECTED) (внешний модуль), [Полиса нет](errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Не организатор](errors.md#polis/POLIS_ORGANIZER_ABSENT) (внешний модуль), [Полис ведёт другое приложение](errors.md#polis/POLIS_OWNER_APP_OTHER) (внешний модуль)
 - → Работает с агрегатом: [Полис](polis.md) (внешний модуль)
 
 ## Свойства
 
 - `type`: command
 - `callers`: user, system
-- `policy`: `canOrganize` — Организатор компании; отказ: «Это может только организатор этой компании.»
+- `policy`: `canOrganize` — Организатор полиса; отказ: «Это может только организатор этого полиса.»
 
 ### `input`
 

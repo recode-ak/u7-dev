@@ -11,7 +11,7 @@
 ## Связи
 
 - → Вызывает UC: [Полис](../polis/getPolis.md) (внешний модуль), [Завести проект](../projects/createProject.md) (внешний модуль)
-- → Отказывает ошибкой: [Сейчас не записать, и ничего не записано. Попробуй ещё раз чуть позже.](errors.md#company/COMPANY_NOT_SENT), [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Вести проект может только член компании](../projects/errors.md#project/PROJECT_MANAGER_NOT_MEMBER) (внешний модуль), [Имя занято](../projects/errors.md#project/PROJECT_NAME_TAKEN) (внешний модуль)
+- → Отказывает ошибкой: [Сейчас не записать, и ничего не записано. Попробуй ещё раз чуть позже.](errors.md#company/COMPANY_NOT_SENT), [Полис закрыт](../polis/errors.md#polis/POLIS_CLOSED) (внешний модуль), [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Хозяин полиса не назван](../polis/errors.md#polis/POLIS_OWNER_APP_ABSENT) (внешний модуль), [Полис ведёт другое приложение](../polis/errors.md#polis/POLIS_OWNER_APP_OTHER) (внешний модуль), [Id занят](../projects/errors.md#project/PROJECT_ID_TAKEN) (внешний модуль), [Вести проект может только член полиса](../projects/errors.md#project/PROJECT_MANAGER_NOT_MEMBER) (внешний модуль), [Имя занято](../projects/errors.md#project/PROJECT_NAME_TAKEN) (внешний модуль), [У полиса уже есть проект](../projects/errors.md#project/PROJECT_OWN_POLIS_BUSY) (внешний модуль), [Это не полис-проект](../projects/errors.md#project/PROJECT_OWN_POLIS_WRONG_KIND) (внешний модуль), [Полис проекта стоит не здесь](../projects/errors.md#project/PROJECT_OWN_POLIS_WRONG_PLACE) (внешний модуль)
 - → Работает с агрегатом: [Компания](company.md)
 - ← Вызывает UC: [Начать](../../u7DevUi/projects/newProject.md#start)
 

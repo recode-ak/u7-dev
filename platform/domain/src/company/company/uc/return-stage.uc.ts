@@ -33,10 +33,13 @@ export const ReturnStageUcDef = UseCaseDef.define({
   errors: [
     CompanyErrors.NOT_SENT,
     PolisErrors.NOT_FOUND,
+    PolisErrors.OWNER_APP_OTHER,
     ProjectErrors.NOT_FOUND,
     ProjectErrors.CLOSED,
     ProjectErrors.STAGE_NOT_FOUND,
     ProjectErrors.STAGE_WRONG_STATE,
+    ProjectErrors.CUSTOMER_ABSENT,
+    ProjectErrors.ACCEPTOR_DECIDES,
   ],
   emits: [],
   calls: [GetPolisUcDef, GetProjectUcDef, ExternalReturnStageUcDef],

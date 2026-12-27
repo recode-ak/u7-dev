@@ -11,7 +11,7 @@
 ## Связи
 
 - → Вызывает UC: [Изменить описание компании](../polis/describePolis.md) (внешний модуль), [Полис](../polis/getPolis.md) (внешний модуль), [Записать путь к голосу](../polis/setVoicePath.md) (внешний модуль)
-- → Отказывает ошибкой: [Сейчас не записать, и ничего не записано. Попробуй ещё раз чуть позже.](errors.md#company/COMPANY_NOT_SENT), [Описание уже такое](../polis/errors.md#polis/POLIS_DESCRIPTION_SAME) (внешний модуль), [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Путь к голосу уже такой](../polis/errors.md#polis/POLIS_VOICE_PATH_SAME) (внешний модуль)
+- → Отказывает ошибкой: [Сейчас не записать, и ничего не записано. Попробуй ещё раз чуть позже.](errors.md#company/COMPANY_NOT_SENT), [Полис закрыт](../polis/errors.md#polis/POLIS_CLOSED) (внешний модуль), [Описание уже такое](../polis/errors.md#polis/POLIS_DESCRIPTION_SAME) (внешний модуль), [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Полис ведёт другое приложение](../polis/errors.md#polis/POLIS_OWNER_APP_OTHER) (внешний модуль), [Путь к голосу уже такой](../polis/errors.md#polis/POLIS_VOICE_PATH_SAME) (внешний модуль)
 - → Работает с агрегатом: [Компания](company.md)
 - ← Вызывает UC: [Изменить](../../u7DevUi/reception/companyRecord.md#edit)
 

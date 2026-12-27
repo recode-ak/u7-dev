@@ -8,8 +8,9 @@
 
 ## Связи
 
+- → Проверяет правило: [Меняет приложение-хозяин](polis.md#sentByOwner) (внешний модуль)
 - → Публикует: [Описание записано](events.md#polis/described) (внешний модуль)
-- → Отказывает ошибкой: [Описание уже такое](errors.md#polis/POLIS_DESCRIPTION_SAME) (внешний модуль), [Полиса нет](errors.md#polis/POLIS_NOT_FOUND) (внешний модуль)
+- → Отказывает ошибкой: [Полис закрыт](errors.md#polis/POLIS_CLOSED) (внешний модуль), [Описание уже такое](errors.md#polis/POLIS_DESCRIPTION_SAME) (внешний модуль), [Полиса нет](errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Полис ведёт другое приложение](errors.md#polis/POLIS_OWNER_APP_OTHER) (внешний модуль)
 - → Работает с агрегатом: [Полис](polis.md) (внешний модуль)
 - ← Вызывает UC: [Изменить запись о компании](../company/editRecord.md)
 
@@ -17,7 +18,7 @@
 
 - `type`: command
 - `callers`: user, system
-- `policy`: `canOrganize` — Организатор компании; отказ: «Это может только организатор этой компании.»
+- `policy`: `canOrganize` — Организатор полиса; отказ: «Это может только организатор этого полиса.»
 
 ### `input`
 

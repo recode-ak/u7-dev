@@ -38,6 +38,8 @@ export const EditRecordUcDef = UseCaseDef.define({
   errors: [
     CompanyErrors.NOT_SENT,
     PolisErrors.NOT_FOUND,
+    PolisErrors.OWNER_APP_OTHER,
+    PolisErrors.CLOSED,
     PolisErrors.DESCRIPTION_SAME,
     PolisErrors.VOICE_PATH_SAME,
   ],

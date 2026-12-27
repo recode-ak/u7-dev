@@ -8,8 +8,9 @@
 
 ## Связи
 
+- → Проверяет правило: [Меняет приложение-хозяин](polis.md#sentByOwner) (внешний модуль)
 - → Публикует: [Путь к голосу записан](events.md#polis/voicePath) (внешний модуль)
-- → Отказывает ошибкой: [Полиса нет](errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Путь к голосу уже такой](errors.md#polis/POLIS_VOICE_PATH_SAME) (внешний модуль)
+- → Отказывает ошибкой: [Полис закрыт](errors.md#polis/POLIS_CLOSED) (внешний модуль), [Полиса нет](errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Полис ведёт другое приложение](errors.md#polis/POLIS_OWNER_APP_OTHER) (внешний модуль), [Путь к голосу уже такой](errors.md#polis/POLIS_VOICE_PATH_SAME) (внешний модуль)
 - → Работает с агрегатом: [Полис](polis.md) (внешний модуль)
 - ← Вызывает UC: [Изменить запись о компании](../company/editRecord.md)
 
@@ -17,7 +18,7 @@
 
 - `type`: command
 - `callers`: user, system
-- `policy`: `canOrganize` — Организатор компании; отказ: «Это может только организатор этой компании.»
+- `policy`: `canOrganize` — Организатор полиса; отказ: «Это может только организатор этого полиса.»
 
 ### `input`
 

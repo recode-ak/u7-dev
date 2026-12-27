@@ -8,16 +8,16 @@
 
 ## Связи
 
-- → Проверяет правило: [Имя свободно](polis.md#nameFree) (внешний модуль)
+- → Проверяет правило: [Имя свободно](polis.md#nameFree) (внешний модуль), [Меняет приложение-хозяин](polis.md#sentByOwner) (внешний модуль)
 - → Публикует: [Компания переименована](events.md#polis/renamed) (внешний модуль)
-- → Отказывает ошибкой: [Имя уже такое](errors.md#polis/POLIS_NAME_SAME) (внешний модуль), [Имя занято](errors.md#polis/POLIS_NAME_TAKEN) (внешний модуль), [Полиса нет](errors.md#polis/POLIS_NOT_FOUND) (внешний модуль)
+- → Отказывает ошибкой: [Полис закрыт](errors.md#polis/POLIS_CLOSED) (внешний модуль), [Имя уже такое](errors.md#polis/POLIS_NAME_SAME) (внешний модуль), [Имя занято](errors.md#polis/POLIS_NAME_TAKEN) (внешний модуль), [Полиса нет](errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Полис ведёт другое приложение](errors.md#polis/POLIS_OWNER_APP_OTHER) (внешний модуль)
 - → Работает с агрегатом: [Полис](polis.md) (внешний модуль)
 
 ## Свойства
 
 - `type`: command
 - `callers`: user, system
-- `policy`: `canOrganize` — Организатор компании; отказ: «Это может только организатор этой компании.»
+- `policy`: `canOrganize` — Организатор полиса; отказ: «Это может только организатор этого полиса.»
 
 ### `input`
 

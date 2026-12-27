@@ -10,6 +10,7 @@ type Records = Extract<
 >['records'];
 type HistoryRecord = Records[number];
 type Corrected = Extract<HistoryRecord, { kind: 'wordsCorrected' }>;
+type Moved = Extract<HistoryRecord, { kind: 'changed' | 'ownPolisGiven' }>;
 type Entry = NonNullable<
   DataOf<typeof ProjectHistoryScreenDef>['entries']
 >[number];
@@ -106,11 +107,21 @@ export class HistoryEntries {
           ...(polis === undefined
             ? []
             : [change('polis', polis.name, was.polis?.name)]),
+          ...this.dismissed(record),
         ];
       }
       case 'managerAssigned':
         return [
           change('manager', record.manager.name, record.was.manager.name),
+        ];
+      case 'ownPolisGiven':
+        return [
+          change('manager', record.manager.name, record.was.manager.name),
+          ...this.dismissed(record),
+        ];
+      case 'acceptorAssigned':
+        return [
+          change('acceptor', record.acceptor?.name, record.was.acceptor?.name),
         ];
       case 'stageChanged': {
         const { was } = record;
@@ -127,6 +138,16 @@ export class HistoryEntries {
       default:
         return [];
     }
+  }
+
+  /** Проект сменил полис — принимающего, которого там нет, сняли. */
+  private dismissed({
+    acceptor,
+    was,
+  }: Pick<Moved, 'acceptor' | 'was'>): Change[] {
+    return acceptor === undefined
+      ? []
+      : [change('acceptor', undefined, was.acceptor?.name)];
   }
 
   /** `words` у open-polis — и слова приёмки, и что доделать. */

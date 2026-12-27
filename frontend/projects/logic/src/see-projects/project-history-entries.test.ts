@@ -6,7 +6,13 @@ import { CoreErrors, ErrorDef, err, type OutputOf, ok } from 'dmg-core';
 import { testUuid } from 'dmg-core/testing';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import * as v from 'valibot';
-import { MANAGER, NOW, PROJECT_ID, projectsKit } from '../projects-kit.fixture';
+import {
+  MANAGER,
+  NOW,
+  POLIS_ID,
+  PROJECT_ID,
+  projectsKit,
+} from '../projects-kit.fixture';
 
 // Записи open-polis → строки «Истории».
 
@@ -113,6 +119,66 @@ describe('«История»', () => {
     expect(data).toMatchObject({
       entries: [
         { changes: [{ field: 'polis', now: 'gis-expert', was: 'u7-dev' }] },
+        {},
+      ],
+    });
+  });
+
+  it('принимающего назвали, сняли; проекту дали свой полис', async () => {
+    const reason = words('Проверяет заказчик.');
+    const aigul = { personId: testUuid('айгуль'), name: 'Айгуль' };
+    const saule = { personId: testUuid('сауле'), name: 'Сауле' };
+    const team = { polisId: testUuid('команда'), name: 'Команда' };
+    const { data } = await open([
+      CREATED(5),
+      {
+        kind: 'acceptorAssigned',
+        ...head(2, 5),
+        acceptor: aigul,
+        reason,
+        was: { acceptor: null },
+      },
+      {
+        kind: 'acceptorAssigned',
+        ...head(3, 5),
+        acceptor: null,
+        reason,
+        was: { acceptor: aigul },
+      },
+      {
+        kind: 'ownPolisGiven',
+        ...head(4, 5),
+        ownPolis: team,
+        manager: saule,
+        reason,
+        was: { manager: by },
+      },
+      {
+        kind: 'changed',
+        ...head(5, 5),
+        polis: team,
+        acceptor: null,
+        reason,
+        was: { polis: { polisId: POLIS_ID, name: 'u7-dev' }, acceptor: aigul },
+      },
+    ]);
+
+    const said = [{ as: 'reason', text: 'Проверяет заказчик.' }];
+    expect(data).toMatchObject({
+      entries: [
+        {
+          changes: [
+            { field: 'polis', now: 'Команда', was: 'u7-dev' },
+            { field: 'acceptor', was: 'Айгуль' },
+          ],
+        },
+        {
+          kind: 'ownPolisGiven',
+          changes: [{ field: 'manager', now: 'Сауле', was: 'Нурлан' }],
+          said,
+        },
+        { changes: [{ field: 'acceptor', was: 'Айгуль' }], said },
+        { changes: [{ field: 'acceptor', now: 'Айгуль' }], said },
         {},
       ],
     });
