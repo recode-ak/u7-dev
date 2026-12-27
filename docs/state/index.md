@@ -17,10 +17,10 @@
 |---|---|
 | Модуль | 6 |
 | Агрегат | 6 |
-| UC | 63 |
+| UC | 64 |
 | Доменное правило | 20 |
-| Событие | 43 |
-| Ошибка | 62 |
+| Событие | 44 |
+| Ошибка | 65 |
 
 ### Модуль
 
@@ -40,7 +40,7 @@
 | [Компания](u7-dev/company/index.md) | [events.md](u7-dev/company/events.md) 2 · [errors.md](u7-dev/company/errors.md) 2 |
 | [История (open-polis)](u7-dev/history/index.md) (внешний модуль) | [errors.md](u7-dev/history/errors.md) 1 |
 | [Труд (open-polis)](u7-dev/labor/index.md) (внешний модуль) | [errors.md](u7-dev/labor/errors.md) 1 |
-| [Полис (open-polis)](u7-dev/polis/index.md) (внешний модуль) | [events.md](u7-dev/polis/events.md) 24 · [errors.md](u7-dev/polis/errors.md) 36 |
+| [Полис (open-polis)](u7-dev/polis/index.md) (внешний модуль) | [events.md](u7-dev/polis/events.md) 25 · [errors.md](u7-dev/polis/errors.md) 39 |
 | [Проекты (open-polis)](u7-dev/projects/index.md) (внешний модуль) | [events.md](u7-dev/projects/events.md) 17 · [errors.md](u7-dev/projects/errors.md) 20 |
 | [Пользователи](u7-dev/user/index.md) (внешний модуль) | [errors.md](u7-dev/user/errors.md) 2 |
 
