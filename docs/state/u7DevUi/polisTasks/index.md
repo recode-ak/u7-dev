@@ -25,14 +25,14 @@
 | [Поставить задачу](giveTask.md) `giveTask` | Человек поручает дело одному или предлагает нескольким. | callers: user; goal: чтобы дело сделал тот, кому его поручили; start: u7DevUi/polisTasks/newTask |
 | [Поручение](handleTask.md) `handleTask` | Человек смотрит поручение и решает: взять, выполнить, отказаться, отменить. | callers: user; goal: чтобы дело сдвинулось и это видели все; start: u7DevUi/polisTasks/task |
 | [Я поручил](viewAuthoredTasks.md) `viewAuthoredTasks` | Человек смотрит, что стало с его поручениями. | callers: user; goal: чтобы знать, что из порученного сделано; start: u7DevUi/polisTasks/authoredTasks |
-| [Мои задачи](viewMyTasks.md) `viewMyTasks` | Человек разбирает задачи, которые ждут его. | callers: user; goal: чтобы не упустить то, что ждёт меня; start: u7DevUi/polisTasks/myTasks |
+| [На мне](viewMyTasks.md) `viewMyTasks` | Человек разбирает задачи, которые ждут его. | callers: user; goal: чтобы не упустить то, что ждёт меня; start: u7DevUi/polisTasks/myTasks |
 
 ## Экран
 
 | Узел | Описание | Свойства |
 |---|---|---|
 | [Я поручил](authoredTasks.md) `authoredTasks` | Поручения человека в полисах, где приложение — хозяин: открытые и закрытые, с исходом. | examples: some, empty |
-| [Мои задачи](myTasks.md) `myTasks` | Что ждёт человека: задачи приложения и поручения в полисах, где оно хозяин. | examples: case, errand, gone, empty |
+| [На мне](myTasks.md) `myTasks` | Что ждёт человека: задачи приложения и поручения в полисах, где оно хозяин. | examples: case, errand, offered, gone, empty |
 | [Поставить задачу](newTask.md) `newTask` | Поручить одному или предложить нескольким. | examples: where, whom, nowhere |
 | [Поручение](task.md) `task` | Что поручено, кому, к какому дню и чем кончилось. | examples: active, vacant |
 
@@ -48,7 +48,7 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="taskKind"></a>Вид задачи `u7DevUi/polisTasks/taskKind` | Карточка задачи приложения в «Моих задачах». | given: { key: string, refs: object, since: integer, expiresAt: integer }; take: {  }; variants: any | ← Ставит место: [Мои задачи](myTasks.md) (at: card.case), [Новая задача](taskOpened.md) (at: case)<br>← Вкладывает в место: [Принять стадию](../projects/index.md#acceptStageTask), [Доделать стадию](../projects/index.md#reworkStageTask) |
+| <a id="taskKind"></a>Вид задачи `u7DevUi/polisTasks/taskKind` | Карточка задачи приложения на экране «На мне». | given: { key: string, refs: object, since: integer, expiresAt: integer }; take: {  }; variants: any | ← Ставит место: [На мне](myTasks.md) (at: card.case), [Новая задача](taskOpened.md) (at: case)<br>← Вкладывает в место: [Принять стадию](../projects/index.md#acceptStageTask), [Доделать стадию](../projects/index.md#reworkStageTask) |
 
 ## Свойства
 

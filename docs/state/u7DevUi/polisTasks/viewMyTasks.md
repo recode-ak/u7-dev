@@ -1,6 +1,6 @@
 <!-- dmg-core docs gen — не править -->
 
-# Мои задачи
+# На мне
 
 Вид: Сторис (`story`) · id: `u7DevUi/polisTasks/viewMyTasks`
 
@@ -8,18 +8,18 @@
 
 ## Вход
 
-- Старт: [Мои задачи](myTasks.md)
-- Вход приложения [Бот компании u7-dev](../../index.md#u7DevBot) (`tasks`) → [Мои задачи](myTasks.md)
-- Уведомление [Новая задача](taskOpened.md), событие [Задача досталась человеку](../../u7-dev/projects/events.md#task/opened) (внешний модуль) → [Мои задачи](myTasks.md)
-- Действие [На мне](../reception/welcome.md#tasks) на экране [Старт](../reception/welcome.md) → [Мои задачи](myTasks.md)
+- Старт: [На мне](myTasks.md)
+- Вход приложения [Бот компании u7-dev](../../index.md#u7DevBot) (`tasks`) → [На мне](myTasks.md)
+- Уведомление [Новая задача](taskOpened.md), событие [Задача досталась человеку](../../u7-dev/projects/events.md#task/opened) (внешний модуль) → [На мне](myTasks.md)
+- Действие [На мне](../reception/welcome.md#tasks) на экране [Старт](../reception/welcome.md) → [На мне](myTasks.md)
 
 ## Переходы
 
-- [Мои задачи](myTasks.md) → [Я поручил](authoredTasks.md) (Я поручил), [Поставить задачу](newTask.md) (Поставить задачу), [Поручение](task.md) (Открыть), [Проект](../projects/projectCard.md) (К проекту)
+- [На мне](myTasks.md) → [Я поручил](authoredTasks.md) (Я поручил), [Поставить задачу](newTask.md) (Поставить задачу), [Поручение](task.md) (Открыть), [Проект](../projects/projectCard.md) (К проекту)
 
 ## Связи
 
-- → Включает: [Мои задачи](myTasks.md)
+- → Включает: [На мне](myTasks.md)
 - → Ведёт в сторис: [Поставить задачу](giveTask.md), [Поручение](handleTask.md), [Я поручил](viewAuthoredTasks.md)
 - ← Включает: [Бот компании u7-dev](../../index.md#u7DevBot)
 - ← Ведёт в сторис: [Знакомство с компанией](../reception/meetCompany.md)

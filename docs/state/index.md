@@ -17,11 +17,11 @@
 |---|---|
 | Модуль | 6 |
 | Агрегат | 7 |
-| UC | 84 |
+| UC | 85 |
 | Задание | 1 |
-| Доменное правило | 27 |
+| Доменное правило | 29 |
 | Событие | 64 |
-| Ошибка | 75 |
+| Ошибка | 76 |
 
 ### Модуль
 
@@ -42,7 +42,7 @@
 | [История (open-polis)](u7-dev/history/index.md) (внешний модуль) | [errors.md](u7-dev/history/errors.md) 1 |
 | [Труд (open-polis)](u7-dev/labor/index.md) (внешний модуль) | [errors.md](u7-dev/labor/errors.md) 1 |
 | [Полис (open-polis)](u7-dev/polis/index.md) (внешний модуль) | [events.md](u7-dev/polis/events.md) 25 · [errors.md](u7-dev/polis/errors.md) 39 |
-| [Проекты (open-polis)](u7-dev/projects/index.md) (внешний модуль) | [events.md](u7-dev/projects/events.md) 37 · [errors.md](u7-dev/projects/errors.md) 30 |
+| [Проекты (open-polis)](u7-dev/projects/index.md) (внешний модуль) | [events.md](u7-dev/projects/events.md) 37 · [errors.md](u7-dev/projects/errors.md) 31 |
 | [Пользователи](u7-dev/user/index.md) (внешний модуль) | [errors.md](u7-dev/user/errors.md) 2 |
 
 <a id="u7DevBot"></a>
@@ -54,8 +54,8 @@
 
 ### Связи
 
-- → Вход: [Я поручил](u7DevUi/polisTasks/authoredTasks.md), [Мои задачи](u7DevUi/polisTasks/myTasks.md), [Старт](u7DevUi/reception/welcome.md)
-- → Включает: [Поставить задачу](u7DevUi/polisTasks/giveTask.md), [Поручение](u7DevUi/polisTasks/handleTask.md), [Новая задача](u7DevUi/polisTasks/taskOpened.md), [Отказ от поручения](u7DevUi/polisTasks/taskRefused.md), [Поручение закрыто](u7DevUi/polisTasks/taskSettled.md), [Я поручил](u7DevUi/polisTasks/viewAuthoredTasks.md), [Мои задачи](u7DevUi/polisTasks/viewMyTasks.md), [Ведение проектов](u7DevUi/projects/runProjects.md), [Проекты компании](u7DevUi/projects/seeProjects.md), [Правка текстов](u7DevUi/reception/editTexts.md), [Знакомство с компанией](u7DevUi/reception/meetCompany.md)
+- → Вход: [Я поручил](u7DevUi/polisTasks/authoredTasks.md), [На мне](u7DevUi/polisTasks/myTasks.md), [Старт](u7DevUi/reception/welcome.md)
+- → Включает: [Поставить задачу](u7DevUi/polisTasks/giveTask.md), [Поручение](u7DevUi/polisTasks/handleTask.md), [Новая задача](u7DevUi/polisTasks/taskOpened.md), [Отказ от поручения](u7DevUi/polisTasks/taskRefused.md), [Поручение закрыто](u7DevUi/polisTasks/taskSettled.md), [Я поручил](u7DevUi/polisTasks/viewAuthoredTasks.md), [На мне](u7DevUi/polisTasks/viewMyTasks.md), [Ведение проектов](u7DevUi/projects/runProjects.md), [Проекты компании](u7DevUi/projects/seeProjects.md), [Правка текстов](u7DevUi/reception/editTexts.md), [Знакомство с компанией](u7DevUi/reception/meetCompany.md)
 - → Не включает сторис: [Обсудить заказ](u7DevUi/reception/discussOrder.md)
 
 ### Состав
@@ -78,7 +78,7 @@
 |---|---|---|---|
 | <a id="u7DevBot/enter-authored"></a>Я поручил `u7DevBot/enter-authored` | Задачи, которые я поставил другим | entry: authored | → Открывает экран: [Я поручил](u7DevUi/polisTasks/authoredTasks.md)<br>← Открывает вход: [Точка входа authored 1](index.md#u7DevBot/point-authored-1) |
 | <a id="u7DevBot/enter-start"></a>В начало `u7DevBot/enter-start` | Приёмная, проекты и помощь | entry: start | → Открывает экран: [Старт](u7DevUi/reception/welcome.md)<br>← Открывает вход: [Точка входа start 1](index.md#u7DevBot/point-start-1) |
-| <a id="u7DevBot/enter-tasks"></a>На мне `u7DevBot/enter-tasks` | Задачи, которые делать мне | entry: tasks | → Открывает экран: [Мои задачи](u7DevUi/polisTasks/myTasks.md)<br>← Открывает вход: [Точка входа tasks 1](index.md#u7DevBot/point-tasks-1) |
+| <a id="u7DevBot/enter-tasks"></a>На мне `u7DevBot/enter-tasks` | Задачи, которые делать мне | entry: tasks | → Открывает экран: [На мне](u7DevUi/polisTasks/myTasks.md)<br>← Открывает вход: [Точка входа tasks 1](index.md#u7DevBot/point-tasks-1) |
 
 ### Точка входа
 

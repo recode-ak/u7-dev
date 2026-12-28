@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import type { App } from '@u7-dev/assembly';
 import {
+  CreateTaskUcDef,
   ListPersonTasksUcDef,
   ProjectNoticeEvents,
   ProjectsModuleDef,
@@ -283,6 +284,38 @@ describe('«На мне»', () => {
     await nurlan.press('Назад');
     await nurlan.press('Я поручил');
     expect(nurlan.labels()).toContain('Поставить задачу');
+  });
+
+  it('предложили списку — «Можно взять» у каждого; взял один — у другого её нет', async () => {
+    expectOk(
+      await app.api.dispatch(
+        ProjectsModuleDef,
+        CreateTaskUcDef.command({
+          polisId: POLIS_ID,
+          text: 'Встретить курьера',
+          personIds: [NURLAN, NURBOLAT],
+        }),
+        new UserCaller<AppUser>({ uuid: NURBOLAT, hasRole: () => false }),
+        Trace.fromRequest({ requestId: crypto.randomUUID() }),
+      ),
+    );
+    const texts = async (personId: string) =>
+      (await tasksOf(personId)).map(({ text }) => text);
+    expect(await texts(NURBOLAT)).toContain('Встретить курьера');
+
+    const nurlan = await open('nurlan');
+    expect(nurlan.last().text).toContain('Можно взять: никто ещё не взял');
+    await nurlan.press('Открыть');
+    await nurlan.press('Беру');
+    await open('nurlan');
+    expect(nurlan.last().text).toContain('Встретить курьера');
+    expect(nurlan.last().text).not.toContain('Можно взять');
+    expect(await texts(NURBOLAT)).not.toContain('Встретить курьера');
+
+    await sayAs(world, 'nurbolat', { first_name: 'Нурболат' }, '/authored');
+    const leader = world.person('nurbolat');
+    expect(leader.last().text).toContain('Я поручил');
+    expect(leader.last().text).toContain('Встретить курьера — делает Нурлан');
   });
 
   it('«На мне» и «Я поручил» на «Старте» — у своих, посторонний их не видит', async () => {

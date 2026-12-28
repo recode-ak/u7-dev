@@ -1,6 +1,6 @@
 <!-- dmg-core docs gen — не править -->
 
-# Мои задачи
+# На мне
 
 Вид: Экран (`screen`) · id: `u7DevUi/polisTasks/myTasks`
 
@@ -13,7 +13,7 @@
 - → Читает UC: [Список полисов](../../u7-dev/polis/listPolises.md) (внешний модуль), [Задачи человека](../../u7-dev/projects/listPersonTasks.md) (внешний модуль)
 - ← Открывает экран: [На мне](../../index.md#u7DevBot/enter-tasks)
 - ← Вход: [Бот компании u7-dev](../../index.md#u7DevBot)
-- ← Включает: [Мои задачи](viewMyTasks.md)
+- ← Включает: [На мне](viewMyTasks.md)
 - ← Ведёт на экран: [На мне](../reception/welcome.md#tasks)
 - ← Ведёт на экран: [Новая задача](taskOpened.md)
 
@@ -27,7 +27,7 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="all"></a>Мои задачи `u7DevUi/polisTasks/myTasks/all` | Задачи по ссылке нет — к остальным. |  |  |
+| <a id="all"></a>На мне `u7DevUi/polisTasks/myTasks/all` | Задачи по ссылке нет — к остальным. |  |  |
 | <a id="authored"></a>Я поручил `u7DevUi/polisTasks/myTasks/authored` | Что человек поручил другим. |  | → Ведёт на экран: [Я поручил](authoredTasks.md) |
 | <a id="give"></a>Поставить задачу `u7DevUi/polisTasks/myTasks/give` | Поручить новое дело. |  | → Ведёт на экран: [Поставить задачу](newTask.md) |
 | <a id="leave"></a>В начало `u7DevUi/polisTasks/myTasks/leave` | Уйти к началу приложения. | back: true |  |
@@ -37,7 +37,7 @@
 
 ## Свойства
 
-- `examples`: case, errand, gone, empty
+- `examples`: case, errand, offered, gone, empty
 
 ### `params`
 
@@ -58,7 +58,7 @@
 | `page` | integer | да | Номер показанной с нуля |
 | `gone` | boolean | да | Задачи, на которую вела ссылка, уже нет |
 | `more` | boolean | да | Есть и не вошедшие в показ |
-| `card` | object \| object (поля — в Def, отпечаток 7dd8) | нет | Задача; нет — ничего не ждёт |
+| `card` | object \| object (поля — в Def, отпечаток 89ed) | нет | Задача; нет — ничего не ждёт |
 
 ### `exits`
 

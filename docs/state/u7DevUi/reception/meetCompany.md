@@ -24,14 +24,14 @@
 - [Руководитель](leader.md) → [Обсудить заказ](orderContact.md) (Обсудить заказ), [Обсудить работу](workContact.md) (Обсудить работу)
 - [Приёмная](lobby.md) → [Проект](../projects/projectCard.md) (Проекты), [О компании](aboutCompany.md) (О компании), [Хочу заказать](haveTask.md) (Хочу заказать), [Как мы работаем](howWeWork.md) (Как мы работаем), [Руководитель](leader.md) (Руководитель), [Править тексты](textList.md) (Править тексты), [Работать у нас](workWithUs.md) (Работать у нас)
 - [Обсудить заказ](orderContact.md) → [Как мы работаем](howWeWork.md) (Как мы работаем)
-- [Старт](welcome.md) → [Я поручил](../polisTasks/authoredTasks.md) (Я поручил), [Мои задачи](../polisTasks/myTasks.md) (На мне), [Проект](../projects/projectCard.md) (Проекты), [Помощь](help.md) (Помощь), [Приёмная](lobby.md) (Приёмная)
+- [Старт](welcome.md) → [Я поручил](../polisTasks/authoredTasks.md) (Я поручил), [На мне](../polisTasks/myTasks.md) (На мне), [Проект](../projects/projectCard.md) (Проекты), [Помощь](help.md) (Помощь), [Приёмная](lobby.md) (Приёмная)
 - [Обсудить работу](workContact.md) → [О компании](aboutCompany.md) (О компании)
 - [Работать у нас](workWithUs.md) → [Проект](../projects/projectCard.md) (Проекты), [О компании](aboutCompany.md) (О компании), [Как мы работаем](howWeWork.md) (Как мы работаем), [Обсудить работу](workContact.md) (Обсудить работу)
 
 ## Связи
 
 - → Включает: [О компании](aboutCompany.md), [Хочу заказать](haveTask.md), [Помощь](help.md), [Как мы работаем](howWeWork.md), [Руководитель](leader.md), [Приёмная](lobby.md), [Обсудить заказ](orderContact.md), [Старт](welcome.md), [Обсудить работу](workContact.md), [Работать у нас](workWithUs.md)
-- → Ведёт в сторис: [Я поручил](../polisTasks/viewAuthoredTasks.md), [Мои задачи](../polisTasks/viewMyTasks.md), [Проекты компании](../projects/seeProjects.md), [Правка текстов](editTexts.md)
+- → Ведёт в сторис: [Я поручил](../polisTasks/viewAuthoredTasks.md), [На мне](../polisTasks/viewMyTasks.md), [Проекты компании](../projects/seeProjects.md), [Правка текстов](editTexts.md)
 - ← Включает: [Бот компании u7-dev](../../index.md#u7DevBot)
 
 ## Свойства

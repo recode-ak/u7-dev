@@ -10,7 +10,7 @@
 
 - Старт: [Поставить задачу](newTask.md)
 - Действие [Поставить задачу](authoredTasks.md#give) на экране [Я поручил](authoredTasks.md) → [Поставить задачу](newTask.md)
-- Действие [Поставить задачу](myTasks.md#give) на экране [Мои задачи](myTasks.md) → [Поставить задачу](newTask.md)
+- Действие [Поставить задачу](myTasks.md#give) на экране [На мне](myTasks.md) → [Поставить задачу](newTask.md)
 
 ## Переходы
 
@@ -21,7 +21,7 @@
 - → Включает: [Поставить задачу](newTask.md)
 - → Ведёт в сторис: [Поручение](handleTask.md)
 - ← Включает: [Бот компании u7-dev](../../index.md#u7DevBot)
-- ← Ведёт в сторис: [Я поручил](viewAuthoredTasks.md), [Мои задачи](viewMyTasks.md)
+- ← Ведёт в сторис: [Я поручил](viewAuthoredTasks.md), [На мне](viewMyTasks.md)
 
 ## Свойства
 
