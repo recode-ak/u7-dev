@@ -6,6 +6,7 @@ import {
   goalTasks,
   isGoalTaskDone,
   OUR_APP,
+  RETIRED_TASK_KINDS,
   SyncGoalTasksJobDef,
 } from '@u7-dev/domain/company';
 import {
@@ -30,6 +31,11 @@ type Kind = keyof GoalTasks;
 /** Виды по одному: отказ сверки одного не мешает другому. */
 const KINDS = ['accept', 'rework'] as const satisfies Kind[];
 
+/**
+ * Прогоны идут по одному, откуда бы ни позвали — расписание, весть, потеря
+ * вестей: очередь держит сам `JobFromDef`, а open-polis требует её от сбора
+ * списка до ответа сверки.
+ */
 export class SyncGoalTasksJob extends JobFromDef<
   typeof SyncGoalTasksJobDef,
   CompanyDeps
@@ -49,14 +55,18 @@ export class SyncGoalTasksJob extends JobFromDef<
       this.caller,
       trace,
     );
-    return job.forEach(KINDS, async (kind) => {
-      if (!goals.ok) return goals;
-      // Раньше сверки: она закрыла бы сделанное как отменённое.
-      const closed = await this.closeDone(kind, goals.value, trace);
-      if (!closed.ok) return closed;
-      const items = goalTasks(goals.value, { polisId })[kind];
-      return this.sync(GoalTaskKind[kind], items, trace);
-    });
+    const steps = [
+      ...KINDS.map((kind) => async () => {
+        if (!goals.ok) return goals;
+        // Раньше сверки: она закрыла бы сделанное как отменённое.
+        const closed = await this.closeDone(kind, goals.value, trace);
+        if (!closed.ok) return closed;
+        const items = goalTasks(goals.value, { polisId })[kind];
+        return this.sync(GoalTaskKind[kind], items, trace);
+      }),
+      ...RETIRED_TASK_KINDS.map((kind) => () => this.sync(kind, [], trace)),
+    ];
+    return job.forEach(steps, (step) => step());
   }
 
   private async closeDone(

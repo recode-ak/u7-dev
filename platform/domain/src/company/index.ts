@@ -18,6 +18,7 @@ export {
   type GoalTasks,
   goalTasks,
   isGoalTaskDone,
+  RETIRED_TASK_KINDS,
 } from './company/goal-tasks';
 export { SyncGoalTasksJobDef } from './company/job/sync-goal-tasks.job';
 export * from './contract';

@@ -17,6 +17,7 @@ import {
   testAppContext,
   testUuid,
 } from 'dmg-core/testing';
+import { createCompanyModule } from '../../company.module';
 import { CompanyRepoFake } from '../company.repo.fake';
 import { SyncGoalTasksJob } from './sync-goal-tasks.job';
 
@@ -147,24 +148,75 @@ const task = (
   },
 });
 
-const run = async (companyId: string | undefined = ID) =>
+const deps = () => ({
+  app: ctx.app,
+  facades: new ModuleFacades([projects]),
+  companyRepo: new CompanyRepoFake(),
+  companyId: ID,
+});
+const run = async () =>
   expectOk(
-    await new SyncGoalTasksJob(
-      {
-        app: ctx.app,
-        facades: new ModuleFacades([projects]),
-        companyRepo: new CompanyRepoFake(),
-        companyId,
-      },
-      CompanyModuleDef,
-    ).handle(Trace.forJob(SyncGoalTasksJobDef)),
+    await new SyncGoalTasksJob(deps(), CompanyModuleDef).handle(
+      Trace.forJob(SyncGoalTasksJobDef),
+    ),
   );
+/** Что ушло о целях; ушедшие виды — отдельным тестом. */
 const keys = () =>
-  sent.map(({ kind, items }) => [kind, items.map(({ key }) => key)]);
+  sent
+    .filter(({ kind }) => kind.endsWith('Goal'))
+    .map(({ kind, items }) => [kind, items.map(({ key }) => key)]);
 
 describe('сверка задач о целях', () => {
+  it('идёт при старте и раз в час: о смене решающего open-polis не сообщает', () => {
+    expect(SyncGoalTasksJobDef.schedule).toEqual({
+      kind: 'interval',
+      intervalMs: 60 * 60 * 1000,
+      runAtStart: true,
+    });
+  });
+
+  it('задачи о стадиях — пустым списком: open-polis отменит оставшиеся', async () => {
+    await run();
+    expect(sent.filter(({ kind }) => kind.endsWith('Stage'))).toEqual([
+      { kind: 'projects.acceptStage', items: [] },
+      { kind: 'projects.reworkStage', items: [] },
+    ]);
+  });
+
+  it('виды стадий сорвались — цели сверены, а срыв посчитан', async () => {
+    projects.answer(SyncAppTasksUcDef, (input) => {
+      if (input.kind.endsWith('Stage')) {
+        return CoreErrors.SERVICE_UNAVAILABLE.err({ service: 'projects' });
+      }
+      sent.push(input);
+      return ok({ opened: 1, closed: 0, refused: [] });
+    });
+    expect(await run()).toEqual({ processed: 2, failed: 2 });
+    expect(keys()).toEqual([
+      ['projects.acceptGoal', [FORM]],
+      ['projects.reworkGoal', [CHECK]],
+    ]);
+  });
+
+  it('два прогона разом — второй читает цели, когда первый всё записал', async () => {
+    const module = createCompanyModule(deps());
+    const go = () =>
+      module.runJob(SyncGoalTasksJobDef, Trace.forJob(SyncGoalTasksJobDef));
+    const [first, second] = await Promise.all([go(), go()]);
+    expectOk(first);
+    expectOk(second);
+    const order = projects.received.map(({ def }) => def);
+    const reads = order.flatMap((def, at) =>
+      def === ListAwaitingGoalsUcDef ? [at] : [],
+    );
+    const half = order.length / 2;
+    expect(reads).toEqual([0, half]);
+    expect(order.slice(0, half)).toEqual(order.slice(half));
+    expect(order[half - 1]).toBe(SyncAppTasksUcDef);
+  });
+
   it('оба вида уходят списком, цели прочитаны одним запросом', async () => {
-    expect(await run()).toEqual({ processed: 2, failed: 0 });
+    expect(await run()).toEqual({ processed: 4, failed: 0 });
     expect(keys()).toEqual([
       ['projects.acceptGoal', [FORM]],
       ['projects.reworkGoal', [CHECK]],
@@ -185,12 +237,12 @@ describe('сверка задач о целях', () => {
     ]);
   });
 
-  it('цели не прочитаны — не уходит ничего', async () => {
+  it('цели не прочитаны — задачи о них не тронуты', async () => {
     projects.answer(ListAwaitingGoalsUcDef, () =>
       CoreErrors.SERVICE_UNAVAILABLE.err({ service: 'projects' }),
     );
-    expect(await run()).toEqual({ processed: 0, failed: 2 });
-    expect(sent).toEqual([]);
+    expect(await run()).toEqual({ processed: 2, failed: 2 });
+    expect(keys()).toEqual([]);
   });
 
   it('строку не взяли — предупреждение с ключом и кодом', async () => {
@@ -201,7 +253,7 @@ describe('сверка задач о целях', () => {
         refused: items.map(({ key }) => ({ key, code: 'ACCESS_DENIED' })),
       }),
     );
-    expect(await run()).toEqual({ processed: 2, failed: 0 });
+    expect(await run()).toEqual({ processed: 4, failed: 0 });
     const warned = ctx.logs.filter(({ level }) => level === 'warn');
     expect(warned.map(({ message }) => message)).toEqual([
       `open-polis не взял задачу projects.acceptGoal ${FORM}: ACCESS_DENIED`,
@@ -217,14 +269,14 @@ describe('сверка задач о целях', () => {
       sent.push(input);
       return ok({ opened: 1, closed: 0, refused: [] });
     });
-    expect(await run()).toEqual({ processed: 1, failed: 1 });
+    expect(await run()).toEqual({ processed: 3, failed: 1 });
     expect(keys()).toEqual([['projects.reworkGoal', [CHECK]]]);
   });
 
   it('сделанное закрывается выполненным до сверки, ждущее не тронуто', async () => {
     others = [goal(OLD, { state: 'completed', step: 'accepted' })];
     open = [task(FORM), task(OLD), task(FORM, 'projects.reworkGoal')];
-    expect(await run()).toEqual({ processed: 2, failed: 0 });
+    expect(await run()).toEqual({ processed: 4, failed: 0 });
     expect(closed).toEqual([
       { kind: 'projects.acceptGoal', key: OLD, outcome: 'done' },
       { kind: 'projects.reworkGoal', key: FORM, outcome: 'done' },
@@ -242,7 +294,7 @@ describe('сверка задач о целях', () => {
     ];
     awaiting = [];
     open = [task(OLD), task(FORM), task(testUuid('gone'))];
-    expect(await run()).toEqual({ processed: 2, failed: 0 });
+    expect(await run()).toEqual({ processed: 4, failed: 0 });
     expect(closed).toEqual([]);
     expect(keys()).toEqual([
       ['projects.acceptGoal', []],
@@ -255,7 +307,7 @@ describe('сверка задач о целях', () => {
       CoreErrors.SERVICE_UNAVAILABLE.err({ service: 'projects' }),
     );
     open = [task(OLD)];
-    expect(await run()).toEqual({ processed: 1, failed: 1 });
+    expect(await run()).toEqual({ processed: 3, failed: 1 });
     expect(keys()).toEqual([['projects.reworkGoal', [CHECK]]]);
   });
 
@@ -265,7 +317,7 @@ describe('сверка задач о целях', () => {
     );
     awaiting = [returned(FORM)];
     open = [task(FORM)];
-    expect(await run()).toEqual({ processed: 1, failed: 1 });
+    expect(await run()).toEqual({ processed: 3, failed: 1 });
     expect(keys()).toEqual([['projects.reworkGoal', [FORM]]]);
   });
 });
