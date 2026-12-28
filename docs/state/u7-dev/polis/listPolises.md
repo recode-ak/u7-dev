@@ -9,7 +9,7 @@
 ## Связи
 
 - → Работает с агрегатом: [Полис](polis.md) (внешний модуль)
-- ← Читает UC: [Я поручил](../../u7DevUi/polisTasks/authoredTasks.md), [На мне](../../u7DevUi/polisTasks/myTasks.md), [Поставить задачу](../../u7DevUi/polisTasks/newTask.md), [Поручение](../../u7DevUi/polisTasks/task.md)
+- ← Читает UC: [Сделано мной](../../u7DevUi/polisReports/myReports.md), [Записать сделанное](../../u7DevUi/polisReports/newReport.md), [Запись](../../u7DevUi/polisReports/report.md), [Я поручил](../../u7DevUi/polisTasks/authoredTasks.md), [На мне](../../u7DevUi/polisTasks/myTasks.md), [Поставить задачу](../../u7DevUi/polisTasks/newTask.md), [Поручение](../../u7DevUi/polisTasks/task.md)
 
 ## Свойства
 

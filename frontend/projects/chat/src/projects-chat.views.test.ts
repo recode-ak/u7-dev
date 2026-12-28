@@ -23,7 +23,12 @@ import {
   ScreenPresenter,
 } from 'dmg-ui/chat-ui';
 import { ExamplePreview, ForeignCodes } from 'dmg-ui/testing';
-import { MyTasksScreenDef, tasksCodes } from 'open-polis/tasks-ui';
+import {
+  MyTasksScreenDef,
+  ReportsUiModuleDef,
+  reportsChatViews,
+  tasksCodes,
+} from 'open-polis/tasks-ui';
 import { projectsChatViews } from './projects-chat.views';
 import { tasksChatViews } from './tasks-chat.views';
 
@@ -34,9 +39,11 @@ const codes = AppCodeLoaders.ofSet(U7DevUiSetDef, [
   projectsCodes({ polisId: '', clock: () => 0, logger: { error: () => {} } }),
   ForeignCodes.of(ReceptionUiModuleDef),
   tasksCodes({ app: 'u7-dev', logger: new MemoryLogger() }),
+  ForeignCodes.of(ReportsUiModuleDef),
 ]);
 const views = AppChatViews.ofSet(U7DevUiSetDef, [
   tasksChatViews,
+  reportsChatViews,
   projectsChatViews,
   ChatViews.of(
     ReceptionUiModuleDef,

@@ -1,5 +1,6 @@
 import { StoryDef } from 'dmg-ui';
 import {
+  RecordDoneStoryDef,
   ViewAuthoredTasksStoryDef,
   ViewMyTasksStoryDef,
 } from 'open-polis/tasks-ui';
@@ -47,6 +48,7 @@ export const MeetCompanyStoryDef = StoryDef.define({
     SeeProjectsStoryDef,
     ViewMyTasksStoryDef,
     ViewAuthoredTasksStoryDef,
+    RecordDoneStoryDef,
   ],
   outcomes: {},
 });

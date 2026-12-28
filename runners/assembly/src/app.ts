@@ -29,6 +29,7 @@ import {
   polis,
   polisEvents,
   projects,
+  reports,
 } from 'open-polis/connect';
 import { users, Visitors } from 'open-users/connect';
 import type { AppEnv, AppPorts, CallerResolver } from './app.types';
@@ -68,6 +69,7 @@ export class App {
       polis(env.openPolis),
       projects(env.openPolis),
       labor(env.openPolis),
+      reports(env.openPolis),
       history(env.openPolis),
       {
         def: CompanyModuleDef,

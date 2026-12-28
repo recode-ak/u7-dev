@@ -111,6 +111,7 @@
                       "!open-polis/polis",
                       "!open-polis/projects",
                       "!open-polis/labor",
+                      "!open-polis/reports",
                       "!open-polis/history"
                     ],
                     "message": "ARC-02: домен импортирует только корень dmg-core (ядро и Def-классы), valibot, kernel приложения и договоры open-users и open-polis"
@@ -152,6 +153,7 @@
                       "!open-polis/polis",
                       "!open-polis/projects",
                       "!open-polis/labor",
+                      "!open-polis/reports",
                       "!open-polis/history"
                     ],
                     "message": "ARC-02: домен импортирует только корень dmg-core (ядро и Def-классы), valibot, kernel приложения и договоры open-users и open-polis"

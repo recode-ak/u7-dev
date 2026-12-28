@@ -1,6 +1,7 @@
 import { HistoryModuleDef } from '@u7-dev/domain/history/contract';
 import { PolisModuleDef } from '@u7-dev/domain/polis/contract';
 import { ProjectsModuleDef } from '@u7-dev/domain/projects/contract';
+import { ReportsModuleDef } from '@u7-dev/domain/reports/contract';
 import type { Identified } from 'dmg-core';
 import { ApiApp, CommandEndpoint } from 'dmg-core/app';
 import { testAppContext } from 'dmg-core/testing';
@@ -9,6 +10,7 @@ import {
   history,
   polis,
   projects,
+  reports,
 } from 'open-polis/connect';
 import * as v from 'valibot';
 
@@ -77,16 +79,23 @@ export class PolisService {
   }
 
   private static entryOf(source: CompaniesSource) {
-    const { app } = testAppContext();
+    // Время — как у бота: отчёт за день «из будущего» сервис не примет.
+    const { app } = testAppContext({ at: Date.now() });
     // Своё имя источник берёт отсюда: заголовок запроса до него не доходит.
     const own = { ...source, app: 'u7-dev' };
     // Источник один на все модули: «Проекты» и «История» видят ту же компанию.
     const api = new ApiApp<Identified>(app, [
       polis(own),
       projects(own),
+      reports(own),
       history(own),
     ]);
-    const modules = [PolisModuleDef, ProjectsModuleDef, HistoryModuleDef];
+    const modules = [
+      PolisModuleDef,
+      ProjectsModuleDef,
+      ReportsModuleDef,
+      HistoryModuleDef,
+    ];
     return new CommandEndpoint(api, modules, app.logger);
   }
 }

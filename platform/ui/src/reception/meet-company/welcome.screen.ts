@@ -1,6 +1,10 @@
 import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
-import { AuthoredTasksScreenDef, MyTasksScreenDef } from 'open-polis/tasks-ui';
+import {
+  AuthoredTasksScreenDef,
+  MyReportsScreenDef,
+  MyTasksScreenDef,
+} from 'open-polis/tasks-ui';
 import * as v from 'valibot';
 import { ProjectCardScreenDef } from '../../projects/shared/project-card.screen';
 import { CompanyCard } from '../shared/company-card';
@@ -29,7 +33,7 @@ export const WelcomeScreenDef = ScreenDef.define({
     ours: v.pipe(
       v.boolean(),
       v.description(
-        'Состоит ли человек в компании или этого не узнать: ему и задачи',
+        'Состоит ли человек в компании или этого не узнать: ему задачи и записи',
       ),
     ),
     name: v.pipe(
@@ -61,6 +65,11 @@ export const WelcomeScreenDef = ScreenDef.define({
       label: 'Я поручил',
       description: 'Задачи, которые я поставил другим, и что с ними стало.',
       to: (): readonly AnyScreenDef[] => [AuthoredTasksScreenDef],
+    },
+    done: {
+      label: 'Сделано мной',
+      description: 'Что я сделал без поручения, и новая запись.',
+      to: (): readonly AnyScreenDef[] => [MyReportsScreenDef],
     },
     help: {
       label: 'Помощь',

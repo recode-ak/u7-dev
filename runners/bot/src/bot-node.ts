@@ -27,7 +27,11 @@ import {
   TelegramMessenger,
   TelegramUpdates,
 } from 'dmg-ui/tg-bot';
-import { tasksCodes } from 'open-polis/tasks-ui';
+import {
+  reportsChatViews,
+  reportsCodes,
+  tasksCodes,
+} from 'open-polis/tasks-ui';
 import { ENTRY_POINTS } from './bot-entries.const';
 import type { BotNodeSpec } from './bot-node.types';
 import { errorTrace } from './error-trace';
@@ -73,11 +77,13 @@ export class BotNode {
       receptionCodes({ polisId, logger }),
       projectsCodes({ polisId, clock, logger }),
       tasksCodes({ app: OUR_APP, logger }),
+      reportsCodes({ app: OUR_APP }),
     ]);
     const views = AppChatViews.of(U7DevBotUiAppDef, [
       receptionChatViews,
       projectsChatViews,
       tasksChatViews,
+      reportsChatViews,
     ]);
     const messenger = new TelegramMessenger({ api, logger });
     const logged = new LoggedUiObserver(logger);

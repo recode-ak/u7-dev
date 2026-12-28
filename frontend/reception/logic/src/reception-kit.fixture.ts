@@ -9,7 +9,7 @@ import { MemoryLogger, testUuid } from 'dmg-core/testing';
 import { AppCodeLoaders } from 'dmg-ui';
 import { ForeignCodes } from 'dmg-ui/testing';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
-import { TasksUiModuleDef } from 'open-polis/tasks-ui';
+import { ReportsUiModuleDef, TasksUiModuleDef } from 'open-polis/tasks-ui';
 import { receptionCodes } from './reception-codes';
 
 export const POLIS_ID = testUuid('u7-dev');
@@ -71,6 +71,7 @@ export const receptionKit = () => {
       codes,
       ForeignCodes.of(ProjectsUiModuleDef),
       ForeignCodes.of(TasksUiModuleDef),
+      ForeignCodes.of(ReportsUiModuleDef),
     ]),
   );
   kit.ucs.answer(GetPolisUcDef, ok(COMPANY));

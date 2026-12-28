@@ -4,6 +4,7 @@ import { HistoryModuleDef } from './history/contract';
 import { LaborModuleDef } from './labor/contract';
 import { PolisModuleDef } from './polis/contract';
 import { ProjectsModuleDef } from './projects/contract';
+import { ReportsModuleDef } from './reports/contract';
 import { UserModuleDef } from './user/contract';
 // gen:imports
 
@@ -18,6 +19,7 @@ export const U7DevAppDef = AppDef.define({
     PolisModuleDef,
     ProjectsModuleDef,
     LaborModuleDef,
+    ReportsModuleDef,
     HistoryModuleDef,
     CompanyModuleDef,
     // gen:modules

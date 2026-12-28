@@ -28,7 +28,12 @@ import {
 } from 'dmg-ui/chat-ui';
 import { ExamplePreview, ForeignCodes } from 'dmg-ui/testing';
 import { TELEGRAM_CAPABILITIES } from 'dmg-ui/tg-bot';
-import { TasksUiModuleDef, tasksChatViews } from 'open-polis/tasks-ui';
+import {
+  ReportsUiModuleDef,
+  reportsChatViews,
+  TasksUiModuleDef,
+  tasksChatViews,
+} from 'open-polis/tasks-ui';
 import { receptionChatViews } from './reception-chat.views';
 
 // Владелец текстов раздела: каждый пример экрана — целиком, как его видит
@@ -36,6 +41,7 @@ import { receptionChatViews } from './reception-chat.views';
 
 const views = AppChatViews.ofSet(U7DevUiSetDef, [
   tasksChatViews,
+  reportsChatViews,
   receptionChatViews,
   ChatViews.of(
     ProjectsUiModuleDef,
@@ -52,6 +58,7 @@ const codes = AppCodeLoaders.ofSet(U7DevUiSetDef, [
   }),
   ForeignCodes.of(ProjectsUiModuleDef),
   ForeignCodes.of(TasksUiModuleDef),
+  ForeignCodes.of(ReportsUiModuleDef),
 ]);
 const preview = new ExamplePreview({
   set: U7DevUiSetDef,
@@ -99,6 +106,7 @@ describe('тексты раздела «Приёмная»', () => {
       [Приёмная]
       [Проекты]
       [На мне] [Я поручил]
+      [Сделано мной]
       [Помощь]
 
       — newcomer —
@@ -505,6 +513,8 @@ describe('тексты раздела «Приёмная»', () => {
       Поручить задачу: «Я поручил» → «Поставить задачу». Отметишь одного — делает он, нескольких — тот, кто первым нажмёт «Беру». Можно поручить и себе.
 
       Задачу выполнят или откажутся — я напишу. Задачи видны всем, личного в них не пиши.
+
+      Сделал что-то без поручения — запиши в «Сделано мной», команда — /done. Записи тоже видны всем; исправить и стереть можно там же.
 
       [Обсудить заказ]
       [Обсудить работу]"

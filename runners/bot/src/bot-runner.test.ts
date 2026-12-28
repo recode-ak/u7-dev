@@ -106,6 +106,7 @@ describe('BotRunner', () => {
       { command: 'start' },
       { command: 'tasks' },
       { command: 'authored' },
+      { command: 'done' },
     ]);
   });
 

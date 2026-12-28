@@ -10,7 +10,11 @@ import { AppCodeLoaders } from 'dmg-ui';
 import { AppChatViews } from 'dmg-ui/chat-ui';
 import { ChatExamples, ExampleLimits } from 'dmg-ui/chat-ui/testing';
 import { TELEGRAM_CAPABILITIES } from 'dmg-ui/tg-bot';
-import { tasksCodes } from 'open-polis/tasks-ui';
+import {
+  reportsChatViews,
+  reportsCodes,
+  tasksCodes,
+} from 'open-polis/tasks-ui';
 
 // Здесь, а не в разделах: мере нужен весь набор, а разделы друг друга не видят.
 
@@ -23,12 +27,14 @@ it('примеры всех разделов помещаются в сообщ�
       receptionCodes({ polisId: '', logger }),
       projectsCodes({ polisId: '', clock: () => 0, logger }),
       tasksCodes({ app: OUR_APP, logger }),
+      reportsCodes({ app: OUR_APP }),
     ]),
   });
   const views = AppChatViews.ofSet(U7DevUiSetDef, [
     receptionChatViews,
     projectsChatViews,
     tasksChatViews,
+    reportsChatViews,
   ]);
 
   expect(examples.screens().length).toBeGreaterThan(0);

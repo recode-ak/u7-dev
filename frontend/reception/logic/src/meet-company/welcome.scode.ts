@@ -14,7 +14,11 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import { AuthoredTasksScreenDef, MyTasksScreenDef } from 'open-polis/tasks-ui';
+import {
+  AuthoredTasksScreenDef,
+  MyReportsScreenDef,
+  MyTasksScreenDef,
+} from 'open-polis/tasks-ui';
 import type { OwnCompany } from '../shared/company-facts.types';
 import { isOurs } from '../shared/is-ours';
 import { type Polis, readCompany } from '../shared/read-company';
@@ -30,7 +34,7 @@ const brief = ({ name, description }: Polis) => ({
 const recognizedOnly = ({ data }: { readonly data: DataOf<Screen> }) =>
   data.recognized ? Availability.yes() : Availability.hidden();
 
-/** Задачи — только своим. */
+/** Задачи и записи о сделанном — только своим. */
 const oursOnly = ({ data }: { readonly data: DataOf<Screen> }) =>
   data.ours ? Availability.yes() : Availability.hidden();
 
@@ -48,6 +52,7 @@ export class WelcomeScreenCode extends ScreenCode<Screen, AppUser> {
     projects: { done: () => ProjectCardScreenDef.at({}) },
     tasks: { done: () => MyTasksScreenDef.at({}) },
     authored: { done: () => AuthoredTasksScreenDef.at({}) },
+    done: { done: () => MyReportsScreenDef.at({}) },
     help: { done: () => HelpScreenDef.at({}) },
   };
 
@@ -56,6 +61,7 @@ export class WelcomeScreenCode extends ScreenCode<Screen, AppUser> {
     projects: recognizedOnly,
     tasks: oursOnly,
     authored: oursOnly,
+    done: oursOnly,
     help: recognizedOnly,
   };
 

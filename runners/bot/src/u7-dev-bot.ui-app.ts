@@ -12,7 +12,9 @@ import {
   AuthoredTasksScreenDef,
   GiveTaskStoryDef,
   HandleTaskStoryDef,
+  MyReportsScreenDef,
   MyTasksScreenDef,
+  RecordDoneStoryDef,
   TaskOpenedNotificationDef,
   TaskRefusedNotificationDef,
   TaskSettledNotificationDef,
@@ -37,6 +39,7 @@ export const U7DevBotUiAppDef = UiAppDef.define({
     HandleTaskStoryDef,
     ViewAuthoredTasksStoryDef,
     GiveTaskStoryDef,
+    RecordDoneStoryDef,
   ],
   notifications: [
     TaskOpenedNotificationDef,
@@ -58,6 +61,11 @@ export const U7DevBotUiAppDef = UiAppDef.define({
       label: 'Я поручил',
       description: 'Задачи, которые я поставил другим',
       address: AuthoredTasksScreenDef.at({}),
+    },
+    done: {
+      label: 'Сделано мной',
+      description: 'Что я сделал без поручения',
+      address: MyReportsScreenDef.at({}),
     },
   },
 });
