@@ -6,7 +6,7 @@ import { TaskKindSocketDef } from 'open-polis/tasks-ui';
 import * as v from 'valibot';
 import { ProjectCardScreenDef } from '../shared/project-card.screen';
 
-/** Карточка «Доделать стадию» в «Моих задачах»: сдают её не из бота. */
+/** Карточка «Доделать стадию» в «На мне»: сдают её не из бота. */
 export const ReworkStagePlugDef = PlugDef.define({
   name: 'reworkStageTask',
   label: 'Доделать стадию',

@@ -9,6 +9,7 @@ import {
 import { UiAppDef } from 'dmg-ui';
 import { DIALOG_CHANNEL } from 'dmg-ui/chat-ui';
 import {
+  AuthoredTasksScreenDef,
   GiveTaskStoryDef,
   HandleTaskStoryDef,
   MyTasksScreenDef,
@@ -49,9 +50,14 @@ export const U7DevBotUiAppDef = UiAppDef.define({
       address: WelcomeScreenDef.at({}),
     },
     tasks: {
-      label: 'Мои задачи',
-      description: 'Что ждёт меня и что я поручил',
+      label: 'На мне',
+      description: 'Задачи, которые делать мне',
       address: MyTasksScreenDef.at({}),
+    },
+    authored: {
+      label: 'Я поручил',
+      description: 'Задачи, которые я поставил другим',
+      address: AuthoredTasksScreenDef.at({}),
     },
   },
 });

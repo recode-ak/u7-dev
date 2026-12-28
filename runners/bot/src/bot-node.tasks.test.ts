@@ -28,7 +28,7 @@ import {
   sayAs,
 } from './bot-world.fixture';
 
-// «Мои задачи» целиком: экраны — пакета open-polis, карточки и сверка — наши.
+// «На мне» целиком: экраны — пакета open-polis, карточки и сверка — наши.
 // Источник в памяти событий не шлёт: их кладёт в шину тест.
 
 const OWN = testUuid('u7-dev-project');
@@ -145,11 +145,11 @@ const giveBack = async () =>
     ),
   );
 
-describe('«Мои задачи»', () => {
+describe('«На мне»', () => {
   it('подключились — сданные стадии уже в списке; приняли — видна следующая', async () => {
     const leader = await open();
     const { text } = leader.last();
-    expect(text).toContain('Мои задачи · 1 из 2');
+    expect(text).toContain('На мне · 1 из 2');
     expect(text).toContain('Прими стадию «Приёмная»');
     expect(text).toContain('Как проверить: Проверить');
     expect(text).toContain('Проект: Бот');
@@ -175,7 +175,7 @@ describe('«Мои задачи»', () => {
       .filter(({ type }) => type === 'bold')
       .map(({ offset, length }) => text.slice(offset, offset + length));
     expect(bold).toEqual([
-      'Мои задачи · 1 из 2',
+      'На мне · 1 из 2',
       'Прими стадию «Приёмная»',
       'Обещали:',
       'Как проверить:',
@@ -272,28 +272,34 @@ describe('«Мои задачи»', () => {
     expect(leader.last().text).toContain('Задачи временно недоступны');
     await sayAs(world, 'nurbolat', { first_name: 'Нурболат' });
     expect(leader.last().text).toContain('Это бот компании');
-    expect(leader.labels()).toContain('Мои задачи');
+    expect(leader.labels()).toContain('На мне');
   });
 
   it('задач нет — поручить можно сразу, как и сказано в «Помощи»', async () => {
     await sayAs(world, 'nurlan', { first_name: 'Нурлан' });
     const nurlan = world.person('nurlan');
     await nurlan.press('Помощь');
-    expect(nurlan.last().text).toContain('«Мои задачи» → «Поставить задачу»');
+    expect(nurlan.last().text).toContain('«Я поручил» → «Поставить задачу»');
     await nurlan.press('Назад');
-    await nurlan.press('Мои задачи');
+    await nurlan.press('Я поручил');
     expect(nurlan.labels()).toContain('Поставить задачу');
   });
 
-  it('«Мои задачи» на «Старте» — у своих, посторонний их не видит', async () => {
+  it('«На мне» и «Я поручил» на «Старте» — у своих, посторонний их не видит', async () => {
     await sayAs(world, 'nurlan', { first_name: 'Нурлан' });
-    expect(world.person('nurlan').labels()).toContain('Мои задачи');
+    expect(
+      world
+        .person('nurlan')
+        .last()
+        .keyboard.map((row) => row.map(({ text }) => text)),
+    ).toContainEqual(['На мне', 'Я поручил']);
     await sayAs(world, 'saule', { first_name: 'Сауле' });
-    expect(world.person('saule').labels()).not.toContain('Мои задачи');
+    expect(world.person('saule').labels()).not.toContain('На мне');
+    expect(world.person('saule').labels()).not.toContain('Я поручил');
     // И «Помощь» о задачах — тоже только своим.
     await world.person('saule').press('Помощь');
     expect(world.person('saule').last().text).not.toContain('Поручить');
     await world.person('nurlan').press('Помощь');
-    expect(world.person('nurlan').last().text).toContain('Поручить дело');
+    expect(world.person('nurlan').last().text).toContain('Поручить задачу');
   });
 });

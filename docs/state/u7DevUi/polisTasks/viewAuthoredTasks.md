@@ -9,7 +9,9 @@
 ## Вход
 
 - Старт: [Я поручил](authoredTasks.md)
+- Вход приложения [Бот компании u7-dev](../../index.md#u7DevBot) (`authored`) → [Я поручил](authoredTasks.md)
 - Действие [Я поручил](myTasks.md#authored) на экране [Мои задачи](myTasks.md) → [Я поручил](authoredTasks.md)
+- Действие [Я поручил](../reception/welcome.md#authored) на экране [Старт](../reception/welcome.md) → [Я поручил](authoredTasks.md)
 
 ## Переходы
 
@@ -20,7 +22,7 @@
 - → Включает: [Я поручил](authoredTasks.md)
 - → Ведёт в сторис: [Поставить задачу](giveTask.md), [Поручение](handleTask.md)
 - ← Включает: [Бот компании u7-dev](../../index.md#u7DevBot)
-- ← Ведёт в сторис: [Мои задачи](viewMyTasks.md)
+- ← Ведёт в сторис: [Мои задачи](viewMyTasks.md), [Знакомство с компанией](../reception/meetCompany.md)
 
 ## Свойства
 

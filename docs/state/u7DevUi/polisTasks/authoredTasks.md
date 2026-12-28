@@ -10,8 +10,10 @@
 
 - → Перехватывает ошибку: `dmg-core/SERVICE_UNAVAILABLE`
 - → Читает UC: [Список полисов](../../u7-dev/polis/listPolises.md) (внешний модуль), [Что человек поручил](../../u7-dev/projects/listAuthoredTasks.md) (внешний модуль)
+- ← Открывает экран: [Я поручил](../../index.md#u7DevBot/enter-authored)
+- ← Вход: [Бот компании u7-dev](../../index.md#u7DevBot)
 - ← Включает: [Я поручил](viewAuthoredTasks.md)
-- ← Ведёт на экран: [Я поручил](myTasks.md#authored)
+- ← Ведёт на экран: [Я поручил](myTasks.md#authored), [Я поручил](../reception/welcome.md#authored)
 
 ## Состав
 

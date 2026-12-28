@@ -11,7 +11,7 @@
 - Старт: [Мои задачи](myTasks.md)
 - Вход приложения [Бот компании u7-dev](../../index.md#u7DevBot) (`tasks`) → [Мои задачи](myTasks.md)
 - Уведомление [Новая задача](taskOpened.md), событие [Задача досталась человеку](../../u7-dev/projects/events.md#task/opened) (внешний модуль) → [Мои задачи](myTasks.md)
-- Действие [Мои задачи](../reception/welcome.md#tasks) на экране [Старт](../reception/welcome.md) → [Мои задачи](myTasks.md)
+- Действие [На мне](../reception/welcome.md#tasks) на экране [Старт](../reception/welcome.md) → [Мои задачи](myTasks.md)
 
 ## Переходы
 

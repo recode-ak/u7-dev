@@ -1,5 +1,8 @@
 import { StoryDef } from 'dmg-ui';
-import { ViewMyTasksStoryDef } from 'open-polis/tasks-ui';
+import {
+  ViewAuthoredTasksStoryDef,
+  ViewMyTasksStoryDef,
+} from 'open-polis/tasks-ui';
 import { SeeProjectsStoryDef } from '../../projects/see-projects/see-projects.story';
 import { EditTextsStoryDef } from '../edit-texts/edit-texts.story';
 import { HaveTaskScreenDef } from '../shared/have-task.screen';
@@ -39,6 +42,11 @@ export const MeetCompanyStoryDef = StoryDef.define({
     HelpScreenDef,
     // gen:screens
   ],
-  leads: () => [EditTextsStoryDef, SeeProjectsStoryDef, ViewMyTasksStoryDef],
+  leads: () => [
+    EditTextsStoryDef,
+    SeeProjectsStoryDef,
+    ViewMyTasksStoryDef,
+    ViewAuthoredTasksStoryDef,
+  ],
   outcomes: {},
 });

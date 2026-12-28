@@ -19,16 +19,17 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 4 |
+| Действие экрана | 5 |
 
 ## Действие экрана
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
+| <a id="authored"></a>Я поручил `u7DevUi/reception/welcome/authored` | Задачи, которые я поставил другим, и что с ними стало. |  | → Ведёт на экран: [Я поручил](../polisTasks/authoredTasks.md) |
 | <a id="help"></a>Помощь `u7DevUi/reception/welcome/help` | Как пользоваться ботом и что он хранит о человеке. |  | → Ведёт на экран: [Помощь](help.md) |
 | <a id="lobby"></a>Приёмная `u7DevUi/reception/welcome/lobby` | Всё о компании: страницы для заказчика и для специалиста. |  | → Ведёт на экран: [Приёмная](lobby.md) |
 | <a id="projects"></a>Проекты `u7DevUi/reception/welcome/projects` | Чем компания занята и что уже сделано. |  | → Ведёт на экран: [Проект](../projects/projectCard.md) |
-| <a id="tasks"></a>Мои задачи `u7DevUi/reception/welcome/tasks` | Что ждёт меня и что я поручил. |  | → Ведёт на экран: [Мои задачи](../polisTasks/myTasks.md) |
+| <a id="tasks"></a>На мне `u7DevUi/reception/welcome/tasks` | Задачи, которые делать мне или можно взять. |  | → Ведёт на экран: [Мои задачи](../polisTasks/myTasks.md) |
 
 ## Свойства
 

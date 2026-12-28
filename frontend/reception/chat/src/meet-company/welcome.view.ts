@@ -1,7 +1,7 @@
 import { whole } from '@u7-dev/chat-kit';
 import { WelcomeScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
-import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 
 type Welcome = DataOf<typeof WelcomeScreenDef>;
 
@@ -45,6 +45,10 @@ export const WelcomeView = ScreenPresenter.of(WelcomeScreenDef, {
       .paragraph();
     if (!recognized && company === undefined) text.text(NOT_ALL).paragraph();
     text.text(recognized ? COME_IN : COME_LATER);
-    return whole(kit, text.build());
+    const { options } = ViewRows.of(kit.options).join('tasks', [
+      'tasks',
+      'authored',
+    ]);
+    return whole(kit, text.build(), options);
   },
 });

@@ -105,6 +105,7 @@ describe('BotRunner', () => {
     expect(server?.of('setMyCommands')[0]?.body.commands).toMatchObject([
       { command: 'start' },
       { command: 'tasks' },
+      { command: 'authored' },
     ]);
   });
 

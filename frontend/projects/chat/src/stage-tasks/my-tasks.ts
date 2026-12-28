@@ -5,12 +5,15 @@ import {
   PlugLines,
   ScreenPresenter,
   TextBuilder,
+  type ViewOption,
   ViewRows,
 } from 'dmg-ui/chat-ui';
 import { MyTasksScreenDef } from 'open-polis/tasks-ui';
 
 type Card = NonNullable<DataOf<typeof MyTasksScreenDef>['card']>;
 
+/** Наше слово вместо «Моих задач» пакета (Нурболат, 2026-12-28). */
+const LABEL = 'На мне';
 const SILENT = 'Задачи временно недоступны. Попробуй чуть позже.';
 const EMPTY = 'Ничего не ждёт. Когда появится задача, она будет здесь.';
 const GONE = 'Эта задача тебя больше не ждёт.';
@@ -51,31 +54,36 @@ const card = (text: TextBuilder, shown: Card) => {
   if (choices.length > 0) text.paragraph().text(choices.join('\n'));
 };
 
+/** К остальным задачам — тем же словом. */
+const named = (option: ViewOption): ViewOption =>
+  option.kind === 'action' && option.name === 'all'
+    ? { ...option, label: LABEL }
+    : option;
+
 /**
- * «Мои задачи» по-нашему: экран — open-polis, вид — свой. Решения — первым
+ * «На мне» — «Мои задачи» пакета по-нашему: экран — open-polis, вид — свой. Решения — первым
  * рядом: ради них экран и открыт. Без «.view» в имени: экран описан в пакете,
  * а NM-01 ищет описание у нас.
  */
 export const MyTasksView = ScreenPresenter.of(MyTasksScreenDef, {
   caught: { [CoreErrors.SERVICE_UNAVAILABLE.code]: SILENT },
   render: ({ data }, kit) => {
-    const { label } = MyTasksScreenDef;
-    if (data === undefined) return kit.message(label);
+    if (data === undefined) return kit.message(LABEL);
     const { card: shown, page, total, more, gone } = data;
     const decide =
       shown?.kind === 'case'
         ? shown.case.variants.map(({ action }) => action)
         : [];
-    const { options } = ViewRows.of(kit.options)
+    const { options } = ViewRows.of(kit.options.map(named))
       .join(DECIDE, decide)
       .join('pages', ['previous', 'next'])
       .join('errands', ['give', 'authored']);
     if (shown === undefined) {
-      const text = new TextBuilder().bold(label).paragraph();
+      const text = new TextBuilder().bold(LABEL).paragraph();
       return kit.message(text.text(gone ? GONE : EMPTY).build(), options);
     }
     const text = new TextBuilder()
-      .bold(`${label} · ${page + 1} из ${total}`)
+      .bold(`${LABEL} · ${page + 1} из ${total}`)
       .paragraph();
     card(text, shown);
     if (more) {

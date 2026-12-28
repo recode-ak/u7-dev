@@ -44,7 +44,7 @@ const LATE = [
   },
   {
     error: CoreErrors.SERVICE_UNAVAILABLE,
-    note: 'Не знаю, записалось ли. Подожди полминуты и открой «Мои задачи» снова.',
+    note: 'Не знаю, записалось ли. Подожди полминуты и открой «На мне» снова.',
   },
 ];
 
@@ -59,7 +59,7 @@ const ACCEPT = {
   done: 'Готово, стадия «{name}» принята.',
 } as const;
 
-/** Карточка «Принять стадию» в «Моих задачах». */
+/** Карточка «Принять стадию» в «На мне». */
 export const AcceptStagePlugDef = PlugDef.define({
   name: 'acceptStageTask',
   label: 'Принять стадию',

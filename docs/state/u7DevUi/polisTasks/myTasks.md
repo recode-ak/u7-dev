@@ -11,10 +11,10 @@
 - → Перехватывает ошибку: `dmg-core/SERVICE_UNAVAILABLE`
 - → Ставит место: [Вид задачи](index.md#taskKind) (at: card.case)
 - → Читает UC: [Список полисов](../../u7-dev/polis/listPolises.md) (внешний модуль), [Задачи человека](../../u7-dev/projects/listPersonTasks.md) (внешний модуль)
-- ← Открывает экран: [Мои задачи](../../index.md#u7DevBot/enter-tasks)
+- ← Открывает экран: [На мне](../../index.md#u7DevBot/enter-tasks)
 - ← Вход: [Бот компании u7-dev](../../index.md#u7DevBot)
 - ← Включает: [Мои задачи](viewMyTasks.md)
-- ← Ведёт на экран: [Мои задачи](../reception/welcome.md#tasks)
+- ← Ведёт на экран: [На мне](../reception/welcome.md#tasks)
 - ← Ведёт на экран: [Новая задача](taskOpened.md)
 
 ## Состав
