@@ -6,7 +6,7 @@ const count = (what: string) => v.pipe(v.number(), v.description(what));
 export const GoalCount = v.object({
   accepted: count('Сколько принято'),
   done: count('Сколько закрыло приложение, без приёмки'),
-  submitted: count('Сколько сделано и ждёт приёмки'),
+  submitted: count('Сколько сдано и ждёт приёмки'),
   started: count('Сколько идёт сейчас'),
   total: count('Сколько всего, без остановленных'),
 });
