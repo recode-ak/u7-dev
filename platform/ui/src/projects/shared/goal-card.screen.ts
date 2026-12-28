@@ -61,6 +61,9 @@ const Goal = v.object({
   where: said('Где посмотреть готовое; нет — не сдавали'),
   remark: said('Что просили доделать в последний раз; нет — не возвращали'),
   words: said('Слова приёмки; нет — не приняли'),
+  outcome: said(
+    'Чем кончилось: слова того, кто закрыл без приёмки; нет — не сказал',
+  ),
   acceptedFor: said('С чьих слов приняли; нет — проверили сами'),
   reason: said('Почему остановили; нет — не останавливали'),
   goals: v.pipe(
@@ -359,6 +362,7 @@ export const GoalCardScreenDef = ScreenDef.define({
           result: 'Курьер видит адрес.',
           manager: 'Нурлан',
           managerLeft: false,
+          outcome: 'Влили.',
         },
       },
     },

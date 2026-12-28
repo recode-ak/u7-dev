@@ -359,5 +359,9 @@ it('цель закрыло приложение — «сделана», а не
   await leader.press('1. Приёмная — сделана');
   expect(leader.last().text).toContain('Сделана');
   expect(leader.last().text).not.toContain('Принята');
+  expect(leader.last().text).toContain('Чем кончилось\nВлили.');
   expect(leader.labels()).not.toContain('Принять');
+  await leader.press('История');
+  expect(leader.last().text).toContain('Чем кончилось: Влили.');
+  expect(leader.last().text).not.toContain('Слова приёмки');
 });

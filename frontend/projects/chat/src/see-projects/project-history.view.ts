@@ -54,6 +54,7 @@ const FIELDS: Record<
   ready: { label: 'Готово', none: 'нет' },
   where: { label: 'Где посмотреть', none: 'нет' },
   words: { label: 'Слова приёмки', none: 'нет' },
+  outcome: { label: 'Чем кончилось', none: 'нет' },
   remark: { label: 'Что доделать', none: 'нет' },
 };
 
@@ -62,6 +63,7 @@ const SAID: Record<Entry['said'][number]['as'], string> = {
   ready: 'Готово',
   where: 'Где посмотреть',
   words: 'Слова приёмки',
+  outcome: 'Чем кончилось',
   remark: 'Что доделать',
   customer: 'Приняли со слов',
 };

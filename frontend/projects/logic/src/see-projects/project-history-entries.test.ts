@@ -390,6 +390,7 @@ describe('«История»', () => {
     expect(done.data).toMatchObject({
       entries: [{ kind: 'goalDone', who: 'open-school', said: [] }, {}],
     });
+
     const stopped = await open([
       NESTED(2),
       { kind: 'stopped', ...head(2, 2), reason: words('Не просили.') },
@@ -398,6 +399,40 @@ describe('«История»', () => {
       entries: [{ kind: 'goalStopped', said: [{ as: 'reason' }] }, {}],
     });
   });
+
+  it.each([
+    ['цель', NESTED(3), 'goalDone'],
+    ['проект', CREATED(3), 'completed'],
+  ] as const)(
+    '%s закрыло приложение со словами — это не слова приёмки, и исправленные тоже',
+    async (_what, created, kind) => {
+      const { data } = await open([
+        created,
+        {
+          kind: 'completed',
+          no: 2,
+          at: NOW,
+          app: 'open-school',
+          words: words('Влили.'),
+        },
+        {
+          kind: 'wordsCorrected',
+          ...head(3, 3),
+          record: 2,
+          field: 'words',
+          text: 'Влили.',
+          was: { text: 'Влли.' },
+        },
+      ]);
+      expect(data).toMatchObject({
+        entries: [
+          { changes: [{ field: 'outcome', now: 'Влили.', was: 'Влли.' }] },
+          { kind, said: [{ as: 'outcome', text: 'Влили.' }] },
+          {},
+        ],
+      });
+    },
+  );
 
   it('проект выполнен — что приняли, закрывая', async () => {
     const { data } = await open([

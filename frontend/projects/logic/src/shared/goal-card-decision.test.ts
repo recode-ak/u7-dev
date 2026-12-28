@@ -185,6 +185,17 @@ describe('карточка цели', () => {
     });
   });
 
+  it('закрыло приложение — чем кончилось, а не слова приёмки', async () => {
+    plan([
+      goal(1, 'done', {
+        closed: { app: 'open-school', at: NOW, words: words('Влили.') },
+      }),
+    ]);
+    const { goal: shown } = (await data(at())) as { goal: object };
+    expect(shown).toMatchObject({ outcome: 'Влили.' });
+    expect(shown).not.toHaveProperty('words');
+  });
+
   it('вернули — прежней сдачи на карточке нет', async () => {
     plan([goal(1, 'started', { returned, submission })]);
     const { goal: shown } = (await data(at())) as { goal: object };

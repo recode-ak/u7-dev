@@ -114,6 +114,9 @@ const card = (goal: NestedGoal, number: number, calendar: Calendar) => {
       : { ready: submission.ready.text, where: submission.where.text }),
     ...(back === undefined ? {} : { remark: back.words.text }),
     ...(acceptance === undefined ? {} : { words: acceptance.words.text }),
+    ...(step !== 'done' || closed?.words === undefined
+      ? {}
+      : { outcome: closed.words.text }),
     ...(acceptance?.customer === undefined
       ? {}
       : { acceptedFor: acceptance.customer }),

@@ -10,6 +10,7 @@ type Records = Extract<
 >['records'];
 type HistoryRecord = Records[number];
 type Corrected = Extract<HistoryRecord, { kind: 'wordsCorrected' }>;
+type Completed = Extract<HistoryRecord, { kind: 'completed' }>;
 type Moved = Extract<HistoryRecord, { kind: 'changed' | 'ownPolisGiven' }>;
 type Entry = NonNullable<
   DataOf<typeof ProjectHistoryScreenDef>['entries']
@@ -178,12 +179,19 @@ export class HistoryEntries {
       : [change('acceptor', undefined, was.acceptor?.name)];
   }
 
-  /** `words` у open-polis — и слова приёмки, и что доделать. */
+  /** `words` у open-polis — слова приёмки, что доделать и чем кончилось. */
   private words(record: Corrected): Field {
-    const { kind } = this.source(record);
+    const source = this.source(record);
+    const { kind } = source;
+    if (kind === 'completed' && this.unaccepted(source)) return 'outcome';
     return kind === 'stageReturned' || kind === 'goalReturned'
       ? 'remark'
       : record.field;
+  }
+
+  /** Закрыли без приёмки: приложение само или цель внутри проекта. */
+  private unaccepted({ acceptance, by }: Completed): boolean {
+    return acceptance === undefined && (by === undefined || this.nested);
   }
 
   private due(now: Value, was: Value): Change {
@@ -203,10 +211,13 @@ export class HistoryEntries {
         const { words, customer } = record;
         return accepted(words, customer);
       }
-      case 'completed':
-        return record.words === undefined
-          ? []
-          : accepted(record.words, record.acceptance?.customer);
+      case 'completed': {
+        const { words, acceptance } = record;
+        if (words === undefined) return [];
+        return this.unaccepted(record)
+          ? [said('outcome', words)]
+          : accepted(words, acceptance?.customer);
+      }
       default:
         // Причины нет — её не назвали: молчим.
         return 'reason' in record && record.reason !== undefined

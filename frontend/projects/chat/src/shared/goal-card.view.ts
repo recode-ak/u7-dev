@@ -51,6 +51,7 @@ const about = (goal: Goal, outer: Data['outer']) => {
   if (goal.acceptedFor !== undefined) {
     fact(text.line(), 'Приняли со слов', goal.acceptedFor);
   }
+  said('Чем кончилось', goal.outcome);
   said('Почему остановили', goal.reason);
   if (goals !== undefined) countGoals(text, goals);
   return text.build();

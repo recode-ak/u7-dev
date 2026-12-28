@@ -19,6 +19,7 @@ const Change = v.object({
       'ready',
       'where',
       'words',
+      'outcome',
       'remark',
     ]),
     v.description('Что изменилось; с reason — исправленные слова записи'),
@@ -35,9 +36,17 @@ const Change = v.object({
 
 const Said = v.object({
   as: v.pipe(
-    v.picklist(['reason', 'ready', 'where', 'words', 'remark', 'customer']),
+    v.picklist([
+      'reason',
+      'ready',
+      'where',
+      'words',
+      'outcome',
+      'remark',
+      'customer',
+    ]),
     v.description(
-      'Причина, что готово, где посмотреть, слова приёмки, что доделать, с чьих слов приняли',
+      'Причина, что готово, где посмотреть, слова приёмки, чем кончилось без приёмки, что доделать, с чьих слов приняли',
     ),
   ),
   text: v.pipe(v.string(), v.description('Сами слова')),
@@ -272,11 +281,19 @@ export const ProjectHistoryScreenDef = ScreenDef.define({
         more: false,
         entries: [
           {
+            kind: 'wordsCorrected',
+            day: '10 апреля',
+            who: 'u7-dev',
+            corrected: '9 апреля',
+            changes: [{ field: 'outcome', now: 'Влили.', was: 'Влли.' }],
+            said: [],
+          },
+          {
             kind: 'goalDone',
             day: '9 апреля',
             who: 'u7-dev',
             changes: [],
-            said: [],
+            said: [{ as: 'outcome', text: 'Влили.' }],
           },
           {
             kind: 'goalStopped',
