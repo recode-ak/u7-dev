@@ -258,6 +258,17 @@ describe('сверка задач о стадиях', () => {
     expect(sent).toHaveLength(2);
   });
 
+  it('стадий у проекта больше нет — задачи о них отменит сверка', async () => {
+    all = [project(BAKERY)];
+    open = [task(BAKERY), task(BAKERY, 'projects.reworkStage')];
+    expect(await run()).toEqual({ processed: 2, failed: 0 });
+    expect(closed).toEqual([]);
+    expect(keys()).toEqual([
+      ['projects.acceptStage', []],
+      ['projects.reworkStage', []],
+    ]);
+  });
+
   it('сделанное не закрылось — вид не сверяем: записал бы отменённым', async () => {
     projects.answer(CloseAppTaskUcDef, () =>
       CoreErrors.SERVICE_UNAVAILABLE.err({ service: 'projects' }),

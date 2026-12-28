@@ -207,4 +207,28 @@ describe('приёмка стадий', () => {
       expect(leader.labels()).toEqual(['Завести проект', 'Назад']);
     },
   );
+
+  it.each([
+    ['«Принять»', ['Принять', 'След. ▶️', 'Да']],
+    ['«Вернуть»', ['Вернуть', 'Не готово.']],
+  ])(
+    'стадии ушли из проекта, пока нажимал %s, — не записано, проект открывается',
+    async (_title, way) => {
+      const leader = await opened();
+      const { stages: _, ...bare } = theProject(POLIS_ID);
+      service.replace([COMPANY], [bare]);
+      for (const step of way) {
+        await (leader.labels().includes(step) ? leader.press(step) : say(step));
+      }
+      expect(leader.last().text).toContain('Стадия уже не ждёт приёмки.');
+      expect(leader.labels()).not.toContain('Принять');
+
+      await say('/start');
+      await leader.press('Проекты');
+      expect(leader.last().text).toContain('u7-dev');
+      expect(leader.labels()).not.toContain('Стадии');
+      await leader.press('История');
+      expect(leader.last().text).not.toContain('не открывается');
+    },
+  );
 });
