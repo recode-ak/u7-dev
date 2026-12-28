@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@u7-dev/domain": "workspace:*",
-    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#6f93e07cc8b6a0a737b52b401a5f6b158758cae9",
+    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.34.2",
     "valibot": "^1.5.0"
   }
 }
