@@ -14,6 +14,7 @@ import {
   StageOptionsScreenDef,
   U7DevUiSetDef,
 } from '@u7-dev/ui';
+import { MemoryLogger } from 'dmg-core/testing';
 import { AppCodeLoaders } from 'dmg-ui';
 import {
   AppChatViews,
@@ -22,8 +23,9 @@ import {
   ScreenPresenter,
 } from 'dmg-ui/chat-ui';
 import { ExamplePreview, ForeignCodes } from 'dmg-ui/testing';
-import { TasksUiModuleDef, tasksChatViews } from 'open-polis/tasks-ui';
+import { MyTasksScreenDef, tasksCodes } from 'open-polis/tasks-ui';
 import { projectsChatViews } from './projects-chat.views';
+import { tasksChatViews } from './tasks-chat.views';
 
 // Владелец текстов раздела: каждый пример экрана — целиком.
 
@@ -31,7 +33,7 @@ import { projectsChatViews } from './projects-chat.views';
 const codes = AppCodeLoaders.ofSet(U7DevUiSetDef, [
   projectsCodes({ polisId: '', clock: () => 0, logger: { error: () => {} } }),
   ForeignCodes.of(ReceptionUiModuleDef),
-  ForeignCodes.of(TasksUiModuleDef),
+  tasksCodes({ app: 'u7-dev', logger: new MemoryLogger() }),
 ]);
 const views = AppChatViews.ofSet(U7DevUiSetDef, [
   tasksChatViews,
@@ -58,6 +60,58 @@ const all = async (
   }
   return texts.join('\n\n');
 };
+
+describe('«Мои задачи» в нашем виде', () => {
+  it('примеры', async () => {
+    expect(await all(MyTasksScreenDef)).toMatchInlineSnapshot(`
+      "— case —
+      Мои задачи · 2 из 3
+
+      Задача приложения
+      Сведения
+
+      Ждёт: с 20 дек.
+
+      Первый вариант — что сделает первый вариант
+
+      [« Пред.] [След. »]
+      [Поставить задачу] [Я поручил]
+      [В начало]
+
+      — errand —
+      Мои задачи · 1 из 20
+
+      Позвонить нотариусу
+      От кого: Вера
+      Где: Бюро · цель «Ремонт»
+      Срок: 30 дек.
+      Ждёт: с 20 дек.
+
+      Это первые 20: остальные появятся, когда разберёшь эти.
+
+      [Открыть]
+      [След. »]
+      [Поставить задачу] [Я поручил]
+      [В начало]
+
+      — gone —
+      Мои задачи
+
+      Эта задача тебя больше не ждёт.
+
+      [Мои задачи]
+      [В начало]
+
+      — empty —
+      Мои задачи
+
+      Ничего не ждёт. Когда появится задача, она будет здесь.
+
+      [Поставить задачу] [Я поручил]
+      [В начало]"
+    `);
+  });
+});
 
 describe('тексты раздела «Проекты»', () => {
   it('список', async () => {
@@ -720,7 +774,7 @@ describe('тексты раздела «Проекты»', () => {
       Причина: Наличные и так берут.
 
       2 апреля, Нурлан
-      Новая стадия: Оплата
+      Новая стадия «Оплата»
 
       2 апреля, Нурлан
       Стадию «Магазин» разделили

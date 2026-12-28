@@ -1,4 +1,4 @@
-import { whole } from '@u7-dev/chat-kit';
+import { fact, whole } from '@u7-dev/chat-kit';
 import { ProjectWorkScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
@@ -26,6 +26,8 @@ const WAITING = {
 const RETOLD =
   'Это короткий пересказ рабочих записей. Что уже принято — на странице проекта.';
 
+const CHECKED = 'Задачи ему ставят и результат проверяют люди.';
+
 const PERIODS = {
   week: 'за неделю',
   yesterday: 'за вчера',
@@ -50,18 +52,19 @@ const nothing = (work: Work, period: Data['period']): string => {
 const topics = (text: TextBuilder, work: Work) => {
   for (const { topic, phrase, blocker } of work.topics) {
     text.paragraph().bold(topic).line().text(phrase);
-    if (blocker !== undefined) text.line().text(`Мешает: ${blocker}`);
+    if (blocker !== undefined) fact(text.line(), 'Мешает', blocker);
   }
-  if (work.more > 0) text.paragraph().text(`Ещё тем: ${work.more}.`);
+  if (work.more > 0) fact(text.paragraph(), 'Ещё тем', `${work.more}.`);
 };
 
 /** Не назвавшихся — числом: молча терять человека нельзя. */
-const who = ({ people, unnamed }: Work): string | undefined => {
+const who = (text: TextBuilder, { people, unnamed }: Work) => {
   if (people.length === 0) {
-    return unnamed > 0 ? `Работали, человек: ${unnamed}` : undefined;
+    if (unnamed > 0) fact(text.line(), 'Работали, человек', unnamed);
+    return;
   }
   const rest = unnamed > 0 ? ` и ещё ${unnamed}` : '';
-  return `Работали: ${people.join(', ')}${rest}`;
+  fact(text.line(), 'Работали', `${people.join(', ')}${rest}`);
 };
 
 /** Людей и ИИ порознь: сумма ничего не значит. */
@@ -69,19 +72,16 @@ const time = (text: TextBuilder, work: Work) => {
   const { human, shared, agents } = work;
   text.paragraph();
   if (human > 0) {
-    text.text(`Время людей: ${duration(human)}`);
+    fact(text, 'Время людей', duration(human));
     if (shared > 0) {
       text.text(`, из них ${duration(shared)} — сразу на два проекта`);
     }
   }
   if (agents > 0) {
     if (human > 0) text.line();
-    text.text(
-      `ИИ работал сам: ${duration(agents)}. Задачи ему ставят и результат проверяют люди.`,
-    );
+    fact(text, 'ИИ работал сам', `${duration(agents)}. ${CHECKED}`);
   }
-  const workers = who(work);
-  if (workers !== undefined) text.line().text(workers);
+  who(text, work);
 };
 
 /** «Работы по датам» в беседе. */

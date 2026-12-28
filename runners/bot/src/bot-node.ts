@@ -4,7 +4,7 @@ import {
   UserModuleDef,
 } from '@u7-dev/domain/user/contract';
 import { projectsCodes } from '@u7-dev/fe-projects';
-import { projectsChatViews } from '@u7-dev/fe-projects-chat';
+import { projectsChatViews, tasksChatViews } from '@u7-dev/fe-projects-chat';
 import { receptionCodes } from '@u7-dev/fe-reception';
 import { receptionChatViews } from '@u7-dev/fe-reception-chat';
 import type { AppUser } from '@u7-dev/kernel';
@@ -27,7 +27,7 @@ import {
   TelegramMessenger,
   TelegramUpdates,
 } from 'dmg-ui/tg-bot';
-import { tasksChatViews, tasksCodes } from 'open-polis/tasks-ui';
+import { tasksCodes } from 'open-polis/tasks-ui';
 import { ENTRY_POINTS } from './bot-entries.const';
 import type { BotNodeSpec } from './bot-node.types';
 import { errorTrace } from './error-trace';

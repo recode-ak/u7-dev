@@ -1,3 +1,4 @@
+import { fact } from '@u7-dev/chat-kit';
 import { StageOptionsScreenDef } from '@u7-dev/ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 
@@ -17,11 +18,9 @@ export const StageOptionsView = ScreenPresenter.of(StageOptionsScreenDef, {
       'plan',
       'due',
     ]);
-    text
-      .paragraph()
-      .text(`Порядок: ${ORDERS[data.order]}.`)
-      .line()
-      .text(`Принятые стадии: ${data.accepted ? 'видны' : 'скрыты'}.`);
+    const accepted = data.accepted ? 'видны' : 'скрыты';
+    fact(text.paragraph(), 'Порядок', `${ORDERS[data.order]}.`);
+    fact(text.line(), 'Принятые стадии', `${accepted}.`);
     return kit.message(text.build(), options);
   },
 });

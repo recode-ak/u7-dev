@@ -168,6 +168,30 @@ describe('«Мои задачи»', () => {
     expect(leader.last().text).toContain('Прими стадию «Проекты»');
   });
 
+  it('подписи строк — жирным, кнопки об одном — в один ряд', async () => {
+    const leader = await open();
+    const { text, entities, keyboard } = leader.last();
+    const bold = entities
+      .filter(({ type }) => type === 'bold')
+      .map(({ offset, length }) => text.slice(offset, offset + length));
+    expect(bold).toEqual([
+      'Мои задачи · 1 из 2',
+      'Прими стадию «Приёмная»',
+      'Обещали:',
+      'Как проверить:',
+      'Готово:',
+      'Где посмотреть:',
+      'Проект:',
+      'Ждёт:',
+    ]);
+    expect(keyboard.map((row) => row.map((button) => button.text))).toEqual([
+      ['Принять', 'Вернуть', 'К проекту'],
+      ['След. »'],
+      ['Поставить задачу', 'Я поручил'],
+      ['В начало'],
+    ]);
+  });
+
   it('вернули со словами — задачи нет, стадия в работе', async () => {
     const leader = await open();
     await leader.press('Вернуть');

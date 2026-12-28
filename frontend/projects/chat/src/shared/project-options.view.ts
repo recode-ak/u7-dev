@@ -1,3 +1,4 @@
+import { fact } from '@u7-dev/chat-kit';
 import { ProjectOptionsScreenDef } from '@u7-dev/ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 
@@ -17,13 +18,9 @@ export const ProjectOptionsView = ScreenPresenter.of(ProjectOptionsScreenDef, {
       'since',
       'due',
     ]);
-    text
-      .paragraph()
-      .text(`Порядок: ${ORDERS[data.order]}.`)
-      .line()
-      .text(
-        `Закрытые проекты: ${data.closed ? 'видны' : 'скрыты, пока есть открытые'}.`,
-      );
+    const closed = data.closed ? 'видны' : 'скрыты, пока есть открытые';
+    fact(text.paragraph(), 'Порядок', `${ORDERS[data.order]}.`);
+    fact(text.line(), 'Закрытые проекты', `${closed}.`);
     return kit.message(text.build(), options);
   },
 });

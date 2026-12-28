@@ -1,4 +1,4 @@
-import { NOTE_ROOM, whole } from '@u7-dev/chat-kit';
+import { fact, NOTE_ROOM, whole } from '@u7-dev/chat-kit';
 import { ProjectCardScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
@@ -24,9 +24,6 @@ const title = (
     ? `Проект: ${name}`
     : `Проект ${place.number} из ${place.of}: ${name}`;
 
-const fact = (text: TextBuilder, label: string, value: string | number) =>
-  text.bold(`${label}:`).text(` ${value}`);
-
 const facts = (text: TextBuilder, project: Project) => {
   const { customer, company, manager, managerLeft } = project;
   const { state, due, dueMoves } = project;
@@ -47,7 +44,7 @@ const closing = (text: TextBuilder, { state, closed, reason }: Project) => {
   if (state === 'open') return;
   const when = closed === undefined ? '' : ` ${closed}`;
   text.paragraph().text(`${CLOSED[state]}${when}.`);
-  if (reason !== undefined) text.line().text(`Причина: ${reason}`);
+  if (reason !== undefined) fact(text.line(), 'Причина', reason);
 };
 
 const names = (text: TextBuilder, stages: readonly string[]) => {

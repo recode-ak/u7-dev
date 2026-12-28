@@ -1,4 +1,4 @@
-import { NOTE_ROOM, whole } from '@u7-dev/chat-kit';
+import { fact, NOTE_ROOM, whole } from '@u7-dev/chat-kit';
 import { StageCardScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
@@ -32,7 +32,7 @@ const about = (stage: Stage, open: boolean) => {
     .line()
     .text((open ? STATES : LEFT)[state]);
   if (due !== undefined && open && state !== 'accepted') {
-    text.line().text(`Срок: ${due}`);
+    fact(text.line(), 'Срок', due);
   }
   const said = (label: string, what: string | undefined) => {
     if (what !== undefined) text.paragraph().bold(label).line().text(what);
@@ -44,7 +44,7 @@ const about = (stage: Stage, open: boolean) => {
   said(state === 'started' ? 'Что доделать' : 'Просили доделать', stage.remark);
   said('Слова приёмки', words);
   if (acceptedFor !== undefined) {
-    text.line().text(`Приняли со слов: ${acceptedFor}`);
+    fact(text.line(), 'Приняли со слов', acceptedFor);
   }
   return text.build();
 };

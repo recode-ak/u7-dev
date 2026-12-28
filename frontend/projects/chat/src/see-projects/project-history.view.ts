@@ -1,4 +1,4 @@
-import { whole } from '@u7-dev/chat-kit';
+import { fact, whole } from '@u7-dev/chat-kit';
 import { ProjectHistoryScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
@@ -16,7 +16,7 @@ const WHAT: Record<Entry['kind'], (part: string) => string | undefined> = {
   managerAssigned: () => undefined,
   acceptorAssigned: () => undefined,
   ownPolisGiven: () => 'Теперь у проекта своя команда',
-  stageAdded: (part) => `Новая стадия: ${part}`,
+  stageAdded: (part) => `Новая стадия «${part}»`,
   stageChanged: (part) => `Стадия «${part}»`,
   stageDueMoved: (part) => `Стадия «${part}»`,
   stageSplit: (part) => `Стадию «${part}» разделили`,
@@ -64,19 +64,25 @@ const LONGEST = 200;
 const short = (text: string): string =>
   text.length > LONGEST ? `${text.slice(0, LONGEST).trimEnd()}…` : text;
 
-const lines = (entry: Entry): string[] => {
+/** Строка записи: с подписью — «Подпись: значение». */
+type Line = { readonly label?: string; readonly text: string };
+
+const lines = (entry: Entry): Line[] => {
   const { kind, part = '', corrected, changes, said } = entry;
   const what = WHAT[kind](part);
   return [
-    ...(what === undefined ? [] : [what]),
+    ...(what === undefined ? [] : [{ text: what }]),
     ...(corrected === undefined
       ? []
-      : [`Исправлены слова в записи за ${corrected}`]),
+      : [{ text: `Исправлены слова в записи за ${corrected}` }]),
     ...changes.flatMap(({ field, now, was }) => {
       const { label, none } = FIELDS[field];
-      return [`${label}: ${short(now ?? none)}`, `Было: ${short(was ?? none)}`];
+      return [
+        { label, text: short(now ?? none) },
+        { label: 'Было', text: short(was ?? none) },
+      ];
     }),
-    ...said.map(({ as, text }) => `${SAID[as]}: ${short(text)}`),
+    ...said.map(({ as, text }) => ({ label: SAID[as], text: short(text) })),
   ];
 };
 
@@ -93,7 +99,10 @@ export const ProjectHistoryView = ScreenPresenter.of(ProjectHistoryScreenDef, {
     for (const entry of data.entries) {
       const { day, who } = entry;
       text.paragraph().bold(who === undefined ? day : `${day}, ${who}`);
-      for (const line of lines(entry)) text.line().text(line);
+      for (const line of lines(entry)) {
+        if (line.label === undefined) text.line().text(line.text);
+        else fact(text.line(), line.label, line.text);
+      }
     }
     const { options } = ViewRows.of(kit.options).join('turn', [
       'newer',

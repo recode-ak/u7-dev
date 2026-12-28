@@ -1,7 +1,7 @@
 import { expect, it } from 'bun:test';
 import { OUR_APP } from '@u7-dev/domain/company/contract';
 import { projectsCodes } from '@u7-dev/fe-projects';
-import { projectsChatViews } from '@u7-dev/fe-projects-chat';
+import { projectsChatViews, tasksChatViews } from '@u7-dev/fe-projects-chat';
 import { receptionCodes } from '@u7-dev/fe-reception';
 import { receptionChatViews } from '@u7-dev/fe-reception-chat';
 import { U7DevUiSetDef } from '@u7-dev/ui';
@@ -10,7 +10,7 @@ import { AppCodeLoaders } from 'dmg-ui';
 import { AppChatViews } from 'dmg-ui/chat-ui';
 import { ChatExamples, ExampleLimits } from 'dmg-ui/chat-ui/testing';
 import { TELEGRAM_CAPABILITIES } from 'dmg-ui/tg-bot';
-import { tasksChatViews, tasksCodes } from 'open-polis/tasks-ui';
+import { tasksCodes } from 'open-polis/tasks-ui';
 
 // Здесь, а не в разделах: мере нужен весь набор, а разделы друг друга не видят.
 

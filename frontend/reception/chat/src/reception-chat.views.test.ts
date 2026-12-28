@@ -643,7 +643,7 @@ describe('тексты раздела «Приёмная»', () => {
 });
 
 describe('вид в Telegram', () => {
-  it('жирным — имя компании и заголовки', async () => {
+  it('жирным — имя компании, заголовки и подписи строк', async () => {
     const messages = new MessagePreview(views, TELEGRAM_CAPABILITIES);
     const bold = async (example: string) =>
       (await shown(example))
@@ -653,7 +653,7 @@ describe('вид в Telegram', () => {
         .map(({ text }) => text);
 
     expect(await bold('newcomer')).toEqual(['u7-dev']);
-    expect(await bold('alone')).toEqual(['u7-dev']);
+    expect(await bold('alone')).toEqual(['u7-dev', 'Руководитель:']);
     expect((await bold('text')).toSorted()).toEqual([
       '1. За каждую часть.',
       '2. По часам.',

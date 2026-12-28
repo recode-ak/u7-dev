@@ -1,4 +1,4 @@
-import { whole } from '@u7-dev/chat-kit';
+import { fact, whole } from '@u7-dev/chat-kit';
 import { AboutCompanyScreenDef, type CompanyCard } from '@u7-dev/ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { people } from '../shared/people';
@@ -22,7 +22,7 @@ const card = (company: CompanyCard) => {
   const text = new TextBuilder().bold(name);
   if (description !== undefined) text.line().text(description);
   text.paragraph();
-  if (leader !== undefined) text.text(`Руководитель: ${leader}`).line();
+  if (leader !== undefined) fact(text, 'Руководитель', leader).line();
   text.text(
     members === 1 ? ALONE : `В компании ${people(members)}${named(company)}`,
   );
