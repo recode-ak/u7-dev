@@ -43,7 +43,7 @@ export const WelcomeView = ScreenPresenter.of(WelcomeScreenDef, {
       .paragraph()
       .text(company?.description ?? FALLBACK)
       .paragraph();
-    if (!recognized && company === undefined) text.text(NOT_ALL).paragraph();
+    if (company === undefined) text.text(NOT_ALL).paragraph();
     text.text(recognized ? COME_IN : COME_LATER);
     const { options } = ViewRows.of(kit.options).join('tasks', [
       'tasks',
