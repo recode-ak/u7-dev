@@ -128,8 +128,8 @@ export const AcceptStagePlugDef = PlugDef.define({
       catches: LATE,
     },
     project: {
-      label: 'Проект',
-      description: 'Карточка проекта.',
+      label: 'К проекту',
+      description: 'Карточка проекта, где эта стадия.',
       effect: 'посмотреть проект целиком',
       to: (): readonly AnyScreenDef[] => [ProjectCardScreenDef],
     },

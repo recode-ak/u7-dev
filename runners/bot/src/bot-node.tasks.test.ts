@@ -156,7 +156,7 @@ describe('«Мои задачи»', () => {
     expect(leader.labels().slice(0, 3)).toEqual([
       'Принять',
       'Вернуть',
-      'Проект',
+      'К проекту',
     ]);
 
     await leader.press('Принять');
@@ -238,7 +238,7 @@ describe('«Мои задачи»', () => {
     );
     await manager.press('К задаче');
     expect(manager.last().text).toContain('Что доделать: Нет фото.');
-    await manager.press('Проект');
+    await manager.press('К проекту');
     expect(manager.last().text).toContain('Сайт');
   });
 
@@ -256,5 +256,10 @@ describe('«Мои задачи»', () => {
     expect(world.person('nurlan').labels()).toContain('Мои задачи');
     await sayAs(world, 'saule', { first_name: 'Сауле' });
     expect(world.person('saule').labels()).not.toContain('Мои задачи');
+    // И «Помощь» о задачах — тоже только своим.
+    await world.person('saule').press('Помощь');
+    expect(world.person('saule').last().text).not.toContain('Поручить');
+    await world.person('nurlan').press('Помощь');
+    expect(world.person('nurlan').last().text).toContain('Поручить дело');
   });
 });

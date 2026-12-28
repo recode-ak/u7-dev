@@ -4,12 +4,13 @@
 
 Вид: Экран (`screen`) · id: `u7DevUi/reception/help`
 
-Что умеет бот, как им пользоваться, что он хранит о человеке и кого спросить.
+Что умеет бот, как им пользоваться, что он хранит о человеке и кого спросить; своим — как работать с задачами.
 
 Код: `platform/ui/src/reception/meet-company/help.screen.ts`, `frontend/reception/logic/src/meet-company/help.scode.ts`, `frontend/reception/chat/src/meet-company/help.view.ts`
 
 ## Связи
 
+- → Читает UC: [Полис](../../u7-dev/polis/getPolis.md) (внешний модуль)
 - ← Включает: [Знакомство с компанией](meetCompany.md)
 - ← Ведёт на экран: [Помощь](welcome.md#help)
 
@@ -28,7 +29,7 @@
 
 ## Свойства
 
-- `examples`: text
+- `examples`: text, ours
 
 ### `params`
 
@@ -38,4 +39,6 @@ _Полей нет._
 
 ### `data`
 
-_Полей нет._
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `ours` | boolean | да | Состоит ли человек в компании или этого не узнать: ему и о задачах |

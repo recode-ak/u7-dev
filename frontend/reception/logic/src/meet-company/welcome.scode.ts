@@ -16,6 +16,7 @@ import {
 } from 'dmg-ui';
 import { MyTasksScreenDef } from 'open-polis/tasks-ui';
 import type { OwnCompany } from '../shared/company-facts.types';
+import { isOurs } from '../shared/is-ours';
 import { type Polis, readCompany } from '../shared/read-company';
 
 type Screen = typeof WelcomeScreenDef;
@@ -24,12 +25,6 @@ const brief = ({ name, description }: Polis) => ({
   name,
   ...(description === undefined ? {} : { description: description.text }),
 });
-
-/** Не прочитали компанию — кнопка остаётся: «Мои задачи» сами скажут о сбое. */
-const isOurs = (polis: Polis | undefined, uuid: string) =>
-  polis === undefined ||
-  polis.leader.personId === uuid ||
-  polis.members.some(({ person }) => person.personId === uuid);
 
 /** Неузнанному отвечает раннер разовым сообщением: кнопки бы не сработали. */
 const recognizedOnly = ({ data }: { readonly data: DataOf<Screen> }) =>

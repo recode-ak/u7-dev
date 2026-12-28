@@ -91,7 +91,7 @@ export const receptionCodes = (company: OwnCompany): CodeLoaders =>
     CodeLoader.screen(
       HelpScreenDef,
       async () =>
-        new (await import('./meet-company/help.scode')).HelpScreenCode(),
+        new (await import('./meet-company/help.scode')).HelpScreenCode(company),
     ),
     CodeLoader.screen(
       TextListScreenDef,

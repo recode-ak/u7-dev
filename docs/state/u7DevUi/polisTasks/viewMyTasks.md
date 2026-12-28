@@ -15,7 +15,7 @@
 
 ## Переходы
 
-- [Мои задачи](myTasks.md) → [Я поручил](authoredTasks.md) (Я поручил), [Поручение](task.md) (Открыть), [Проект](../projects/projectCard.md) (Проект)
+- [Мои задачи](myTasks.md) → [Я поручил](authoredTasks.md) (Я поручил), [Поручение](task.md) (Открыть), [Проект](../projects/projectCard.md) (К проекту)
 
 ## Связи
 

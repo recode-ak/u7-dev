@@ -16,8 +16,8 @@
 - Действие [Проекты](../reception/lobby.md#projects) на экране [Приёмная](../reception/lobby.md) → [Проект](projectCard.md)
 - Действие [Проекты](../reception/welcome.md#projects) на экране [Старт](../reception/welcome.md) → [Проект](projectCard.md)
 - Действие [Проекты](../reception/workWithUs.md#projects) на экране [Работать у нас](../reception/workWithUs.md) → [Проект](projectCard.md)
-- Вариант [Проект](index.md#acceptStageTask/project) на экране [Мои задачи](../polisTasks/myTasks.md) → [Проект](projectCard.md)
-- Вариант [Проект](index.md#reworkStageTask/project) на экране [Мои задачи](../polisTasks/myTasks.md) → [Проект](projectCard.md)
+- Вариант [К проекту](index.md#acceptStageTask/project) на экране [Мои задачи](../polisTasks/myTasks.md) → [Проект](projectCard.md)
+- Вариант [К проекту](index.md#reworkStageTask/project) на экране [Мои задачи](../polisTasks/myTasks.md) → [Проект](projectCard.md)
 
 ## Переходы
 
