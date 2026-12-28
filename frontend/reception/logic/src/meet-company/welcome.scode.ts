@@ -25,11 +25,11 @@ const brief = ({ name, description }: Polis) => ({
   ...(description === undefined ? {} : { description: description.text }),
 });
 
-/** Руководитель или член компании; не прочитали её — не знаем. */
+/** Не прочитали компанию — кнопка остаётся: «Мои задачи» сами скажут о сбое. */
 const isOurs = (polis: Polis | undefined, uuid: string) =>
-  polis !== undefined &&
-  (polis.leader.personId === uuid ||
-    polis.members.some(({ person }) => person.personId === uuid));
+  polis === undefined ||
+  polis.leader.personId === uuid ||
+  polis.members.some(({ person }) => person.personId === uuid);
 
 /** Неузнанному отвечает раннер разовым сообщением: кнопки бы не сработали. */
 const recognizedOnly = ({ data }: { readonly data: DataOf<Screen> }) =>

@@ -20,7 +20,7 @@ import {
 } from 'dmg-ui';
 import * as v from 'valibot';
 import type { ProjectsSource } from '../shared/projects-source.types';
-import { WHO_CHECKED } from '../shared/who-checked.const';
+import { asksWhoChecked, WHO_CHECKED } from '../shared/who-checked.const';
 import { clipped, stageOfTask } from './stage-of-task';
 
 type Plug = typeof AcceptStagePlugDef;
@@ -91,12 +91,17 @@ export class AcceptStagePlugCode extends PlugCode<Plug> {
     if (stage.state !== 'submitted' || submission === undefined) {
       return undefined;
     }
-    if (rights.value.canAccept !== true) return undefined;
+    const { canAccept } = rights.value;
+    // Нет ответа — open-polis не ответил правам: дело, может быть, ждёт.
+    if (canAccept === undefined) {
+      throw new Error('задача о стадии: права не прочитаны');
+    }
+    if (!canAccept) return undefined;
     return {
       data: {
         projectId,
         project: project.name,
-        ordered: project.customer !== undefined,
+        ordered: asksWhoChecked(project),
         stage: stage.stage,
         name: stage.name,
         result: clipped(stage.result),

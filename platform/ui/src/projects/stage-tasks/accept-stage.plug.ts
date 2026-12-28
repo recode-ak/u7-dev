@@ -39,6 +39,10 @@ const LATE = [
     note: 'Стадия «{name}» уже не ждёт приёмки.',
   },
   {
+    error: CoreErrors.ACCESS_DENIED,
+    note: 'О стадии «{name}» решает теперь другой, ничего не записано.',
+  },
+  {
     error: CoreErrors.SERVICE_UNAVAILABLE,
     note: 'Не знаю, записалось ли. Подожди полминуты и открой «Мои задачи» снова.',
   },
@@ -66,7 +70,12 @@ export const AcceptStagePlugDef = PlugDef.define({
   data: v.object({
     projectId: F.uuid('проекта'),
     project: v.pipe(v.string(), v.description('Имя проекта')),
-    ordered: v.pipe(v.boolean(), v.description('Есть ли у проекта заказчик')),
+    ordered: v.pipe(
+      v.boolean(),
+      v.description(
+        'Спрашивать ли, кто проверил: есть заказчик и не назван принимающий',
+      ),
+    ),
     stage: StageNumber,
     name: v.pipe(v.string(), v.description('Имя стадии')),
     result: v.pipe(v.string(), v.description('Что обещали')),
@@ -88,7 +97,8 @@ export const AcceptStagePlugDef = PlugDef.define({
   variants: {
     accept: {
       ...ACCEPT,
-      description: 'Проверили сами: у проекта нет заказчика.',
+      description:
+        'Кто проверил, не спрашиваем: заказчика нет или назван принимающий.',
       fields: ACCEPT_FIELDS,
       catches: LATE,
     },
@@ -101,6 +111,10 @@ export const AcceptStagePlugDef = PlugDef.define({
         {
           error: ProjectErrors.CUSTOMER_ABSENT,
           note: 'Заказчика у проекта больше нет. Прими стадию от себя.',
+        },
+        {
+          error: ProjectErrors.ACCEPTOR_DECIDES,
+          note: 'У проекта назвали принимающего, решать теперь ему.',
         },
       ],
     },

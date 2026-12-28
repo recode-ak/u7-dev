@@ -83,7 +83,12 @@ export const StageCardScreenDef = ScreenDef.define({
       v.boolean(),
       v.description('Может ли человек решать о стадиях этого проекта'),
     ),
-    ordered: v.pipe(v.boolean(), v.description('Есть ли у проекта заказчик')),
+    ordered: v.pipe(
+      v.boolean(),
+      v.description(
+        'Спрашивать ли, кто проверил: есть заказчик и не назван принимающий',
+      ),
+    ),
     total: v.pipe(
       v.optional(v.number()),
       v.description('Сколько стадий в плане; нет — проект не прочитать'),
@@ -108,7 +113,8 @@ export const StageCardScreenDef = ScreenDef.define({
   actions: {
     accept: {
       label: 'Принять',
-      description: 'Проверили сами: у проекта нет заказчика.',
+      description:
+        'Кто проверил, не спрашиваем: заказчика нет или назван принимающий.',
       uc: AcceptStageUcDef,
       fields: ACCEPT_FIELDS,
       confirm: FOREVER,
@@ -152,6 +158,7 @@ export const StageCardScreenDef = ScreenDef.define({
     ProjectErrors.STAGE_NOT_FOUND,
     ProjectErrors.STAGE_WRONG_STATE,
     ProjectErrors.CUSTOMER_ABSENT,
+    ProjectErrors.ACCEPTOR_DECIDES,
     CoreErrors.SERVICE_UNAVAILABLE,
   ],
   notes: {
@@ -184,6 +191,10 @@ export const StageCardScreenDef = ScreenDef.define({
     noCustomer: {
       label: 'Заказчика у проекта больше нет. Прими стадию от себя.',
       description: 'Заказчика сняли, пока человек писал.',
+    },
+    acceptorNamed: {
+      label: 'У проекта назвали принимающего, решать теперь ему.',
+      description: 'Принимающего назвали, пока человек писал.',
     },
     decisionUnknown: {
       label: 'Не знаю, записалось ли. Подожди полминуты и открой стадию снова.',

@@ -26,7 +26,7 @@ import { answered } from './answered';
 import { Calendar } from './calendar';
 import type { ProjectsSource } from './projects-source.types';
 import { stagesInOrder } from './stages-in-order';
-import { WHO_CHECKED } from './who-checked.const';
+import { asksWhoChecked, WHO_CHECKED } from './who-checked.const';
 
 type Screen = typeof StageCardScreenDef;
 type Data = DataOf<Screen>;
@@ -41,6 +41,7 @@ const {
   projectGone,
   decided,
   noCustomer,
+  acceptorNamed,
   decisionUnknown,
 } = StageCardScreenDef.notes;
 
@@ -53,6 +54,7 @@ const REFUSED: Record<string, () => ReturnType<typeof decided.with>> = {
   [ProjectErrors.STAGE_NOT_FOUND.code]: () => decided.with(),
   [ProjectErrors.STAGE_WRONG_STATE.code]: () => decided.with(),
   [ProjectErrors.CUSTOMER_ABSENT.code]: () => noCustomer.with(),
+  [ProjectErrors.ACCEPTOR_DECIDES.code]: () => acceptorNamed.with(),
 };
 
 /** Не вышло — та же стадия: видно, что с ней сейчас; проекта у нас нет — список. */
@@ -189,7 +191,7 @@ export class StageCardScreenCode extends ScreenCode<Screen> {
     if (project === undefined) {
       return ok({ open: false, canAccept: false, ordered: false });
     }
-    const { stages, state, customer } = project;
+    const { stages, state } = project;
     const all = stagesInOrder(stages, params.order);
     const turned = all.filter(
       (one) => params.accepted === true || one.state !== 'accepted',
@@ -207,7 +209,7 @@ export class StageCardScreenCode extends ScreenCode<Screen> {
     return ok({
       open: state === 'open',
       canAccept: rights?.canAccept ?? false,
-      ordered: customer !== undefined,
+      ordered: asksWhoChecked(project),
       total: stages.length,
       ...(shown === undefined
         ? {}

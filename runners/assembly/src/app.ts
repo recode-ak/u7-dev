@@ -33,6 +33,7 @@ import {
 import { users, Visitors } from 'open-users/connect';
 import type { AppEnv, AppPorts, CallerResolver } from './app.types';
 import { AppCallerResolver } from './app-caller-resolver';
+import { StageSync } from './stage-sync';
 // gen:imports
 
 /**
@@ -119,6 +120,10 @@ export class App {
   /** Подписывает реакции модулей и сверку задач; возвращает остановку. */
   start(): () => void {
     const unsubscribe = this.api.subscribe();
+    const sync = new StageSync(async () => {
+      const report = await this.syncStageTasks();
+      return report.ok && report.value.failed === 0;
+    });
     const { stageAwaits, stageBack, stagePassed, closed, acceptorChanged } =
       ProjectNoticeEvents;
     const offs = [
@@ -129,10 +134,11 @@ export class App {
       acceptorChanged,
     ].map((event) =>
       // Что изменилось, событие не решает: сверка прочтёт проекты заново.
-      this.subscriber.on(event, async () => void (await this.syncStageTasks())),
+      this.subscriber.on(event, () => sync.run()),
     );
     return () => {
       for (const off of offs) off();
+      sync.stop();
       unsubscribe();
     };
   }

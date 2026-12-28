@@ -28,7 +28,9 @@ export const WelcomeScreenDef = ScreenDef.define({
     ),
     ours: v.pipe(
       v.boolean(),
-      v.description('Состоит ли человек в компании: ему и задачи'),
+      v.description(
+        'Состоит ли человек в компании или этого не узнать: ему и задачи',
+      ),
     ),
     name: v.pipe(
       v.optional(v.string()),

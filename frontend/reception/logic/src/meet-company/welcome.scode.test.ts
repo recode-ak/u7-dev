@@ -109,9 +109,10 @@ describe('экран welcome', () => {
       name: 'Сауле',
       company: { name: 'u7-dev' },
     });
+    // Свой ли — не узнать: кнопка остаётся.
     expect(silent.view.data).toEqual({
       recognized: true,
-      ours: false,
+      ours: true,
       name: 'Сауле',
     });
   });

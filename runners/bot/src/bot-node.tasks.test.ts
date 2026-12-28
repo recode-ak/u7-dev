@@ -248,6 +248,7 @@ describe('«Мои задачи»', () => {
     expect(leader.last().text).toContain('Задачи временно недоступны');
     await sayAs(world, 'nurbolat', { first_name: 'Нурболат' });
     expect(leader.last().text).toContain('Это бот компании');
+    expect(leader.labels()).toContain('Мои задачи');
   });
 
   it('«Мои задачи» на «Старте» — у своих, посторонний их не видит', async () => {

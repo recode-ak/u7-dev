@@ -83,6 +83,14 @@ describe('карточка «Принять стадию»', () => {
     expect(card?.data.result.endsWith('…')).toBe(true);
   });
 
+  it('назван принимающий — кто проверил, не спрашиваем', async () => {
+    const acceptor = { personId: MANAGER };
+    const card = await accept.load(
+      contextOf(withStage(SUBMITTED, { acceptor })),
+    );
+    expect(card?.data.ordered).toBe(false);
+  });
+
   it.each([
     ['стадия снова в работе', withStage(RETURNED), RIGHTS],
     ['стадии нет', ok({ ...PROJECT, stages: [] }), RIGHTS],
@@ -102,12 +110,16 @@ describe('карточка «Принять стадию»', () => {
   });
 
   it('не прочитали проект или права — сбой, а не «дела нет»', async () => {
-    expect(accept.load(contextOf(UNAVAILABLE))).rejects.toThrow(
+    await expect(accept.load(contextOf(UNAVAILABLE))).rejects.toThrow(
       'отказ чтения проекта',
     );
-    expect(
+    await expect(
       accept.load(contextOf(withStage(SUBMITTED), UNAVAILABLE)),
     ).rejects.toThrow('отказ прав');
+    // Так права отвечают, когда open-polis не ответил им самим.
+    await expect(
+      accept.load(contextOf(withStage(SUBMITTED), ok({}))),
+    ).rejects.toThrow('права не прочитаны');
   });
 });
 
