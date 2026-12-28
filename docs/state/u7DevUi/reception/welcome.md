@@ -19,7 +19,7 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 3 |
+| Действие экрана | 4 |
 
 ## Действие экрана
 
@@ -28,10 +28,11 @@
 | <a id="help"></a>Помощь `u7DevUi/reception/welcome/help` | Как пользоваться ботом и что он хранит о человеке. |  | → Ведёт на экран: [Помощь](help.md) |
 | <a id="lobby"></a>Приёмная `u7DevUi/reception/welcome/lobby` | Всё о компании: страницы для заказчика и для специалиста. |  | → Ведёт на экран: [Приёмная](lobby.md) |
 | <a id="projects"></a>Проекты `u7DevUi/reception/welcome/projects` | Чем компания занята и что уже сделано. |  | → Ведёт на экран: [Проект](../projects/projectCard.md) |
+| <a id="tasks"></a>Мои задачи `u7DevUi/reception/welcome/tasks` | Что ждёт меня и что я поручил. |  | → Ведёт на экран: [Мои задачи](../polisTasks/myTasks.md) |
 
 ## Свойства
 
-- `examples`: newcomer, bareCompany, companySilent, nameless, unrecognized, allSilent
+- `examples`: ours, newcomer, bareCompany, companySilent, nameless, unrecognized, allSilent
 
 ### `params`
 
@@ -44,5 +45,6 @@ _Полей нет._
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `recognized` | boolean | да | Человека узнали; нет — о записи ни слова |
+| `ours` | boolean | да | Состоит ли человек в компании: ему и задачи |
 | `name` | string | нет | Имя для приветствия; нет — человек не назвался |
 | `company` | object (поля — в Def, отпечаток 06da) | нет | Имя и описание компании; нет — сейчас не прочитать |

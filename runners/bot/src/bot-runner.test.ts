@@ -104,6 +104,7 @@ describe('BotRunner', () => {
     expect(sent[0]?.body.text).toContain('\nМы делаем приложения');
     expect(server?.of('setMyCommands')[0]?.body.commands).toMatchObject([
       { command: 'start' },
+      { command: 'tasks' },
     ]);
   });
 

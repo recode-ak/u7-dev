@@ -8,6 +8,16 @@ import {
 } from '@u7-dev/ui';
 import { UiAppDef } from 'dmg-ui';
 import { DIALOG_CHANNEL } from 'dmg-ui/chat-ui';
+import {
+  GiveTaskStoryDef,
+  HandleTaskStoryDef,
+  MyTasksScreenDef,
+  TaskOpenedNotificationDef,
+  TaskRefusedNotificationDef,
+  TaskSettledNotificationDef,
+  ViewAuthoredTasksStoryDef,
+  ViewMyTasksStoryDef,
+} from 'open-polis/tasks-ui';
 
 /** Бот компании: знакомство, проекты, правка текстов руководителем и вход «в начало». */
 export const U7DevBotUiAppDef = UiAppDef.define({
@@ -22,13 +32,26 @@ export const U7DevBotUiAppDef = UiAppDef.define({
     EditTextsStoryDef,
     SeeProjectsStoryDef,
     RunProjectsStoryDef,
+    ViewMyTasksStoryDef,
+    HandleTaskStoryDef,
+    ViewAuthoredTasksStoryDef,
+    GiveTaskStoryDef,
   ],
-  notifications: [],
+  notifications: [
+    TaskOpenedNotificationDef,
+    TaskSettledNotificationDef,
+    TaskRefusedNotificationDef,
+  ],
   entries: {
     start: {
       label: 'В начало',
       description: 'Приёмная, проекты и помощь',
       address: WelcomeScreenDef.at({}),
+    },
+    tasks: {
+      label: 'Мои задачи',
+      description: 'Что ждёт меня и что я поручил',
+      address: MyTasksScreenDef.at({}),
     },
   },
 });

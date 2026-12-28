@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Снимок текстов компании — контракт бэкапа (backup.contract), SDK — server-ops.
-# Копия людей и журнал операций не входят: люди наберутся из open-users.
+# Копия людей, закладка событий и журнал операций не входят: люди наберутся из
+# open-users, без закладки бот сверится сам.
 #
 #   bash scripts/backup.sh [причина]   # scheduled, pre-deploy, manual…
 #

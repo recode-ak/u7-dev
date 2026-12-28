@@ -54,8 +54,8 @@
 
 ### Связи
 
-- → Вход: [Старт](u7DevUi/reception/welcome.md)
-- → Включает: [Ведение проектов](u7DevUi/projects/runProjects.md), [Проекты компании](u7DevUi/projects/seeProjects.md), [Правка текстов](u7DevUi/reception/editTexts.md), [Знакомство с компанией](u7DevUi/reception/meetCompany.md)
+- → Вход: [Мои задачи](u7DevUi/polisTasks/myTasks.md), [Старт](u7DevUi/reception/welcome.md)
+- → Включает: [Поставить задачу](u7DevUi/polisTasks/giveTask.md), [Поручение](u7DevUi/polisTasks/handleTask.md), [Новая задача](u7DevUi/polisTasks/taskOpened.md), [Отказ от поручения](u7DevUi/polisTasks/taskRefused.md), [Поручение закрыто](u7DevUi/polisTasks/taskSettled.md), [Я поручил](u7DevUi/polisTasks/viewAuthoredTasks.md), [Мои задачи](u7DevUi/polisTasks/viewMyTasks.md), [Ведение проектов](u7DevUi/projects/runProjects.md), [Проекты компании](u7DevUi/projects/seeProjects.md), [Правка текстов](u7DevUi/reception/editTexts.md), [Знакомство с компанией](u7DevUi/reception/meetCompany.md)
 - → Не включает сторис: [Обсудить заказ](u7DevUi/reception/discussOrder.md)
 
 ### Состав
@@ -63,8 +63,8 @@
 | Вид | Узлов |
 |---|---|
 | Мессенджер приложения | 1 |
-| Вход беседы | 1 |
-| Точка входа | 1 |
+| Вход беседы | 2 |
+| Точка входа | 2 |
 
 ### Мессенджер приложения
 
@@ -77,12 +77,14 @@
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
 | <a id="u7DevBot/enter-start"></a>В начало `u7DevBot/enter-start` | Приёмная, проекты и помощь | entry: start | → Открывает экран: [Старт](u7DevUi/reception/welcome.md)<br>← Открывает вход: [Точка входа start 1](index.md#u7DevBot/point-start-1) |
+| <a id="u7DevBot/enter-tasks"></a>Мои задачи `u7DevBot/enter-tasks` | Что ждёт меня и что я поручил | entry: tasks | → Открывает экран: [Мои задачи](u7DevUi/polisTasks/myTasks.md)<br>← Открывает вход: [Точка входа tasks 1](index.md#u7DevBot/point-tasks-1) |
 
 ### Точка входа
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
 | <a id="u7DevBot/point-start-1"></a>Точка входа start 1 `u7DevBot/point-start-1` | Точка входа 1 на вход start приложения u7DevBot. | entry: start; via: menu; key: start | → Открывает вход: [В начало](index.md#u7DevBot/enter-start) |
+| <a id="u7DevBot/point-tasks-1"></a>Точка входа tasks 1 `u7DevBot/point-tasks-1` | Точка входа 1 на вход tasks приложения u7DevBot. | entry: tasks; via: menu; key: tasks | → Открывает вход: [Мои задачи](index.md#u7DevBot/enter-tasks) |
 
 ### Свойства
 
@@ -93,7 +95,7 @@
 #### `entries`
 
 ```json
-[{"name":"start","label":"В начало","description":"Приёмная, проекты и помощь","screen":"u7DevUi/reception/welcome","params":{}}]
+[{"name":"start","label":"В начало","description":"Приёмная, проекты и помощь","screen":"u7DevUi/reception/welcome","params":{}},{"name":"tasks","label":"Мои задачи","description":"Что ждёт меня и что я поручил","screen":"u7DevUi/polisTasks/myTasks","params":{}}]
 ```
 
 <a id="u7DevUi"></a>
@@ -107,16 +109,21 @@
 
 | Вид | Узлов |
 |---|---|
-| Сторис | 5 |
-| Экран | 23 |
-| Действие экрана | 86 |
-| UI-модуль | 2 |
+| Сторис | 9 |
+| Экран | 27 |
+| Уведомление | 3 |
+| Действие экрана | 110 |
+| Место | 1 |
+| Вклад | 2 |
+| Вариант вклада | 5 |
+| UI-модуль | 3 |
 
 ### UI-модуль
 
 | Узел | Описание | Свойства |
 |---|---|---|
-| [Проекты](u7DevUi/projects/index.md) `projects` | Показывает, чем компания занята и что уже сделано; координатор заводит и меняет здесь проекты. | section: true |
+| [Задачи](u7DevUi/polisTasks/index.md) `polisTasks` | Что ждёт человека, что он поручил и уведомления о том и другом. | section: true; suppliedBy: open-polis |
+| [Проекты](u7DevUi/projects/index.md) `projects` | Показывает, чем компания занята и что уже сделано; координатор заводит и меняет здесь проекты. |  |
 | [Приёмная](u7DevUi/reception/index.md) `reception` | Встречает человека: рассказывает о компании и даёт контакты. | section: true |
 
 ### Свойства

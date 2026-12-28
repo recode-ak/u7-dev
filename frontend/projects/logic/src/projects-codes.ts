@@ -1,4 +1,5 @@
 import {
+  AcceptStagePlugDef,
   EditProjectScreenDef,
   NewProjectScreenDef,
   ProjectCardScreenDef,
@@ -7,6 +8,7 @@ import {
   ProjectOptionsScreenDef,
   ProjectsUiModuleDef,
   ProjectWorkScreenDef,
+  ReworkStagePlugDef,
   StageCardScreenDef,
   StageListScreenDef,
   StageOptionsScreenDef,
@@ -87,6 +89,20 @@ export const projectsCodes = (source: ProjectsSource): CodeLoaders =>
         new (
           await import('./shared/project-options.scode')
         ).ProjectOptionsScreenCode(),
+    ),
+    CodeLoader.plug(
+      AcceptStagePlugDef,
+      async () =>
+        new (
+          await import('./stage-tasks/accept-stage.pcode')
+        ).AcceptStagePlugCode(source),
+    ),
+    CodeLoader.plug(
+      ReworkStagePlugDef,
+      async () =>
+        new (
+          await import('./stage-tasks/rework-stage.pcode')
+        ).ReworkStagePlugCode(),
     ),
     // gen:codes
   ]);

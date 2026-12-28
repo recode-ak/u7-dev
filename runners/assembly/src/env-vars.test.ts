@@ -113,6 +113,15 @@ describe('AppEnvVars.toAppEnv', () => {
     ).toThrow(/^POLIS_URL: ожидается адрес http:\/\/ или https:\/\/$/);
   });
 
+  it('FEED_URL: адрес шины, а без него событий нет — и в production', () => {
+    const vars = { APP_DATA_DIR: DIR, POLIS_URL };
+    const feedUrl = 'http://127.0.0.1:4520';
+    expect(parse({ ...vars, FEED_URL: feedUrl }).feedUrl).toBe(feedUrl);
+    const live = { APP_MODE: 'production', USERS_URL: 'http://127.0.0.1:4100' };
+    expect(parse({ ...vars, ...live, FEED_URL: '' }).feedUrl).toBeUndefined();
+    expect(() => parse({ ...vars, FEED_URL: 'шина' })).toThrow(/^FEED_URL: /);
+  });
+
   it('uuid компании нужен не всем: адрес есть, POLIS_ID нет — окружение годное', () => {
     expect(parse({ APP_DATA_DIR: DIR, POLIS_URL }).openPolis).toEqual({
       url: POLIS_URL,

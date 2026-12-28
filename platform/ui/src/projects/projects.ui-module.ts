@@ -11,6 +11,8 @@ import { ProjectOptionsScreenDef } from './shared/project-options.screen';
 import { StageCardScreenDef } from './shared/stage-card.screen';
 import { StageListScreenDef } from './shared/stage-list.screen';
 import { StageOptionsScreenDef } from './shared/stage-options.screen';
+import { AcceptStagePlugDef } from './stage-tasks/accept-stage.plug';
+import { ReworkStagePlugDef } from './stage-tasks/rework-stage.plug';
 // gen:imports
 
 /** Раздел «Проекты»: смотреть и вести; сами проекты и работу хранит open-polis. */
@@ -44,6 +46,8 @@ export const ProjectsUiModuleDef = UiModuleDef.define({
     // gen:sockets
   ],
   plugs: [
+    AcceptStagePlugDef,
+    ReworkStagePlugDef,
     // gen:plugs
   ],
 });

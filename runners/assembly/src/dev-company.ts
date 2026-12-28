@@ -1,3 +1,4 @@
+import { OUR_APP } from '@u7-dev/domain/company/contract';
 import { company } from 'open-polis/connect';
 
 /** Выдуманные: настоящих uuid людей и компании в коде нет. */
@@ -11,6 +12,7 @@ const LEADER_ID = '420a6266-4724-486c-a750-a7cade1aa05d';
 export const devCompany = (polisId = POLIS_ID) =>
   company({
     polisId,
+    ownerApp: OUR_APP,
     name: 'u7-dev',
     description: `Мы делаем приложения в Уральске, в первую очередь для местных компаний и города.
 

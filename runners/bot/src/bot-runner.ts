@@ -81,6 +81,14 @@ export class BotRunner {
     app.jobs.start();
     try {
       await node.start();
+      // Только теперь: сообщить о событии уже есть кому.
+      app.feeds?.start();
+      if (app.feeds === undefined) {
+        logger.warn(
+          SOURCE,
+          'FEED_URL не задан: о новых задачах бот не напишет',
+        );
+      }
       out(`Готов: @${me.username}`);
       await polling.start(dev?.target(node, port) ?? node);
       await node.settled();
@@ -88,6 +96,7 @@ export class BotRunner {
     } catch (error) {
       return this.refused(error, logger);
     } finally {
+      await app.feeds?.stop();
       await app.jobs.stop();
       await node.close();
       unsubscribe();

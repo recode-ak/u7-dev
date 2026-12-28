@@ -1,6 +1,7 @@
-import type { AppEnv } from '@u7-dev/assembly';
+import type { AppEnv, AppPorts } from '@u7-dev/assembly';
 import { App } from '@u7-dev/assembly';
 import type { Timestamp } from 'dmg-core';
+import type { Clock } from 'dmg-core/app';
 import { TempDir, testUuid } from 'dmg-core/testing';
 import { TelegramWorld } from 'dmg-ui/tg-bot/testing';
 import { company, type OpenPolisSource } from 'open-polis/connect';
@@ -35,11 +36,15 @@ export const botWorld = (
   openPolis: OpenPolisSource | ((now: Timestamp) => OpenPolisSource) = {
     companies: [COMPANY],
   },
+  /** Шина событий соседей: собирают её от часов мира. */
+  feedOf?: (clock: Clock) => AppPorts['feed'],
+  /** Собранное приложение: тесту, который зовёт его мимо бота. */
+  built: (app: App) => void = () => {},
 ) => {
   const dir = TempDir.create('u7-bot-');
   return TelegramWorld.create({
-    app: (ports) =>
-      new App(
+    app: (ports) => {
+      const app = new App(
         {
           mode: 'test',
           dataDir: dir.path,
@@ -48,9 +53,14 @@ export const botWorld = (
             typeof openPolis === 'function'
               ? openPolis(ports.clock())
               : openPolis,
+          companyId: POLIS_ID,
         },
-        ports,
-      ),
+        { ...ports, feed: feedOf?.(ports.clock) },
+      );
+      built(app);
+      return app;
+    },
+    start: (app) => app.start(),
     bot: (app, { telegram, observer, ids }) =>
       new BotNode({
         app,

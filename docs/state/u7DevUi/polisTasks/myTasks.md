@@ -1,0 +1,66 @@
+<!-- dmg-core docs gen — не править -->
+
+# Мои задачи
+
+Вид: Экран (`screen`) · id: `u7DevUi/polisTasks/myTasks`
+
+Поручения и задачи приложения, которые ждут человека.
+
+## Связи
+
+- → Перехватывает ошибку: `dmg-core/SERVICE_UNAVAILABLE`
+- → Ставит место: [Вид задачи](index.md#taskKind) (at: card.case)
+- → Читает UC: [Задачи человека](../../u7-dev/projects/listPersonTasks.md) (внешний модуль)
+- ← Открывает экран: [Мои задачи](../../index.md#u7DevBot/enter-tasks)
+- ← Вход: [Бот компании u7-dev](../../index.md#u7DevBot)
+- ← Включает: [Мои задачи](viewMyTasks.md)
+- ← Ведёт на экран: [Мои задачи](../reception/welcome.md#tasks)
+- ← Ведёт на экран: [Новая задача](taskOpened.md)
+
+## Состав
+
+| Вид | Узлов |
+|---|---|
+| Действие экрана | 6 |
+
+## Действие экрана
+
+| Узел | Описание | Свойства | Связи |
+|---|---|---|---|
+| <a id="all"></a>Мои задачи `u7DevUi/polisTasks/myTasks/all` | Задачи по ссылке нет — к остальным. |  |  |
+| <a id="authored"></a>Я поручил `u7DevUi/polisTasks/myTasks/authored` | Что человек поручил другим. |  | → Ведёт на экран: [Я поручил](authoredTasks.md) |
+| <a id="leave"></a>В начало `u7DevUi/polisTasks/myTasks/leave` | Уйти к началу приложения. | back: true |  |
+| <a id="next"></a>След. » `u7DevUi/polisTasks/myTasks/next` | Следующая задача. |  |  |
+| <a id="open"></a>Открыть `u7DevUi/polisTasks/myTasks/open` | Поручение целиком и что с ним можно сделать. |  | → Ведёт на экран: [Поручение](task.md) |
+| <a id="previous"></a>« Пред. `u7DevUi/polisTasks/myTasks/previous` | Предыдущая задача. |  |  |
+
+## Свойства
+
+- `examples`: case, errand, gone, empty
+
+### `params`
+
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `page` | integer | нет | Страница с нуля; нет — первая |
+| `task` | string (uuid) | нет | Открыть на этой задаче; её уже нет — так и сказать, другую не показывать |
+| `kind` | string | нет | Открыть на задаче этого вида; нужен и `key` |
+| `key` | string | нет | Ключ задачи этого вида |
+
+Незнакомые поля — отказ.
+
+### `data`
+
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `total` | integer | да | Сколько задач в показе |
+| `page` | integer | да | Номер показанной с нуля |
+| `gone` | boolean | да | Задачи, на которую вела ссылка, уже нет |
+| `more` | boolean | да | Есть и не вошедшие в показ |
+| `card` | object \| object (поля — в Def, отпечаток 7dd8) | нет | Задача; нет — ничего не ждёт |
+
+### `exits`
+
+```json
+[{"name":"left","label":"В начало","description":"Человек ушёл к началу."}]
+```

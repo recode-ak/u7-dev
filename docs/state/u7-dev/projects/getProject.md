@@ -11,7 +11,7 @@
 - → Отказывает ошибкой: [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Проекта нет](errors.md#project/PROJECT_NOT_FOUND) (внешний модуль)
 - → Работает с агрегатом: [Проект](project.md) (внешний модуль)
 - ← Вызывает UC: [Принять стадию](../company/acceptStage.md), [Изменить проект](../company/editProject.md), [Права на проекты](../company/getProjectRights.md), [Вернуть стадию](../company/returnStage.md), [Сверить задачи о стадиях](../company/index.md#syncStageTasks)
-- ← Читает UC: [Что меняем?](../../u7DevUi/projects/editProject.md), [Проект](../../u7DevUi/projects/projectCard.md), [История изменений](../../u7DevUi/projects/projectHistory.md), [Работы по датам](../../u7DevUi/projects/projectWork.md), [Стадия](../../u7DevUi/projects/stageCard.md), [Все стадии](../../u7DevUi/projects/stageList.md)
+- ← Читает UC: [Принять стадию](../../u7DevUi/projects/index.md#acceptStageTask), [Что меняем?](../../u7DevUi/projects/editProject.md), [Проект](../../u7DevUi/projects/projectCard.md), [История изменений](../../u7DevUi/projects/projectHistory.md), [Работы по датам](../../u7DevUi/projects/projectWork.md), [Доделать стадию](../../u7DevUi/projects/index.md#reworkStageTask), [Стадия](../../u7DevUi/projects/stageCard.md), [Все стадии](../../u7DevUi/projects/stageList.md)
 
 ## Свойства
 

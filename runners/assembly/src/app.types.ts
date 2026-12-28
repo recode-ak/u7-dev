@@ -6,6 +6,7 @@ import type {
   DelegationClaim,
   DelegationDenied,
   EventBus,
+  Feed,
   Logger,
   Trace,
 } from 'dmg-core/app';
@@ -26,16 +27,20 @@ export type AppEnv = {
   readonly openPolis: OpenPolisSource;
   /** Наша компания в open-polis: о ней задания; нет — им нечего делать. */
   readonly companyId?: string;
+  /** Адрес шины событий; нет — о задачах узнаём только из сверки по расписанию. */
+  readonly feedUrl?: string;
 };
 
 /**
  * Подмена портов контекста — для тестов и встраивания. Не задан — боевой:
- * `InProcEventBus`, `ConsoleLogger`, `systemClock`.
+ * `InProcEventBus`, `ConsoleLogger`, `systemClock`, `HttpFeed`.
  */
 export type AppPorts = {
   readonly bus?: EventBus;
   readonly logger?: Logger;
   readonly clock?: Clock;
+  /** Шина событий соседей; не задана — по `feedUrl`. */
+  readonly feed?: Feed;
 };
 
 /**

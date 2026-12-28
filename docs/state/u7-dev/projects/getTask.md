@@ -10,6 +10,7 @@
 
 - → Отказывает ошибкой: [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Задачи нет](errors.md#task/TASK_NOT_FOUND) (внешний модуль)
 - → Работает с агрегатом: [Задача](task.md) (внешний модуль)
+- ← Читает UC: [Поручение](../../u7DevUi/polisTasks/task.md), [Новая задача](../../u7DevUi/polisTasks/taskOpened.md), [Отказ от поручения](../../u7DevUi/polisTasks/taskRefused.md), [Поручение закрыто](../../u7DevUi/polisTasks/taskSettled.md)
 
 ## Свойства
 

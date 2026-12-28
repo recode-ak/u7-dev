@@ -14,6 +14,7 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
+import { MyTasksScreenDef } from 'open-polis/tasks-ui';
 import type { OwnCompany } from '../shared/company-facts.types';
 import { type Polis, readCompany } from '../shared/read-company';
 
@@ -23,6 +24,12 @@ const brief = ({ name, description }: Polis) => ({
   name,
   ...(description === undefined ? {} : { description: description.text }),
 });
+
+/** Руководитель или член компании; не прочитали её — не знаем. */
+const isOurs = (polis: Polis | undefined, uuid: string) =>
+  polis !== undefined &&
+  (polis.leader.personId === uuid ||
+    polis.members.some(({ person }) => person.personId === uuid));
 
 /** Неузнанному отвечает раннер разовым сообщением: кнопки бы не сработали. */
 const recognizedOnly = ({ data }: { readonly data: DataOf<Screen> }) =>
@@ -40,12 +47,15 @@ export class WelcomeScreenCode extends ScreenCode<Screen, AppUser> {
   override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
     lobby: { done: () => LobbyScreenDef.at({}) },
     projects: { done: () => ProjectCardScreenDef.at({}) },
+    tasks: { done: () => MyTasksScreenDef.at({}) },
     help: { done: () => HelpScreenDef.at({}) },
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {
     lobby: recognizedOnly,
     projects: recognizedOnly,
+    tasks: ({ data: { ours } }) =>
+      ours ? Availability.yes() : Availability.hidden(),
     help: recognizedOnly,
   };
 
@@ -58,6 +68,7 @@ export class WelcomeScreenCode extends ScreenCode<Screen, AppUser> {
     const polis = await readCompany(this.company, read);
     return ok({
       recognized: subject !== undefined,
+      ours: subject !== undefined && isOurs(polis, subject.uuid),
       ...(subject?.name === undefined ? {} : { name: subject.name }),
       ...(polis === undefined ? {} : { company: brief(polis) }),
     });

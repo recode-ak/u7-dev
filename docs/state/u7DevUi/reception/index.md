@@ -16,7 +16,7 @@
 |---|---|
 | Сторис | 3 |
 | Экран | 13 |
-| Действие экрана | 43 |
+| Действие экрана | 44 |
 
 ## Сторис
 
@@ -40,7 +40,7 @@
 | [Обсудить заказ](orderContact.md) `orderContact` | С кем говорить о заказе, и как с ним связаться. | examples: starting, written, noContacts |
 | [Править тексты](textList.md) `textList` | Руководитель выбирает, что из слов о компании поменять. | examples: leaderEdits, notLeader |
 | [Текст](textPart.md) `textPart` | Руководитель смотрит текст, меняет его или возвращает прежний. | examples: page, starting, empty, unreachable, closed |
-| [Старт](welcome.md) `welcome` | Приветствие по имени, чей это бот и вход в разделы. | examples: newcomer, bareCompany, companySilent, nameless, unrecognized, allSilent |
+| [Старт](welcome.md) `welcome` | Приветствие по имени, чей это бот и вход в разделы. | examples: ours, newcomer, bareCompany, companySilent, nameless, unrecognized, allSilent |
 | [Обсудить работу](workContact.md) `workContact` | С кем говорить о работе у нас, и как с ним связаться. | examples: starting, written, noContacts |
 | [Работать у нас](workWithUs.md) `workWithUs` | Тому, кто ищет работу: нужен ли опыт, как здесь работают и что написать о себе. | examples: text |
 

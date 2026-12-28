@@ -128,6 +128,7 @@ export class DevMode implements BotDevMode {
       voice: false,
     };
     return {
+      ...source,
       companies: source.companies.map((one) => ({ ...one, members: [member] })),
       projects: source.companies.flatMap(({ polisId }) =>
         devProjects({ polisId, leader, member: NURLAN }, Date.now()),

@@ -1,23 +1,35 @@
 import { join } from 'node:path';
 import { CompanyJsonRepo, createCompanyModule } from '@u7-dev/be-company';
-import { CompanyModuleDef } from '@u7-dev/domain/company/contract';
+import { CompanyModuleDef, OUR_APP } from '@u7-dev/domain/company/contract';
+import { ProjectNoticeEvents } from '@u7-dev/domain/projects/contract';
 import type { UserView } from '@u7-dev/domain/user/contract';
 import type { AppUser } from '@u7-dev/kernel';
+import { Trace } from 'dmg-core';
 import {
   ApiApp,
   type AppContext,
   ConsoleLogger,
+  EventSubscriber,
+  FeedReader,
+  HttpFeed,
   InProcEventBus,
   InProcInbox,
   InProcJobScheduler,
   InProcOutbox,
   InProcReplayStore,
   type JobScheduler,
+  JsonFile,
   JsonlOperationLog,
   type ModuleFactory,
   systemClock,
 } from 'dmg-core/app';
-import { history, labor, polis, projects } from 'open-polis/connect';
+import {
+  history,
+  labor,
+  polis,
+  polisEvents,
+  projects,
+} from 'open-polis/connect';
 import { users, Visitors } from 'open-users/connect';
 import type { AppEnv, AppPorts, CallerResolver } from './app.types';
 import { AppCallerResolver } from './app-caller-resolver';
@@ -38,6 +50,12 @@ export class App {
   readonly context: Pick<AppContext, 'bus' | 'logger' | 'clock'>;
   /** Задания по расписанию: заводит один процесс — бот, не CLI. */
   readonly jobs: JobScheduler;
+  /**
+   * События соседей; шины нет — `undefined`. Слушает тоже только бот, после
+   * своих подписок.
+   */
+  readonly feeds: FeedReader | undefined;
+  private readonly subscriber: EventSubscriber;
 
   constructor(env: AppEnv, ports: AppPorts = {}) {
     const context = App.context(env, ports);
@@ -73,6 +91,23 @@ export class App {
       clock,
       logger,
     });
+    const { feed = env.feedUrl && new HttpFeed({ url: env.feedUrl }) } = ports;
+    this.feeds = feed
+      ? new FeedReader({
+          app: OUR_APP,
+          api: this.api,
+          context,
+          feed,
+          publishers: [
+            {
+              ...polisEvents,
+              progress: new JsonFile(join(env.dataDir, 'feed', 'polis.json')),
+              resync: () => this.syncStageTasks(),
+            },
+          ],
+        })
+      : undefined;
+    this.subscriber = new EventSubscriber(context, 'App');
     this.visitors = new Visitors<AppUser>({
       api: this.api,
       logger: context.logger,
@@ -81,9 +116,31 @@ export class App {
     this.callers = new AppCallerResolver(this.visitors);
   }
 
-  /** Подписывает реакции всех модулей; возвращает остановку. */
+  /** Подписывает реакции модулей и сверку задач; возвращает остановку. */
   start(): () => void {
-    return this.api.subscribe();
+    const unsubscribe = this.api.subscribe();
+    const { stageAwaits, stageBack, stagePassed, closed, acceptorChanged } =
+      ProjectNoticeEvents;
+    const offs = [
+      stageAwaits,
+      stageBack,
+      stagePassed,
+      closed,
+      acceptorChanged,
+    ].map((event) =>
+      // Что изменилось, событие не решает: сверка прочтёт проекты заново.
+      this.subscriber.on(event, async () => void (await this.syncStageTasks())),
+    );
+    return () => {
+      for (const off of offs) off();
+      unsubscribe();
+    };
+  }
+
+  /** Привести задачи о стадиях к тому, что ждёт в проектах. */
+  private syncStageTasks() {
+    const [job] = CompanyModuleDef.jobs;
+    return this.api.runJob(CompanyModuleDef, job, Trace.forJob(job));
   }
 
   /**

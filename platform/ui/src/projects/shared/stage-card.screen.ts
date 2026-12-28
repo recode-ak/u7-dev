@@ -11,6 +11,11 @@ import { CoreErrors } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ProjectListScreenDef } from './project-list.screen';
+import {
+  ACCEPT_FIELDS,
+  ACCEPT_ORDERED_FIELDS,
+  GIVE_BACK_FIELDS,
+} from './stage-decision.fields';
 import { StageListScreenDef } from './stage-list.screen';
 import { StageOptionsScreenDef } from './stage-options.screen';
 import { StageNumber, StagePlace } from './stage-place';
@@ -22,17 +27,6 @@ const DECIDED = (): readonly AnyScreenDef[] => [
   StageCardScreenDef,
   ProjectListScreenDef,
 ];
-
-/** Обычные слова приёмки: чаще всего больше сказать нечего. */
-export const USUAL_WORDS = 'Проверено, всё работает.';
-
-const WORDS = {
-  name: 'words',
-  meaning: {
-    label: 'Слова приёмки',
-    hint: `Что скажешь о готовом? Слова увидят все, и они останутся в истории. Своих слов нет — жми дальше, запишем «${USUAL_WORDS}»`,
-  },
-} as const;
 
 const FOREVER = {
   label: 'Принять стадию?',
@@ -116,7 +110,7 @@ export const StageCardScreenDef = ScreenDef.define({
       label: 'Принять',
       description: 'Проверили сами: у проекта нет заказчика.',
       uc: AcceptStageUcDef,
-      fields: [WORDS],
+      fields: ACCEPT_FIELDS,
       confirm: FOREVER,
       to: DECIDED,
     },
@@ -124,13 +118,7 @@ export const StageCardScreenDef = ScreenDef.define({
       label: 'Принять',
       description: 'Проект на заказ: ещё и кто проверил.',
       uc: AcceptStageUcDef,
-      fields: [
-        {
-          name: 'basis',
-          meaning: { label: 'Проверка', hint: 'Кто проверил?' },
-        },
-        WORDS,
-      ],
+      fields: ACCEPT_ORDERED_FIELDS,
       confirm: FOREVER,
       to: DECIDED,
     },
@@ -138,15 +126,7 @@ export const StageCardScreenDef = ScreenDef.define({
       label: 'Вернуть',
       description: 'Не готово: стадия снова в работе.',
       uc: ReturnStageUcDef,
-      fields: [
-        {
-          name: 'words',
-          meaning: {
-            label: 'Что доделать',
-            hint: 'Чего не хватает? Слова увидят все, и они останутся в истории.',
-          },
-        },
-      ],
+      fields: GIVE_BACK_FIELDS,
       to: DECIDED,
     },
     previous: {

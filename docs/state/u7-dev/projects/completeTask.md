@@ -12,6 +12,7 @@
 - → Публикует: [Задача выполнена](events.md#task/completed) (внешний модуль), [Задача закрыта](events.md#task/settled) (внешний модуль)
 - → Отказывает ошибкой: [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Полис ведёт другое приложение](../polis/errors.md#polis/POLIS_OWNER_APP_OTHER) (внешний модуль), [Задача закрыта](errors.md#task/TASK_CLOSED) (внешний модуль), [Задачи нет](errors.md#task/TASK_NOT_FOUND) (внешний модуль), [Задача приложения](errors.md#task/TASK_OF_APP) (внешний модуль)
 - → Работает с агрегатом: [Задача](task.md) (внешний модуль)
+- ← Вызывает UC: [Выполнено](../../u7DevUi/polisTasks/task.md#complete)
 
 ## Свойства
 

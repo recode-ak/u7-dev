@@ -1,0 +1,259 @@
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
+import type { App } from '@u7-dev/assembly';
+import {
+  ListPersonTasksUcDef,
+  ProjectNoticeEvents,
+  ProjectsModuleDef,
+  ReturnStageUcDef,
+  TaskNoticeEvents,
+} from '@u7-dev/domain/projects/contract';
+import type { AppUser } from '@u7-dev/kernel';
+import { GuestCaller, UserCaller } from 'dmg-core';
+import { MemoryFeed, Trace } from 'dmg-core/app';
+import {
+  expectOk,
+  MemoryLogger,
+  testEnvelope,
+  testUuid,
+} from 'dmg-core/testing';
+import { company, polisEvents, project } from 'open-polis/connect';
+import { person } from 'open-users/connect';
+import {
+  type BotWorld,
+  botWorld,
+  COMPANY,
+  LEADER,
+  PERSONS,
+  POLIS_ID,
+  sayAs,
+} from './bot-world.fixture';
+
+// «Мои задачи» целиком: экраны — пакета open-polis, карточки и сверка — наши.
+// Источник в памяти событий не шлёт: их кладёт в шину тест.
+
+const OWN = testUuid('u7-dev-project');
+const ORDER = testUuid('bakery');
+const NURBOLAT = testUuid('nurbolat');
+const NURLAN = testUuid('nurlan');
+const stage = (name: string, state: 'submitted' | 'started' = 'submitted') =>
+  ({ name, result: 'Обещали', check: 'Проверить', state }) as const;
+
+let world: BotWorld;
+let feed: MemoryFeed;
+let app: App;
+let source: { down?: boolean };
+
+const setUp = async (orderStages: ReturnType<typeof stage>[] = []) => {
+  const openPolis = {
+    app: 'u7-dev',
+    down: false,
+    companies: [company({ ...COMPANY, ownerApp: 'u7-dev' })],
+    projects: [
+      project({
+        projectId: OWN,
+        polisId: POLIS_ID,
+        name: 'Бот',
+        result: 'Бот компании.',
+        manager: NURBOLAT,
+        stages: [stage('Приёмная'), stage('Проекты')],
+      }),
+      project({
+        projectId: ORDER,
+        polisId: POLIS_ID,
+        name: 'Сайт',
+        result: 'Есть.',
+        customer: 'Пекарня',
+        manager: NURLAN,
+        stages: orderStages,
+      }),
+    ],
+  };
+  source = openPolis;
+  world = await botWorld(
+    () => ({
+      people: [
+        LEADER,
+        person({
+          uuid: NURLAN,
+          name: 'Нурлан',
+          telegramId: PERSONS.nurlan.telegram,
+        }),
+      ],
+    }),
+    openPolis,
+    (clock) => {
+      feed = new MemoryFeed({
+        clock,
+        logger: new MemoryLogger(),
+        alive: [polisEvents.name],
+      });
+      return feed;
+    },
+    (made) => {
+      app = made;
+    },
+  );
+  await app.feeds?.catchUp();
+};
+beforeEach(() => setUp());
+afterEach(() => world.cleanup());
+
+const open = async (key: 'nurbolat' | 'nurlan' | 'saule' = 'nurbolat') => {
+  await sayAs(world, key, { first_name: PERSONS[key].name }, '/tasks');
+  return world.person(key);
+};
+const tasksOf = async (personId: string) =>
+  expectOk(
+    await app.api.dispatch(
+      ProjectsModuleDef,
+      ListPersonTasksUcDef.command({ personId }),
+      new GuestCaller<AppUser>(),
+      Trace.fromRequest({ requestId: crypto.randomUUID() }),
+    ),
+  );
+const came = async (envelope: Parameters<MemoryFeed['put']>[1]) => {
+  await feed.put(polisEvents.name, envelope, { app: 'u7-dev' });
+  await app.feeds?.catchUp();
+  await world.settled();
+};
+const opened = async (personId: string, key: string) => {
+  const task = (await tasksOf(personId)).find(({ app }) => app?.key === key);
+  if (task?.app === undefined) throw new Error(`нет задачи ${key}`);
+  const { taskId } = task;
+  return testEnvelope(TaskNoticeEvents.opened, {
+    app: 'u7-dev',
+    polisId: POLIS_ID,
+    taskId,
+    personId,
+    kind: task.app.kind,
+    key,
+  });
+};
+/** Стадию вернул Нурболат мимо бота. */
+const giveBack = async () =>
+  expectOk(
+    await app.api.dispatch(
+      ProjectsModuleDef,
+      ReturnStageUcDef.command({
+        projectId: ORDER,
+        stage: 1,
+        words: 'Нет фото.',
+        basis: 'own',
+      }),
+      new UserCaller<AppUser>({ uuid: NURBOLAT, hasRole: () => false }),
+      Trace.fromRequest({ requestId: crypto.randomUUID() }),
+    ),
+  );
+
+describe('«Мои задачи»', () => {
+  it('подключились — сданные стадии уже в списке; приняли — видна следующая', async () => {
+    const leader = await open();
+    const { text } = leader.last();
+    expect(text).toContain('Мои задачи · 1 из 2');
+    expect(text).toContain('Прими стадию «Приёмная»');
+    expect(text).toContain('Как проверить: Проверить');
+    expect(text).toContain('Проект: Бот');
+    expect(leader.labels().slice(0, 3)).toEqual([
+      'Принять',
+      'Вернуть',
+      'Проект',
+    ]);
+
+    await leader.press('Принять');
+    expect(leader.last().text).toContain('Слова приёмки');
+    await leader.press('След. ▶️');
+    expect(leader.last().text).toContain('Принять стадию?');
+    await leader.press('Да');
+    expect(leader.last().text).toContain('Готово, стадия «Приёмная» принята.');
+    expect(leader.last().text).toContain('Прими стадию «Проекты»');
+  });
+
+  it('вернули со словами — задачи нет, стадия в работе', async () => {
+    const leader = await open();
+    await leader.press('Вернуть');
+    expect(leader.last().text).toContain('Чего не хватает?');
+    await sayAs(world, 'nurbolat', { first_name: 'Нурболат' }, 'Нет фото.');
+    expect(leader.last().text).toContain(
+      'Готово, стадия «Приёмная» снова в работе.',
+    );
+    expect(leader.last().text).toContain('1 из 1');
+  });
+
+  it('проект на заказ — спрашиваем, кто проверил', async () => {
+    await world.cleanup();
+    await setUp([stage('Форма')]);
+    const leader = await open();
+    await leader.press('След. »');
+    await leader.press('След. »');
+    expect(leader.last().text).toContain('Прими стадию «Форма»');
+    await leader.press('Принять');
+    expect(leader.last().text).toContain('Кто проверил?');
+    await leader.press('Проверил заказчик');
+    await leader.press('След. ▶️');
+    await leader.press('✅ Отправить');
+    await leader.press('Да');
+    expect(leader.last().text).toContain('Готово, стадия «Форма» принята.');
+  });
+
+  it('событие «открыта» — сообщение, кнопка ведёт на эту задачу', async () => {
+    await came(await opened(NURBOLAT, `${OWN}:2`));
+    const leader = world.person('nurbolat');
+    expect(leader.last().text).toBe(
+      'Новая задача: прими стадию «Проекты», проект «Бот»',
+    );
+    await leader.press('К задаче');
+    expect(leader.last().text).toContain('Прими стадию «Проекты»');
+  });
+
+  it('событие опоздало, стадию уже приняли — сообщения нет', async () => {
+    const late = await opened(NURBOLAT, `${OWN}:1`);
+    const leader = await open();
+    await leader.press('Принять');
+    await leader.press('След. ▶️');
+    await leader.press('Да');
+    const before = leader.last().text;
+    await came(late);
+    expect(leader.last().text).toBe(before);
+  });
+
+  it('стадию вернули — событие открывает менеджеру «Доделать» и закрывает «Принять»', async () => {
+    await world.cleanup();
+    await setUp([stage('Форма')]);
+    expect(await tasksOf(NURLAN)).toEqual([]);
+    await giveBack();
+    await came(
+      testEnvelope(ProjectNoticeEvents.stageBack, {
+        app: 'u7-dev',
+        polisId: POLIS_ID,
+        projectId: ORDER,
+        stage: 1,
+      }),
+    );
+    expect(await tasksOf(NURBOLAT)).toHaveLength(2);
+    await came(await opened(NURLAN, `${ORDER}:1`));
+
+    const manager = world.person('nurlan');
+    expect(manager.last().text).toBe(
+      'Новая задача: доделай стадию «Форма», проект «Сайт»',
+    );
+    await manager.press('К задаче');
+    expect(manager.last().text).toContain('Что доделать: Нет фото.');
+    await manager.press('Проект');
+    expect(manager.last().text).toContain('Сайт');
+  });
+
+  it('open-polis молчит — так и сказано, «Старт» отвечает', async () => {
+    source.down = true;
+    const leader = await open();
+    expect(leader.last().text).toContain('Задачи временно недоступны');
+    await sayAs(world, 'nurbolat', { first_name: 'Нурболат' });
+    expect(leader.last().text).toContain('Это бот компании');
+  });
+
+  it('«Мои задачи» на «Старте» — у своих, посторонний их не видит', async () => {
+    await sayAs(world, 'nurlan', { first_name: 'Нурлан' });
+    expect(world.person('nurlan').labels()).toContain('Мои задачи');
+    await sayAs(world, 'saule', { first_name: 'Сауле' });
+    expect(world.person('saule').labels()).not.toContain('Мои задачи');
+  });
+});

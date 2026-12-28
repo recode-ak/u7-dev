@@ -22,6 +22,7 @@ import {
   ScreenPresenter,
 } from 'dmg-ui/chat-ui';
 import { ExamplePreview, ForeignCodes } from 'dmg-ui/testing';
+import { TasksUiModuleDef, tasksChatViews } from 'open-polis/tasks-ui';
 import { projectsChatViews } from './projects-chat.views';
 
 // Владелец текстов раздела: каждый пример экрана — целиком.
@@ -30,8 +31,10 @@ import { projectsChatViews } from './projects-chat.views';
 const codes = AppCodeLoaders.ofSet(U7DevUiSetDef, [
   projectsCodes({ polisId: '', clock: () => 0, logger: { error: () => {} } }),
   ForeignCodes.of(ReceptionUiModuleDef),
+  ForeignCodes.of(TasksUiModuleDef),
 ]);
 const views = AppChatViews.ofSet(U7DevUiSetDef, [
+  tasksChatViews,
   projectsChatViews,
   ChatViews.of(
     ReceptionUiModuleDef,

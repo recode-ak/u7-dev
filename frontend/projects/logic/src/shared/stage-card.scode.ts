@@ -26,6 +26,7 @@ import { answered } from './answered';
 import { Calendar } from './calendar';
 import type { ProjectsSource } from './projects-source.types';
 import { stagesInOrder } from './stages-in-order';
+import { WHO_CHECKED } from './who-checked.const';
 
 type Screen = typeof StageCardScreenDef;
 type Data = DataOf<Screen>;
@@ -162,12 +163,7 @@ export class StageCardScreenCode extends ScreenCode<Screen> {
 
   override choices(name: string): FieldChoices {
     if (name !== 'acceptOrdered') return {};
-    return {
-      basis: [
-        { value: 'own', label: 'Проверили сами' },
-        { value: 'customer', label: 'Проверил заказчик' },
-      ],
-    };
+    return { basis: WHO_CHECKED };
   }
 
   /** Обычные слова назвала подсказка: можно идти дальше, не печатая. */

@@ -1,5 +1,6 @@
 import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
+import { MyTasksScreenDef } from 'open-polis/tasks-ui';
 import * as v from 'valibot';
 import { ProjectCardScreenDef } from '../../projects/shared/project-card.screen';
 import { CompanyCard } from '../shared/company-card';
@@ -25,6 +26,10 @@ export const WelcomeScreenDef = ScreenDef.define({
       v.boolean(),
       v.description('Человека узнали; нет — о записи ни слова'),
     ),
+    ours: v.pipe(
+      v.boolean(),
+      v.description('Состоит ли человек в компании: ему и задачи'),
+    ),
     name: v.pipe(
       v.optional(v.string()),
       v.description('Имя для приветствия; нет — человек не назвался'),
@@ -45,6 +50,11 @@ export const WelcomeScreenDef = ScreenDef.define({
       description: 'Чем компания занята и что уже сделано.',
       to: (): readonly AnyScreenDef[] => [ProjectCardScreenDef],
     },
+    tasks: {
+      label: 'Мои задачи',
+      description: 'Что ждёт меня и что я поручил.',
+      to: (): readonly AnyScreenDef[] => [MyTasksScreenDef],
+    },
     help: {
       label: 'Помощь',
       description: 'Как пользоваться ботом и что он хранит о человеке.',
@@ -52,41 +62,52 @@ export const WelcomeScreenDef = ScreenDef.define({
     },
   },
   examples: {
+    ours: {
+      label: 'Свой',
+      description: 'Член компании: есть и задачи.',
+      params: {},
+      data: { recognized: true, ours: true, name: 'Нурлан', company: COMPANY },
+    },
     newcomer: {
       label: 'Человека узнали',
       description: 'Всё открывается.',
       params: {},
-      data: { recognized: true, name: 'Сауле', company: COMPANY },
+      data: { recognized: true, ours: false, name: 'Сауле', company: COMPANY },
     },
     bareCompany: {
       label: 'Описания нет',
       description: 'Компания себя не описала.',
       params: {},
-      data: { recognized: true, name: 'Сауле', company: { name: 'u7-dev' } },
+      data: {
+        recognized: true,
+        ours: false,
+        name: 'Сауле',
+        company: { name: 'u7-dev' },
+      },
     },
     companySilent: {
       label: 'Сведений о компании нет',
       description: 'open-polis молчит или компании в нём нет.',
       params: {},
-      data: { recognized: true, name: 'Сауле' },
+      data: { recognized: true, ours: false, name: 'Сауле' },
     },
     nameless: {
       label: 'Имени нет',
       description: 'Человек не назвался.',
       params: {},
-      data: { recognized: true },
+      data: { recognized: true, ours: false },
     },
     unrecognized: {
       label: 'Человека не узнали',
       description: 'open-users молчит, в копии человека нет.',
       params: {},
-      data: { recognized: false, company: COMPANY },
+      data: { recognized: false, ours: false, company: COMPANY },
     },
     allSilent: {
       label: 'Не открывается ничего',
       description: 'Молчат оба сервиса, в копии человека нет.',
       params: {},
-      data: { recognized: false },
+      data: { recognized: false, ours: false },
     },
   },
 });

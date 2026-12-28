@@ -10,6 +10,8 @@ export { CompanyPart, CompanyRecord } from './company/company.parts';
 export { CompanyText } from './company/company.state';
 /** Кто: сборка — подпись вызовов. Зачем: имя одно с тем, по которому ищем свои задачи. */
 export { OUR_APP } from './company/our-app.const';
+/** Кто: карточки задач в «Проектах». Зачем: карточку находят по виду задачи. */
+export { StageTaskKind } from './company/stage-tasks';
 /** Кто: примеры экранов. Зачем: тексты страниц до первой правки. */
 export {
   STARTING_INVITATION,

@@ -1,22 +1,33 @@
+import { OUR_APP } from '@u7-dev/domain/company/contract';
+import {
+  GetUsersByIdsUcDef,
+  UserModuleDef,
+} from '@u7-dev/domain/user/contract';
 import { projectsCodes } from '@u7-dev/fe-projects';
 import { projectsChatViews } from '@u7-dev/fe-projects-chat';
 import { receptionCodes } from '@u7-dev/fe-reception';
 import { receptionChatViews } from '@u7-dev/fe-reception-chat';
 import type { AppUser } from '@u7-dev/kernel';
 import { U7DevUiSetDef } from '@u7-dev/ui';
-import { Trace } from 'dmg-core';
+import { SystemCaller, Trace } from 'dmg-core';
 import { AppCodeLoaders, type UiObserver } from 'dmg-ui';
 import {
   AppChatViews,
   Conversations,
   MemoryConversationStore,
 } from 'dmg-ui/chat-ui';
-import { ApiAppDispatch, LoggedUiObserver, UiServer } from 'dmg-ui/server';
+import {
+  ApiAppDispatch,
+  LoggedUiObserver,
+  UiNotifier,
+  UiServer,
+} from 'dmg-ui/server';
 import {
   TelegramMenu,
   TelegramMessenger,
   TelegramUpdates,
 } from 'dmg-ui/tg-bot';
+import { tasksChatViews, tasksCodes } from 'open-polis/tasks-ui';
 import { ENTRY_POINTS } from './bot-entries.const';
 import type { BotNodeSpec } from './bot-node.types';
 import { errorTrace } from './error-trace';
@@ -44,24 +55,29 @@ export class BotNode {
   private readonly updates: TelegramUpdates;
   private readonly menu: TelegramMenu;
   private readonly guests: GuestReply;
+  private readonly notifier: UiNotifier<AppUser>;
+  private stopNotifier: (() => void) | undefined;
 
   constructor(spec: BotNodeSpec) {
     const { app, api, bot, polisId } = spec;
     const { logger, clock } = app.context;
     this.app = app;
     this.requestIds = spec.ids?.requestIds ?? (() => crypto.randomUUID());
+    const dispatch = new ApiAppDispatch(app.api);
     const server = new UiServer<AppUser>({
       set: U7DevUiSetDef,
-      dispatch: new ApiAppDispatch(app.api),
+      dispatch,
       context: app.context,
     });
     const codes = AppCodeLoaders.of(U7DevBotUiAppDef, [
       receptionCodes({ polisId, logger }),
       projectsCodes({ polisId, clock, logger }),
+      tasksCodes({ app: OUR_APP, logger }),
     ]);
     const views = AppChatViews.of(U7DevBotUiAppDef, [
       receptionChatViews,
       projectsChatViews,
+      tasksChatViews,
     ]);
     const messenger = new TelegramMessenger({ api, logger });
     const logged = new LoggedUiObserver(logger);
@@ -89,11 +105,20 @@ export class BotNode {
       store: new MemoryConversationStore(),
       logger,
       people: async (sender) => this.known.get(sender),
-      // Бот первым не пишет: уведомлений в приложении нет.
-      peers: async () => undefined,
+      peers: (person) => this.chatOf(person),
       callers: app.callers,
       places: { place: async () => PLACE },
       ...spec.ids,
+    });
+    this.notifier = new UiNotifier({
+      app: U7DevBotUiAppDef,
+      codes,
+      dispatch,
+      people: { place: async () => PLACE },
+      callers: app.callers,
+      delivery: this.conversations,
+      observer,
+      context: app.context,
     });
     this.updates = new TelegramUpdates({
       conversations: this.conversations,
@@ -110,8 +135,9 @@ export class BotNode {
     });
   }
 
-  /** Публикует меню команд. */
+  /** Подписывает уведомления и публикует меню команд. */
   async start(): Promise<void> {
+    this.stopNotifier ??= this.notifier.start();
     await this.menu.publish();
   }
 
@@ -132,7 +158,26 @@ export class BotNode {
   }
 
   async close(): Promise<void> {
+    this.stopNotifier?.();
     await this.conversations.close();
+  }
+
+  /** Личный чат человека — его номер Telegram; open-users молчит — `undefined`. */
+  private async chatOf(person: string): Promise<string | undefined> {
+    const found = await this.app.api.dispatch(
+      UserModuleDef,
+      GetUsersByIdsUcDef.command({ userIds: [person] }),
+      new SystemCaller<AppUser>({ kind: 'app', module: 'bot', name: 'peers' }),
+      Trace.fromRequest({ requestId: this.requestIds() }),
+    );
+    if (!found.ok) {
+      this.app.context.logger.warn(SOURCE, 'сообщение не отправить', {
+        code: found.error.code,
+      });
+      return undefined;
+    }
+    const telegramId = found.value.users[0]?.telegramId;
+    return telegramId === undefined ? undefined : String(telegramId);
   }
 
   /** Узнаёт человека, незнакомого записывает; не вышло — отвечает как гостю. */

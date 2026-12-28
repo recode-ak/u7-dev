@@ -17,6 +17,8 @@
 | Сторис | 2 |
 | Экран | 10 |
 | Действие экрана | 43 |
+| Вклад | 2 |
+| Вариант вклада | 5 |
 
 ## Сторис
 
@@ -40,6 +42,19 @@
 | [Все стадии](stageList.md) `stageList` | Стадии проекта и что с каждой. | examples: several, none, silent |
 | [Опции](stageOptions.md) `stageOptions` | В каком порядке листать стадии и показывать ли принятые. | examples: usual, changed |
 
-## Свойства
+## Вклад
 
-- `section`: true
+| Узел | Описание | Свойства | Связи |
+|---|---|---|---|
+| <a id="acceptStageTask"></a>Принять стадию `u7DevUi/projects/acceptStageTask` | Сданная стадия ждёт решения того, кто её принимает. | key: projects.acceptStage; data: { projectId: string (uuid), project: string, ordered: boolean, stage: integer, name: string, result: string, check: string, ready: string, where: string } | → Вкладывает в место: [Вид задачи](../polisTasks/index.md#taskKind)<br>→ Читает UC: [Права на проекты](../../u7-dev/company/getProjectRights.md), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль) |
+| <a id="reworkStageTask"></a>Доделать стадию `u7DevUi/projects/reworkStageTask` | Стадию вернули: менеджеру проекта — что доделать. | key: projects.reworkStage; data: { projectId: string (uuid), project: string, name: string, remark: string } | → Вкладывает в место: [Вид задачи](../polisTasks/index.md#taskKind)<br>→ Читает UC: [Проект](../../u7-dev/projects/getProject.md) (внешний модуль) |
+
+## Вариант вклада
+
+| Узел | Описание | Свойства | Связи |
+|---|---|---|---|
+| <a id="acceptStageTask/accept"></a>Принять `u7DevUi/projects/acceptStageTask/accept` | Проверили сами: у проекта нет заказчика. | input: { words: string }; confirm: Принять стадию?; confirmDescription: Отменить приёмку нельзя: доделка будет новой стадией.; kind: press; effect: стадия принята, отменить нельзя; done: Готово, стадия «{name}» принята. | → Перехватывает ошибку: `dmg-core/SERVICE_UNAVAILABLE`, [Проект закрыт](../../u7-dev/projects/errors.md#project/PROJECT_CLOSED) (внешний модуль), [Проекта нет](../../u7-dev/projects/errors.md#project/PROJECT_NOT_FOUND) (внешний модуль), [Стадии нет](../../u7-dev/projects/errors.md#project/PROJECT_STAGE_NOT_FOUND) (внешний модуль), [Стадия не в том состоянии](../../u7-dev/projects/errors.md#project/PROJECT_STAGE_WRONG_STATE) (внешний модуль)<br>→ Вызывает UC: [Принять стадию](../../u7-dev/company/acceptStage.md) |
+| <a id="acceptStageTask/acceptOrdered"></a>Принять `u7DevUi/projects/acceptStageTask/acceptOrdered` | Проект на заказ: ещё и кто проверил. | input: { basis: "customer" \| "own", words: string }; confirm: Принять стадию?; confirmDescription: Отменить приёмку нельзя: доделка будет новой стадией.; kind: press; effect: стадия принята, отменить нельзя; done: Готово, стадия «{name}» принята. | → Перехватывает ошибку: `dmg-core/SERVICE_UNAVAILABLE`, [Проект закрыт](../../u7-dev/projects/errors.md#project/PROJECT_CLOSED) (внешний модуль), [У проекта нет заказчика](../../u7-dev/projects/errors.md#project/PROJECT_CUSTOMER_ABSENT) (внешний модуль), [Проекта нет](../../u7-dev/projects/errors.md#project/PROJECT_NOT_FOUND) (внешний модуль), [Стадии нет](../../u7-dev/projects/errors.md#project/PROJECT_STAGE_NOT_FOUND) (внешний модуль), [Стадия не в том состоянии](../../u7-dev/projects/errors.md#project/PROJECT_STAGE_WRONG_STATE) (внешний модуль)<br>→ Вызывает UC: [Принять стадию](../../u7-dev/company/acceptStage.md) |
+| <a id="acceptStageTask/giveBack"></a>Вернуть `u7DevUi/projects/acceptStageTask/giveBack` | Не готово: стадия снова в работе. | input: { words: string }; kind: press; effect: стадия снова в работе; done: Готово, стадия «{name}» снова в работе. | → Перехватывает ошибку: `dmg-core/SERVICE_UNAVAILABLE`, [Проект закрыт](../../u7-dev/projects/errors.md#project/PROJECT_CLOSED) (внешний модуль), [Проекта нет](../../u7-dev/projects/errors.md#project/PROJECT_NOT_FOUND) (внешний модуль), [Стадии нет](../../u7-dev/projects/errors.md#project/PROJECT_STAGE_NOT_FOUND) (внешний модуль), [Стадия не в том состоянии](../../u7-dev/projects/errors.md#project/PROJECT_STAGE_WRONG_STATE) (внешний модуль)<br>→ Вызывает UC: [Вернуть стадию](../../u7-dev/company/returnStage.md) |
+| <a id="acceptStageTask/project"></a>Проект `u7DevUi/projects/acceptStageTask/project` | Карточка проекта. | kind: go; effect: посмотреть проект целиком | → Ведёт на экран: [Проект](projectCard.md) |
+| <a id="reworkStageTask/project"></a>Проект `u7DevUi/projects/reworkStageTask/project` | Карточка проекта. | kind: go; effect: посмотреть проект целиком | → Ведёт на экран: [Проект](projectCard.md) |

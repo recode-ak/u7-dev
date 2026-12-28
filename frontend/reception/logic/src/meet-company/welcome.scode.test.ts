@@ -51,6 +51,7 @@ describe('экран welcome', () => {
     // Целиком: ни членов, ни их uuid, ни голосов на экране нет.
     expect(view.data).toEqual({
       recognized: true,
+      ours: false,
       name: 'Сауле',
       company: BRIEF,
     });
@@ -69,6 +70,7 @@ describe('экран welcome', () => {
 
     expect(view.data).toEqual({
       recognized: false,
+      ours: false,
       company: BRIEF,
     });
     expect(view.actions).toEqual([]);
@@ -103,9 +105,14 @@ describe('экран welcome', () => {
 
     expect(view.data).toEqual({
       recognized: true,
+      ours: false,
       name: 'Сауле',
       company: { name: 'u7-dev' },
     });
-    expect(silent.view.data).toEqual({ recognized: true, name: 'Сауле' });
+    expect(silent.view.data).toEqual({
+      recognized: true,
+      ours: false,
+      name: 'Сауле',
+    });
   });
 });

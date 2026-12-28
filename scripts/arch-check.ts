@@ -22,6 +22,7 @@ const app: ArchApp = {
   project: root,
   layout: layout.dirs(),
   layers: layout.layerDirs(),
+  debt: { root, code: 'docs/roadmap/debt.md', idPrefix: 'C-DEBT' },
   runners: ['cli', 'bot'].map((name) => join(root, 'runners', name, 'src')),
 };
 

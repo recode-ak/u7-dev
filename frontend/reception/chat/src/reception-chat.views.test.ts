@@ -28,12 +28,14 @@ import {
 } from 'dmg-ui/chat-ui';
 import { ExamplePreview, ForeignCodes } from 'dmg-ui/testing';
 import { TELEGRAM_CAPABILITIES } from 'dmg-ui/tg-bot';
+import { TasksUiModuleDef, tasksChatViews } from 'open-polis/tasks-ui';
 import { receptionChatViews } from './reception-chat.views';
 
 // Владелец текстов раздела: каждый пример экрана — целиком, как его видит
 // человек. Тексты утвердил владелец продукта (первый бот, SC-1, SC-2, SC-3).
 
 const views = AppChatViews.ofSet(U7DevUiSetDef, [
+  tasksChatViews,
   receptionChatViews,
   ChatViews.of(
     ProjectsUiModuleDef,
@@ -49,6 +51,7 @@ const codes = AppCodeLoaders.ofSet(U7DevUiSetDef, [
     logger: { error: () => {} },
   }),
   ForeignCodes.of(ProjectsUiModuleDef),
+  ForeignCodes.of(TasksUiModuleDef),
 ]);
 const preview = new ExamplePreview({
   set: U7DevUiSetDef,
@@ -86,7 +89,19 @@ const all = async (
 describe('тексты раздела «Приёмная»', () => {
   it('«Старт»', async () => {
     expect(await all(WelcomeScreenDef)).toMatchInlineSnapshot(`
-      "— newcomer —
+      "— ours —
+      Привет, Нурлан! Это бот компании u7-dev.
+
+      Делаем приложения для компаний Уральска. Живём как полис.
+
+      Есть задача или хочешь работать с нами — заглядывай в «Приёмную»: там всё о нас и наши контакты.
+
+      [Приёмная]
+      [Проекты]
+      [Мои задачи]
+      [Помощь]
+
+      — newcomer —
       Привет, Сауле! Это бот компании u7-dev.
 
       Делаем приложения для компаний Уральска. Живём как полис.
