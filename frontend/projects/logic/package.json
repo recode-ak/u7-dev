@@ -9,6 +9,7 @@
     "test": "bun test --pass-with-no-tests"
   },
   "dependencies": {
+    "@u7-dev/kernel": "workspace:*",
     "@u7-dev/domain": "workspace:*",
     "@u7-dev/ui": "workspace:*",
     "dmg-core": "^0.34.0",

@@ -1,3 +1,4 @@
+import { refusalCode } from '@u7-dev/kernel';
 import { CoreErrors, type DomainError, type Result } from 'dmg-core';
 import type { ProjectsSource } from './projects-source.types';
 
@@ -12,9 +13,10 @@ export const answered = <T>(
   found: Result<T, DomainError>,
 ): T | undefined => {
   if (found.ok) return found.value;
-  const { code } = found.error;
-  if (code !== CoreErrors.SERVICE_UNAVAILABLE.code) {
-    logger.error('projects', `${what}: не прочитано`, { code });
+  if (found.error.code !== CoreErrors.SERVICE_UNAVAILABLE.code) {
+    logger.error('projects', `${what}: не прочитано`, {
+      code: refusalCode(found.error),
+    });
   }
   return undefined;
 };

@@ -14,6 +14,14 @@ import * as v from 'valibot';
 
 const Named = v.object({ uc: v.string() });
 
+/** Код отказа, появившегося в сервисе позже, чем собран бот. */
+export const NEWER_CODE = 'PROJECT_ON_HOLD';
+
+const NEWER = {
+  ok: false,
+  error: { code: NEWER_CODE, kind: 'conflict', payload: { words: 'личное' } },
+};
+
 /**
  * open-polis за настоящим HTTP на 127.0.0.1: модули пакета за входом ядра.
  * Компании и состояние тест меняет посреди пути.
@@ -23,9 +31,9 @@ export class PolisService {
   state: 'alive' | 'silent' | 'hung' = 'alive';
   /**
    * Сбой одной операции, по имени: `refused` — 503 сразу, `lost` — исполнена,
-   * но ответ не дошёл.
+   * но ответ не дошёл; `newer` — сервис новее бота: отказ, которого бот не знает.
    */
-  readonly faults = new Map<string, 'refused' | 'lost'>();
+  readonly faults = new Map<string, 'refused' | 'lost' | 'newer'>();
   private entry: CommandEndpoint;
   private readonly server: ReturnType<typeof Bun.serve>;
 
@@ -63,17 +71,20 @@ export class PolisService {
     const { uc } = v.parse(Named, await request.clone().json());
     const fault = this.faults.get(uc);
     if (fault === 'refused') return new Response('', { status: 503 });
+    if (fault === 'newer') return Response.json(NEWER, { status: 409 });
     const response = await this.entry.handle(request);
     return fault === 'lost' ? new Response('', { status: 503 }) : response;
   }
 
   private static entryOf(source: CompaniesSource) {
     const { app } = testAppContext();
+    // Своё имя источник берёт отсюда: заголовок запроса до него не доходит.
+    const own = { ...source, app: 'u7-dev' };
     // Источник один на все модули: «Проекты» и «История» видят ту же компанию.
     const api = new ApiApp<Identified>(app, [
-      polis(source),
-      projects(source),
-      history(source),
+      polis(own),
+      projects(own),
+      history(own),
     ]);
     const modules = [PolisModuleDef, ProjectsModuleDef, HistoryModuleDef];
     return new CommandEndpoint(api, modules, app.logger);

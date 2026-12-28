@@ -1,4 +1,5 @@
 import { GetUsersByIdsUcDef } from '@u7-dev/domain/user/contract';
+import { refusalCode } from '@u7-dev/kernel';
 import { CoreErrors } from 'dmg-core';
 import type { ReadPort } from 'dmg-ui';
 import type { OwnCompany } from './company-facts.types';
@@ -22,9 +23,10 @@ export const leaderNick = async (
 ): Promise<string | undefined> => {
   const found = await read(GetUsersByIdsUcDef, { userIds: [personId] });
   if (!found.ok) {
-    const { code } = found.error;
-    if (code !== CoreErrors.SERVICE_UNAVAILABLE.code) {
-      logger.error('leaderNick', 'ник руководителя не прочитан', { code });
+    if (found.error.code !== CoreErrors.SERVICE_UNAVAILABLE.code) {
+      logger.error('leaderNick', 'ник руководителя не прочитан', {
+        code: refusalCode(found.error),
+      });
     }
     return undefined;
   }

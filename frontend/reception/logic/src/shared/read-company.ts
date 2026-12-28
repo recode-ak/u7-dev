@@ -1,4 +1,5 @@
 import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
+import { refusalCode } from '@u7-dev/kernel';
 import { CoreErrors, type OutputOf } from 'dmg-core';
 import type { ReadPort } from 'dmg-ui';
 import type { OwnCompany } from './company-facts.types';
@@ -23,9 +24,10 @@ export const readCompany = async (
 ): Promise<Polis | undefined> => {
   const found = await read(GetPolisUcDef, { polisId });
   if (found.ok) return found.value;
-  const { code } = found.error;
-  if (code !== CoreErrors.SERVICE_UNAVAILABLE.code) {
-    logger.error('companyFacts', 'компания не прочитана', { code });
+  if (found.error.code !== CoreErrors.SERVICE_UNAVAILABLE.code) {
+    logger.error('companyFacts', 'компания не прочитана', {
+      code: refusalCode(found.error),
+    });
   }
   return undefined;
 };
