@@ -12,6 +12,7 @@ import { MyTasksScreenDef } from 'open-polis/tasks-ui';
 type Card = NonNullable<DataOf<typeof MyTasksScreenDef>['card']>;
 
 const SILENT = 'Задачи временно недоступны. Попробуй чуть позже.';
+const CLOSED = 'Список сейчас не открывается. Попробуй позже.';
 const EMPTY = 'Ничего не ждёт. Когда появится задача, она будет здесь.';
 const GONE = 'Эта задача тебя больше не ждёт.';
 const DECIDE = 'decide';
@@ -58,7 +59,10 @@ const card = (text: TextBuilder, shown: Card) => {
  * а NM-01 ищет описание у нас.
  */
 export const MyTasksView = ScreenPresenter.of(MyTasksScreenDef, {
-  caught: { [CoreErrors.SERVICE_UNAVAILABLE.code]: SILENT },
+  caught: {
+    [CoreErrors.SERVICE_UNAVAILABLE.code]: SILENT,
+    [CoreErrors.SERVICE_REFUSED.code]: CLOSED,
+  },
   render: ({ data }, kit) => {
     const { label } = MyTasksScreenDef;
     if (data === undefined) return kit.message(label);

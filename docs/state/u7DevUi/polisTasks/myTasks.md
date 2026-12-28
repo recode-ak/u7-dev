@@ -8,7 +8,7 @@
 
 ## Связи
 
-- → Перехватывает ошибку: `dmg-core/SERVICE_UNAVAILABLE`
+- → Перехватывает ошибку: `dmg-core/SERVICE_REFUSED`, `dmg-core/SERVICE_UNAVAILABLE`
 - → Ставит место: [Вид задачи](index.md#taskKind) (at: card.case)
 - → Читает UC: [Список полисов](../../u7-dev/polis/listPolises.md) (внешний модуль), [Задачи человека](../../u7-dev/projects/listPersonTasks.md) (внешний модуль)
 - ← Открывает экран: [На мне](../../index.md#u7DevBot/enter-tasks)

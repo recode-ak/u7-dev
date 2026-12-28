@@ -159,6 +159,23 @@ describe('отказ, которого бот не знает', () => {
     },
   );
 
+  it.each([
+    ['«На мне»', '/tasks', 'listPersonTasks'],
+    ['«Я поручил»', '/authored', 'listAuthoredTasks'],
+  ] as const)(
+    '%s не прочитать — «не открывается», а не «нельзя»',
+    async (_, command, uc) => {
+      service.faults.set(uc, 'newer');
+      await say(command);
+      expect(leader().last().text).toContain('Список сейчас не открывается.');
+      expect(leader().last().text).not.toContain(REFUSED);
+
+      service.faults.clear();
+      await walk(['[Повторить]']);
+      expect(leader().last().text).not.toContain('не открывается');
+    },
+  );
+
   it('при чтении — экран без этих сведений, в журнале исходный код без чужих полей', async () => {
     service.faults.set('getPolis', 'newer');
     await say('/start');

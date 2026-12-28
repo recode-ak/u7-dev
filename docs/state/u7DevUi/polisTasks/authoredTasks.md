@@ -8,7 +8,7 @@
 
 ## Связи
 
-- → Перехватывает ошибку: `dmg-core/SERVICE_UNAVAILABLE`
+- → Перехватывает ошибку: `dmg-core/SERVICE_REFUSED`, `dmg-core/SERVICE_UNAVAILABLE`
 - → Читает UC: [Список полисов](../../u7-dev/polis/listPolises.md) (внешний модуль), [Что человек поручил](../../u7-dev/projects/listAuthoredTasks.md) (внешний модуль)
 - ← Открывает экран: [Я поручил](../../index.md#u7DevBot/enter-authored)
 - ← Вход: [Бот компании u7-dev](../../index.md#u7DevBot)
