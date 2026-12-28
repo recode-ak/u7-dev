@@ -1,0 +1,29 @@
+import { JobDef } from 'dmg-core';
+import {
+  CloseAppTaskUcDef,
+  GetProjectUcDef,
+  ListAppTasksUcDef,
+  ListAwaitingGoalsUcDef,
+  SyncAppTasksUcDef,
+} from '../../../projects/contract';
+
+export const SYNC_GOAL_TASKS_INTERVAL_MS = 24 * 60 * 60 * 1000;
+
+export const SyncGoalTasksJobDef = JobDef.define({
+  name: 'syncGoalTasks',
+  label: 'Сверить задачи о целях',
+  description:
+    'При старте и раз в сутки приводит задачи «Прими цель» и «Доделай цель» в open-polis к тому, что ждёт в проектах компании: сделанные закрывает выполненными, недостающие открывает, лишние отменяет. Цели не прочитаны — не меняет ничего: неполный список закрыл бы нужные.',
+  schedule: {
+    kind: 'interval',
+    intervalMs: SYNC_GOAL_TASKS_INTERVAL_MS,
+    runAtStart: true,
+  },
+  calls: [
+    ListAwaitingGoalsUcDef,
+    GetProjectUcDef,
+    ListAppTasksUcDef,
+    CloseAppTaskUcDef,
+    SyncAppTasksUcDef,
+  ],
+});

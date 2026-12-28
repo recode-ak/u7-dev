@@ -1,0 +1,287 @@
+import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
+import {
+  ListNestedGoalsUcDef,
+  ProjectErrors,
+} from '@u7-dev/domain/projects/contract';
+import {
+  GoalCardScreenDef,
+  GoalListScreenDef,
+  GoalOptionsScreenDef,
+  ProjectHistoryScreenDef,
+  ProjectListScreenDef,
+  USUAL_WORDS,
+} from '@u7-dev/ui';
+import { CoreErrors, type DomainError, ok, type Result } from 'dmg-core';
+import {
+  type ActionSteps,
+  Availability,
+  type AvailabilityFns,
+  type DataOf,
+  type FieldChoices,
+  type FieldValues,
+  type LoadContext,
+  type ParamsOf,
+  ScreenCode,
+} from 'dmg-ui';
+import { answered } from './answered';
+import { Calendar } from './calendar';
+import type { NestedGoal } from './goal.types';
+import { goalCount } from './goal-count';
+import { goalsInOrder } from './goals-in-order';
+import type { ProjectsSource } from './projects-source.types';
+import { asksWhoChecked, WHO_CHECKED } from './who-checked.const';
+
+type Screen = typeof GoalCardScreenDef;
+type Data = DataOf<Screen>;
+type Params = ParamsOf<Screen>;
+type Place = { readonly params: Params; readonly data: Data };
+
+const {
+  accepted,
+  returned,
+  goalClosed,
+  projectGone,
+  decided,
+  insideOpen,
+  noCustomer,
+  acceptorNamed,
+  notYours,
+  decisionUnknown,
+} = GoalCardScreenDef.notes;
+
+/** Цель рядом, с тем же порядком и видимостью; без номера — первая. */
+const to = ({ projectId: _, ...place }: Params, projectId?: string) =>
+  GoalCardScreenDef.at(
+    projectId === undefined ? place : { ...place, projectId },
+  );
+
+const REFUSED: Record<string, () => ReturnType<typeof decided.with>> = {
+  [ProjectErrors.CLOSED.code]: () => goalClosed.with(),
+  [ProjectErrors.NOT_NESTED.code]: () => decided.with(),
+  [ProjectErrors.GOAL_WRONG_STATE.code]: () => decided.with(),
+  [ProjectErrors.INSIDE_OPEN.code]: () => insideOpen.with(),
+  [ProjectErrors.CUSTOMER_ABSENT.code]: () => noCustomer.with(),
+  [ProjectErrors.ACCEPTOR_DECIDES.code]: () => acceptorNamed.with(),
+  [CoreErrors.ACCESS_DENIED.code]: () => notYours.with(),
+};
+
+/** Не вышло — та же цель: видно, что с ней сейчас; проекта у нас нет — список. */
+const caught = ({ params, data }: Place, { code }: DomainError) =>
+  code === ProjectErrors.NOT_FOUND.code
+    ? { to: ProjectListScreenDef.at({}), note: projectGone.with() }
+    : {
+        to: to(params, data.goal?.projectId),
+        note: (REFUSED[code] ?? (() => decisionUnknown.with()))(),
+      };
+
+/** Решили — следующая, что ждёт приёмки; нет такой — эта же. */
+const after = ({ params, data }: Place) =>
+  to(params, data.waiting ?? data.goal?.projectId);
+
+const acceptDone = (place: Place) => ({
+  to: after(place),
+  note: accepted.with({ name: place.data.goal?.name ?? '' }),
+});
+
+const shownIf =
+  (seen: (data: Data) => boolean) =>
+  ({ data }: { readonly data: Data }) =>
+    seen(data) ? Availability.yes() : Availability.hidden();
+
+const waits = (goal: Pick<NestedGoal, 'state' | 'step'> | undefined) =>
+  goal?.state === 'open' && goal.step === 'submitted';
+
+const decidable = ({ canAccept, goal }: Data) => canAccept && waits(goal);
+
+const card = (goal: NestedGoal, number: number, calendar: Calendar) => {
+  const { projectId, name, state, step, result, managerLeft } = goal;
+  const { check, due, manager, submission, returned: back } = goal;
+  const { acceptance, closed, goals } = goal;
+  return {
+    projectId,
+    number,
+    name,
+    state,
+    step,
+    result,
+    ...(check === undefined ? {} : { check }),
+    ...(due === undefined ? {} : { due: calendar.day(due) }),
+    ...(manager.name === undefined ? {} : { manager: manager.name }),
+    managerLeft,
+    // Вернули — прежняя сдача уже не в счёт: она в истории.
+    ...(submission === undefined || step === 'started'
+      ? {}
+      : { ready: submission.ready.text, where: submission.where.text }),
+    ...(back === undefined ? {} : { remark: back.words.text }),
+    ...(acceptance === undefined ? {} : { words: acceptance.words.text }),
+    ...(acceptance?.customer === undefined
+      ? {}
+      : { acceptedFor: acceptance.customer }),
+    ...(state !== 'stopped' || closed?.reason === undefined
+      ? {}
+      : { reason: closed.reason.text }),
+    ...goalCount(goals),
+  };
+};
+
+/** Прямая внешняя стоит внутри ещё одной — к ней есть куда вернуться. */
+const outerOf = (within: NestedGoal['within']): Pick<Data, 'outer'> => {
+  const [above, direct] = within.slice(-2);
+  if (above === undefined || direct === undefined) return {};
+  const { projectId, name } = direct;
+  return { outer: { goalId: above.projectId, projectId, name } };
+};
+
+/** Код карточки цели: сама цель, соседи по порядку и решение о ней. */
+export class GoalCardScreenCode extends ScreenCode<Screen> {
+  constructor(private readonly source: ProjectsSource) {
+    super();
+  }
+
+  override readonly actions: Partial<ActionSteps<Screen>> = {
+    accept: {
+      command: ({ params, data, input: { words } }) => ({
+        ...this.whose(params, data),
+        words,
+        basis: 'own',
+      }),
+      done: acceptDone,
+      caught,
+    },
+    acceptOrdered: {
+      command: ({ params, data, input: { words, basis } }) => ({
+        ...this.whose(params, data),
+        words,
+        basis,
+      }),
+      done: acceptDone,
+      caught,
+    },
+    giveBack: {
+      command: ({ params, data, input: { words } }) => ({
+        ...this.whose(params, data),
+        words,
+      }),
+      done: (place) => ({
+        to: after(place),
+        note: returned.with({ name: place.data.goal?.name ?? '' }),
+      }),
+      caught,
+    },
+    previous: { done: ({ params, data }) => to(params, data.previous) },
+    next: { done: ({ params, data }) => to(params, data.next) },
+    list: {
+      done: ({ params: { projectId: _, ...place } }) =>
+        GoalListScreenDef.at(place),
+    },
+    options: {
+      done: ({ params, data: { goal } }) =>
+        GoalOptionsScreenDef.at(
+          goal === undefined
+            ? params
+            : { ...params, projectId: goal.projectId },
+        ),
+    },
+    inside: {
+      done: ({ params, data: { goal } }) =>
+        to(goal === undefined ? params : { ...params, goalId: goal.projectId }),
+    },
+    outer: {
+      done: ({ params, data: { outer } }) =>
+        outer === undefined
+          ? to(params)
+          : to({ ...params, goalId: outer.goalId }, outer.projectId),
+    },
+    history: {
+      done: ({ params: { goalId }, data: { goal } }) =>
+        ProjectHistoryScreenDef.at({ projectId: goal?.projectId ?? goalId }),
+    },
+  };
+
+  override readonly availability: Partial<AvailabilityFns<Screen>> = {
+    accept: shownIf((data) => decidable(data) && !data.ordered),
+    acceptOrdered: shownIf((data) => decidable(data) && data.ordered),
+    giveBack: shownIf(decidable),
+    previous: shownIf(({ previous }) => previous !== undefined),
+    next: shownIf(({ next }) => next !== undefined),
+    list: shownIf(({ total = 0 }) => total > 0),
+    options: shownIf(({ total = 0 }) => total > 0),
+    inside: shownIf(({ goal }) => goal?.goals !== undefined),
+    outer: shownIf(({ outer }) => outer !== undefined),
+    history: shownIf(({ goal }) => goal !== undefined),
+  };
+
+  override choices(name: string): FieldChoices {
+    if (name !== 'acceptOrdered') return {};
+    return { basis: WHO_CHECKED };
+  }
+
+  /** Обычные слова назвала подсказка: можно идти дальше, не печатая. */
+  override defaults(name: string): FieldValues {
+    return name === 'accept' || name === 'acceptOrdered'
+      ? { words: USUAL_WORDS }
+      : {};
+  }
+
+  override async load({
+    params,
+    read,
+    context,
+  }: LoadContext<Screen>): Promise<Result<Data, DomainError>> {
+    const { goalId } = params;
+    const { polisId: companyId, clock } = this.source;
+    const goals = answered(
+      this.source,
+      'цели',
+      await read(ListNestedGoalsUcDef, { goalId }),
+    );
+    if (goals === undefined) return ok({ canAccept: false, ordered: false });
+    const all = goalsInOrder(goals, params.order);
+    const open = all.filter(({ state }) => state === 'open');
+    // Открытых нет — листаем закрытые: пустая карточка соврала бы.
+    const turned = params.closed || open.length === 0 ? all : open;
+    // Цели из адреса может уже не быть здесь — тогда первая.
+    const shown =
+      goals.find(({ projectId }) => projectId === params.projectId) ??
+      turned[0];
+    if (shown === undefined) {
+      return ok({ canAccept: false, ordered: false, total: 0 });
+    }
+    const { projectId } = shown;
+    // Право спрашиваем, только когда есть о чём решать.
+    const rights = waits(shown)
+      ? answered(
+          this.source,
+          'права на цель',
+          await read(GetProjectRightsUcDef, { companyId, projectId }),
+        )
+      : undefined;
+    // Скрытой в листании нет: от неё — к первой.
+    const index = turned.indexOf(shown);
+    const previous = turned[index - 1]?.projectId;
+    const next = turned[index + 1]?.projectId;
+    const waiting = all.find((one) => waits(one) && one !== shown)?.projectId;
+    return ok({
+      canAccept: rights?.canAccept ?? false,
+      ordered: asksWhoChecked(shown),
+      total: goals.length,
+      goal: card(
+        shown,
+        goals.indexOf(shown) + 1,
+        new Calendar(context, clock()),
+      ),
+      ...outerOf(shown.within),
+      ...(previous === undefined ? {} : { previous }),
+      ...(next === undefined ? {} : { next }),
+      ...(waiting === undefined ? {} : { waiting }),
+    });
+  }
+
+  /** О какой цели решают: та, что человек видел. */
+  private whose({ goalId }: Params, { goal }: Data) {
+    return {
+      companyId: this.source.polisId,
+      projectId: goal?.projectId ?? goalId,
+    };
+  }
+}

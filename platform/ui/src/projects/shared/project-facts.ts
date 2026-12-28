@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+import { GoalCount } from './goal-count';
 
 /** Что о проекте говорят и список, и его страница. */
 export const ProjectFacts = {
@@ -15,10 +16,8 @@ export const ProjectFacts = {
     v.optional(v.string()),
     v.description('Срок, день словами; нет — не называли'),
   ),
-  accepted: v.pipe(v.number(), v.description('Сколько стадий принято')),
-  submitted: v.pipe(
-    v.number(),
-    v.description('Сколько стадий сделано и ждёт приёмки'),
+  goals: v.pipe(
+    v.optional(GoalCount),
+    v.description('Счёт целей внутри; нет — их не заводили'),
   ),
-  total: v.pipe(v.number(), v.description('Сколько стадий в плане')),
 };

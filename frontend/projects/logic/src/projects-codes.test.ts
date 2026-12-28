@@ -3,6 +3,7 @@ import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
 import { GetProjectWorkUcDef } from '@u7-dev/domain/labor/contract';
 import {
   GetProjectUcDef,
+  ListNestedGoalsUcDef,
   ListProjectsUcDef,
   ProjectErrors,
 } from '@u7-dev/domain/projects/contract';
@@ -15,6 +16,7 @@ import { CoreErrors, ErrorDef, err, ok } from 'dmg-core';
 import { testUuid } from 'dmg-core/testing';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import {
+  GOAL,
   MANAGER,
   NOW,
   PROJECT,
@@ -166,10 +168,11 @@ describe('листание', () => {
       projectId,
     }));
     if (!quiet || !waiting) throw new Error('проектов два');
-    const submitted = { ...SUMMARY.progress, submitted: 1 };
+    const { goals } = SUMMARY;
+    if (!goals) throw new Error('цели в примере есть');
     kit.ucs.answer(
       ListProjectsUcDef,
-      ok([quiet, { ...waiting, progress: submitted }]),
+      ok([quiet, { ...waiting, goals: { ...goals, submitted: 1 } }]),
     );
     const card = ProjectCardScreenDef.at({});
     expect((await view(kit, card)).data).toMatchObject({
@@ -233,9 +236,7 @@ describe('страница проекта', () => {
         customer: 'Пекарня',
         state: 'open',
         due: '1 июня',
-        accepted: 1,
-        submitted: 0,
-        total: 2,
+        goals: { accepted: 1, done: 0, submitted: 0, started: 1, total: 2 },
         result: 'Заказы приходят с сайта.',
         manager: 'Нурлан',
         managerLeft: false,
@@ -246,26 +247,49 @@ describe('страница проекта', () => {
     });
   });
 
-  it('стадии по именам: что ждёт приёмки и что в работе', async () => {
+  it('цели по именам: что ждёт приёмки и что в работе', async () => {
     const { kit } = projectsKit();
-    const [stage] = PROJECT.stages;
-    if (!stage) throw new Error('стадия есть');
     kit.ucs.answer(
-      GetProjectUcDef,
-      ok({
-        ...PROJECT,
-        stages: [
-          { ...stage, stage: 1, name: 'Принята', state: 'accepted' },
-          { ...stage, stage: 2, name: 'Сдана', state: 'submitted' },
-          { ...stage, stage: 3, name: 'Идёт', state: 'started' },
-          { ...stage, stage: 4, name: 'Впереди', state: 'next' },
-        ],
-      }),
+      ListNestedGoalsUcDef,
+      ok([
+        { ...GOAL, name: 'Принята', state: 'completed', step: 'accepted' },
+        { ...GOAL, name: 'Сдана', step: 'submitted' },
+        { ...GOAL, name: 'Идёт' },
+        { ...GOAL, name: 'Впереди', step: 'next' },
+        // Остановлена сданной: приёмки уже не ждёт.
+        { ...GOAL, name: 'Бросили', state: 'stopped', step: 'submitted' },
+      ]),
     );
 
     expect((await view(kit, card)).data).toMatchObject({
       project: { waiting: ['Сдана'], started: ['Идёт'] },
     });
+  });
+
+  it('цели не прочитать — счёт и остальное на месте, имён нет', async () => {
+    const { kit } = projectsKit();
+    kit.ucs.answer(ListNestedGoalsUcDef, SILENT);
+
+    const { data } = await view(kit, card);
+
+    expect(data).toMatchObject({
+      project: { name: 'Сайт пекарни', goals: { accepted: 1, total: 2 } },
+    });
+    const { project } = data as { project: object };
+    expect(project).not.toHaveProperty('waiting');
+    expect(project).not.toHaveProperty('started');
+  });
+
+  it('целей не заводили — их и не читаем, кнопки «Цели» нет', async () => {
+    const { kit } = projectsKit();
+    const { goals: _, ...bare } = PROJECT;
+    kit.ucs.answer(GetProjectUcDef, ok(bare));
+
+    const { data, actions } = await view(kit, card);
+
+    expect(data).toMatchObject({ project: { waiting: [], started: [] } });
+    expect(actions.map(({ name }) => name)).not.toContain('goals');
+    expect(kit.ucs.calls.map(({ uc }) => uc)).not.toContain('listNestedGoals');
   });
 
   it('остановлен — когда и почему', async () => {

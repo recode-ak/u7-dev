@@ -31,12 +31,20 @@ const head = (no: number, last: number) => ({
   by,
 });
 
-const CREATED = (last: number): Records[number] => ({
+type Created = Extract<Records[number], { kind: 'created' }>;
+
+const CREATED = (last: number): Created => ({
   kind: 'created',
   ...head(1, last),
   name: 'Сайт',
   result: 'Заказы',
   manager: by,
+});
+
+/** Та же запись у цели внутри другой. */
+const NESTED = (last: number): Created => ({
+  ...CREATED(last),
+  goal: { projectId: testUuid('сайт'), name: 'Сайт' },
 });
 
 const open = async (records: Records, page?: number) => {
@@ -304,6 +312,102 @@ describe('«История»', () => {
           said: why,
         },
         { kind: 'stageAdded', part: 'Оплата' },
+      ],
+    });
+  });
+
+  it('у вложенной цели — свои слова: сдали, вернули, приняли', async () => {
+    const last = 8;
+    const { data } = await open([
+      NESTED(last),
+      { kind: 'goalStarted', ...head(2, last) },
+      {
+        kind: 'changed',
+        ...head(3, last),
+        check: null,
+        was: { check: 'Оплатить' },
+      },
+      {
+        kind: 'goalSubmitted',
+        ...head(4, last),
+        ready: words('Платят картой.'),
+        where: words('В корзине.'),
+      },
+      {
+        kind: 'goalReturned',
+        ...head(5, last),
+        words: words('Нет чека.'),
+      },
+      {
+        kind: 'wordsCorrected',
+        ...head(6, last),
+        record: 5,
+        field: 'words',
+        text: 'Нет чека.',
+        was: { text: 'Нет чка.' },
+      },
+      {
+        kind: 'wordsCorrected',
+        ...head(7, last),
+        record: 4,
+        field: 'where',
+        text: 'В корзине.',
+        was: { text: 'На сайте.' },
+      },
+      {
+        kind: 'completed',
+        ...head(8, last),
+        words: words('Купили.'),
+        acceptance: { basis: 'customer', customer: 'Пекарня' },
+      },
+    ]);
+
+    expect(data).toMatchObject({
+      entries: [
+        {
+          kind: 'goalAccepted',
+          said: [
+            { as: 'words', text: 'Купили.' },
+            { as: 'customer', text: 'Пекарня' },
+          ],
+        },
+        { corrected: '20 декабря', changes: [{ field: 'where' }] },
+        { corrected: '21 декабря', changes: [{ field: 'remark' }] },
+        { kind: 'goalReturned', said: [{ as: 'remark', text: 'Нет чека.' }] },
+        { kind: 'goalSubmitted', said: [{ as: 'ready' }, { as: 'where' }] },
+        { kind: 'changed', changes: [{ field: 'check', was: 'Оплатить' }] },
+        { kind: 'goalStarted' },
+        { kind: 'goalAdded' },
+      ],
+    });
+  });
+
+  it('вложенную закрыло приложение или остановили — не «принята»', async () => {
+    const done = await open([
+      NESTED(2),
+      { kind: 'completed', no: 2, at: NOW, app: 'open-school' },
+    ]);
+    expect(done.data).toMatchObject({
+      entries: [{ kind: 'goalDone', who: 'open-school', said: [] }, {}],
+    });
+    const stopped = await open([
+      NESTED(2),
+      { kind: 'stopped', ...head(2, 2), reason: words('Не просили.') },
+    ]);
+    expect(stopped.data).toMatchObject({
+      entries: [{ kind: 'goalStopped', said: [{ as: 'reason' }] }, {}],
+    });
+  });
+
+  it('проект выполнен — что приняли, закрывая', async () => {
+    const { data } = await open([
+      CREATED(2),
+      { kind: 'completed', ...head(2, 2), words: words('Сайт работает.') },
+    ]);
+    expect(data).toMatchObject({
+      entries: [
+        { kind: 'completed', said: [{ as: 'words', text: 'Сайт работает.' }] },
+        { kind: 'created' },
       ],
     });
   });

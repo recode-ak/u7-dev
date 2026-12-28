@@ -11,6 +11,20 @@ const FORM = testUuid('form');
 const SUBMITTED_AT = Date.UTC(2026, 11, 26);
 const RETURNED_AT = Date.UTC(2026, 11, 27);
 
+const said = (at: number) => ({ text: 'Слова.', at });
+const submission = {
+  by: MANAGER,
+  at: SUBMITTED_AT,
+  ready: said(SUBMITTED_AT),
+  where: said(SUBMITTED_AT),
+};
+const returnedBy = (by: typeof MANAGER) => ({
+  by,
+  at: RETURNED_AT,
+  times: 1,
+  words: said(RETURNED_AT),
+});
+
 const goal = (more: Partial<AwaitingGoal>): AwaitingGoal => ({
   projectId: FORM,
   name: 'Форма заказа',
@@ -22,12 +36,12 @@ const goal = (more: Partial<AwaitingGoal>): AwaitingGoal => ({
   ...more,
 });
 const submitted = (more: Partial<AwaitingGoal> = {}) =>
-  goal({ step: 'submitted', submission: { at: SUBMITTED_AT }, ...more });
+  goal({ step: 'submitted', submission, ...more });
 const returned = (more: Partial<AwaitingGoal> = {}) =>
   goal({
     step: 'started',
-    submission: { at: SUBMITTED_AT },
-    returned: { at: RETURNED_AT, by: LEADER },
+    submission,
+    returned: returnedBy(LEADER),
     ...more,
   });
 const of = (...goals: AwaitingGoal[]) => goalTasks(goals, { polisId: COMPANY });
@@ -78,7 +92,7 @@ describe('«Доделать»', () => {
   });
 
   it('вернул сам себе или вышел из компании — задачи нет', () => {
-    const himself = { at: RETURNED_AT, by: MANAGER };
+    const himself = returnedBy(MANAGER);
     expect(of(returned({ returned: himself })).rework).toEqual([]);
     expect(of(returned({ managerLeft: true })).rework).toEqual([]);
   });

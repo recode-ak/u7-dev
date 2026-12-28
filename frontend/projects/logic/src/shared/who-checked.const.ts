@@ -1,5 +1,4 @@
-import type { GetProjectUcDef } from '@u7-dev/domain/projects/contract';
-import type { OutputOf } from 'dmg-core';
+import type { NestedGoal } from './goal.types';
 
 /** Ответы на «Кто проверил?» при приёмке проекта на заказ. */
 export const WHO_CHECKED = [
@@ -11,5 +10,5 @@ export const WHO_CHECKED = [
 export const asksWhoChecked = ({
   customer,
   acceptor,
-}: OutputOf<typeof GetProjectUcDef>): boolean =>
+}: Pick<NestedGoal, 'customer' | 'acceptor'>): boolean =>
   customer !== undefined && acceptor === undefined;

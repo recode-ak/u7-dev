@@ -31,6 +31,15 @@ const said = (as: Said['as'], words: { readonly text: string }): Said => ({
   text: words.text,
 });
 
+/** Слова приёмки и, если приняли с чужих слов, — чьих. */
+const accepted = (
+  words: { readonly text: string },
+  customer: string | undefined,
+): Said[] => [
+  said('words', words),
+  ...(customer === undefined ? [] : [said('customer', { text: customer })]),
+];
+
 /**
  * Имя стадии в каждой записи о ней — каким оно было в тот день: у
  * переименования — прежнее.
@@ -50,15 +59,33 @@ const partNames = (records: Records): ReadonlyMap<number, string> => {
   return named;
 };
 
+/** Общее имя вида говорит о проекте; у вложенной цели — свои слова. */
+const goalKind = (record: HistoryRecord): Entry['kind'] => {
+  switch (record.kind) {
+    case 'created':
+      return 'goalAdded';
+    case 'completed':
+      return record.acceptance === undefined ? 'goalDone' : 'goalAccepted';
+    case 'stopped':
+      return 'goalStopped';
+    default:
+      return record.kind;
+  }
+};
+
 /** Записи open-polis → строки «Истории»: имена стадий и дни словами. */
 export class HistoryEntries {
   private readonly parts: ReadonlyMap<number, string>;
+  private readonly nested: boolean;
 
   constructor(
     private readonly records: Records,
     private readonly calendar: Calendar,
   ) {
     this.parts = partNames(records);
+    this.nested = records.some(
+      (one) => one.kind === 'created' && one.goal !== undefined,
+    );
   }
 
   /** От новых к старым. */
@@ -67,13 +94,13 @@ export class HistoryEntries {
   }
 
   private entry(record: HistoryRecord): Entry {
-    const { kind, at, by, app } = record;
+    const { at, by, app } = record;
     // Записал человек — `by`, приложение само — `app`, его имя.
     const who = by === undefined ? app : by.name;
     const source = this.source(record);
     const part = this.parts.get(source.no);
     return {
-      kind,
+      kind: this.nested ? goalKind(record) : record.kind,
       day: this.calendar.at(at),
       ...(who === undefined ? {} : { who }),
       ...(part === undefined ? {} : { part }),
@@ -93,12 +120,13 @@ export class HistoryEntries {
   private changes(record: HistoryRecord): Change[] {
     switch (record.kind) {
       case 'changed': {
-        const { name, result, customer, due, polis, was } = record;
+        const { name, result, check, customer, due, polis, was } = record;
         return [
           ...(name === undefined ? [] : [change('name', name, was.name)]),
           ...(result === undefined
             ? []
             : [change('result', result, was.result)]),
+          ...(check === undefined ? [] : [change('check', check, was.check)]),
           ...(customer === undefined
             ? []
             : [change('customer', customer, was.customer)]),
@@ -152,8 +180,10 @@ export class HistoryEntries {
 
   /** `words` у open-polis — и слова приёмки, и что доделать. */
   private words(record: Corrected): Field {
-    const returned = this.source(record).kind === 'stageReturned';
-    return returned ? 'remark' : record.field;
+    const { kind } = this.source(record);
+    return kind === 'stageReturned' || kind === 'goalReturned'
+      ? 'remark'
+      : record.field;
   }
 
   private due(now: Value, was: Value): Change {
@@ -164,18 +194,19 @@ export class HistoryEntries {
   private said(record: HistoryRecord): Said[] {
     switch (record.kind) {
       case 'stageSubmitted':
+      case 'goalSubmitted':
         return [said('ready', record.ready), said('where', record.where)];
       case 'stageReturned':
+      case 'goalReturned':
         return [said('remark', record.words)];
       case 'stageAccepted': {
         const { words, customer } = record;
-        return [
-          said('words', words),
-          ...(customer === undefined
-            ? []
-            : [said('customer', { text: customer })]),
-        ];
+        return accepted(words, customer);
       }
+      case 'completed':
+        return record.words === undefined
+          ? []
+          : accepted(record.words, record.acceptance?.customer);
       default:
         // Причины нет — её не назвали: молчим.
         return 'reason' in record && record.reason !== undefined

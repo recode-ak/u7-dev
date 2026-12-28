@@ -2,6 +2,7 @@ import { fact, NOTE_ROOM, whole } from '@u7-dev/chat-kit';
 import { ProjectCardScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
+import { countGoals } from './goal-count';
 import { noProjects } from './no-projects';
 
 type Project = NonNullable<DataOf<typeof ProjectCardScreenDef>['project']>;
@@ -9,7 +10,8 @@ type Project = NonNullable<DataOf<typeof ProjectCardScreenDef>['project']>;
 const ALL_SILENT = 'Проекты сейчас не открываются, загляни чуть позже.';
 const SILENT =
   'Проект сейчас не открывается. Загляни чуть позже или посмотри другие.';
-const NO_STAGES = 'Стадий в плане сейчас нет.';
+const NO_GOALS = 'Целей внутри пока нет.';
+const UNREAD = '[данные не получены]';
 
 const CLOSED = {
   completed: 'Проект выполнен',
@@ -47,23 +49,24 @@ const closing = (text: TextBuilder, { state, closed, reason }: Project) => {
   if (reason !== undefined) fact(text.line(), 'Причина', reason);
 };
 
-const names = (text: TextBuilder, stages: readonly string[]) => {
-  for (const name of stages) text.line().text(`• ${name}`);
+const names = (text: TextBuilder, goals: readonly string[] | undefined) => {
+  if (goals === undefined) text.line().text(UNREAD);
+  for (const name of goals ?? []) text.line().text(`• ${name}`);
 };
 
 const plan = (text: TextBuilder, project: Project) => {
-  const { state, accepted, submitted, total, waiting, started } = project;
-  if (total === 0) {
-    if (state === 'open') text.paragraph().text(NO_STAGES);
+  const { state, goals, waiting, started } = project;
+  if (goals === undefined) {
+    if (state === 'open') text.paragraph().text(NO_GOALS);
     return;
   }
-  fact(text.paragraph(), 'Принято стадий', `${accepted} из ${total}`);
+  countGoals(text, goals);
   // У закрытого проекта приёмки уже не ждут и ничего не делают.
   if (state !== 'open') return;
-  if (submitted > 0) {
-    names(fact(text.paragraph(), 'Ждут приёмки', submitted), waiting);
+  if (goals.submitted > 0) {
+    names(fact(text.paragraph(), 'Ждут приёмки', goals.submitted), waiting);
   }
-  if (started.length > 0) {
+  if (goals.started > 0) {
     names(text.paragraph().bold('В работе:'), started);
   }
 };
@@ -79,7 +82,7 @@ export const ProjectCardView = ScreenPresenter.of(ProjectCardScreenDef, {
     }
     // Не больше трёх рядов и «Назад»: на телефоне кнопки не теснят текст.
     const { options } = ViewRows.of(kit.options)
-      .join('about', ['stages', 'work', 'history'])
+      .join('about', ['goals', 'work', 'history'])
       .join('more', ['edit', 'list', 'options'])
       .join('turn', ['previous', 'next']);
     const { project } = data;

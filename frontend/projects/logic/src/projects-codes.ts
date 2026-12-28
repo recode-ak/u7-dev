@@ -1,6 +1,9 @@
 import {
-  AcceptStagePlugDef,
+  AcceptGoalPlugDef,
   EditProjectScreenDef,
+  GoalCardScreenDef,
+  GoalListScreenDef,
+  GoalOptionsScreenDef,
   NewProjectScreenDef,
   ProjectCardScreenDef,
   ProjectHistoryScreenDef,
@@ -8,10 +11,7 @@ import {
   ProjectOptionsScreenDef,
   ProjectsUiModuleDef,
   ProjectWorkScreenDef,
-  ReworkStagePlugDef,
-  StageCardScreenDef,
-  StageListScreenDef,
-  StageOptionsScreenDef,
+  ReworkGoalPlugDef,
 } from '@u7-dev/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
 import type { ProjectsSource } from './shared/projects-source.types';
@@ -63,25 +63,25 @@ export const projectsCodes = (source: ProjectsSource): CodeLoaders =>
         ).ProjectHistoryScreenCode(source),
     ),
     CodeLoader.screen(
-      StageCardScreenDef,
+      GoalCardScreenDef,
       async () =>
-        new (await import('./shared/stage-card.scode')).StageCardScreenCode(
+        new (await import('./shared/goal-card.scode')).GoalCardScreenCode(
           source,
         ),
     ),
     CodeLoader.screen(
-      StageListScreenDef,
+      GoalListScreenDef,
       async () =>
-        new (await import('./shared/stage-list.scode')).StageListScreenCode(
+        new (await import('./shared/goal-list.scode')).GoalListScreenCode(
           source,
         ),
     ),
     CodeLoader.screen(
-      StageOptionsScreenDef,
+      GoalOptionsScreenDef,
       async () =>
         new (
-          await import('./shared/stage-options.scode')
-        ).StageOptionsScreenCode(),
+          await import('./shared/goal-options.scode')
+        ).GoalOptionsScreenCode(),
     ),
     CodeLoader.screen(
       ProjectOptionsScreenDef,
@@ -91,18 +91,18 @@ export const projectsCodes = (source: ProjectsSource): CodeLoaders =>
         ).ProjectOptionsScreenCode(),
     ),
     CodeLoader.plug(
-      AcceptStagePlugDef,
+      AcceptGoalPlugDef,
       async () =>
-        new (
-          await import('./stage-tasks/accept-stage.pcode')
-        ).AcceptStagePlugCode(source),
+        new (await import('./goal-tasks/accept-goal.pcode')).AcceptGoalPlugCode(
+          source,
+        ),
     ),
     CodeLoader.plug(
-      ReworkStagePlugDef,
+      ReworkGoalPlugDef,
       async () =>
         new (
-          await import('./stage-tasks/rework-stage.pcode')
-        ).ReworkStagePlugCode(),
+          await import('./goal-tasks/rework-goal.pcode')
+        ).ReworkGoalPlugCode(),
     ),
     // gen:codes
   ]);

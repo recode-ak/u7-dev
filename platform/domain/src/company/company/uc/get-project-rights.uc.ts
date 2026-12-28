@@ -37,7 +37,7 @@ export const GetProjectRightsUcDef = UseCaseDef.define({
     ),
     canAccept: v.optional(
       F.boolean(
-        'Может ли принимать и возвращать стадии этого проекта; закрытый — никто; нет — не узнали',
+        'Может ли принять и вернуть эту цель внутри проекта: решает open-polis; закрытую — никто; нет — не узнали',
       ),
     ),
   }),

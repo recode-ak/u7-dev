@@ -1,25 +1,18 @@
-import type { InputOf } from 'dmg-core';
-import type { SyncAppTasksUcDef } from '../../projects/contract';
+import type { InputOf, OutputOf } from 'dmg-core';
+import type {
+  ListAwaitingGoalsUcDef,
+  SyncAppTasksUcDef,
+} from '../../projects/contract';
 
-type Person = { readonly personId: string };
+type Goal = OutputOf<typeof ListAwaitingGoalsUcDef>[number];
+type Person = Goal['manager'];
 
 /** Ход вложенной цели — что из ответа open-polis нужно правилам. */
-type GoalMoves = {
-  readonly state: 'open' | 'completed' | 'stopped';
-  readonly step: 'next' | 'started' | 'submitted' | 'accepted' | 'done';
-  readonly submission?: { readonly at: number } | undefined;
-  readonly returned?: { readonly at: number; readonly by: Person } | undefined;
-};
+type GoalMoves = Pick<Goal, 'state' | 'step' | 'submission' | 'returned'>;
 
-/** Цель, которая ждёт приёмки или доделки. */
-export type AwaitingGoal = GoalMoves & {
-  readonly projectId: string;
-  readonly name: string;
-  readonly manager: Person;
-  readonly managerLeft: boolean;
-  /** Кто вправе принять сейчас; решает open-polis. Пусто — некому. */
-  readonly acceptors: readonly Person[];
-};
+/** Цель, которая ждёт приёмки или доделки; кто вправе принять, решает open-polis. */
+export type AwaitingGoal = GoalMoves &
+  Pick<Goal, 'projectId' | 'name' | 'manager' | 'managerLeft' | 'acceptors'>;
 
 /** Задача, какой её ждёт open-polis. */
 export type GoalTask = InputOf<typeof SyncAppTasksUcDef>['items'][number];

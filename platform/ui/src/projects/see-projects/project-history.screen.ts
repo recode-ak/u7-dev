@@ -60,11 +60,20 @@ const Entry = v.object({
       'stageSubmitted',
       'stageAccepted',
       'stageReturned',
+      'goalAdded',
+      'goalStarted',
+      'goalSubmitted',
+      'goalReturned',
+      'goalAccepted',
+      'goalDone',
+      'goalStopped',
       'completed',
       'stopped',
       'wordsCorrected',
     ]),
-    v.description('Что случилось, вид записи open-polis'),
+    v.description(
+      'Что случилось: вид записи open-polis; о цели внутри проекта завести, закрыть и остановить — свои',
+    ),
   ),
   day: v.pipe(v.string(), v.description('Когда, день словами')),
   who: v.pipe(
@@ -75,7 +84,9 @@ const Entry = v.object({
   ),
   part: v.pipe(
     v.optional(v.string()),
-    v.description('О какой стадии запись; имя — каким было в тот день'),
+    v.description(
+      'О какой стадии прежнего плана запись; имя — каким было в тот день',
+    ),
   ),
   corrected: v.pipe(
     v.optional(v.string()),
@@ -92,13 +103,13 @@ const Page = v.pipe(v.number(), v.integer(), v.minValue(1));
 
 const ID = 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b';
 
-/** «История»: что меняли в проекте и почему, от новых записей к старым. */
+/** «История» проекта или цели: что меняли и почему, от новых записей к старым. */
 export const ProjectHistoryScreenDef = ScreenDef.define({
   name: 'projectHistory',
   label: 'История изменений',
-  description: 'Записи проекта: день, кто, что изменилось и почему.',
+  description: 'Записи проекта или цели: день, кто, что изменилось и почему.',
   params: v.strictObject({
-    projectId: F.uuid('проекта'),
+    projectId: F.uuid('проекта или цели'),
     page: v.pipe(
       v.optional(Page),
       v.description('Какая страница; нет — первая, самая новая'),
@@ -108,7 +119,7 @@ export const ProjectHistoryScreenDef = ScreenDef.define({
   data: v.object({
     name: v.pipe(
       v.optional(v.string()),
-      v.description('Имя проекта; нет — не прочитать'),
+      v.description('Имя проекта или цели; нет — не прочитать'),
     ),
     page: v.pipe(Page, v.description('Какая страница открыта')),
     more: v.pipe(v.boolean(), v.description('Есть ли записи старше')),
@@ -198,8 +209,87 @@ export const ProjectHistoryScreenDef = ScreenDef.define({
         ],
       },
     },
+    goal: {
+      label: 'Цель внутри проекта',
+      description: 'Приняли, вернули, сдали, начали, завели.',
+      params: { projectId: ID },
+      data: {
+        name: 'Оплата',
+        page: 1,
+        more: false,
+        entries: [
+          {
+            kind: 'goalAccepted',
+            day: '7 апреля',
+            who: 'Нурболат',
+            changes: [],
+            said: [
+              { as: 'words', text: 'Оплатили булку картой.' },
+              { as: 'customer', text: 'Пекарня' },
+            ],
+          },
+          {
+            kind: 'goalReturned',
+            day: '6 апреля',
+            who: 'Нурболат',
+            changes: [],
+            said: [{ as: 'remark', text: 'Чек не приходит.' }],
+          },
+          {
+            kind: 'goalSubmitted',
+            day: '5 апреля',
+            who: 'Нурлан',
+            changes: [],
+            said: [
+              { as: 'ready', text: 'Платят картой.' },
+              { as: 'where', text: 'На сайте, в корзине.' },
+            ],
+          },
+          {
+            kind: 'goalStarted',
+            day: '4 апреля',
+            who: 'Нурлан',
+            changes: [],
+            said: [],
+          },
+          {
+            kind: 'goalAdded',
+            day: '2 апреля',
+            who: 'Нурлан',
+            changes: [],
+            said: [],
+          },
+        ],
+      },
+    },
+    goalClosed: {
+      label: 'Цель закрыли без приёмки',
+      description: 'Одну закрыло приложение, другую остановили.',
+      params: { projectId: ID },
+      data: {
+        name: 'Доставка',
+        page: 1,
+        more: false,
+        entries: [
+          {
+            kind: 'goalDone',
+            day: '9 апреля',
+            who: 'u7-dev',
+            changes: [],
+            said: [],
+          },
+          {
+            kind: 'goalStopped',
+            day: '9 апреля',
+            who: 'Нурболат',
+            changes: [],
+            said: [{ as: 'reason', text: 'Не просили.' }],
+          },
+        ],
+      },
+    },
     parts: {
-      label: 'Стадии',
+      label: 'Стадии прежнего плана',
       description: 'Все записи о стадиях; есть и новее, и старше.',
       params: { projectId: ID, page: 2 },
       data: {

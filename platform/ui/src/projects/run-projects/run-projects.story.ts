@@ -1,10 +1,10 @@
 import { StoryDef } from 'dmg-ui';
+import { GoalCardScreenDef } from '../shared/goal-card.screen';
+import { GoalListScreenDef } from '../shared/goal-list.screen';
+import { GoalOptionsScreenDef } from '../shared/goal-options.screen';
 import { ProjectCardScreenDef } from '../shared/project-card.screen';
 import { ProjectListScreenDef } from '../shared/project-list.screen';
 import { ProjectOptionsScreenDef } from '../shared/project-options.screen';
-import { StageCardScreenDef } from '../shared/stage-card.screen';
-import { StageListScreenDef } from '../shared/stage-list.screen';
-import { StageOptionsScreenDef } from '../shared/stage-options.screen';
 import { EditProjectScreenDef } from './edit-project.screen';
 import { NewProjectScreenDef } from './new-project.screen';
 // gen:imports
@@ -23,9 +23,9 @@ export const RunProjectsStoryDef = StoryDef.define({
     EditProjectScreenDef,
     ProjectCardScreenDef,
     ProjectListScreenDef,
-    StageCardScreenDef,
-    StageListScreenDef,
-    StageOptionsScreenDef,
+    GoalCardScreenDef,
+    GoalListScreenDef,
+    GoalOptionsScreenDef,
     ProjectOptionsScreenDef,
     // gen:screens
   ],

@@ -7,12 +7,12 @@ import { byDue } from './by-due';
 type Order = NonNullable<ParamsOf<typeof ProjectCardScreenDef>['order']>;
 type Sortable = Pick<
   OutputOf<typeof ListProjectsUcDef>[number],
-  'state' | 'due' | 'progress'
+  'state' | 'due' | 'goals'
 >;
 
 /** Чем меньше, тем раньше: сперва те, где есть что принять, закрытые внизу. */
-const priority = ({ state, progress }: Sortable) =>
-  state !== 'open' ? 2 : progress.submitted > 0 ? 0 : 1;
+const priority = ({ state, goals }: Sortable) =>
+  state !== 'open' ? 2 : (goals?.submitted ?? 0) > 0 ? 0 : 1;
 
 /** Равные остаются в порядке заведения: так и список, и листание. */
 export const inOrder = <P extends Sortable>(

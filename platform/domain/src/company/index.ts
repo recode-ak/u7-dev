@@ -8,16 +8,17 @@ export {
 export { CompanyEvents } from './company/company.events';
 export {
   type CompanyCtx,
+  type CompanyGoalCtx,
   CompanyPolicy,
   type CompanyProjectCtx,
-  type CompanyStageCtx,
 } from './company/company.policy';
-export { SyncStageTasksJobDef } from './company/job/sync-stage-tasks.job';
 export {
-  isStageTaskDone,
-  StageTaskKind,
-  type StageTasks,
-  stageTasks,
-} from './company/stage-tasks';
+  type AwaitingGoal,
+  GoalTaskKind,
+  type GoalTasks,
+  goalTasks,
+  isGoalTaskDone,
+} from './company/goal-tasks';
+export { SyncGoalTasksJobDef } from './company/job/sync-goal-tasks.job';
 export * from './contract';
 // gen:exports

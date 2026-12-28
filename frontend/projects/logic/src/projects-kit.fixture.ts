@@ -2,6 +2,7 @@ import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
 import { GetProjectWorkUcDef } from '@u7-dev/domain/labor/contract';
 import {
   GetProjectUcDef,
+  ListNestedGoalsUcDef,
   ListProjectsUcDef,
 } from '@u7-dev/domain/projects/contract';
 import { ReceptionUiModuleDef, U7DevUiSetDef } from '@u7-dev/ui';
@@ -12,6 +13,7 @@ import { ForeignCodes } from 'dmg-ui/testing';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { ReportsUiModuleDef, TasksUiModuleDef } from 'open-polis/tasks-ui';
 import { projectsCodes } from './projects-codes';
+import type { NestedGoal } from './shared/goal.types';
 
 export const POLIS_ID = testUuid('u7-dev');
 export const PROJECT_ID = testUuid('bakery');
@@ -31,11 +33,19 @@ export const SUMMARY: Summary = {
   due: '2026-06-01',
   firstDue: '2026-05-01',
   dueMoves: 1,
-  progress: {
+  goals: {
     accepted: 1,
-    total: 2,
+    done: 0,
     submitted: 0,
     started: 1,
+    total: 2,
+    stopped: 0,
+  },
+  progress: {
+    accepted: 0,
+    total: 0,
+    submitted: 0,
+    started: 0,
     addedAfterStart: 0,
     removed: 0,
     split: 0,
@@ -48,17 +58,27 @@ export const PROJECT: OutputOf<typeof GetProjectUcDef> = {
   polis: { polisId: POLIS_ID, name: 'u7-dev' },
   result: 'Заказы приходят с сайта.',
   since: NOW,
-  stages: [
-    {
-      stage: 1,
-      name: 'Форма',
-      result: 'Можно заказать',
-      check: 'Заказать',
-      state: 'started',
-      due: '2026-03-01',
-    },
-  ],
+  stages: [],
   dropped: [],
+};
+
+/** Цель прямо внутри `PROJECT`: идёт, со сроком, решает Нурлан. */
+export const GOAL: NestedGoal = {
+  projectId: testUuid('form'),
+  goalId: PROJECT_ID,
+  name: 'Форма',
+  result: 'Можно заказать',
+  check: 'Заказать',
+  due: '2026-03-01',
+  dueMoves: 0,
+  manager: { personId: MANAGER, name: 'Нурлан' },
+  managerLeft: false,
+  customer: 'Пекарня',
+  state: 'open',
+  step: 'started',
+  since: NOW,
+  within: [{ projectId: PROJECT_ID, name: 'Сайт пекарни' }],
+  acceptors: [{ personId: MANAGER, name: 'Нурлан' }],
 };
 
 export const WORK: OutputOf<typeof GetProjectWorkUcDef> = {
@@ -87,6 +107,7 @@ export const projectsKit = () => {
   );
   kit.ucs.answer(ListProjectsUcDef, ok([SUMMARY]));
   kit.ucs.answer(GetProjectUcDef, ok(PROJECT));
+  kit.ucs.answer(ListNestedGoalsUcDef, ok([GOAL]));
   kit.ucs.answer(GetProjectWorkUcDef, ok(WORK));
   return { kit, logger };
 };

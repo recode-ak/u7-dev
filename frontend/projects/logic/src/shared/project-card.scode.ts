@@ -1,10 +1,12 @@
 import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
 import {
   GetProjectUcDef,
+  ListNestedGoalsUcDef,
   ListProjectsUcDef,
 } from '@u7-dev/domain/projects/contract';
 import {
   EditProjectScreenDef,
+  GoalCardScreenDef,
   HaveTaskScreenDef,
   NewProjectScreenDef,
   ProjectCardScreenDef,
@@ -12,7 +14,6 @@ import {
   ProjectListScreenDef,
   ProjectOptionsScreenDef,
   ProjectWorkScreenDef,
-  StageCardScreenDef,
 } from '@u7-dev/ui';
 import { type DomainError, type OutputOf, ok, type Result } from 'dmg-core';
 import {
@@ -25,22 +26,26 @@ import {
 } from 'dmg-ui';
 import { answered } from './answered';
 import { Calendar } from './calendar';
+import type { NestedGoal } from './goal.types';
 import { inOrder } from './in-order';
 import { projectFacts } from './project-facts';
 import type { ProjectsSource } from './projects-source.types';
 
 type Screen = typeof ProjectCardScreenDef;
 
+/** Имена целей по ходу; проект закрыт — ждать и работать уже некому. */
+const named = (goals: readonly NestedGoal[], wanted: NestedGoal['step']) =>
+  goals.flatMap(({ name, state, step }) =>
+    state === 'open' && step === wanted ? [name] : [],
+  );
+
+/** `goals` нет — целей не прочитать: имена остаются неизвестны, прочее видно. */
 const card = (
   project: OutputOf<typeof GetProjectUcDef>,
+  goals: readonly NestedGoal[] | undefined,
   calendar: Calendar,
 ): NonNullable<DataOf<Screen>['project']> => {
-  const { polis, result, manager, managerLeft, dueMoves, closed, stages } =
-    project;
-  const named = (wanted: (typeof stages)[number]['state']) =>
-    closed === undefined
-      ? stages.flatMap(({ name, state }) => (state === wanted ? [name] : []))
-      : [];
+  const { polis, result, manager, managerLeft, dueMoves, closed } = project;
   return {
     ...projectFacts(project, calendar),
     company: polis.name,
@@ -50,8 +55,12 @@ const card = (
     dueMoves,
     ...(closed === undefined ? {} : { closed: calendar.at(closed.at) }),
     ...(closed?.reason === undefined ? {} : { reason: closed.reason.text }),
-    waiting: named('submitted'),
-    started: named('started'),
+    ...(goals === undefined
+      ? {}
+      : {
+          waiting: named(goals, 'submitted'),
+          started: named(goals, 'started'),
+        }),
   };
 };
 
@@ -70,11 +79,11 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
   }
 
   override readonly actions: Partial<ActionSteps<Screen>> = {
-    stages: {
+    goals: {
       done: ({ data: { projectId } }) =>
         projectId === undefined
           ? ProjectListScreenDef.at({})
-          : StageCardScreenDef.at({ projectId }),
+          : GoalCardScreenDef.at({ goalId: projectId }),
     },
     work: {
       done: ({ data: { projectId } }) =>
@@ -115,7 +124,7 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen>> = {
-    stages: shownIf(({ project }) => (project?.total ?? 0) > 0),
+    goals: shownIf(({ project }) => project?.goals !== undefined),
     work: shownIf(({ project }) => project !== undefined),
     history: shownIf(({ project }) => project !== undefined),
     edit: shownIf(({ canEdit }) => canEdit),
@@ -164,6 +173,14 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
       return ok({ empty: found !== undefined, canStart, isMember, canEdit });
     }
     const project = answered(this.source, 'проект', opened);
+    const goals =
+      project?.goals === undefined || project.state !== 'open'
+        ? []
+        : answered(
+            this.source,
+            'цели',
+            await read(ListNestedGoalsUcDef, { goalId: projectId }),
+          );
     const index = ids.indexOf(projectId);
     const previous = index > 0 ? ids[index - 1] : undefined;
     const next = ids[index + 1];
@@ -178,7 +195,7 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
       ...(index < 0 ? {} : { place: { number: index + 1, of: ids.length } }),
       ...(project === undefined
         ? {}
-        : { project: card(project, new Calendar(context, clock())) }),
+        : { project: card(project, goals, new Calendar(context, clock())) }),
     });
   }
 }

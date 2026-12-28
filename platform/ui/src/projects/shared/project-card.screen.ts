@@ -1,6 +1,7 @@
 import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
 import {
   GetProjectUcDef,
+  ListNestedGoalsUcDef,
   ListProjectsUcDef,
 } from '@u7-dev/domain/projects/contract';
 import { F } from 'dmg-core';
@@ -12,12 +13,12 @@ import { NewProjectScreenDef } from '../run-projects/new-project.screen';
 import { ProjectHistoryScreenDef } from '../see-projects/project-history.screen';
 import { ProjectWorkScreenDef } from '../see-projects/project-work.screen';
 import { CanStart } from './can-start';
+import { GoalCardScreenDef } from './goal-card.screen';
 import { IsMember } from './is-member';
 import { ProjectFacts } from './project-facts';
 import { ProjectListScreenDef } from './project-list.screen';
 import { ProjectOptionsScreenDef } from './project-options.screen';
 import { ProjectsPlace } from './projects-place';
-import { StageCardScreenDef } from './stage-card.screen';
 
 const PROJECT = {
   name: 'Сайт пекарни',
@@ -28,9 +29,7 @@ const PROJECT = {
   state: 'open',
   due: '1 июня',
   dueMoves: 0,
-  accepted: 1,
-  submitted: 0,
-  total: 3,
+  goals: { accepted: 1, done: 0, submitted: 0, started: 1, total: 3 },
   waiting: [],
   started: ['Оплата'],
   company: 'Мастерская',
@@ -43,12 +42,17 @@ const PROJECT = {
 export const ProjectCardScreenDef = ScreenDef.define({
   name: 'projectCard',
   label: 'Проект',
-  description: 'Результат, заказчик, кто ведёт, срок и сколько стадий принято.',
+  description: 'Результат, заказчик, кто ведёт, срок и сколько целей принято.',
   params: v.strictObject({
     ...ProjectsPlace,
     projectId: v.optional(F.uuid('проекта')),
   }),
-  reads: [GetProjectUcDef, ListProjectsUcDef, GetProjectRightsUcDef],
+  reads: [
+    GetProjectUcDef,
+    ListProjectsUcDef,
+    ListNestedGoalsUcDef,
+    GetProjectRightsUcDef,
+  ],
   data: v.object({
     canStart: CanStart,
     isMember: IsMember,
@@ -103,13 +107,15 @@ export const ProjectCardScreenDef = ScreenDef.define({
             v.description('Почему остановили; нет — не останавливали'),
           ),
           waiting: v.pipe(
-            v.array(v.string()),
-            v.description('Имена стадий, которые ждут приёмки; пусто — нет'),
+            v.optional(v.array(v.string())),
+            v.description(
+              'Имена целей, которые ждут приёмки; пусто — таких нет; нет — не прочитать',
+            ),
           ),
           started: v.pipe(
-            v.array(v.string()),
+            v.optional(v.array(v.string())),
             v.description(
-              'Имена стадий, которые идут сейчас; пусто — таких нет',
+              'Имена целей, которые идут сейчас; пусто — таких нет; нет — не прочитать',
             ),
           ),
         }),
@@ -118,10 +124,10 @@ export const ProjectCardScreenDef = ScreenDef.define({
     ),
   }),
   actions: {
-    stages: {
-      label: 'Стадии',
-      description: 'Карточка стадии, первой — та, что ждёт приёмки.',
-      to: (): readonly AnyScreenDef[] => [StageCardScreenDef],
+    goals: {
+      label: 'Цели',
+      description: 'Карточка цели, первой — та, что ждёт приёмки.',
+      to: (): readonly AnyScreenDef[] => [GoalCardScreenDef],
     },
     work: {
       label: 'Работы',
@@ -174,7 +180,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
   examples: {
     going: {
       label: 'Проект идёт',
-      description: 'Одна стадия принята, другая в работе.',
+      description: 'Одна цель принята, другая в работе.',
       params: { projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b' },
       data: {
         empty: false,
@@ -204,7 +210,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
     },
     moved: {
       label: 'Срок переносили, ведущий ушёл',
-      description: 'Стадия сдана и ждёт приёмки.',
+      description: 'Цель сдана и ждёт приёмки.',
       params: { projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b' },
       data: {
         empty: false,
@@ -217,9 +223,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
           ...PROJECT,
           managerLeft: true,
           dueMoves: 2,
-          accepted: 0,
-          submitted: 1,
-          total: 1,
+          goals: { accepted: 0, done: 0, submitted: 1, started: 0, total: 1 },
           waiting: ['Оплата'],
           started: [],
         },
@@ -227,7 +231,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
     },
     fresh: {
       label: 'Только завели',
-      description: 'Проект для себя: ни стадий, ни срока, имени не прочитать.',
+      description: 'Проект для себя: ни целей, ни срока, имени не прочитать.',
       params: { projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02' },
       data: {
         empty: false,
@@ -242,9 +246,6 @@ export const ProjectCardScreenDef = ScreenDef.define({
           managerLeft: false,
           state: 'open',
           dueMoves: 0,
-          accepted: 0,
-          submitted: 0,
-          total: 0,
           waiting: [],
           started: [],
           company: 'Мастерская',
@@ -253,7 +254,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
     },
     completed: {
       label: 'Проект выполнен',
-      description: 'Всё принято.',
+      description: 'Одну цель приняли, другую закрыло приложение.',
       params: { projectId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02' },
       data: {
         empty: false,
@@ -265,16 +266,14 @@ export const ProjectCardScreenDef = ScreenDef.define({
           ...PROJECT,
           state: 'completed',
           closed: '20 мая',
-          accepted: 1,
-          submitted: 0,
-          total: 1,
+          goals: { accepted: 1, done: 1, submitted: 0, started: 0, total: 2 },
           started: [],
         },
       },
     },
     stopped: {
       label: 'Проект остановлен',
-      description: 'Причина названа, две стадии не закончены.',
+      description: 'Причина названа, две цели не закончены.',
       params: { projectId: '7a1c2e64-1b5d-4f0e-9c1a-2d8e6b4f3c03' },
       data: {
         empty: false,
@@ -311,12 +310,31 @@ export const ProjectCardScreenDef = ScreenDef.define({
           managerLeft: false,
           state: 'open',
           dueMoves: 1,
-          accepted: 0,
-          submitted: 0,
-          total: 0,
           waiting: [],
           started: [],
           company: 'Мастерская',
+        },
+      },
+    },
+    goalsSilent: {
+      label: 'Цели не прочитать',
+      description: 'Счёт известен, имён нет; остальное на месте.',
+      params: { projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b' },
+      data: {
+        empty: false,
+        canStart: false,
+        isMember: false,
+        canEdit: false,
+        projectId: 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b',
+        place: { number: 1, of: 1 },
+        project: {
+          name: 'Сайт пекарни',
+          result: 'Заказы приходят с сайта, а не по телефону.',
+          managerLeft: false,
+          state: 'open',
+          dueMoves: 0,
+          company: 'Мастерская',
+          goals: { accepted: 1, done: 0, submitted: 1, started: 1, total: 3 },
         },
       },
     },

@@ -34,7 +34,7 @@ import {
 import { users, Visitors } from 'open-users/connect';
 import type { AppEnv, AppPorts, CallerResolver } from './app.types';
 import { AppCallerResolver } from './app-caller-resolver';
-import { StageSync } from './stage-sync';
+import { GoalSync } from './goal-sync';
 // gen:imports
 
 /**
@@ -105,7 +105,7 @@ export class App {
             {
               ...polisEvents,
               progress: new JsonFile(join(env.dataDir, 'feed', 'polis.json')),
-              resync: () => this.syncStageTasks(),
+              resync: () => this.syncGoalTasks(),
             },
           ],
         })
@@ -122,20 +122,20 @@ export class App {
   /** Подписывает реакции модулей и сверку задач; возвращает остановку. */
   start(): () => void {
     const unsubscribe = this.api.subscribe();
-    const sync = new StageSync(async () => {
-      const report = await this.syncStageTasks();
+    const sync = new GoalSync(async () => {
+      const report = await this.syncGoalTasks();
       return report.ok && report.value.failed === 0;
     });
-    const { stageAwaits, stageBack, stagePassed, closed, acceptorChanged } =
+    const { nestedAwaits, nestedBack, nestedClosed, closed, acceptorChanged } =
       ProjectNoticeEvents;
     const offs = [
-      stageAwaits,
-      stageBack,
-      stagePassed,
+      nestedAwaits,
+      nestedBack,
+      nestedClosed,
       closed,
       acceptorChanged,
     ].map((event) =>
-      // Что изменилось, событие не решает: сверка прочтёт проекты заново.
+      // Что изменилось, событие не решает: сверка прочтёт цели заново.
       this.subscriber.on(event, () => sync.run()),
     );
     return () => {
@@ -145,8 +145,8 @@ export class App {
     };
   }
 
-  /** Привести задачи о стадиях к тому, что ждёт в проектах. */
-  private syncStageTasks() {
+  /** Привести задачи о целях к тому, что ждёт в проектах. */
+  private syncGoalTasks() {
     const [job] = CompanyModuleDef.jobs;
     return this.api.runJob(CompanyModuleDef, job, Trace.forJob(job));
   }

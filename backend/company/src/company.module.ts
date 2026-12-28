@@ -2,15 +2,15 @@ import { CompanyModuleDef } from '@u7-dev/domain/company';
 import type { Identified } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import type { CompanyRepo } from './company/company.repo';
-import { SyncStageTasksJob } from './company/job/sync-stage-tasks.job';
-import { AcceptStageUc } from './company/uc/accept-stage.uc';
+import { SyncGoalTasksJob } from './company/job/sync-goal-tasks.job';
+import { AcceptGoalUc } from './company/uc/accept-goal.uc';
 import { EditProjectUc } from './company/uc/edit-project.uc';
 import { EditRecordUc } from './company/uc/edit-record.uc';
 import { EditTextUc } from './company/uc/edit-text.uc';
 import { GetCompanyTextsUc } from './company/uc/get-company-texts.uc';
 import { GetProjectRightsUc } from './company/uc/get-project-rights.uc';
 import { RestoreTextUc } from './company/uc/restore-text.uc';
-import { ReturnStageUc } from './company/uc/return-stage.uc';
+import { ReturnGoalUc } from './company/uc/return-goal.uc';
 import { StartProjectUc } from './company/uc/start-project.uc';
 // gen:defs:imports
 
@@ -31,8 +31,8 @@ export const companyMap = {
     getCompanyTexts: GetCompanyTextsUc,
     startProject: StartProjectUc,
     editProject: EditProjectUc,
-    acceptStage: AcceptStageUc,
-    returnStage: ReturnStageUc,
+    acceptGoal: AcceptGoalUc,
+    returnGoal: ReturnGoalUc,
     getProjectRights: GetProjectRightsUc,
     // gen:defs:useCases
   },
@@ -40,7 +40,7 @@ export const companyMap = {
     // gen:defs:reactions
   },
   jobs: {
-    syncStageTasks: SyncStageTasksJob,
+    syncGoalTasks: SyncGoalTasksJob,
     // gen:defs:jobs
   },
 } satisfies ModuleMap<typeof CompanyModuleDef, CompanyDeps, Identified>;

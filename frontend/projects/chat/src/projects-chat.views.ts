@@ -4,12 +4,12 @@ import { EditProjectView } from './run-projects/edit-project.view';
 import { NewProjectView } from './run-projects/new-project.view';
 import { ProjectHistoryView } from './see-projects/project-history.view';
 import { ProjectWorkView } from './see-projects/project-work.view';
+import { GoalCardView } from './shared/goal-card.view';
+import { GoalListView } from './shared/goal-list.view';
+import { GoalOptionsView } from './shared/goal-options.view';
 import { ProjectCardView } from './shared/project-card.view';
 import { ProjectListView } from './shared/project-list.view';
 import { ProjectOptionsView } from './shared/project-options.view';
-import { StageCardView } from './shared/stage-card.view';
-import { StageListView } from './shared/stage-list.view';
-import { StageOptionsView } from './shared/stage-options.view';
 // gen:imports
 
 /** Представления модуля `projects` в канале `chat`. */
@@ -20,9 +20,9 @@ export const projectsChatViews = ChatViews.of(ProjectsUiModuleDef, [
   ProjectHistoryView,
   NewProjectView,
   EditProjectView,
-  StageCardView,
-  StageListView,
-  StageOptionsView,
+  GoalCardView,
+  GoalListView,
+  GoalOptionsView,
   ProjectOptionsView,
   // gen:views
 ]);

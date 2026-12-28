@@ -1,4 +1,8 @@
 /** Вход UI u7-dev: набор, разделы, сторис и экраны. */
+
+export { AcceptGoalPlugDef } from './projects/goal-tasks/accept-goal.plug';
+export { GoalTaskRefs } from './projects/goal-tasks/goal-task.refs';
+export { ReworkGoalPlugDef } from './projects/goal-tasks/rework-goal.plug';
 export { ProjectsUiModuleDef } from './projects/projects.ui-module';
 export { EditProjectScreenDef } from './projects/run-projects/edit-project.screen';
 export { NewProjectScreenDef } from './projects/run-projects/new-project.screen';
@@ -10,16 +14,13 @@ export {
 } from './projects/see-projects/project-work.screen';
 export { SeeProjectsStoryDef } from './projects/see-projects/see-projects.story';
 export { type DayPoint, parseDays } from './projects/shared/days-text';
+export { GoalCardScreenDef } from './projects/shared/goal-card.screen';
+export { USUAL_WORDS } from './projects/shared/goal-decision.fields';
+export { GoalListScreenDef } from './projects/shared/goal-list.screen';
+export { GoalOptionsScreenDef } from './projects/shared/goal-options.screen';
 export { ProjectCardScreenDef } from './projects/shared/project-card.screen';
 export { ProjectListScreenDef } from './projects/shared/project-list.screen';
 export { ProjectOptionsScreenDef } from './projects/shared/project-options.screen';
-export { StageCardScreenDef } from './projects/shared/stage-card.screen';
-export { USUAL_WORDS } from './projects/shared/stage-decision.fields';
-export { StageListScreenDef } from './projects/shared/stage-list.screen';
-export { StageOptionsScreenDef } from './projects/shared/stage-options.screen';
-export { AcceptStagePlugDef } from './projects/stage-tasks/accept-stage.plug';
-export { ReworkStagePlugDef } from './projects/stage-tasks/rework-stage.plug';
-export { StageTaskRefs } from './projects/stage-tasks/stage-task.refs';
 export { DiscussOrderStoryDef } from './reception/discuss-order/discuss-order.story';
 export { CompanyRecordScreenDef } from './reception/edit-texts/company-record.screen';
 export { EditTextsStoryDef } from './reception/edit-texts/edit-texts.story';
