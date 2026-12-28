@@ -10,8 +10,9 @@
   },
   "dependencies": {
     "@u7-dev/domain": "workspace:*",
-    "dmg-core": "^0.33.0",
-    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.62.0",
+    "dmg-core": "^0.34.0",
+    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.63.0",
+    "open-polis": "git+ssh://git@github.com/recode-ak/polis.git#74171bd763e53042235b5a79f0e88fea1431f8ee",
     "valibot": "^1.5.0"
   }
 }

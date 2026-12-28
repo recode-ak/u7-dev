@@ -9,7 +9,7 @@
 ## Связи
 
 - → Проверяет правило: [Полис открыт](../polis/polis.md#polisOpen) (внешний модуль), [Меняет приложение-хозяин](../polis/polis.md#sentByPolisOwner) (внешний модуль), [Названа цель, а не проект](project.md#goalNotProject) (внешний модуль), [Цель открыта](project.md#goalOpen) (внешний модуль), [Названные — члены или участники полиса](task.md#assigneeIsHere) (внешний модуль), [Цель стоит в полисе задачи](task.md#goalIsHere) (внешний модуль), [Id свободен](task.md#idFree) (внешний модуль)
-- → Публикует: [Задача поставлена](events.md#task/created) (внешний модуль)
+- → Публикует: [Задача поставлена](events.md#task/created) (внешний модуль), [Задача досталась человеку](events.md#task/opened) (внешний модуль)
 - → Отказывает ошибкой: [Полис закрыт](../polis/errors.md#polis/POLIS_CLOSED) (внешний модуль), [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Полис ведёт другое приложение](../polis/errors.md#polis/POLIS_OWNER_APP_OTHER) (внешний модуль), [Проект закрыт](errors.md#project/PROJECT_CLOSED) (внешний модуль), [У проекта свой полис](errors.md#project/PROJECT_HAS_OWN_POLIS) (внешний модуль), [Проекта нет](errors.md#project/PROJECT_NOT_FOUND) (внешний модуль), [Цель стоит в другом полисе](errors.md#task/TASK_GOAL_ELSEWHERE) (внешний модуль), [Id занят](errors.md#task/TASK_ID_TAKEN) (внешний модуль), [Человека нет в полисе](errors.md#task/TASK_PERSON_NOT_HERE) (внешний модуль)
 - → Работает с агрегатом: [Задача](task.md) (внешний модуль)
 

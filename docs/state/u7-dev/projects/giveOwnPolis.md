@@ -9,7 +9,7 @@
 ## Связи
 
 - → Проверяет правило: [Меняет приложение-хозяин](../polis/polis.md#sentByPolisOwner) (внешний модуль), [Внутри дела всё закрыто](project.md#insideClosed) (внешний модуль), [Это цель](project.md#noOwnPolis) (внешний модуль), [У своего полиса ещё нет проекта](project.md#ownPolisFree) (внешний модуль), [Свой полис стоит там же, где проект](project.md#ownPolisHere) (внешний модуль), [Свой полис — полис-проект](project.md#ownPolisIsProject) (внешний модуль)
-- → Публикует: [Цель стала проектом](events.md#project/ownPolisGiven) (внешний модуль)
+- → Публикует: [Сменился принимающий](events.md#project/acceptorChanged) (внешний модуль), [Цель стала проектом](events.md#project/ownPolisGiven) (внешний модуль)
 - → Отказывает ошибкой: [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Полис ведёт другое приложение](../polis/errors.md#polis/POLIS_OWNER_APP_OTHER) (внешний модуль), [Проект закрыт](errors.md#project/PROJECT_CLOSED) (внешний модуль), [У проекта свой полис](errors.md#project/PROJECT_HAS_OWN_POLIS) (внешний модуль), [Внутри дела ещё открыто](errors.md#project/PROJECT_INSIDE_OPEN) (внешний модуль), [Проекта нет](errors.md#project/PROJECT_NOT_FOUND) (внешний модуль), [У полиса уже есть проект](errors.md#project/PROJECT_OWN_POLIS_BUSY) (внешний модуль), [Это не полис-проект](errors.md#project/PROJECT_OWN_POLIS_WRONG_KIND) (внешний модуль), [Полис проекта стоит не здесь](errors.md#project/PROJECT_OWN_POLIS_WRONG_PLACE) (внешний модуль)
 - → Работает с агрегатом: [Проект](project.md) (внешний модуль)
 

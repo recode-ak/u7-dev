@@ -20,7 +20,7 @@
 | UC | 83 |
 | Задание | 1 |
 | Доменное правило | 27 |
-| Событие | 56 |
+| Событие | 64 |
 | Ошибка | 75 |
 
 ### Модуль
@@ -42,7 +42,7 @@
 | [История (open-polis)](u7-dev/history/index.md) (внешний модуль) | [errors.md](u7-dev/history/errors.md) 1 |
 | [Труд (open-polis)](u7-dev/labor/index.md) (внешний модуль) | [errors.md](u7-dev/labor/errors.md) 1 |
 | [Полис (open-polis)](u7-dev/polis/index.md) (внешний модуль) | [events.md](u7-dev/polis/events.md) 25 · [errors.md](u7-dev/polis/errors.md) 39 |
-| [Проекты (open-polis)](u7-dev/projects/index.md) (внешний модуль) | [events.md](u7-dev/projects/events.md) 29 · [errors.md](u7-dev/projects/errors.md) 30 |
+| [Проекты (open-polis)](u7-dev/projects/index.md) (внешний модуль) | [events.md](u7-dev/projects/events.md) 37 · [errors.md](u7-dev/projects/errors.md) 30 |
 | [Пользователи](u7-dev/user/index.md) (внешний модуль) | [errors.md](u7-dev/user/errors.md) 2 |
 
 <a id="u7DevBot"></a>
