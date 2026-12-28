@@ -17,11 +17,11 @@
 |---|---|
 | Модуль | 6 |
 | Агрегат | 7 |
-| UC | 85 |
+| UC | 87 |
 | Задание | 1 |
 | Доменное правило | 29 |
 | Событие | 64 |
-| Ошибка | 76 |
+| Ошибка | 77 |
 
 ### Модуль
 
@@ -42,7 +42,7 @@
 | [История (open-polis)](u7-dev/history/index.md) (внешний модуль) | [errors.md](u7-dev/history/errors.md) 1 |
 | [Труд (open-polis)](u7-dev/labor/index.md) (внешний модуль) | [errors.md](u7-dev/labor/errors.md) 1 |
 | [Полис (open-polis)](u7-dev/polis/index.md) (внешний модуль) | [events.md](u7-dev/polis/events.md) 25 · [errors.md](u7-dev/polis/errors.md) 39 |
-| [Проекты (open-polis)](u7-dev/projects/index.md) (внешний модуль) | [events.md](u7-dev/projects/events.md) 37 · [errors.md](u7-dev/projects/errors.md) 31 |
+| [Проекты (open-polis)](u7-dev/projects/index.md) (внешний модуль) | [events.md](u7-dev/projects/events.md) 37 · [errors.md](u7-dev/projects/errors.md) 32 |
 | [Пользователи](u7-dev/user/index.md) (внешний модуль) | [errors.md](u7-dev/user/errors.md) 2 |
 
 <a id="u7DevBot"></a>
@@ -114,7 +114,7 @@
 | Сторис | 9 |
 | Экран | 27 |
 | Уведомление | 3 |
-| Действие экрана | 112 |
+| Действие экрана | 115 |
 | Место | 1 |
 | Вклад | 2 |
 | Вариант вклада | 5 |

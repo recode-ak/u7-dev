@@ -8,7 +8,7 @@
 
 ## Связи
 
-- → Перехватывает ошибку: `dmg-core/ACCESS_DENIED`, `dmg-core/SERVICE_UNAVAILABLE`, [Полис закрыт](../../u7-dev/polis/errors.md#polis/POLIS_CLOSED) (внешний модуль), [Полиса нет](../../u7-dev/polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Полис ведёт другое приложение](../../u7-dev/polis/errors.md#polis/POLIS_OWNER_APP_OTHER) (внешний модуль), [Id занят](../../u7-dev/projects/errors.md#task/TASK_ID_TAKEN) (внешний модуль), [Человека нет в полисе](../../u7-dev/projects/errors.md#task/TASK_PERSON_NOT_HERE) (внешний модуль)
+- → Перехватывает ошибку: `dmg-core/ACCESS_DENIED` (form: true), `dmg-core/REQUEST_CONFLICT`, `dmg-core/SERVICE_UNAVAILABLE` (form: true), [Полис закрыт](../../u7-dev/polis/errors.md#polis/POLIS_CLOSED) (внешний модуль) (form: true), [Полиса нет](../../u7-dev/polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль) (form: true), [Полис ведёт другое приложение](../../u7-dev/polis/errors.md#polis/POLIS_OWNER_APP_OTHER) (внешний модуль) (form: true), [Id занят](../../u7-dev/projects/errors.md#task/TASK_ID_TAKEN) (внешний модуль) (form: true), [Человека нет в полисе](../../u7-dev/projects/errors.md#task/TASK_PERSON_NOT_HERE) (внешний модуль) (form: true)
 - → Читает UC: [Участники полиса](../../u7-dev/polis/getParticipants.md) (внешний модуль), [Полис](../../u7-dev/polis/getPolis.md) (внешний модуль), [Список полисов](../../u7-dev/polis/listPolises.md) (внешний модуль)
 - ← Включает: [Поставить задачу](giveTask.md)
 - ← Ведёт на экран: [Поставить задачу](authoredTasks.md#give), [Поставить задачу](myTasks.md#give)
@@ -65,5 +65,5 @@
 ### `notes`
 
 ```json
-[{"name":"given","label":"Задача поставлена.","description":"Новое поручение записано."}]
+[{"name":"given","label":"Задача поставлена.","description":"Новое поручение записано."},{"name":"recorded","label":"Прошлая отправка уже принята.","description":"Ответ потерялся, человек изменил написанное; открыта сама задача."},{"name":"running","label":"Прошлая отправка ещё идёт. Проверь чуть позже, записалась ли.","description":"Первая попытка ещё не закончилась; id задачи прежний."}]
 ```

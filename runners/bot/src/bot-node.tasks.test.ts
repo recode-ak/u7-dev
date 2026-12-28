@@ -336,3 +336,63 @@ describe('«На мне»', () => {
     expect(world.person('nurlan').last().text).toContain('Поручить задачу');
   });
 });
+
+describe('закрыли поручение', () => {
+  const give = async (text: string) => {
+    expectOk(
+      await app.api.dispatch(
+        ProjectsModuleDef,
+        CreateTaskUcDef.command({
+          polisId: POLIS_ID,
+          text,
+          personIds: [NURLAN],
+        }),
+        new UserCaller<AppUser>({ uuid: NURBOLAT, hasRole: () => false }),
+        Trace.fromRequest({ requestId: crypto.randomUUID() }),
+      ),
+    );
+    const task = (await tasksOf(NURLAN)).find((one) => one.text === text);
+    if (task === undefined) throw new Error('поручения нет');
+    const nurlan = await open('nurlan');
+    await nurlan.press('Открыть');
+    await nurlan.press('Беру');
+    await nurlan.press('Выполнено');
+    return { nurlan, taskId: task.taskId };
+  };
+
+  it('сказал, что сделал, — автору приходит вместе с отчётом', async () => {
+    const { nurlan, taskId } = await give('Встретить курьера');
+    await sayAs(
+      world,
+      'nurlan',
+      { first_name: 'Нурлан' },
+      'Коробка на складе.',
+    );
+    await nurlan.press('Да');
+    expect(nurlan.last().text).toContain('Сделано: Коробка на складе.');
+
+    await came(
+      testEnvelope(TaskNoticeEvents.settled, {
+        app: 'u7-dev',
+        polisId: POLIS_ID,
+        taskId,
+        outcome: 'done',
+        authorId: NURBOLAT,
+      }),
+    );
+    const author = world.person('nurbolat');
+    expect(author.last().text).toContain('Встретить курьера');
+    expect(author.last().text).toContain('Сделано: Коробка на складе.');
+    await author.press('К задаче');
+    expect(author.last().text).toContain('Сделано: Коробка на складе.');
+  });
+
+  it('«Без отчёта» — закрыто, отчёт можно добавить потом', async () => {
+    const { nurlan } = await give('Полить цветы');
+    await nurlan.press('Без отчёта');
+    await nurlan.press('Да');
+    expect(nurlan.last().text).toContain('Выполнена');
+    expect(nurlan.last().text).not.toContain('Сделано');
+    expect(nurlan.labels()).toContain('Добавить отчёт');
+  });
+});
