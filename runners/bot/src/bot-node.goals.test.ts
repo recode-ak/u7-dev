@@ -1,0 +1,363 @@
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
+import {
+  AcceptGoalUcDef,
+  AssignManagerUcDef,
+  CompleteProjectUcDef,
+  ListNestedGoalsUcDef,
+  ProjectsModuleDef,
+  StopProjectUcDef,
+} from '@u7-dev/domain/projects/contract';
+import type { AppUser } from '@u7-dev/kernel';
+import { SystemCaller, UserCaller } from 'dmg-core';
+import { HttpCommandTransport, Trace } from 'dmg-core/app';
+import { expectOk, MemoryLogger, testUuid } from 'dmg-core/testing';
+import { company, project } from 'open-polis/connect';
+import {
+  type BotWorld,
+  botWorld,
+  COMPANY,
+  LEADER,
+  POLIS_ID,
+  sayAs,
+} from './bot-world.fixture';
+import { DevGoals } from './dev/dev-goals';
+import type { DevGoal, GoalSender } from './dev/dev-goals.types';
+import { PolisService } from './polis-service.fixture';
+
+// Приёмка в проекте для себя; open-polis — за настоящим HTTP.
+
+const PROJECT = testUuid('u7-dev-project');
+const RECEPTION = testUuid('reception');
+const PROJECTS = testUuid('projects');
+const FROM = { first_name: 'Нурболат', username: '0_nurbolat' };
+const goal = (projectId: string, name: string): DevGoal => ({
+  projectId,
+  name,
+  result: 'Обещали',
+  check: 'Проверить',
+  step: 'submitted',
+});
+const GOALS = [goal(RECEPTION, 'Приёмная'), goal(PROJECTS, 'Проекты')];
+const OWNED = company({ ...COMPANY, ownerApp: 'u7-dev' });
+
+const theProject = (polisId: string, manager = 'nurbolat') =>
+  project({
+    projectId: PROJECT,
+    polisId,
+    name: 'u7-dev',
+    result: 'Бот компании.',
+    manager: testUuid(manager),
+  });
+
+let world: BotWorld;
+let service: PolisService;
+/** Команда сервису мимо бота. */
+const send: GoalSender = (command, caller, trace) =>
+  new HttpCommandTransport({
+    url: service.url,
+    app: 'мимо бота',
+    logger: new MemoryLogger(),
+  }).send(ProjectsModuleDef.name, command, caller, trace);
+const addGoals = (
+  goalId: string,
+  goals: readonly DevGoal[],
+  who = 'nurbolat',
+) => new DevGoals(send, testUuid(who)).add(goalId, goals);
+
+beforeEach(async () => {
+  service = new PolisService([OWNED], [theProject(POLIS_ID)]);
+  await addGoals(PROJECT, GOALS);
+  world = await botWorld(() => ({ people: [LEADER] }), {
+    url: service.url,
+    app: 'u7-dev',
+  });
+});
+afterEach(async () => {
+  await world.cleanup();
+  await service.stop();
+});
+
+const say = (text: string) => sayAs(world, 'nurbolat', FROM, text);
+const opened = async () => {
+  await say('/start');
+  const leader = world.person('nurbolat');
+  await leader.press('Проекты');
+  await leader.press('Цели');
+  return leader;
+};
+/** Действие Нурболата мимо бота. */
+const elsewhere = async (command: Parameters<GoalSender>[0]) =>
+  expectOk(
+    await send(
+      command,
+      new UserCaller<AppUser>({
+        uuid: testUuid('nurbolat'),
+        hasRole: () => false,
+      }),
+      Trace.fromRequest({ requestId: crypto.randomUUID() }),
+    ),
+  );
+
+/** «Принять» обычными словами, до конца. */
+const acceptUsual = async () => {
+  const leader = world.person('nurbolat');
+  await leader.press('Принять');
+  await leader.press('След. ▶️');
+  await leader.press('Да');
+  return leader;
+};
+
+describe('приёмка целей', () => {
+  it('без своих слов: предупреждает, пишет обычные, ведёт к следующей', async () => {
+    const leader = await opened();
+    expect(leader.last().text).toContain('1. Приёмная');
+
+    await leader.press('Принять');
+    expect(leader.last().text).toContain('запишем «Проверено, всё работает.»');
+    await leader.press('След. ▶️');
+    expect(leader.last().text).toContain('Отменить приёмку нельзя');
+    await leader.press('Да');
+    expect(leader.last().text).toContain('цель «Приёмная» принята');
+    expect(leader.last().text).toContain('2. Проекты');
+
+    await leader.press('Все цели');
+    await leader.press('1. Приёмная — принята');
+    expect(leader.last().text).toContain('Проверено, всё работает.');
+  });
+
+  it('приняли последнюю — остаёмся на ней', async () => {
+    await opened();
+    await acceptUsual();
+    const leader = await acceptUsual();
+    expect(leader.last().text).toContain('цель «Проекты» принята');
+    expect(leader.last().text).toContain('2. Проекты');
+    expect(leader.labels()).not.toContain('Принять');
+  });
+
+  it('пока думал, решили без него — так и сказано', async () => {
+    const leader = await opened();
+    await leader.press('Принять');
+    await elsewhere(
+      AcceptGoalUcDef.command({
+        projectId: RECEPTION,
+        words: 'Принято раньше.',
+        basis: 'own',
+      }),
+    );
+    await leader.press('След. ▶️');
+    await leader.press('Да');
+    expect(leader.last().text).toContain('Цель уже закрыта, решать поздно.');
+    expect(leader.last().text).toContain('Принято раньше.');
+  });
+
+  it('проект закрыли — решать поздно', async () => {
+    const leader = await opened();
+    await leader.press('Принять');
+    await elsewhere(
+      StopProjectUcDef.command({ projectId: PROJECT, reason: 'Передумали.' }),
+    );
+    await leader.press('След. ▶️');
+    await leader.press('Да');
+    expect(leader.last().text).toContain('Цель уже закрыта, решать поздно.');
+    expect(leader.labels()).not.toContain('Принять');
+  });
+
+  it.each([
+    ['отказал', 'refused'],
+    ['ответ потерялся', 'lost'],
+  ] as const)(
+    'сервис %s — повторной кнопкой не врём',
+    async (_title, fault) => {
+      const leader = await opened();
+      service.faults.set(AcceptGoalUcDef.name, fault);
+      await acceptUsual();
+      expect(leader.last().text).toContain('Не знаю, записалось ли.');
+      expect(leader.labels().includes('Принять')).toBe(fault === 'refused');
+    },
+  );
+
+  it('длинная цель под заметкой с длинным именем не теряет ни слова', async () => {
+    const long = Array.from({ length: 300 }, (_, no) => `Обещаем ${no + 1}.`);
+    await addGoals(PROJECT, [
+      goal(testUuid('named'), 'Имя '.repeat(110).trim()),
+      { ...goal(testUuid('long'), 'Длинная'), result: long.join(' ') },
+    ]);
+
+    await opened();
+    await acceptUsual();
+    await acceptUsual();
+    const leader = await acceptUsual();
+    const shown = leader
+      .lines()
+      .map(({ text }) => text)
+      .join('\n');
+    expect(shown).toContain('4. Длинная');
+    expect(long.filter((one) => !shown.includes(one))).toEqual([]);
+  });
+
+  it.each([
+    ['принимает', ['Принять', 'След. ▶️', 'Да']],
+    ['возвращает', ['Вернуть', 'Не готово.']],
+    ['меняет имя', ['Имя', 'Другое', 'Без причины', '✅ Отправить']],
+  ])(
+    'проект ушёл в другую компанию, пока %s, — к списку',
+    async (what, way) => {
+      const leader = await opened();
+      if (what === 'меняет имя') {
+        await leader.press('Назад');
+        await leader.press('Изменить');
+      }
+      const other = company({
+        polisId: testUuid('gis-expert'),
+        name: 'gis-expert',
+        leader: { personId: testUuid('dana'), name: 'Дана' },
+      });
+      service.replace([OWNED, other], [theProject(other.polisId, 'dana')]);
+      await addGoals(PROJECT, GOALS, 'dana');
+      for (const step of way) {
+        await (leader.labels().includes(step) ? leader.press(step) : say(step));
+      }
+
+      expect(leader.last().text).toContain(
+        'Проект теперь не у нашей компании, ничего не записано.',
+      );
+      expect(leader.labels()).toEqual(['Завести проект', 'Назад']);
+    },
+  );
+
+  it('целей больше нет — ничего не записано, проект открывается без них', async () => {
+    const leader = await opened();
+    service.replace([OWNED], [theProject(POLIS_ID)]);
+    await acceptUsual();
+    expect(leader.last().text).toContain('ничего не записано');
+    await say('/start');
+    await leader.press('Проекты');
+    expect(leader.last().text).toContain('Целей внутри пока нет.');
+    expect(leader.labels()).not.toContain('Цели');
+  });
+
+  it('проект отдали другому, пока думал, — решает он', async () => {
+    const leader = await opened();
+    await leader.press('Принять');
+    await elsewhere(
+      AssignManagerUcDef.command({
+        projectId: PROJECT,
+        managerId: testUuid('nurlan'),
+        reason: 'Дальше ведёт Нурлан.',
+      }),
+    );
+    await leader.press('След. ▶️');
+    await leader.press('Да');
+    expect(leader.last().text).toContain('решает теперь другой');
+    expect(leader.last().text).toContain('Сдана, ждёт приёмки');
+    expect(leader.labels()).not.toContain('Принять');
+  });
+
+  it('чужой видит цель, но не кнопки решения', async () => {
+    await sayAs(world, 'saule', { first_name: 'Сауле' });
+    const guest = world.person('saule');
+    await guest.press('Проекты');
+    await guest.press('Цели');
+    expect(guest.last().text).toContain('Сдана, ждёт приёмки');
+    expect(guest.labels()).not.toContain('Принять');
+    expect(guest.labels()).not.toContain('Вернуть');
+  });
+
+  it('цели не прочитать — карточка проекта рисуется, где пробел — сказано', async () => {
+    service.faults.set(ListNestedGoalsUcDef.name, 'refused');
+    await say('/start');
+    const leader = world.person('nurbolat');
+    await leader.press('Проекты');
+    expect(leader.last().text).toContain('Принято целей: 0 из 2');
+    expect(leader.last().text).toContain('[данные не получены]');
+    await leader.press('Цели');
+    expect(leader.last().text).toContain('Цели сейчас не открываются');
+  });
+});
+
+describe('цель внутри цели', () => {
+  const INNER = testUuid('inner');
+  const DEEP = testUuid('deep');
+  beforeEach(() =>
+    addGoals(PROJECT, [
+      {
+        ...goal(testUuid('outer'), 'Оплата'),
+        step: 'started',
+        goals: [
+          {
+            ...goal(INNER, 'Договор'),
+            step: 'started',
+            goals: [goal(DEEP, 'Подпись')],
+          },
+        ],
+      },
+    ]),
+  );
+  /** От «Старта» до самой глубокой; у остановленной подпись в списке другая. */
+  const inside = async () => {
+    const leader = await opened();
+    await leader.press('Все цели');
+    const label = leader.labels().find((one) => one.startsWith('3. Оплата'));
+    await leader.press(label ?? '3. Оплата');
+    await leader.press('Цели внутри');
+    await leader.press('Цели внутри');
+    return leader;
+  };
+
+  it('войти до дна, принять и вернуться к внешней', async () => {
+    const leader = await inside();
+    expect(leader.last().text).toContain('1. Подпись');
+    expect(leader.last().text).toContain('Внутри цели: Договор');
+    expect(leader.labels()).not.toContain('Цели внутри');
+
+    await acceptUsual();
+    expect(leader.last().text).toContain('цель «Подпись» принята');
+
+    await leader.press('К внешней цели');
+    expect(leader.last().text).toContain('1. Договор');
+    expect(leader.last().text).toContain('Принято целей: 1 из 1');
+    await leader.press('К внешней цели');
+    expect(leader.last().text).toContain('3. Оплата');
+    expect(leader.labels()).not.toContain('К внешней цели');
+    await leader.press('Назад');
+    expect(leader.last().text).toContain('Бот компании.');
+  });
+
+  it('проект остановили — у каждой видно, на чём стояла', async () => {
+    await elsewhere(
+      StopProjectUcDef.command({ projectId: PROJECT, reason: 'Передумали.' }),
+    );
+    const leader = await inside();
+    expect(leader.last().text).toContain('Остановлена, сдана, но не принята');
+    expect(leader.labels()).not.toContain('Принять');
+    await leader.press('К внешней цели');
+    expect(leader.last().text).toContain('Остановлена, не закончена');
+  });
+});
+
+it('цель закрыло приложение — «сделана», а не «принята»', async () => {
+  const closer = new HttpCommandTransport({
+    url: service.url,
+    app: 'u7-dev',
+    logger: new MemoryLogger(),
+  });
+  expectOk(
+    await closer.send(
+      ProjectsModuleDef.name,
+      CompleteProjectUcDef.command({ projectId: RECEPTION, words: 'Влили.' }),
+      new SystemCaller<AppUser>({ kind: 'job', module: 'company', name: 'x' }),
+      Trace.fromRequest({ requestId: 'r-1' }),
+    ),
+  );
+  await say('/start');
+  const leader = world.person('nurbolat');
+  await leader.press('Проекты');
+  expect(leader.last().text).toContain('Принято целей: 0 из 2');
+  expect(leader.last().text).toContain('Сделано без приёмки: 1');
+  await leader.press('Цели');
+  await leader.press('Все цели');
+  await leader.press('1. Приёмная — сделана');
+  expect(leader.last().text).toContain('Сделана');
+  expect(leader.last().text).not.toContain('Принята');
+  expect(leader.labels()).not.toContain('Принять');
+});

@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'bun:test';
-import { MemoryLogger } from 'dmg-core/testing';
+import { App } from '@u7-dev/assembly';
+import {
+  ListNestedGoalsUcDef,
+  ProjectsModuleDef,
+} from '@u7-dev/domain/projects/contract';
+import type { AppUser } from '@u7-dev/kernel';
+import { GuestCaller } from 'dmg-core';
+import { Trace } from 'dmg-core/app';
+import { expectOk, MemoryLogger } from 'dmg-core/testing';
 import { MemoryBotApi, TestUpdates } from 'dmg-ui/tg-bot/testing';
 import { BotEnv } from '../bot-env';
 import { DevMode } from './dev-mode';
+import { BAKERY } from './dev-projects';
 
 const DEV = 990001;
 const VARS = {
@@ -38,6 +47,30 @@ describe('DevMode', () => {
     expect(env.app.users).toMatchObject({
       people: [{ name: 'Нурболат', nick: '0_nurbolat' }, { name: 'Нурлан' }],
     });
+  });
+
+  it('учебные цели заводит в собранном приложении', async () => {
+    const mode = make();
+    const env = mode.env(new BotEnv(VARS).read());
+    const app = new App(env.app, { logger: new MemoryLogger() });
+
+    await mode.seed(app);
+
+    const goals = expectOk(
+      await app.api.dispatch(
+        ProjectsModuleDef,
+        ListNestedGoalsUcDef.command({ goalId: BAKERY }),
+        new GuestCaller<AppUser>(),
+        Trace.fromRequest({ requestId: 'r-1' }),
+      ),
+    );
+    expect(goals.map(({ step }) => step)).toEqual([
+      'accepted',
+      'started',
+      'next',
+      'submitted',
+      'submitted',
+    ]);
   });
 
   it('обращение Нурболата ника на страницах не стирает', async () => {

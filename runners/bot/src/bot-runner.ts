@@ -78,8 +78,10 @@ export class BotRunner {
       polisId,
     });
     const unsubscribe = app.start();
-    app.jobs.start();
     try {
+      // Раньше сверки: о сданных целях она заведёт задачи сразу.
+      await dev?.seed(app);
+      app.jobs.start();
       await node.start();
       // Только теперь: сообщить о событии уже есть кому.
       app.feeds?.start();

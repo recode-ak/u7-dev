@@ -94,7 +94,7 @@ describe('BotRunner', () => {
     expect(code).toBe(0);
     // Задания заводит процесс бота; остановка их дождалась — код 0.
     expect(logger.records.map(({ message }) => message)).toContainEqual(
-      expect.stringContaining("Зарегистрирован job 'syncStageTasks'"),
+      expect.stringContaining("Зарегистрирован job 'syncGoalTasks'"),
     );
     expect(lines).toEqual(['out: Готов: @u7_bot']);
     expect(sent).toHaveLength(1);

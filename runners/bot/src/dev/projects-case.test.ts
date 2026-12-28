@@ -1,19 +1,22 @@
 import { afterEach, describe, expect, it } from 'bun:test';
+import type { App } from '@u7-dev/assembly';
 import { testUuid } from 'dmg-core/testing';
 import { person } from 'open-users/connect';
 import {
+  addGoals,
   type BotWorld,
   botWorld,
   COMPANY,
   PERSONS,
   POLIS_ID,
 } from '../bot-world.fixture';
-import { devProjects } from './dev-projects';
+import { BAKERY, devGoals, devProjects } from './dev-projects';
 import { projectsCase } from './projects-case';
 
 // Предпрогон кейса панели: ошибку в кейсе находит тест, а не человек.
 
 let world: BotWorld;
+let app: App;
 afterEach(() => world.cleanup());
 
 const people = [
@@ -35,7 +38,12 @@ describe('кейс «Проекты»', () => {
     world = await botWorld(
       () => ({ people }),
       (now) => ({ companies: [COMPANY], projects: devProjects(whose, now) }),
+      undefined,
+      (made) => {
+        app = made;
+      },
     );
+    await addGoals(app, BAKERY, devGoals(Date.now()), whose.member);
 
     const { transcript } = await world.walk(projectsCase);
 

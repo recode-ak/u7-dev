@@ -1,19 +1,19 @@
 /**
- * `bun run bot:live [reception | projects | stages | all]` — скрипт панели живого прогона с
+ * `bun run bot:live [reception | projects | goals | all]` — скрипт панели живого прогона с
  * кейсом раздела (без имени — «Приёмная»): его вставляют во вкладку web
  * Telegram с открытым чатом тестового бота.
  */
 
 import { liveWalk } from 'dmg-ui/tg-bot/live';
 import type { ChatCase } from 'dmg-ui/tg-bot/testing';
+import { goalsCase } from '../runners/bot/src/dev/goals-case';
 import { projectsCase } from '../runners/bot/src/dev/projects-case';
 import { receptionCase } from '../runners/bot/src/dev/reception-case';
-import { stagesCase } from '../runners/bot/src/dev/stages-case';
 
 const CASES = new Map<string, ChatCase>([
   ['reception', receptionCase],
   ['projects', projectsCase],
-  ['stages', stagesCase],
+  ['goals', goalsCase],
   [
     'all',
     {

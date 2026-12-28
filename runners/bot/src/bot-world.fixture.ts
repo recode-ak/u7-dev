@@ -1,5 +1,6 @@
 import type { AppEnv, AppPorts } from '@u7-dev/assembly';
 import { App } from '@u7-dev/assembly';
+import { ProjectsModuleDef } from '@u7-dev/domain/projects/contract';
 import type { Timestamp } from 'dmg-core';
 import type { Clock } from 'dmg-core/app';
 import { TempDir, testUuid } from 'dmg-core/testing';
@@ -7,6 +8,8 @@ import { TelegramWorld } from 'dmg-ui/tg-bot/testing';
 import { company, type OpenPolisSource } from 'open-polis/connect';
 import { person } from 'open-users/connect';
 import { BotNode } from './bot-node';
+import { DevGoals } from './dev/dev-goals';
+import type { DevGoal } from './dev/dev-goals.types';
 import { PERSONS } from './dev/dev-persons.const';
 
 export { PERSONS };
@@ -74,6 +77,19 @@ export const botWorld = (
     cleanup: () => dir.dispose(),
   });
 };
+
+/** Цели внутри проекта — командами того, кто ведёт проект. */
+export const addGoals = (
+  { api }: App,
+  goalId: string,
+  goals: readonly DevGoal[],
+  manager = testUuid('nurbolat'),
+): Promise<void> =>
+  new DevGoals(
+    (command, caller, trace) =>
+      api.dispatch(ProjectsModuleDef, command, caller, trace),
+    manager,
+  ).add(goalId, goals);
 
 export type BotWorld = Awaited<ReturnType<typeof botWorld>>;
 

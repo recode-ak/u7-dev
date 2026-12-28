@@ -1,7 +1,8 @@
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { AppEnv, EnvVars } from '@u7-dev/assembly';
+import type { App, AppEnv, EnvVars } from '@u7-dev/assembly';
+import { ProjectsModuleDef } from '@u7-dev/domain/projects/contract';
 import type { Logger } from 'dmg-core/app';
 import type { BotApi } from 'dmg-ui/tg-bot';
 import { DevPersonas } from 'dmg-ui/tg-bot/dev';
@@ -9,9 +10,10 @@ import { person } from 'open-users/connect';
 import * as v from 'valibot';
 import type { BotEnvValue } from '../bot-env.types';
 import type { UpdateTarget } from '../telegram/telegram-polling.types';
+import { DevGoals } from './dev-goals';
 import type { BotDevMode } from './dev-mode.types';
 import { PERSONS } from './dev-persons.const';
-import { devProjects } from './dev-projects';
+import { BAKERY, devGoals, devProjects } from './dev-projects';
 
 /** От апдейта нужен только отправитель; остальное идёт дальше как есть. */
 const Sent = v.looseObject({ from: v.looseObject({ id: v.number() }) });
@@ -77,6 +79,15 @@ export class DevMode implements BotDevMode {
         openPolis: DevMode.staged(openPolis, leader),
       },
     };
+  }
+
+  async seed({ api }: App): Promise<void> {
+    const goals = new DevGoals(
+      (command, caller, trace) =>
+        api.dispatch(ProjectsModuleDef, command, caller, trace),
+      NURLAN,
+    );
+    await goals.add(BAKERY, devGoals(Date.now()));
   }
 
   wrap(api: BotApi): BotApi {

@@ -2,16 +2,23 @@
  * `bun run bot:pages` — все страницы заполненного бота, до которых доходит
  * новый человек: путь, текст и кнопки. Их читают персоны до живого просмотра.
  */
-import { devCompany } from '@u7-dev/assembly';
+import { type App, devCompany } from '@u7-dev/assembly';
 import { testUuid } from 'dmg-core/testing';
 import { person } from 'open-users/connect';
-import { botWorld, PERSONS, POLIS_ID, sayAs } from '../bot-world.fixture';
-import { devProjects } from './dev-projects';
+import {
+  addGoals,
+  botWorld,
+  PERSONS,
+  POLIS_ID,
+  sayAs,
+} from '../bot-world.fixture';
+import { BAKERY, devGoals, devProjects } from './dev-projects';
 
 const leader = testUuid('nurbolat');
 const member = testUuid('nurlan');
 const { nurbolat, nurlan } = PERSONS;
 
+let app: App | undefined;
 const world = await botWorld(
   () => {
     return {
@@ -26,6 +33,7 @@ const world = await botWorld(
     };
   },
   (now) => ({
+    app: 'u7-dev',
     companies: [
       {
         ...devCompany(POLIS_ID),
@@ -35,7 +43,13 @@ const world = await botWorld(
     ],
     projects: devProjects({ polisId: POLIS_ID, leader, member }, now),
   }),
+  undefined,
+  (made) => {
+    app = made;
+  },
 );
+if (app === undefined) throw new Error('приложение не собрано');
+await addGoals(app, BAKERY, devGoals(Date.now()), member);
 
 /** «Назад» уже пройдено, а «Выбрать дни» ждёт ввода: его держит кейс. */
 const CLOSED = ['Назад', 'Выбрать дни'];

@@ -79,7 +79,7 @@ const setUp = async (ownerApp?: 'u7-dev') => {
     );
   const sync = async () =>
     expectOk(await api.runJob(CompanyModuleDef, SYNC, Trace.forJob(SYNC)));
-  /** Сколько «Прими стадию» открыто: пустая сверка закрывает все и считает. */
+  /** Сколько «Прими цель» открыто: пустая сверка закрывает все и считает. */
   const closeAll = async () => {
     const trace = Trace.forJob(SYNC);
     const caller = new SystemCaller<AppUser>({

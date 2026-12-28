@@ -4,6 +4,7 @@ import { MemoryFeed } from 'dmg-core/app';
 import { MemoryLogger, testUuid } from 'dmg-core/testing';
 import { company, polisEvents, project } from 'open-polis/connect';
 import {
+  addGoals,
   type BotWorld,
   botWorld,
   COMPANY,
@@ -11,6 +12,7 @@ import {
   POLIS_ID,
   sayAs,
 } from './bot-world.fixture';
+import type { DevGoal } from './dev/dev-goals.types';
 import { NEWER_CODE, PolisService } from './polis-service.fixture';
 
 // Сервис новее бота и отвечает отказом, которого бот не знает: человек слышит
@@ -18,13 +20,14 @@ import { NEWER_CODE, PolisService } from './polis-service.fixture';
 
 const REFUSED = 'Сейчас это сделать нельзя';
 const FROM = { first_name: 'Нурболат', username: '0_nurbolat' };
-const stage = (name: string) =>
-  ({
-    name,
-    result: 'Обещали',
-    check: 'Проверить',
-    state: 'submitted',
-  }) as const;
+const PROJECT = testUuid('u7-dev-project');
+const goal = (name: string): DevGoal => ({
+  projectId: testUuid(name),
+  name,
+  result: 'Обещали',
+  check: 'Проверить',
+  step: 'submitted',
+});
 
 let world: BotWorld;
 let service: PolisService;
@@ -34,12 +37,11 @@ beforeEach(async () => {
     [company({ ...COMPANY, ownerApp: 'u7-dev' })],
     [
       project({
-        projectId: testUuid('u7-dev-project'),
+        projectId: PROJECT,
         polisId: POLIS_ID,
         name: 'u7-dev',
         result: 'Бот компании.',
         manager: testUuid('nurbolat'),
-        stages: [stage('Приёмная'), stage('Проекты')],
       }),
     ],
   );
@@ -56,7 +58,9 @@ beforeEach(async () => {
       app = made;
     },
   );
-  await app?.feeds?.catchUp();
+  if (app === undefined) throw new Error('приложение не собрано');
+  await addGoals(app, PROJECT, [goal('Приёмная'), goal('Проекты')]);
+  await app.feeds?.catchUp();
 });
 afterEach(async () => {
   await world.cleanup();
@@ -73,7 +77,7 @@ const walk = async (steps: readonly string[]) => {
   }
 };
 
-const CARD = ['/start', '[Проекты]', '[Стадии]'];
+const CARD = ['/start', '[Проекты]', '[Цели]'];
 const CHANGE = ['/start', '[Проекты]', '[Изменить]', '[Имя]', 'Другое имя'];
 const START = ['/start', '[Проекты]', '[Все проекты]', '[Завести проект]'];
 const RECORD = ['/start', '[Приёмная]', '[Править тексты]'];
@@ -81,13 +85,8 @@ const GIVE = ['/authored', '[Поставить задачу]', '[Ты]', '[По
 
 describe('отказ, которого бот не знает', () => {
   it.each([
-    ['приёмка', 'acceptStage', [...CARD, '[Принять]'], 'Проверено'],
-    [
-      'приёмка из «На мне»',
-      'acceptStage',
-      ['/tasks', '[Принять]'],
-      'Проверено',
-    ],
+    ['приёмка', 'acceptGoal', [...CARD, '[Принять]'], 'Проверено'],
+    ['приёмка из «На мне»', 'acceptGoal', ['/tasks', '[Принять]'], 'Проверено'],
   ] as const)(
     '%s — «нельзя», можно отправить снова',
     async (_, uc, steps, kept) => {
@@ -99,14 +98,14 @@ describe('отказ, которого бот не знает', () => {
 
       service.faults.clear();
       await walk(['[✅ Отправить]', '[Да]']);
-      expect(leader().last().text).toContain('стадия «Приёмная» принята');
+      expect(leader().last().text).toContain('цель «Приёмная» принята');
     },
   );
 
   it.each([
     [
-      'возврат стадии',
-      'returnStage',
+      'возврат цели',
+      'returnGoal',
       [...CARD, '[Вернуть]'],
       ['Нет фото.'],
       'Нет фото.',

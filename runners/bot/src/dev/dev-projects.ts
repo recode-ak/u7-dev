@@ -1,5 +1,6 @@
 import type { AppEnv } from '@u7-dev/assembly';
 import type { Timestamp } from 'dmg-core';
+import type { DevGoal } from './dev-goals.types';
 
 type Examples = Extract<AppEnv['openPolis'], { companies: unknown }>;
 
@@ -42,38 +43,6 @@ export const devProjects = (
     manager: member,
     due: isoDay(now + 60 * DAY),
     since: now - 20 * DAY,
-    stages: [
-      {
-        name: 'Форма заказа',
-        result: 'Покупатель заказывает хлеб с телефона.',
-        check: 'Заказать булку и увидеть заказ у продавца.',
-        state: 'accepted',
-      },
-      {
-        name: 'Оплата',
-        result: 'Заказ оплачивают сразу.',
-        check: 'Оплатить заказ картой.',
-        state: 'started',
-        due: isoDay(now + 14 * DAY),
-      },
-      {
-        name: 'Доставка',
-        result: 'Курьер видит адрес.',
-        check: 'Открыть заказ у курьера.',
-      },
-      {
-        name: 'Чек',
-        result: 'Покупателю приходит чек.',
-        check: 'Оплатить булку и найти чек в почте.',
-        state: 'submitted',
-      },
-      {
-        name: 'Отзывы',
-        result: 'Покупатель оставляет отзыв.',
-        check: 'Оставить отзыв о булке.',
-        state: 'submitted',
-      },
-    ],
     work: [
       {
         workId: '3c0a8a4e-52f1-4f57-9a0c-6d1f0b7e2a01',
@@ -83,7 +52,6 @@ export const devProjects = (
         topic: 'Оплата',
         phrase: 'Сравнили три способа принимать оплату.',
         blocker: 'Ждём договор с банком.',
-        stage: 2,
       },
       {
         workId: '3c0a8a4e-52f1-4f57-9a0c-6d1f0b7e2a02',
@@ -102,5 +70,59 @@ export const devProjects = (
     result: 'Люди приходят к нам через бота.',
     manager: leader,
     since: now - DAY,
+  },
+];
+
+/** Цели «Сайта пекарни»: принята, идёт со своими внутри, впереди и две сданы. */
+export const devGoals = (now: Timestamp): readonly DevGoal[] => [
+  {
+    projectId: '7d1e5a20-3b64-4f8c-9a17-2c0b6e4d8f01',
+    name: 'Форма заказа',
+    result: 'Покупатель заказывает хлеб с телефона.',
+    check: 'Заказать булку и увидеть заказ у продавца.',
+    step: 'accepted',
+  },
+  {
+    projectId: '7d1e5a20-3b64-4f8c-9a17-2c0b6e4d8f02',
+    name: 'Оплата',
+    result: 'Заказ оплачивают сразу.',
+    check: 'Оплатить заказ картой.',
+    due: isoDay(now + 14 * DAY),
+    step: 'started',
+    goals: [
+      {
+        projectId: '7d1e5a20-3b64-4f8c-9a17-2c0b6e4d8f21',
+        name: 'Договор с банком',
+        result: 'Банк принимает оплату.',
+        step: 'submitted',
+      },
+      {
+        projectId: '7d1e5a20-3b64-4f8c-9a17-2c0b6e4d8f22',
+        name: 'Возврат денег',
+        result: 'Деньги за отменённый заказ возвращаются.',
+        step: 'next',
+      },
+    ],
+  },
+  {
+    projectId: '7d1e5a20-3b64-4f8c-9a17-2c0b6e4d8f03',
+    name: 'Доставка',
+    result: 'Курьер видит адрес.',
+    check: 'Открыть заказ у курьера.',
+    step: 'next',
+  },
+  {
+    projectId: '7d1e5a20-3b64-4f8c-9a17-2c0b6e4d8f04',
+    name: 'Чек',
+    result: 'Покупателю приходит чек.',
+    check: 'Оплатить булку и найти чек в почте.',
+    step: 'submitted',
+  },
+  {
+    projectId: '7d1e5a20-3b64-4f8c-9a17-2c0b6e4d8f05',
+    name: 'Отзывы',
+    result: 'Покупатель оставляет отзыв.',
+    check: 'Оставить отзыв о булке.',
+    step: 'submitted',
   },
 ];

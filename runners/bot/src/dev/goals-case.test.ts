@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it } from 'bun:test';
+import type { App } from '@u7-dev/assembly';
 import { testUuid } from 'dmg-core/testing';
 import { person } from 'open-users/connect';
 import {
+  addGoals,
   type BotWorld,
   botWorld,
   COMPANY,
@@ -9,12 +11,13 @@ import {
   PERSONS,
   POLIS_ID,
 } from '../bot-world.fixture';
-import { devProjects } from './dev-projects';
-import { stagesCase } from './stages-case';
+import { BAKERY, devGoals, devProjects } from './dev-projects';
+import { goalsCase } from './goals-case';
 
 // Предпрогон кейса панели: ошибку в кейсе находит тест, а не человек.
 
 let world: BotWorld;
+let app: App;
 afterEach(() => world.cleanup());
 
 const whose = {
@@ -23,7 +26,7 @@ const whose = {
   member: testUuid('nurlan'),
 };
 
-describe('кейс «Стадии»', () => {
+describe('кейс «Цели»', () => {
   it('проходит в мире тестов; uuid людей на экран не идут', async () => {
     world = await botWorld(
       () => ({
@@ -37,9 +40,14 @@ describe('кейс «Стадии»', () => {
         ],
       }),
       (now) => ({ companies: [COMPANY], projects: devProjects(whose, now) }),
+      undefined,
+      (made) => {
+        app = made;
+      },
     );
+    await addGoals(app, BAKERY, devGoals(Date.now()), whose.member);
 
-    const { transcript } = await world.walk(stagesCase);
+    const { transcript } = await world.walk(goalsCase);
 
     expect(transcript).not.toContain(whose.leader);
   });
