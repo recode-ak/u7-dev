@@ -4,12 +4,12 @@
 
 Вид: Экран (`screen`) · id: `u7DevUi/polisTasks/authoredTasks`
 
-Поручения человека, открытые и закрытые, с исходом.
+Поручения человека в полисах, где приложение — хозяин: открытые и закрытые, с исходом.
 
 ## Связи
 
 - → Перехватывает ошибку: `dmg-core/SERVICE_UNAVAILABLE`
-- → Читает UC: [Что человек поручил](../../u7-dev/projects/listAuthoredTasks.md) (внешний модуль)
+- → Читает UC: [Список полисов](../../u7-dev/polis/listPolises.md) (внешний модуль), [Что человек поручил](../../u7-dev/projects/listAuthoredTasks.md) (внешний модуль)
 - ← Включает: [Я поручил](viewAuthoredTasks.md)
 - ← Ведёт на экран: [Я поручил](myTasks.md#authored)
 

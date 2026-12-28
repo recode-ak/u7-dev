@@ -15,12 +15,12 @@
 
 ## Переходы
 
-- [Мои задачи](myTasks.md) → [Я поручил](authoredTasks.md) (Я поручил), [Поручение](task.md) (Открыть), [Проект](../projects/projectCard.md) (К проекту)
+- [Мои задачи](myTasks.md) → [Я поручил](authoredTasks.md) (Я поручил), [Поставить задачу](newTask.md) (Поставить задачу), [Поручение](task.md) (Открыть), [Проект](../projects/projectCard.md) (К проекту)
 
 ## Связи
 
 - → Включает: [Мои задачи](myTasks.md)
-- → Ведёт в сторис: [Поручение](handleTask.md), [Я поручил](viewAuthoredTasks.md)
+- → Ведёт в сторис: [Поставить задачу](giveTask.md), [Поручение](handleTask.md), [Я поручил](viewAuthoredTasks.md)
 - ← Включает: [Бот компании u7-dev](../../index.md#u7DevBot)
 - ← Ведёт в сторис: [Знакомство с компанией](../reception/meetCompany.md)
 

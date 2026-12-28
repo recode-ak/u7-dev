@@ -4,13 +4,13 @@
 
 Вид: Экран (`screen`) · id: `u7DevUi/polisTasks/myTasks`
 
-Поручения и задачи приложения, которые ждут человека.
+Что ждёт человека: задачи приложения и поручения в полисах, где оно хозяин.
 
 ## Связи
 
 - → Перехватывает ошибку: `dmg-core/SERVICE_UNAVAILABLE`
 - → Ставит место: [Вид задачи](index.md#taskKind) (at: card.case)
-- → Читает UC: [Задачи человека](../../u7-dev/projects/listPersonTasks.md) (внешний модуль)
+- → Читает UC: [Список полисов](../../u7-dev/polis/listPolises.md) (внешний модуль), [Задачи человека](../../u7-dev/projects/listPersonTasks.md) (внешний модуль)
 - ← Открывает экран: [Мои задачи](../../index.md#u7DevBot/enter-tasks)
 - ← Вход: [Бот компании u7-dev](../../index.md#u7DevBot)
 - ← Включает: [Мои задачи](viewMyTasks.md)
@@ -21,7 +21,7 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 6 |
+| Действие экрана | 7 |
 
 ## Действие экрана
 
@@ -29,6 +29,7 @@
 |---|---|---|---|
 | <a id="all"></a>Мои задачи `u7DevUi/polisTasks/myTasks/all` | Задачи по ссылке нет — к остальным. |  |  |
 | <a id="authored"></a>Я поручил `u7DevUi/polisTasks/myTasks/authored` | Что человек поручил другим. |  | → Ведёт на экран: [Я поручил](authoredTasks.md) |
+| <a id="give"></a>Поставить задачу `u7DevUi/polisTasks/myTasks/give` | Поручить новое дело. |  | → Ведёт на экран: [Поставить задачу](newTask.md) |
 | <a id="leave"></a>В начало `u7DevUi/polisTasks/myTasks/leave` | Уйти к началу приложения. | back: true |  |
 | <a id="next"></a>След. » `u7DevUi/polisTasks/myTasks/next` | Следующая задача. |  |  |
 | <a id="open"></a>Открыть `u7DevUi/polisTasks/myTasks/open` | Поручение целиком и что с ним можно сделать. |  | → Ведёт на экран: [Поручение](task.md) |

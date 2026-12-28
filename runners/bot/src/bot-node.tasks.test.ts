@@ -251,6 +251,16 @@ describe('«Мои задачи»', () => {
     expect(leader.labels()).toContain('Мои задачи');
   });
 
+  it('задач нет — поручить можно сразу, как и сказано в «Помощи»', async () => {
+    await sayAs(world, 'nurlan', { first_name: 'Нурлан' });
+    const nurlan = world.person('nurlan');
+    await nurlan.press('Помощь');
+    expect(nurlan.last().text).toContain('«Мои задачи» → «Поставить задачу»');
+    await nurlan.press('Назад');
+    await nurlan.press('Мои задачи');
+    expect(nurlan.labels()).toContain('Поставить задачу');
+  });
+
   it('«Мои задачи» на «Старте» — у своих, посторонний их не видит', async () => {
     await sayAs(world, 'nurlan', { first_name: 'Нурлан' });
     expect(world.person('nurlan').labels()).toContain('Мои задачи');
