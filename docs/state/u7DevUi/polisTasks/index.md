@@ -48,7 +48,7 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="taskKind"></a>Вид задачи `u7DevUi/polisTasks/taskKind` | Карточка задачи приложения на экране «На мне». | given: { key: string, refs: object, since: integer, expiresAt: integer }; take: {  }; variants: any | ← Ставит место: [На мне](myTasks.md) (at: card.case), [Новая задача](taskOpened.md) (at: case)<br>← Вкладывает в место: [Принять стадию](../projects/index.md#acceptStageTask), [Доделать стадию](../projects/index.md#reworkStageTask) |
+| <a id="taskKind"></a>Вид задачи `u7DevUi/polisTasks/taskKind` | Карточка задачи приложения на экране «На мне». | given: { key: string, refs: object, since: integer, expiresAt: integer }; take: {  }; variants: any | ← Ставит место: [На мне](myTasks.md) (at: card.case), [Новая задача](taskOpened.md) (at: case)<br>← Вкладывает в место: [Принять цель](../projects/index.md#acceptGoalTask), [Доделать цель](../projects/index.md#reworkGoalTask) |
 
 ## Свойства
 

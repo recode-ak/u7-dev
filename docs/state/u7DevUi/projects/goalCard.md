@@ -1,0 +1,71 @@
+<!-- dmg-core docs gen — не править -->
+
+# Цель
+
+Вид: Экран (`screen`) · id: `u7DevUi/projects/goalCard`
+
+Что обещали, что готово и где посмотреть; принимающий принимает или возвращает.
+
+Код: `platform/ui/src/projects/shared/goal-card.screen.ts`, `frontend/projects/logic/src/shared/goal-card.scode.ts`, `frontend/projects/chat/src/shared/goal-card.view.ts`
+
+## Связи
+
+- → Перехватывает ошибку: `dmg-core/ACCESS_DENIED`, `dmg-core/SERVICE_UNAVAILABLE`, [Принимающий говорит сам](../../u7-dev/projects/errors.md#project/PROJECT_ACCEPTOR_DECIDES) (внешний модуль), [Проект закрыт](../../u7-dev/projects/errors.md#project/PROJECT_CLOSED) (внешний модуль), [У проекта нет заказчика](../../u7-dev/projects/errors.md#project/PROJECT_CUSTOMER_ABSENT) (внешний модуль), [Вложенная цель не в том состоянии](../../u7-dev/projects/errors.md#project/PROJECT_GOAL_WRONG_STATE) (внешний модуль), [Внутри дела ещё открыто](../../u7-dev/projects/errors.md#project/PROJECT_INSIDE_OPEN) (внешний модуль), [Проекта нет](../../u7-dev/projects/errors.md#project/PROJECT_NOT_FOUND) (внешний модуль), [Цель верхняя](../../u7-dev/projects/errors.md#project/PROJECT_NOT_NESTED) (внешний модуль)
+- → Читает UC: [Права на проекты](../../u7-dev/company/getProjectRights.md), [Вложенные цели](../../u7-dev/projects/listNestedGoals.md) (внешний модуль)
+- ← Включает: [Ведение проектов](runProjects.md), [Проекты компании](seeProjects.md)
+- ← Ведёт на экран: [Принять](goalCard.md#accept), [Принять](goalCard.md#acceptOrdered), [Вернуть](goalCard.md#giveBack), [Цели внутри](goalCard.md#inside), [След. »](goalCard.md#next), [К внешней цели](goalCard.md#outer), [« Пред.](goalCard.md#previous), [Открыть цель](goalList.md#open), [По сроку](goalOptions.md#due), [Скрыть закрытые](goalOptions.md#hideClosed), [По плану](goalOptions.md#plan), [По приоритету](goalOptions.md#priority), [Показать закрытые](goalOptions.md#showClosed), [Цели](projectCard.md#goals)
+
+## Состав
+
+| Вид | Узлов |
+|---|---|
+| Действие экрана | 10 |
+
+## Действие экрана
+
+| Узел | Описание | Свойства | Связи |
+|---|---|---|---|
+| <a id="accept"></a>Принять `u7DevUi/projects/goalCard/accept` | Кто проверил, не спрашиваем: заказчика нет или назван принимающий. | input: { words: string }; confirm: Принять цель?; confirmDescription: Отменить приёмку нельзя: доделка будет новой целью. | → Вызывает UC: [Принять цель](../../u7-dev/company/acceptGoal.md)<br>→ Ведёт на экран: [Цель](goalCard.md), [Проекты](projectList.md) |
+| <a id="acceptOrdered"></a>Принять `u7DevUi/projects/goalCard/acceptOrdered` | Проект на заказ: ещё и кто проверил. | input: { basis: "customer" \| "own", words: string }; confirm: Принять цель?; confirmDescription: Отменить приёмку нельзя: доделка будет новой целью. | → Вызывает UC: [Принять цель](../../u7-dev/company/acceptGoal.md)<br>→ Ведёт на экран: [Цель](goalCard.md), [Проекты](projectList.md) |
+| <a id="giveBack"></a>Вернуть `u7DevUi/projects/goalCard/giveBack` | Не готово: цель снова в работе. | input: { words: string } | → Вызывает UC: [Вернуть цель](../../u7-dev/company/returnGoal.md)<br>→ Ведёт на экран: [Цель](goalCard.md), [Проекты](projectList.md) |
+| <a id="history"></a>История `u7DevUi/projects/goalCard/history` | Что меняли в цели, когда сдавали и возвращали. |  | → Ведёт на экран: [История изменений](projectHistory.md) |
+| <a id="inside"></a>Цели внутри `u7DevUi/projects/goalCard/inside` | Карточки целей внутри этой, первой — та, что ждёт приёмки. |  | → Ведёт на экран: [Цель](goalCard.md) |
+| <a id="list"></a>Все цели `u7DevUi/projects/goalCard/list` | Список, и закрытые тоже. |  | → Ведёт на экран: [Все цели](goalList.md) |
+| <a id="next"></a>След. » `u7DevUi/projects/goalCard/next` | Следующая цель. |  | → Ведёт на экран: [Цель](goalCard.md) |
+| <a id="options"></a>Опции `u7DevUi/projects/goalCard/options` | Порядок и показ закрытых. |  | → Ведёт на экран: [Опции](goalOptions.md) |
+| <a id="outer"></a>К внешней цели `u7DevUi/projects/goalCard/outer` | Карточка цели, внутри которой стоит эта. |  | → Ведёт на экран: [Цель](goalCard.md) |
+| <a id="previous"></a>« Пред. `u7DevUi/projects/goalCard/previous` | Предыдущая цель. |  | → Ведёт на экран: [Цель](goalCard.md) |
+
+## Свойства
+
+- `examples`: toDecide, own, seen, returned, withGoals, inside, accepted, done, unfinished, none, silent
+
+### `params`
+
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `goalId` | string (uuid) | да | Идентификатор проекта или цели, внутри которой смотрят |
+| `order` | "priority" \| "plan" \| "due" | нет | Порядок целей; нет — по приоритету |
+| `closed` | boolean | нет | Листать ли и закрытые цели; нет — только открытые, пока они есть |
+| `projectId` | string (uuid) | нет | Какая цель; нет — первая по порядку |
+
+Незнакомые поля — отказ.
+
+### `data`
+
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `canAccept` | boolean | да | Может ли человек решать об этой цели |
+| `ordered` | boolean | да | Спрашивать ли, кто проверил: есть заказчик и не назван принимающий |
+| `total` | number | нет | Сколько целей рядом с этой; нет — не прочитать |
+| `goal` | object (поля — в Def, отпечаток ba3e) | нет | Цель; нет — показывать нечего |
+| `outer` | object (поля — в Def, отпечаток 5886) | нет | Внешняя цель; нет — эта стоит прямо в проекте |
+| `previous` | string (uuid) | нет | Цель перед этой; нет — эта первая |
+| `next` | string (uuid) | нет | Цель после этой; нет — эта последняя |
+| `waiting` | string (uuid) | нет | Другая цель рядом, которая ждёт приёмки; нет — таких нет |
+
+### `notes`
+
+```json
+[{"name":"accepted","label":"Готово, цель «{name}» принята.","description":"Приёмка записана.","data":{"type":"object","properties":{"name":{"type":"string","description":"Имя цели"}},"required":["name"],"$schema":"http://json-schema.org/draft-07/schema#"}},{"name":"returned","label":"Готово, цель «{name}» снова в работе.","description":"Возврат записан.","data":{"type":"object","properties":{"name":{"type":"string","description":"Имя цели"}},"required":["name"],"$schema":"http://json-schema.org/draft-07/schema#"}},{"name":"goalClosed","label":"Цель уже закрыта, решать поздно.","description":"Цель приняли или остановили, пока человек писал."},{"name":"projectGone","label":"Проект теперь не у нашей компании, ничего не записано.","description":"Проект передали, пока человек писал."},{"name":"decided","label":"Цель уже не ждёт приёмки.","description":"Цель вернули, пока человек писал."},{"name":"insideOpen","label":"Внутри цели ещё не всё закончено, принять пока нельзя.","description":"У сданной цели осталась открытая задача."},{"name":"noCustomer","label":"Заказчика у проекта больше нет. Прими цель от себя.","description":"Заказчика сняли, пока человек писал."},{"name":"acceptorNamed","label":"У цели назвали принимающего, решать теперь ему.","description":"Принимающего назвали, пока человек писал."},{"name":"notYours","label":"О цели решает теперь другой, ничего не записано.","description":"Сменился тот, кто принимает, пока человек писал."},{"name":"decisionUnknown","label":"Не знаю, записалось ли. Подожди полминуты и открой цель снова.","description":"open-polis не ответил: записано ли решение, неизвестно."}]
+```

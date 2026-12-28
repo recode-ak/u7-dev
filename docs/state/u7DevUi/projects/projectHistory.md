@@ -4,7 +4,7 @@
 
 Вид: Экран (`screen`) · id: `u7DevUi/projects/projectHistory`
 
-Записи проекта: день, кто, что изменилось и почему.
+Записи проекта или цели: день, кто, что изменилось и почему.
 
 Код: `platform/ui/src/projects/see-projects/project-history.screen.ts`, `frontend/projects/logic/src/see-projects/project-history.scode.ts`, `frontend/projects/chat/src/see-projects/project-history.view.ts`
 
@@ -12,7 +12,7 @@
 
 - → Читает UC: [История](../../u7-dev/history/getHistory.md) (внешний модуль), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль)
 - ← Включает: [Проекты компании](seeProjects.md)
-- ← Ведёт на экран: [История](projectCard.md#history), [« Пред.](projectHistory.md#newer), [След. »](projectHistory.md#older)
+- ← Ведёт на экран: [История](goalCard.md#history), [История](projectCard.md#history), [« Пред.](projectHistory.md#newer), [След. »](projectHistory.md#older)
 
 ## Состав
 
@@ -29,13 +29,13 @@
 
 ## Свойства
 
-- `examples`: agreement, parts, wordy, silent
+- `examples`: agreement, goal, goalClosed, parts, wordy, silent
 
 ### `params`
 
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
-| `projectId` | string (uuid) | да | Идентификатор проекта |
+| `projectId` | string (uuid) | да | Идентификатор проекта или цели |
 | `page` | integer | нет | Какая страница; нет — первая, самая новая |
 
 Незнакомые поля — отказ.
@@ -44,7 +44,7 @@
 
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
-| `name` | string | нет | Имя проекта; нет — не прочитать |
+| `name` | string | нет | Имя проекта или цели; нет — не прочитать |
 | `page` | integer | да | Какая страница открыта |
 | `more` | boolean | да | Есть ли записи старше |
-| `entries` | object[] (поля — в Def, отпечаток c138) | нет | Записи от новых к старым; нет — не прочитать |
+| `entries` | object[] (поля — в Def, отпечаток 2696) | нет | Записи от новых к старым; нет — не прочитать |

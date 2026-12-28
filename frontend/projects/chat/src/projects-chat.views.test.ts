@@ -323,7 +323,7 @@ describe('тексты раздела «Проекты»', () => {
     `);
   });
 
-  it('карточка стадии', async () => {
+  it('карточка цели', async () => {
     expect(await all(GoalCardScreenDef)).toMatchInlineSnapshot(`
       "— toDecide —
       2. Оплата
@@ -516,7 +516,7 @@ describe('тексты раздела «Проекты»', () => {
     `);
   });
 
-  it('все стадии', async () => {
+  it('все цели', async () => {
     expect(await all(GoalListScreenDef)).toMatchInlineSnapshot(`
       "— several —
       Сайт пекарни. Все цели
@@ -537,7 +537,7 @@ describe('тексты раздела «Проекты»', () => {
     `);
   });
 
-  it('опции стадий', async () => {
+  it('опции целей', async () => {
     expect(await all(GoalOptionsScreenDef)).toMatchInlineSnapshot(`
       "— usual —
       Опции

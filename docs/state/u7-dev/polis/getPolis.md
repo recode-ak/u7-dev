@@ -10,7 +10,7 @@
 
 - → Отказывает ошибкой: [Полиса нет](errors.md#polis/POLIS_NOT_FOUND) (внешний модуль)
 - → Работает с агрегатом: [Полис](polis.md) (внешний модуль)
-- ← Вызывает UC: [Принять стадию](../company/acceptStage.md), [Изменить проект](../company/editProject.md), [Изменить запись о компании](../company/editRecord.md), [Изменить текст](../company/editText.md), [Тексты компании](../company/getCompanyTexts.md), [Права на проекты](../company/getProjectRights.md), [Вернуть прежний текст](../company/restoreText.md), [Вернуть стадию](../company/returnStage.md), [Завести проект](../company/startProject.md), [Сверить задачи о стадиях](../company/index.md#syncStageTasks)
+- ← Вызывает UC: [Изменить проект](../company/editProject.md), [Изменить запись о компании](../company/editRecord.md), [Изменить текст](../company/editText.md), [Тексты компании](../company/getCompanyTexts.md), [Права на проекты](../company/getProjectRights.md), [Вернуть прежний текст](../company/restoreText.md), [Завести проект](../company/startProject.md)
 - ← Читает UC: [Записать сделанное](../../u7DevUi/polisReports/newReport.md), [Поставить задачу](../../u7DevUi/polisTasks/newTask.md), [О компании](../../u7DevUi/reception/aboutCompany.md), [Запись о компании](../../u7DevUi/reception/companyRecord.md), [Помощь](../../u7DevUi/reception/help.md), [Руководитель](../../u7DevUi/reception/leader.md), [Приёмная](../../u7DevUi/reception/lobby.md), [Обсудить заказ](../../u7DevUi/reception/orderContact.md), [Старт](../../u7DevUi/reception/welcome.md), [Обсудить работу](../../u7DevUi/reception/workContact.md)
 
 ## Свойства
