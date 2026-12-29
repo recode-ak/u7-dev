@@ -125,6 +125,15 @@ describe('BotRunner', () => {
     expect(await Bun.file(dir().file('status.json')).exists()).toBe(false);
   });
 
+  it('токен занят другим процессом — файла состояния нет, хотя Telegram отвечает', async () => {
+    const { code } = await run({
+      getUpdates: () => FakeBotApi.refusal(409, 'Conflict'),
+    });
+
+    expect(code).toBe(1);
+    expect(await Bun.file(dir().file('status.json')).exists()).toBe(false);
+  });
+
   it('POLIS_URL и POLIS_ID заданы — компания из сервиса', async () => {
     const service = new PolisService([COMPANY]);
     try {

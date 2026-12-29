@@ -113,7 +113,7 @@ describe('TelegramPolling', () => {
     expect(inspect(logger.records)).not.toContain('личное');
   });
 
-  it('связь отмечает каждый удачный ответ, сбой и отказ — нет', async () => {
+  it('связь отмечает удачный ответ на опрос; снятие вебхука, сбой и отказ — нет', async () => {
     const { link } = await drain([
       updates(1),
       () => new Response('<html>', { status: 502 }),
@@ -121,8 +121,7 @@ describe('TelegramPolling', () => {
       updates(),
     ]);
 
-    // Снятие вебхука и два ответа с апдейтами.
-    expect(link.answers).toBe(3);
+    expect(link.answers).toBe(2);
   });
 
   it('сбой сети и сбой Telegram — пауза и повтор с того же места', async () => {

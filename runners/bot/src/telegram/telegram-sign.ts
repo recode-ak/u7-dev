@@ -20,10 +20,13 @@ export class TelegramSign {
 
   constructor(private readonly spec: TelegramSignSpec) {}
 
-  /** Telegram только что ответил. */
+  /** Telegram только что ответил на опрос. */
   mark(): void {
     const now = this.spec.clock();
-    if (this.marked !== undefined && now - this.marked < EVERY) return;
+    // По модулю: часы могли уйти и назад.
+    if (this.marked !== undefined && Math.abs(now - this.marked) < EVERY) {
+      return;
+    }
     this.marked = now;
     this.writing = this.writing.then(() => this.write(now));
   }

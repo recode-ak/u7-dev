@@ -60,7 +60,11 @@ export class TelegramPolling {
         ? await this.ask('getUpdates', this.query(), HOLD * 1_000)
         : await this.ask('deleteWebhook', {}, 0);
       if (res === undefined) continue;
-      if (ready) await this.feed(target, res.result);
+      if (ready) {
+        // Снятие вебхука не в счёт: оно проходит и там, где опрос ведёт другой.
+        this.spec.answered?.();
+        await this.feed(target, res.result);
+      }
       ready = true;
     }
     if (this.unconfirmed) await this.confirm();
@@ -112,7 +116,6 @@ export class TelegramPolling {
     try {
       const res = await api.call(method, params, { signal, hold });
       if (res.ok) {
-        this.spec.answered?.();
         this.unconfirmed = false;
         return { result: res.result };
       }
