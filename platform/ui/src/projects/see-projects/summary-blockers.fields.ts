@@ -10,6 +10,10 @@ export const SummaryBlockers = v.object({
           v.optional(v.string()),
           v.description('Проект или цель, где мешает; нет — сам, о ком итог'),
         ),
+        said: v.pipe(
+          v.optional(v.string()),
+          v.description('Когда сказали, словами; есть у прежних помех'),
+        ),
         maybeCleared: v.pipe(
           v.boolean(),
           v.description('Возможно, снята: точно не известно'),

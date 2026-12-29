@@ -16,13 +16,13 @@ const WAIT_UNTIL = NINE + 3.5 * HOUR;
 const WEEK: WeekReport = {
   from: '2026-12-28',
   to: '2027-01-03',
-  reports: [{}],
+  reports: [{ rows: [] }],
 };
 const PENDING: WeekReport = { ...WEEK, reports: [], pending: true };
 const BEFORE: WeekReport = {
   from: '2026-12-21',
   to: '2026-12-27',
-  reports: [{}],
+  reports: [{ rows: [] }],
 };
 
 const sunday = (more: Partial<DaySummary> = {}): DaySummary => ({

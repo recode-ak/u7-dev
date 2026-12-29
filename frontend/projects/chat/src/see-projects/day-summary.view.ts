@@ -1,6 +1,7 @@
 import { DaySummaryNotificationDef, type SummaryBlockers } from '@u7-dev/ui';
 import type { NotificationDataOf } from 'dmg-ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
+import { cut } from '../shared/cut';
 import { blockerText } from './blocker-text';
 
 /** Сообщение — одно: у Telegram предел 4096 знаков, а приложение пишет до 4000. */
@@ -15,19 +16,6 @@ const blockers = ({ shown, more }: SummaryBlockers): string => {
   const rest = more > 0 ? [`И ещё: ${more}`] : [];
   const lines = [...shown.map(blockerText), ...rest];
   return `\n\nМешает:${lines.length === 1 ? ' ' : '\n'}${lines.join('\n')}`;
-};
-
-const SIGNS = new Intl.Segmenter('ru', { granularity: 'grapheme' });
-
-/** Режет по целым знакам: эмодзи из нескольких кодов не рвётся. */
-const cut = (text: string, room: number): string => {
-  if (text.length <= room) return text;
-  let end = 0;
-  for (const { index, segment } of SIGNS.segment(text)) {
-    if (index + segment.length > room - 1) break;
-    end = index + segment.length;
-  }
-  return `${text.slice(0, end).trimEnd()}…`;
 };
 
 /** Текст сообщения; итог целиком — на экране, за «Подробнее». */

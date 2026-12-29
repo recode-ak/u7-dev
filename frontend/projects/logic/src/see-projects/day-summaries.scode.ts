@@ -3,7 +3,11 @@ import {
   GetSummaryTimeUcDef,
   ListDaySummariesUcDef,
 } from '@u7-dev/domain/reports/contract';
-import { DaySummariesScreenDef, SummaryTimesScreenDef } from '@u7-dev/ui';
+import {
+  DaySummariesScreenDef,
+  SummaryTimesScreenDef,
+  WeekReportsScreenDef,
+} from '@u7-dev/ui';
 import { type DomainError, type OutputOf, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
@@ -164,6 +168,10 @@ export class DaySummariesScreenCode extends ScreenCode<Screen> {
     later: {
       done: ({ params: { projectId }, data }) =>
         DaySummariesScreenDef.at({ projectId, ...data.later }),
+    },
+    weeks: {
+      done: ({ params: { projectId, day } }) =>
+        WeekReportsScreenDef.at({ projectId, day }),
     },
     times: { done: () => SummaryTimesScreenDef.at({}) },
   };

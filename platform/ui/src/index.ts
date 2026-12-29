@@ -17,6 +17,12 @@ export {
 export { SeeProjectsStoryDef } from './projects/see-projects/see-projects.story';
 export type { SummaryBlockers } from './projects/see-projects/summary-blockers.fields';
 export { SummaryTimesScreenDef } from './projects/see-projects/summary-times.screen';
+export type {
+  WeekReport,
+  WeekRow,
+} from './projects/see-projects/week-report.fields';
+export { WeekReportNotificationDef } from './projects/see-projects/week-report.notification';
+export { WeekReportsScreenDef } from './projects/see-projects/week-reports.screen';
 export { type DayPoint, parseDays } from './projects/shared/days-text';
 export { GoalCardScreenDef } from './projects/shared/goal-card.screen';
 export { USUAL_WORDS } from './projects/shared/goal-decision.fields';

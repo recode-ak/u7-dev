@@ -7,6 +7,8 @@ import { DaySummaryView } from './see-projects/day-summary.view';
 import { ProjectHistoryView } from './see-projects/project-history.view';
 import { ProjectWorkView } from './see-projects/project-work.view';
 import { SummaryTimesView } from './see-projects/summary-times.view';
+import { WeekReportView } from './see-projects/week-report.view';
+import { WeekReportsView } from './see-projects/week-reports.view';
 import { GoalCardView } from './shared/goal-card.view';
 import { GoalListView } from './shared/goal-list.view';
 import { GoalOptionsView } from './shared/goal-options.view';
@@ -23,6 +25,8 @@ export const projectsChatViews = ChatViews.of(ProjectsUiModuleDef, [
   DaySummariesView,
   DaySummaryView,
   SummaryTimesView,
+  WeekReportView,
+  WeekReportsView,
   ProjectHistoryView,
   NewProjectView,
   EditProjectView,

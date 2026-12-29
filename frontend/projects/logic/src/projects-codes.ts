@@ -15,6 +15,8 @@ import {
   ProjectWorkScreenDef,
   ReworkGoalPlugDef,
   SummaryTimesScreenDef,
+  WeekReportNotificationDef,
+  WeekReportsScreenDef,
 } from '@u7-dev/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
 import type { ProjectsSource } from './shared/projects-source.types';
@@ -57,6 +59,20 @@ export const projectsCodes = (source: ProjectsSource): CodeLoaders =>
         new (
           await import('./see-projects/summary-times.scode')
         ).SummaryTimesScreenCode(source),
+    ),
+    CodeLoader.screen(
+      WeekReportsScreenDef,
+      async () =>
+        new (
+          await import('./see-projects/week-reports.scode')
+        ).WeekReportsScreenCode(source),
+    ),
+    CodeLoader.notification(
+      WeekReportNotificationDef,
+      async () =>
+        new (
+          await import('./see-projects/week-report.ncode')
+        ).WeekReportNotificationCode(source),
     ),
     CodeLoader.notification(
       DaySummaryNotificationDef,

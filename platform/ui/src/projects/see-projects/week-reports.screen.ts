@@ -1,0 +1,210 @@
+import { GetProjectUcDef } from '@u7-dev/domain/projects/contract';
+import { ListWeeksUcDef } from '@u7-dev/domain/reports/contract';
+import { F } from 'dmg-core';
+import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
+import * as v from 'valibot';
+import { DaySummariesScreenDef } from './day-summaries.screen';
+import { SummaryBlockers } from './summary-blockers.fields';
+import { SummaryTimesScreenDef } from './summary-times.screen';
+import {
+  CARRIED_EXAMPLE,
+  WEEK_EXAMPLES,
+  WeekReport,
+} from './week-report.fields';
+
+const ID = 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b';
+const BEFORE = '2026-12-27';
+const AFTER = '2027-01-04';
+
+const neighbour = (what: string) =>
+  v.pipe(v.optional(F.day('День')), v.description(what));
+
+/** Что сделали за неделю: в проекте или во всей компании. */
+export const WeekReportsScreenDef = ScreenDef.define({
+  name: 'weekReports',
+  label: 'Итоги недель',
+  description:
+    'Итог одной недели — о проекте рассказом, о компании по проектам; соседние недели листают.',
+  params: v.strictObject({
+    projectId: v.pipe(
+      v.optional(F.uuid('проекта')),
+      v.description('Чей итог; нет — всей компании'),
+    ),
+    day: v.pipe(
+      v.optional(F.day('День')),
+      v.description('Любой день недели; нет — последняя с итогом'),
+    ),
+  }),
+  reads: [GetProjectUcDef, ListWeeksUcDef],
+  data: v.object({
+    name: v.pipe(
+      v.optional(v.string()),
+      v.description('Имя проекта; нет — о компании или сейчас не прочитать'),
+    ),
+    week: v.pipe(
+      v.optional(
+        v.object({
+          words: v.pipe(v.string(), v.description('Дни недели, словами')),
+          last: v.pipe(F.day('Последний день'), v.description('Для «По дням»')),
+          report: v.optional(WeekReport),
+          wait: v.pipe(
+            v.optional(v.object({ gather: v.optional(v.string()) })),
+            v.description(
+              'Итога ещё нет, но будет; `gather` — когда соберут, нет его — уже собирают',
+            ),
+          ),
+          quiet: v.pipe(
+            v.boolean(),
+            v.description('За неделю ни одной записи'),
+          ),
+          carried: v.pipe(
+            SummaryBlockers,
+            v.description('Что мешает с прошлых недель; в эту о нём молчали'),
+          ),
+        }),
+      ),
+      v.description('Неделя; нет — показать нечего'),
+    ),
+    empty: v.pipe(
+      v.boolean(),
+      v.description('Недель ещё нет; нет ни их, ни этого — polis не ответил'),
+    ),
+    earlier: neighbour('День предыдущей недели'),
+    later: neighbour('День следующей недели'),
+  }),
+  actions: {
+    earlier: {
+      label: '« Раньше',
+      description: 'Предыдущая неделя.',
+      to: (): readonly AnyScreenDef[] => [WeekReportsScreenDef],
+    },
+    later: {
+      label: 'Позже »',
+      description: 'Следующая неделя.',
+      to: (): readonly AnyScreenDef[] => [WeekReportsScreenDef],
+    },
+    days: {
+      label: 'По дням',
+      description: 'Итоги дней, с последнего дня этой недели.',
+      to: (): readonly AnyScreenDef[] => [DaySummariesScreenDef],
+    },
+    times: {
+      label: 'Когда собирают',
+      description: 'Расписание итогов; только у итогов компании.',
+      to: (): readonly AnyScreenDef[] => [SummaryTimesScreenDef],
+    },
+  },
+  examples: {
+    company: {
+      label: 'Неделя компании',
+      description: 'По абзацу на проект, записи мимо них — числом.',
+      params: { day: BEFORE },
+      data: {
+        week: {
+          words: '28 декабря – 3 января',
+          last: '2027-01-03',
+          report: WEEK_EXAMPLES.company,
+          quiet: false,
+          carried: { shown: [], more: 0 },
+        },
+        empty: false,
+        earlier: BEFORE,
+        later: AFTER,
+      },
+    },
+    project: {
+      label: 'Неделя проекта',
+      description: 'Рассказ, помеха, срок и счёт.',
+      params: { projectId: ID },
+      data: {
+        name: 'Сайт пекарни',
+        week: {
+          words: '28 декабря – 3 января',
+          last: '2027-01-03',
+          report: WEEK_EXAMPLES.project,
+          quiet: false,
+          carried: { shown: [], more: 0 },
+        },
+        empty: false,
+        earlier: BEFORE,
+      },
+    },
+    waiting: {
+      label: 'Неделя идёт',
+      description: 'Сказано, когда соберут.',
+      params: { day: AFTER },
+      data: {
+        week: {
+          words: '4 – 10 января',
+          last: '2027-01-10',
+          wait: { gather: '9:00 11 января' },
+          quiet: false,
+          carried: { shown: [], more: 0 },
+        },
+        empty: false,
+        earlier: '2027-01-03',
+      },
+    },
+    gathering: {
+      label: 'Собирают прямо сейчас',
+      description: 'Час настал, а итога ещё нет.',
+      params: { projectId: ID, day: AFTER },
+      data: {
+        name: 'Сайт пекарни',
+        week: {
+          words: '4 – 10 января',
+          last: '2027-01-10',
+          wait: {},
+          quiet: false,
+          carried: { shown: [], more: 0 },
+        },
+        empty: false,
+        earlier: '2027-01-03',
+      },
+    },
+    quiet: {
+      label: 'Неделя без записей',
+      description: 'Помеха с прошлой недели не потерялась.',
+      params: { day: BEFORE },
+      data: {
+        week: {
+          words: '21 – 27 декабря',
+          last: BEFORE,
+          quiet: true,
+          carried: CARRIED_EXAMPLE,
+        },
+        empty: false,
+        earlier: '2026-12-20',
+        later: '2026-12-28',
+      },
+    },
+    untold: {
+      label: 'Записи есть, итога нет',
+      description: 'Неделю не собирали или приложение промолчало.',
+      params: { projectId: ID, day: BEFORE },
+      data: {
+        name: 'Сайт пекарни',
+        week: {
+          words: '21 – 27 декабря',
+          last: BEFORE,
+          quiet: false,
+          carried: { shown: [], more: 0 },
+        },
+        empty: false,
+        later: '2026-12-28',
+      },
+    },
+    empty: {
+      label: 'Недель нет',
+      description: 'Дело только завели.',
+      params: { projectId: ID },
+      data: { name: 'Сайт пекарни', empty: true },
+    },
+    silent: {
+      label: 'Итоги не прочитать',
+      description: 'open-polis молчит.',
+      params: { projectId: ID },
+      data: { empty: false },
+    },
+  },
+});

@@ -1,5 +1,5 @@
 import type { OutputOf, Timestamp } from 'dmg-core';
-import type { ListWeeksUcDef } from '../../reports/contract';
+import { type ListWeeksUcDef, mainStory } from '../../reports/contract';
 import {
   type DaySummary,
   isDaytime,
@@ -13,7 +13,7 @@ const ANNOUNCE_WITHIN_DAYS = 2;
 export type WeekReport = Pick<
   OutputOf<typeof ListWeeksUcDef>['weeks'][number],
   'from' | 'to' | 'pending'
-> & { readonly reports: readonly unknown[] };
+> & { readonly reports: Parameters<typeof mainStory>[0] };
 
 /** Что open-polis знает о последних днях и неделях компании. */
 export type CompanyReports = {
@@ -42,7 +42,9 @@ const weekToAnnounce = (
 ): WeekReport | undefined => {
   if (!isDaytime(at, timeZone)) return undefined;
   const last = weeks
-    .filter(({ pending, reports }) => !pending && reports.length > 0)
+    .filter(
+      ({ pending, reports }) => !pending && mainStory(reports) !== undefined,
+    )
     .reduce<WeekReport | undefined>(
       (found, one) => (found && found.to >= one.to ? found : one),
       undefined,

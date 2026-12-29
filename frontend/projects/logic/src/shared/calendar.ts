@@ -72,6 +72,39 @@ export class Calendar {
     };
   }
 
+  /** Дни, по которым видно неделю этого дня и обе соседние: длиннее семи дней недели нет. */
+  weekBeside(day: string): Days {
+    const middle = Temporal.PlainDate.from(day);
+    return {
+      from: middle.subtract({ days: 7 }).toString(),
+      to: middle.add({ days: 7 }).toString(),
+    };
+  }
+
+  /** Год до завтрашнего дня: дольше за раз не спрашивают. */
+  yearBefore(): Days {
+    return {
+      from: this.tomorrow.subtract({ days: 365 }).toString(),
+      to: this.tomorrow.toString(),
+    };
+  }
+
+  /** Дни подряд словами: «28 декабря – 3 января», в одном месяце — «4 – 10 января». */
+  span({ from, to }: Days): string {
+    const [first, last] = [from, to].map((day) =>
+      Temporal.PlainDate.from(day),
+    ) as [Temporal.PlainDate, Temporal.PlainDate];
+    if (first.equals(last)) return this.words(last);
+    const sameMonth = first.month === last.month && first.year === last.year;
+    const start = sameMonth
+      ? `${first.day}`
+      : this.words(
+          first,
+          first.year !== last.year && first.year < this.today.year - 1,
+        );
+    return `${start} – ${this.words(last)}`;
+  }
+
   private get tomorrow(): Temporal.PlainDate {
     return this.today.add({ days: 1 });
   }

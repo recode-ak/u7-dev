@@ -116,7 +116,11 @@ describe('CompanyAr.announce', () => {
     made: 'model',
   };
   const day = { summaries: [summary], weeks: [], timeZone: 'Asia/Oral' };
-  const week = { from: '2026-12-23', to: '2026-12-29', reports: [{}] };
+  const week = {
+    from: '2026-12-23',
+    to: '2026-12-29',
+    reports: [{ rows: [] }],
+  };
 
   it('каждому организатору — своё событие, слов итога в нём нет', () => {
     const company = fresh();

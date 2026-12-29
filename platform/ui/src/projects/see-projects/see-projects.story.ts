@@ -11,6 +11,7 @@ import { DaySummariesScreenDef } from './day-summaries.screen';
 import { ProjectHistoryScreenDef } from './project-history.screen';
 import { ProjectWorkScreenDef } from './project-work.screen';
 import { SummaryTimesScreenDef } from './summary-times.screen';
+import { WeekReportsScreenDef } from './week-reports.screen';
 // gen:imports
 
 /**
@@ -32,6 +33,7 @@ export const SeeProjectsStoryDef = StoryDef.define({
     ProjectWorkScreenDef,
     DaySummariesScreenDef,
     SummaryTimesScreenDef,
+    WeekReportsScreenDef,
     ProjectHistoryScreenDef,
     GoalCardScreenDef,
     GoalListScreenDef,

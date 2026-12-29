@@ -5,6 +5,7 @@ import {
   RunProjectsStoryDef,
   SeeProjectsStoryDef,
   U7DevUiSetDef,
+  WeekReportNotificationDef,
   WelcomeScreenDef,
 } from '@u7-dev/ui';
 import { UiAppDef } from 'dmg-ui';
@@ -47,6 +48,7 @@ export const U7DevBotUiAppDef = UiAppDef.define({
     TaskSettledNotificationDef,
     TaskRefusedNotificationDef,
     DaySummaryNotificationDef,
+    WeekReportNotificationDef,
   ],
   entries: {
     start: {

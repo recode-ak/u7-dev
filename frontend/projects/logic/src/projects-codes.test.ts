@@ -493,7 +493,7 @@ describe('итоги дней', () => {
       summary: { day: '22 декабря', text: 'Сделали 22-го' },
       earlier: { day: '2026-12-18', summaryId: testUuid('summary-18') },
     });
-    expect(names(last)).toEqual(['earlier']);
+    expect(names(last)).toEqual(['earlier', 'weeks']);
 
     const middle = await view(
       kit,
@@ -504,7 +504,7 @@ describe('итоги дней', () => {
       earlier: { day: '2026-12-15' },
       later: { day: '2026-12-22' },
     });
-    expect(names(middle)).toEqual(['earlier', 'later']);
+    expect(names(middle)).toEqual(['earlier', 'later', 'weeks']);
   });
 
   it.each([
@@ -574,7 +574,7 @@ describe('итоги дней', () => {
     expect(last.data).toMatchObject({
       summary: { day: '20 октября', text: 'Сделали 2026-10-20' },
     });
-    expect(names(last)).toEqual(['earlier']);
+    expect(names(last)).toEqual(['earlier', 'weeks']);
     expect(reads(kit)).toEqual([
       { goalId: PROJECT_ID, from: '2026-11-25', to: '2026-12-25' },
       { goalId: PROJECT_ID, from: '2026-10-25', to: '2026-11-24' },
@@ -630,13 +630,17 @@ describe('итоги дней', () => {
       day: '2026-08-05',
       summaryId: testUuid('2026-08-05'),
     });
-    expect(names(await view(kit, direct))).toEqual(['earlier', 'later']);
+    expect(names(await view(kit, direct))).toEqual([
+      'earlier',
+      'later',
+      'weeks',
+    ]);
     const later = await press(kit, direct, 'later');
     expect(later.data).toMatchObject({
       summary: { text: 'Сделали 22-го' },
       earlier: { day: '2026-08-05' },
     });
-    expect(names(later)).toEqual(['earlier']);
+    expect(names(later)).toEqual(['earlier', 'weeks']);
   });
 
   it.each([
