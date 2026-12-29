@@ -41,6 +41,9 @@ export class AnnounceSummaryJob extends JobFromDef<
   /**
    * Отметка — последней: open-polis не ответил — её нет, и в следующий раз
    * попробуем снова. После неё сообщение не повторяется, даже если не дошло.
+   *
+   * Компанию читаем дважды: сперва — чтобы не спрашивать организаторов зря,
+   * потом — прямо перед отметкой: пока polis отвечал, тексты могли править.
    */
   private async announce(polisId: string, uow: UnitOfWork, trace: Trace) {
     const at = this.now();
@@ -56,9 +59,9 @@ export class AnnounceSummaryJob extends JobFromDef<
     );
     if (!read.ok) return read;
     const { companyRepo } = this.resolve;
-    const company = await companyOf(companyRepo, polisId, at);
-    const summary = company.summaryToAnnounce(read.value.summaries, at);
-    if (summary === undefined) return ok();
+    const { summaries } = read.value;
+    const before = await companyOf(companyRepo, polisId, at);
+    if (before.summaryToAnnounce(summaries, at) === undefined) return ok();
     const polis = await this.call(
       GetPolisUcDef,
       { polisId },
@@ -70,6 +73,9 @@ export class AnnounceSummaryJob extends JobFromDef<
       ({ person, organizerSince }) =>
         organizerSince === undefined ? [] : [person.personId],
     );
+    const company = await companyOf(companyRepo, polisId, at);
+    const summary = company.summaryToAnnounce(summaries, at);
+    if (summary === undefined) return ok();
     const announced = company.announce(summary, organizers, at);
     if (!announced.ok) return announced;
     uow.register(company, companyRepo);

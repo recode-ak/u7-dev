@@ -135,10 +135,39 @@ describe('рассылка итога дня', () => {
     ]);
   });
 
+  it('тексты правят, пока читаем организаторов, — говорит сразу, правка цела', async () => {
+    await repo.save(CompanyAr.create({ uuid: ID }, TO));
+    polis.answer(GetPolisUcDef, async () => {
+      const company = await repo.findById(ID);
+      if (company === undefined) throw new Error('компании нет');
+      expectOk(company.edit('work', 'Приходи', NURBOLAT, NINE));
+      await repo.save(company);
+      return ok(POLIS);
+    });
+    const { report, told } = await run();
+    expect(report).toEqual({ processed: 1, failed: 0 });
+    expect(told).toHaveLength(2);
+    expect((await repo.findById(ID))?.pageOf('work')).toBe('Приходи');
+  });
+
+  it('пока читаем организаторов, о нём уже сказали — молчит', async () => {
+    polis.answer(GetPolisUcDef, async () => {
+      const company = CompanyAr.create({ uuid: ID }, TO);
+      expectOk(company.announce(SUMMARY, [], NINE));
+      await repo.save(company);
+      return ok(POLIS);
+    });
+    expect(await run()).toEqual({
+      report: { processed: 1, failed: 0 },
+      told: [],
+    });
+  });
+
   it('второй раз о том же молчит', async () => {
     await run();
     expect((await run(NINE + HOUR)).told).toEqual([]);
     expect((await run(NINE + 24 * HOUR)).told).toEqual([]);
+    expect(polis.received).toHaveLength(1);
   });
 
   it('рано — ни отметки, ни вопроса, кто организатор', async () => {
