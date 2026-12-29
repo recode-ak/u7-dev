@@ -276,6 +276,16 @@ describe('итоги недель', () => {
     });
   });
 
+  it('перечень итогов дней — весь, по строкам; их пересказала модель', async () => {
+    const text = 'Собрали корзину.\n18 декабря: Выбрали банк.';
+    const listed = week('2026-12-14', '2026-12-20', {
+      reports: [report({ made: 'list', words: { text, at: NOW } })],
+    });
+    expect((await open([listed])).data).toMatchObject({
+      week: { report: { text, made: 'retold' } },
+    });
+  });
+
   it('проект: своё имя у помехи не повторяют, снятые — после живых', async () => {
     const told = week('2026-12-14', '2026-12-20', {
       reports: [

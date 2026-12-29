@@ -30,11 +30,15 @@ export type WeekRow = v.InferOutput<typeof WeekRow>;
 export const WeekReport = v.object({
   text: v.pipe(
     v.optional(v.string()),
-    v.description('Что сделано, а не принято; у компании нет'),
+    v.description(
+      'Что сделано, а не принято; бывает по строке на день; у компании обычно нет',
+    ),
   ),
   made: v.pipe(
-    v.picklist(['retold', 'listed', 'asIs']),
-    v.description('Пересказала модель; перечень записей; слова как есть'),
+    v.picklist(['retold', 'asIs']),
+    v.description(
+      'Есть пересказ модели, её же итоги дней подряд — тоже; или слова как есть',
+    ),
   ),
   blockers: SummaryBlockers,
   ...Standing,
@@ -88,7 +92,7 @@ export const WEEK_EXAMPLES = {
     missed: 0,
   },
   project: {
-    text: 'Корзина считает сумму, форма отправляет заказ. Оплата ещё не выпущена.',
+    text: 'Форма отправляет заказ. Оплата ещё не выпущена.\n30 декабря: Корзина считает сумму.',
     made: 'retold',
     blockers: BANK,
     due: '1 февраля',
