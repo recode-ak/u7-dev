@@ -14,9 +14,9 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import { answered } from '../shared/answered';
-import { Calendar } from '../shared/calendar';
-import type { ProjectsSource } from '../shared/projects-source.types';
+import { answered } from './answered';
+import { Calendar } from './calendar';
+import type { ProjectsSource } from './projects-source.types';
 
 type Screen = typeof SummaryTimesScreenDef;
 

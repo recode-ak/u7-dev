@@ -3,9 +3,9 @@ import { ListWeeksUcDef } from '@u7-dev/domain/reports/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { SummaryTimesScreenDef } from '../shared/summary-times.screen';
 import { DaySummariesScreenDef } from './day-summaries.screen';
 import { SummaryBlockers } from './summary-blockers.fields';
-import { SummaryTimesScreenDef } from './summary-times.screen';
 import {
   CARRIED_EXAMPLE,
   WEEK_EXAMPLES,

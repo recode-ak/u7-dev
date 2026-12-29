@@ -9,7 +9,6 @@ import { DaySummaryNotificationDef } from './see-projects/day-summary.notificati
 import { ProjectHistoryScreenDef } from './see-projects/project-history.screen';
 import { ProjectWorkScreenDef } from './see-projects/project-work.screen';
 import { SeeProjectsStoryDef } from './see-projects/see-projects.story';
-import { SummaryTimesScreenDef } from './see-projects/summary-times.screen';
 import { WeekReportNotificationDef } from './see-projects/week-report.notification';
 import { WeekReportsScreenDef } from './see-projects/week-reports.screen';
 import { GoalCardScreenDef } from './shared/goal-card.screen';
@@ -18,6 +17,7 @@ import { GoalOptionsScreenDef } from './shared/goal-options.screen';
 import { ProjectCardScreenDef } from './shared/project-card.screen';
 import { ProjectListScreenDef } from './shared/project-list.screen';
 import { ProjectOptionsScreenDef } from './shared/project-options.screen';
+import { SummaryTimesScreenDef } from './shared/summary-times.screen';
 // gen:imports
 
 /** Раздел «Проекты»: смотреть и вести; сами проекты и работу хранит open-polis. */

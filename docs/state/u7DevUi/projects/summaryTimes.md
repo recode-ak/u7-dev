@@ -6,7 +6,7 @@
 
 Во сколько собирают итог дня, в какой день и час — итог недели; организатор меняет их здесь.
 
-Код: `platform/ui/src/projects/see-projects/summary-times.screen.ts`, `frontend/projects/logic/src/see-projects/summary-times.scode.ts`, `frontend/projects/chat/src/see-projects/summary-times.view.ts`
+Код: `platform/ui/src/projects/shared/summary-times.screen.ts`, `frontend/projects/logic/src/shared/summary-times.scode.ts`, `frontend/projects/chat/src/shared/summary-times.view.ts`
 
 ## Связи
 

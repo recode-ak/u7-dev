@@ -7,10 +7,10 @@ import { GoalOptionsScreenDef } from '../shared/goal-options.screen';
 import { ProjectCardScreenDef } from '../shared/project-card.screen';
 import { ProjectListScreenDef } from '../shared/project-list.screen';
 import { ProjectOptionsScreenDef } from '../shared/project-options.screen';
+import { SummaryTimesScreenDef } from '../shared/summary-times.screen';
 import { DaySummariesScreenDef } from './day-summaries.screen';
 import { ProjectHistoryScreenDef } from './project-history.screen';
 import { ProjectWorkScreenDef } from './project-work.screen';
-import { SummaryTimesScreenDef } from './summary-times.screen';
 import { WeekReportsScreenDef } from './week-reports.screen';
 // gen:imports
 

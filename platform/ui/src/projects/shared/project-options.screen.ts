@@ -1,9 +1,9 @@
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { SummaryTimesScreenDef } from '../see-projects/summary-times.screen';
 import { ProjectCardScreenDef } from './project-card.screen';
 import { ProjectOrder, ProjectsPlace } from './projects-place';
+import { SummaryTimesScreenDef } from './summary-times.screen';
 
 const CARD = (): readonly AnyScreenDef[] => [ProjectCardScreenDef];
 

@@ -57,7 +57,7 @@ export const projectsCodes = (source: ProjectsSource): CodeLoaders =>
       SummaryTimesScreenDef,
       async () =>
         new (
-          await import('./see-projects/summary-times.scode')
+          await import('./shared/summary-times.scode')
         ).SummaryTimesScreenCode(source),
     ),
     CodeLoader.screen(

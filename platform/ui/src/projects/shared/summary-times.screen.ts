@@ -10,7 +10,7 @@ import {
 import { CoreErrors, F } from 'dmg-core';
 import { type AnyScreenDef, fieldShow, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { HourText, WeekTimeText } from '../shared/week-time-text';
+import { HourText, WeekTimeText } from './week-time-text';
 
 const hour = (what: string) =>
   v.pipe(v.number(), v.description(`${what}, 0–23, по часам компании`));

@@ -1,11 +1,11 @@
 import { StoryDef } from 'dmg-ui';
-import { SummaryTimesScreenDef } from '../see-projects/summary-times.screen';
 import { GoalCardScreenDef } from '../shared/goal-card.screen';
 import { GoalListScreenDef } from '../shared/goal-list.screen';
 import { GoalOptionsScreenDef } from '../shared/goal-options.screen';
 import { ProjectCardScreenDef } from '../shared/project-card.screen';
 import { ProjectListScreenDef } from '../shared/project-list.screen';
 import { ProjectOptionsScreenDef } from '../shared/project-options.screen';
+import { SummaryTimesScreenDef } from '../shared/summary-times.screen';
 import { EditProjectScreenDef } from './edit-project.screen';
 import { NewProjectScreenDef } from './new-project.screen';
 // gen:imports
