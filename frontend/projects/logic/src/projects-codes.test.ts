@@ -443,6 +443,60 @@ describe('что сделано', () => {
     expect(work.more).toBe(1);
   });
 
+  it('одна тема у двух целей — рядом имя вложенной; своей цели не называет', async () => {
+    const { kit } = projectsKit();
+    const topic = (projectId: string, phrase: string) => ({
+      topic: 'Оплата',
+      works: [{ workId: testUuid(phrase), projectId, endedAt: NOW, phrase }],
+    });
+    const topics = [
+      topic(PROJECT_ID, 'выбрали банк'),
+      topic(GOAL.projectId, 'форма платит'),
+      topic(testUuid('unknown'), 'чужая'),
+    ];
+    kit.ucs.answer(GetProjectWorkUcDef, ok({ ...WORK, topics }));
+
+    expect((await view(kit, week)).data).toMatchObject({
+      work: {
+        topics: [
+          { topic: 'Оплата', phrase: 'выбрали банк' },
+          { topic: 'Оплата', goal: 'Форма', phrase: 'форма платит' },
+          { topic: 'Оплата', phrase: 'чужая' },
+        ],
+      },
+    });
+    expect(kit.ucs.calls).toContainEqual(
+      expect.objectContaining({
+        uc: 'listNestedGoals',
+        input: { polisId: POLIS_ID },
+      }),
+    );
+
+    // Имена не прочлись — работа видна и без них.
+    kit.ucs.answer(ListNestedGoalsUcDef, SILENT);
+    const { data } = await view(kit, week);
+    expect(data).toMatchObject({ work: { topics: [{}, {}, {}] } });
+    expect(data).not.toHaveProperty('work.topics.1.goal');
+  });
+
+  it('темы только свои — вложенных целей не спрашивает', async () => {
+    const { kit } = projectsKit();
+    const works = [
+      {
+        workId: testUuid('w'),
+        projectId: PROJECT_ID,
+        endedAt: NOW,
+        phrase: 'сделали',
+      },
+    ];
+    kit.ucs.answer(
+      GetProjectWorkUcDef,
+      ok({ ...WORK, topics: [{ topic: 'Оплата', works }] }),
+    );
+    await view(kit, week);
+    expect(kit.ucs.calls.map(({ uc }) => uc)).not.toContain('listNestedGoals');
+  });
+
   it('молчит только работа — имя проекта остаётся', async () => {
     const { kit } = projectsKit();
     kit.ucs.answer(GetProjectWorkUcDef, SILENT);

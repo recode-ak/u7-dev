@@ -10,7 +10,7 @@
 
 - → Отказывает ошибкой: [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Проекта нет](errors.md#project/PROJECT_NOT_FOUND) (внешний модуль)
 - → Работает с агрегатом: [Проект](project.md) (внешний модуль)
-- ← Читает UC: [Цель](../../u7DevUi/projects/goalCard.md), [Все цели](../../u7DevUi/projects/goalList.md), [Проект](../../u7DevUi/projects/projectCard.md)
+- ← Читает UC: [Цель](../../u7DevUi/projects/goalCard.md), [Все цели](../../u7DevUi/projects/goalList.md), [Проект](../../u7DevUi/projects/projectCard.md), [Работы по датам](../../u7DevUi/projects/projectWork.md)
 
 ## Свойства
 

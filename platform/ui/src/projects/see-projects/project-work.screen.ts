@@ -1,5 +1,8 @@
 import { GetProjectWorkUcDef } from '@u7-dev/domain/labor/contract';
-import { GetProjectUcDef } from '@u7-dev/domain/projects/contract';
+import {
+  GetProjectUcDef,
+  ListNestedGoalsUcDef,
+} from '@u7-dev/domain/projects/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, fieldShow, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
@@ -27,6 +30,12 @@ const Work = v.object({
     v.array(
       v.object({
         topic: v.pipe(v.string(), v.description('Тема')),
+        goal: v.pipe(
+          v.optional(v.string()),
+          v.description(
+            'Имя вложенной цели, чья это тема; нет — самого проекта, или имя не прочитать',
+          ),
+        ),
         phrase: v.pipe(v.string(), v.description('Последнее, что сделали')),
         blocker: v.pipe(
           v.optional(v.string()),
@@ -61,7 +70,11 @@ const WORK = {
       phrase: 'Выбрали, кто принимает оплату',
       blocker: 'Нет договора с банком',
     },
-    { topic: 'Форма заказа', phrase: 'Форма отправляет заказ' },
+    {
+      topic: 'Оплата',
+      goal: 'Форма заказа',
+      phrase: 'Форма отправляет заказ',
+    },
   ],
   more: 0,
   human: 65,
@@ -82,7 +95,7 @@ export const ProjectWorkScreenDef = ScreenDef.define({
     period: Period,
     days: v.optional(DaysText),
   }),
-  reads: [GetProjectUcDef, GetProjectWorkUcDef],
+  reads: [GetProjectUcDef, GetProjectWorkUcDef, ListNestedGoalsUcDef],
   data: v.object({
     period: Period,
     span: v.pipe(
