@@ -6,6 +6,9 @@ type Place = { readonly locale: string; readonly timeZone: string };
 /** Промежуток, о котором спрашивают open-polis: `to` не входит. */
 export type Span = { readonly from: Timestamp; readonly to?: Timestamp };
 
+/** Дни подряд ГГГГ-ММ-ДД, оба входят. */
+export type Days = { readonly from: string; readonly to: string };
+
 /** Дни, которые назвал человек. */
 export type Chosen = Span & {
   readonly words: string;
@@ -40,18 +43,42 @@ export class Calendar {
    * Дни, которые читают ради итога за `day`: месяц до него и месяц после.
    * День не назван — последний месяц; завтра — если у компании оно уже настало.
    */
-  around(day: string | undefined): {
-    readonly from: string;
-    readonly to: string;
-  } {
-    const tomorrow = this.today.add({ days: 1 });
-    const middle = day === undefined ? tomorrow : Temporal.PlainDate.from(day);
-    const after = middle.add({ months: 1 });
-    const { compare } = Temporal.PlainDate;
+  around(day: string | undefined): Days {
+    const middle = this.untilTomorrow(
+      day === undefined ? this.tomorrow : Temporal.PlainDate.from(day),
+    );
     return {
       from: middle.subtract({ months: 1 }).toString(),
-      to: (compare(after, tomorrow) < 0 ? after : tomorrow).toString(),
+      to: this.untilTomorrow(middle.add({ months: 1 })).toString(),
     };
+  }
+
+  /** Месяц прямо перед этими днями. */
+  before({ from }: Days): Days {
+    const first = Temporal.PlainDate.from(from);
+    return {
+      from: first.subtract({ months: 1 }).toString(),
+      to: first.subtract({ days: 1 }).toString(),
+    };
+  }
+
+  /** Месяц сразу после этих дней; дошли до завтра — его нет. */
+  after({ to }: Days): Days | undefined {
+    const last = Temporal.PlainDate.from(to);
+    if (Temporal.PlainDate.compare(last, this.tomorrow) >= 0) return undefined;
+    return {
+      from: last.add({ days: 1 }).toString(),
+      to: this.untilTomorrow(last.add({ months: 1 })).toString(),
+    };
+  }
+
+  private get tomorrow(): Temporal.PlainDate {
+    return this.today.add({ days: 1 });
+  }
+
+  private untilTomorrow(day: Temporal.PlainDate): Temporal.PlainDate {
+    const { compare } = Temporal.PlainDate;
+    return compare(day, this.tomorrow) < 0 ? day : this.tomorrow;
   }
 
   /** Момент словами: «18:00 30 декабря». */

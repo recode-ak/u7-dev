@@ -48,20 +48,26 @@ const notes = (text: TextBuilder, { made, missed }: Summary) => {
   if (said.length > 0) text.paragraph().text(said.join(' '));
 };
 
+/** Куда листать дальше некуда. */
+const END = {
+  earlier: 'За год до этого дня итогов нет.',
+  later: 'Позже итогов нет.',
+} as const;
+
 /** Итогов нет: сказать, когда ждать, а не показать пустое. */
 const wait = ({ ever, next }: Empty): string => {
   const when =
     next === undefined
       ? 'Их собирают раз в день'
       : `${ever ? 'Следующий' : 'Первый'} соберут в ${next}`;
-  return `${ever ? 'За последний месяц итогов нет.' : 'Итогов пока нет.'} ${when}, если за день что-то сделают.`;
+  return `${ever ? 'За год итогов нет.' : 'Итогов пока нет.'} ${when}, если за день что-то сделают.`;
 };
 
 /** «Итоги дней» в беседе. */
 export const DaySummariesView = ScreenPresenter.of(DaySummariesScreenDef, {
   render: ({ data }, kit) => {
     if (data === undefined) return kit.message(DaySummariesScreenDef.label);
-    const { name, summary, empty } = data;
+    const { name, summary, empty, end } = data;
     const { options } = ViewRows.of(kit.options).join('turn', [
       'earlier',
       'later',
@@ -80,6 +86,7 @@ export const DaySummariesView = ScreenPresenter.of(DaySummariesScreenDef, {
     blockers(text, summary);
     standing(text, summary);
     notes(text, summary);
+    if (end !== undefined) text.paragraph().text(END[end]);
     return whole(kit, text.build(), options);
   },
 });

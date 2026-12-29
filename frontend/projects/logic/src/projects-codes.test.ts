@@ -18,8 +18,10 @@ import {
   ProjectWorkScreenDef,
 } from '@u7-dev/ui';
 import { CoreErrors, ErrorDef, err, type OutputOf, ok } from 'dmg-core';
+import { Trace } from 'dmg-core/app';
 import { testUuid } from 'dmg-core/testing';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
+import * as v from 'valibot';
 import {
   GOAL,
   MANAGER,
@@ -518,6 +520,7 @@ describe('итоги дней', () => {
       '2026-11-30',
     ],
     ['недавний — не дальше завтра', '2026-12-10', '2026-11-10', '2026-12-25'],
+    ['будущий — как последний', '2030-01-01', '2026-11-25', '2026-12-25'],
   ])('читаем не год: %s', async (_name, day, from, to) => {
     const { kit } = answering(summary(22));
     await view(kit, at(day === undefined ? {} : { day }));
@@ -527,6 +530,170 @@ describe('итоги дней', () => {
         input: { goalId: PROJECT_ID, from, to },
       }),
     );
+  });
+
+  const DAYS = v.object({ from: v.string(), to: v.string() });
+  /** polis с памятью: отдаёт итоги спрошенных дней. */
+  const remembering = (...summaries: readonly Summary[]) => {
+    const made = projectsKit();
+    made.kit.ucs.answer(ListDaySummariesUcDef, ({ input }) => {
+      const { from, to } = v.parse(DAYS, input);
+      return ok({
+        summaries: summaries.filter(({ day }) => day >= from && day <= to),
+        upTo: NOW,
+      });
+    });
+    return made;
+  };
+  const old = (day: string) =>
+    summary(1, { id: testUuid(day), day, words: { text: `Сделали ${day}` } });
+  const reads = (kit: Kit) =>
+    kit.ucs.calls.flatMap(({ uc, input }) =>
+      uc === 'listDaySummaries' ? [input] : [],
+    );
+
+  /** Нажать и открыть то, куда привело. */
+  const press = async (kit: Kit, address: Address, action: string) => {
+    const screen = await kit.runtime.open(address, RuntimeKit.options({}));
+    const done = await screen.act({
+      action,
+      input: {},
+      revision: screen.view().revision,
+      confirmed: true,
+      trace: Trace.fromRequest({ requestId: 'r-1' }),
+    });
+    if (!('address' in done)) throw new Error(`не перешли: ${done.kind}`);
+    const params = v.parse(DaySummariesScreenDef.params, done.address.params);
+    return view(kit, DaySummariesScreenDef.at(params));
+  };
+
+  it('последний итог старше месяца — ищем назад по месяцу', async () => {
+    const { kit } = remembering(old('2026-09-01'), old('2026-10-20'));
+    const last = await view(kit, at());
+    expect(last.data).toMatchObject({
+      summary: { day: '20 октября', text: 'Сделали 2026-10-20' },
+    });
+    expect(names(last)).toEqual(['earlier']);
+    expect(reads(kit)).toEqual([
+      { goalId: PROJECT_ID, from: '2026-11-25', to: '2026-12-25' },
+      { goalId: PROJECT_ID, from: '2026-10-25', to: '2026-11-24' },
+      { goalId: PROJECT_ID, from: '2026-09-25', to: '2026-10-24' },
+    ]);
+  });
+
+  it('итог в первом месяце — чтение одно, даже если раньше пусто', async () => {
+    const { kit } = remembering(old('2026-08-05'), summary(22));
+    await view(kit, at());
+    expect(reads(kit)).toHaveLength(1);
+  });
+
+  it('за год ни одного — дальше не ищем', async () => {
+    const { kit } = remembering(old('2025-12-24'));
+    kit.ucs.answer(GetSummaryTimeUcDef, SILENT);
+    expect((await view(kit, at())).data).toEqual({
+      name: 'Сайт пекарни',
+      empty: { ever: true },
+    });
+    expect(reads(kit)).toHaveLength(12);
+    expect(reads(kit).at(-1)).toMatchObject({ from: '2025-12-25' });
+  });
+
+  it('ни разу не собирали — назад не ищем', async () => {
+    const { kit } = projectsKit();
+    kit.ucs.answer(ListDaySummariesUcDef, ok({ summaries: [] }));
+    kit.ucs.answer(GetSummaryTimeUcDef, SILENT);
+    await view(kit, at());
+    expect(reads(kit)).toHaveLength(1);
+  });
+
+  it('polis замолчал посреди поиска — не «итогов нет»', async () => {
+    const { kit } = projectsKit();
+    let asked = 0;
+    kit.ucs.answer(ListDaySummariesUcDef, () => {
+      asked += 1;
+      return asked === 1 ? ok({ summaries: [], upTo: NOW }) : SILENT;
+    });
+    expect((await view(kit, at())).data).toEqual({ name: 'Сайт пекарни' });
+  });
+
+  it('перерыв длиннее месяца кнопки перешагивают', async () => {
+    const { kit } = remembering(old('2026-08-05'), summary(22));
+    const earlier = await press(kit, at(), 'earlier');
+    expect(earlier.data).toMatchObject({
+      summary: { text: 'Сделали 2026-08-05' },
+      later: { day: '2026-12-22', summaryId: testUuid('summary-22') },
+    });
+
+    // По адресу этого дня соседа в прочитанном месяце нет — ищем и вперёд.
+    const direct = at({
+      day: '2026-08-05',
+      summaryId: testUuid('2026-08-05'),
+    });
+    expect(names(await view(kit, direct))).toEqual(['earlier', 'later']);
+    const later = await press(kit, direct, 'later');
+    expect(later.data).toMatchObject({
+      summary: { text: 'Сделали 22-го' },
+      earlier: { day: '2026-08-05' },
+    });
+    expect(names(later)).toEqual(['earlier']);
+  });
+
+  it.each([
+    ['earlier', '2026-12-22'],
+    ['later', '2026-10-01'],
+  ] as const)(
+    'соседа нет (%s) — остаёмся на дне и говорим об этом',
+    async (seek, day) => {
+      const { kit } = remembering(old(day));
+      const shown = await view(
+        kit,
+        at({ day, summaryId: testUuid(day), seek }),
+      );
+      expect(shown.data).toMatchObject({
+        summary: { text: `Сделали ${day}` },
+        end: seek,
+      });
+      expect(names(shown)).not.toContain(seek);
+    },
+  );
+
+  it.each([
+    ['id чужой — по дню', '2026-12-18', 'нет такого', 'Сделали 18-го'],
+    ['id не назван — по дню', '2026-12-18', undefined, 'Сделали 18-го'],
+    [
+      'за день пусто — ближайший раньше',
+      '2026-12-20',
+      undefined,
+      'Сделали 18-го',
+    ],
+    [
+      'раньше за месяц пусто — ищем дальше',
+      '2026-12-10',
+      undefined,
+      'Сделали 2026-10-20',
+    ],
+    [
+      'раньше нет совсем — первый после',
+      '2026-09-25',
+      undefined,
+      'Сделали 2026-10-20',
+    ],
+  ])('адрес с днём: %s', async (_name, day, id, text) => {
+    const { kit } = remembering(old('2026-10-20'), summary(18), summary(22));
+    const summaryId = id === undefined ? {} : { summaryId: testUuid(id) };
+    expect((await view(kit, at({ day, ...summaryId }))).data).toMatchObject({
+      summary: { text },
+    });
+  });
+
+  it('границы — по часам компании, а не читателя', async () => {
+    const { kit } = answering(
+      summary(22, { timeZone: 'Asia/Tokyo' }),
+      summary(22, { id: testUuid('second'), timeZone: 'Asia/Tokyo' }),
+    );
+    expect((await view(kit, at())).data).toMatchObject({
+      summary: { span: 'с 9:00 22 декабря до 9:00 23 декабря' },
+    });
   });
 
   it('без проекта — итоги компании: цели её страницу не занимают', async () => {
@@ -617,7 +784,7 @@ describe('итоги дней', () => {
 
   it.each([
     ['ни разу не собирали', false],
-    ['за месяц пусто', true],
+    ['за год пусто', true],
   ])('итогов нет, %s — сказано, когда ждать', async (_name, ever) => {
     const { kit } = projectsKit();
     kit.ucs.answer(

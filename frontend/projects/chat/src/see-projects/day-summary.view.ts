@@ -17,8 +17,18 @@ const blockers = ({ shown, more }: SummaryBlockers): string => {
   return `\n\nМешает:${lines.length === 1 ? ' ' : '\n'}${lines.join('\n')}`;
 };
 
-const cut = (text: string, room: number): string =>
-  text.length > room ? `${text.slice(0, room - 1).trimEnd()}…` : text;
+const SIGNS = new Intl.Segmenter('ru', { granularity: 'grapheme' });
+
+/** Режет по целым знакам: эмодзи из нескольких кодов не рвётся. */
+const cut = (text: string, room: number): string => {
+  if (text.length <= room) return text;
+  let end = 0;
+  for (const { index, segment } of SIGNS.segment(text)) {
+    if (index + segment.length > room - 1) break;
+    end = index + segment.length;
+  }
+  return `${text.slice(0, end).trimEnd()}…`;
+};
 
 /** Текст сообщения; итог целиком — на экране, за «Подробнее». */
 export const daySummaryText = ({

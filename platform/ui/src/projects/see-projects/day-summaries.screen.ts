@@ -12,6 +12,10 @@ import { SummaryBlockers } from './summary-blockers.fields';
 const Turn = v.object({
   day: F.day('День'),
   summaryId: F.uuid('итога'),
+  seek: v.pipe(
+    v.optional(v.picklist(['earlier', 'later'])),
+    v.description('Сосед дальше прочитанного месяца: искать его от этого дня'),
+  ),
 });
 
 const neighbour = (what: string) =>
@@ -103,6 +107,10 @@ export const DaySummariesScreenDef = ScreenDef.define({
       v.description('Нет — последний собранный'),
     ),
     summaryId: v.optional(F.uuid('итога')),
+    seek: v.pipe(
+      v.optional(v.picklist(['earlier', 'later'])),
+      v.description('Открыть не этот день, а ближайший итог раньше или позже'),
+    ),
   }),
   reads: [GetProjectUcDef, ListDaySummariesUcDef, GetSummaryTimeUcDef],
   data: v.object({
@@ -129,8 +137,12 @@ export const DaySummariesScreenDef = ScreenDef.define({
       ),
       v.description('Итогов нет; нет ни их, ни этого — polis не ответил'),
     ),
-    earlier: neighbour('Собранный день раньше; нет — раньше не собирали'),
-    later: neighbour('Собранный день позже; нет — это последний'),
+    earlier: neighbour('Собранный день раньше или откуда его искать'),
+    later: neighbour('То же позже; нет — это последний'),
+    end: v.pipe(
+      v.optional(v.picklist(['earlier', 'later'])),
+      v.description('Искали соседа в эту сторону и не нашли; раньше — за год'),
+    ),
   }),
   actions: {
     earlier: {
@@ -215,6 +227,41 @@ export const DaySummariesScreenDef = ScreenDef.define({
         earlier: LATER,
       },
     },
+    oldest: {
+      label: 'Раньше итогов нет',
+      description: 'Нажали «Раньше», а за год до этого дня ни одного.',
+      params: { projectId: ID, ...LATER, seek: 'earlier' },
+      data: {
+        name: 'Сайт пекарни',
+        summary: {
+          day: '30 декабря',
+          text: 'Починил корзину.',
+          made: 'asIs',
+          people: [{ name: 'Борис' }],
+          blockers: { shown: [], more: 0 },
+          missed: 0,
+        },
+        end: 'earlier',
+      },
+    },
+    newest: {
+      label: 'Позже итогов нет',
+      description: 'Нажали «Позже», а до сегодня ни одного.',
+      params: { projectId: ID, ...EARLIER, day: '2026-10-28', seek: 'later' },
+      data: {
+        name: 'Сайт пекарни',
+        summary: {
+          day: '28 октября',
+          text: 'Собрал корзину.',
+          made: 'asIs',
+          people: [{ name: 'Борис' }],
+          blockers: { shown: [], more: 0 },
+          missed: 0,
+        },
+        earlier: { ...EARLIER, day: '2026-10-25' },
+        end: 'later',
+      },
+    },
     first: {
       label: 'Ещё не собирали',
       description: 'Сказано, когда ждать первого.',
@@ -226,7 +273,7 @@ export const DaySummariesScreenDef = ScreenDef.define({
     },
     quiet: {
       label: 'Давно не работали',
-      description: 'Компания итоги собирает, а здесь за месяц ни одного.',
+      description: 'Компания итоги собирает, а здесь за год ни одного.',
       params: { projectId: ID },
       data: {
         name: 'Сайт пекарни',

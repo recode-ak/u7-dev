@@ -30,7 +30,7 @@
 
 ## Свойства
 
-- `examples`: project, company, listed, twice, first, quiet, unknownTime, silent
+- `examples`: project, company, listed, twice, oldest, newest, first, quiet, unknownTime, silent
 
 ### `params`
 
@@ -39,6 +39,7 @@
 | `projectId` | string (uuid) | нет | Чей итог; нет — всей компании |
 | `day` | string (date) | нет | Нет — последний собранный |
 | `summaryId` | string (uuid) | нет | Идентификатор итога |
+| `seek` | "earlier" \| "later" | нет | Открыть не этот день, а ближайший итог раньше или позже |
 
 Незнакомые поля — отказ.
 
@@ -49,5 +50,6 @@
 | `name` | string | нет | Имя проекта или компании; нет — сейчас не прочитать |
 | `summary` | object (поля — в Def, отпечаток b75e) | нет | Итог; нет — показать нечего |
 | `empty` | object (поля — в Def, отпечаток ed1d) | нет | Итогов нет; нет ни их, ни этого — polis не ответил |
-| `earlier` | object (поля — в Def, отпечаток d9e6) | нет | Собранный день раньше; нет — раньше не собирали |
-| `later` | object (поля — в Def, отпечаток d9e6) | нет | Собранный день позже; нет — это последний |
+| `earlier` | object (поля — в Def, отпечаток 6cff) | нет | Собранный день раньше или откуда его искать |
+| `later` | object (поля — в Def, отпечаток 6cff) | нет | То же позже; нет — это последний |
+| `end` | "earlier" \| "later" | нет | Искали соседа в эту сторону и не нашли; раньше — за год |

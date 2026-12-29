@@ -14,13 +14,27 @@ import {
   ScreenCode,
 } from 'dmg-ui';
 import { answered } from '../shared/answered';
-import { Calendar } from '../shared/calendar';
+import { Calendar, type Days } from '../shared/calendar';
 import type { ProjectsSource } from '../shared/projects-source.types';
 import { type DaySummary, summaryBlockers } from './summary-blockers';
 
 type Screen = typeof DaySummariesScreenDef;
 type Shown = NonNullable<DataOf<Screen>['summary']>;
 type Load = LoadContext<Screen>;
+type Address = Load['params'];
+type Side = NonNullable<Address['seek']>;
+
+/** Прочитанные дни и их итоги, от ранних к поздним. */
+type Pages = {
+  readonly days: Days;
+  readonly all: readonly DaySummary[];
+  /** Собирали ли итоги компании хоть раз. */
+  readonly ever: boolean;
+};
+type ReadPages = (days: Days) => Promise<Pages | undefined>;
+
+/** Назад ищем не дальше года: месяц прочитан сразу, остальные — здесь. */
+const MONTHS_BACK = 11;
 
 /** Незнакомое — как пересказ: предупредить о неточности честнее, чем смолчать. */
 const MADE: ReadonlyMap<string, Shown['made']> = new Map([
@@ -67,16 +81,72 @@ const shown = (
   };
 };
 
-const turn = (key: 'earlier' | 'later', summary: DaySummary | undefined) =>
-  summary === undefined
-    ? {}
-    : { [key]: { day: summary.day, summaryId: summary.id } };
+/** По id; id чужой или не назван — итог за день, а за него пусто — ближайший раньше. */
+const pick = (
+  all: readonly DaySummary[],
+  { day, summaryId }: Address,
+): DaySummary | undefined =>
+  all.find(({ id }) => id === summaryId) ??
+  (day === undefined ? all.at(-1) : all.findLast((one) => one.day <= day));
+
+const beside = (
+  all: readonly DaySummary[],
+  { id }: DaySummary,
+  side: Side,
+): DaySummary | undefined => {
+  const index = all.findIndex((one) => one.id === id);
+  return all[side === 'earlier' ? index - 1 : index + 1];
+};
+
+const join = (earlier: Pages, later: Pages): Pages => ({
+  days: { from: earlier.days.from, to: later.days.to },
+  all: [...earlier.all, ...later.all],
+  ever: earlier.ever || later.ever,
+});
+
+/** Читает по месяцу в сторону `side`, пока не найдёт; polis замолчал — `undefined`. */
+const reach = async (
+  side: Side,
+  start: Pages,
+  read: ReadPages,
+  calendar: Calendar,
+  found: (all: readonly DaySummary[]) => boolean,
+): Promise<Pages | undefined> => {
+  let pages = start;
+  for (let months = 0; !found(pages.all); months += 1) {
+    if (side === 'earlier' && months === MONTHS_BACK) break;
+    const days =
+      side === 'earlier'
+        ? calendar.before(pages.days)
+        : calendar.after(pages.days);
+    if (days === undefined) break;
+    const more = await read(days);
+    if (more === undefined) return undefined;
+    pages = side === 'earlier' ? join(more, pages) : join(pages, more);
+  }
+  return pages;
+};
+
+/** Кнопка к соседу; в прочитанном его нет — найдёт по нажатию, а не заранее. */
+const turn = (
+  side: Side,
+  summary: DaySummary,
+  { all, days }: Pages,
+  calendar: Calendar,
+) => {
+  const next = beside(all, summary, side);
+  if (next !== undefined) {
+    return { [side]: { day: next.day, summaryId: next.id } };
+  }
+  if (side === 'later' && calendar.after(days) === undefined) return {};
+  return { [side]: { day: summary.day, summaryId: summary.id, seek: side } };
+};
 
 const named = (name: string | undefined) =>
   name === undefined ? {} : { name };
 
 const known =
-  (side: 'earlier' | 'later') =>
+  (side: Side) =>
   ({ data }: { readonly data: DataOf<Screen> }) =>
     data[side] === undefined ? Availability.hidden() : Availability.yes();
 
@@ -88,12 +158,12 @@ export class DaySummariesScreenCode extends ScreenCode<Screen> {
 
   override readonly actions: Partial<ActionSteps<Screen>> = {
     earlier: {
-      done: ({ params, data }) =>
-        DaySummariesScreenDef.at({ ...params, ...data.earlier }),
+      done: ({ params: { projectId }, data }) =>
+        DaySummariesScreenDef.at({ projectId, ...data.earlier }),
     },
     later: {
-      done: ({ params, data }) =>
-        DaySummariesScreenDef.at({ ...params, ...data.later }),
+      done: ({ params: { projectId }, data }) =>
+        DaySummariesScreenDef.at({ projectId, ...data.later }),
     },
   };
 
@@ -103,45 +173,82 @@ export class DaySummariesScreenCode extends ScreenCode<Screen> {
   };
 
   override async load({
-    params: { projectId, day, summaryId },
+    params,
     read,
     context,
   }: Load): Promise<Result<DataOf<Screen>, DomainError>> {
-    const { polisId, clock } = this.source;
-    const calendar = new Calendar(context, clock());
-    const days = calendar.around(day);
-    const [opened, listed] = await Promise.all([
+    const { projectId, day, seek } = params;
+    const calendar = new Calendar(context, this.source.clock());
+    const readPages = this.reader(projectId, read);
+    const [opened, first] = await Promise.all([
       projectId === undefined
         ? undefined
         : read(GetProjectUcDef, { projectId }),
-      read(
-        ListDaySummariesUcDef,
-        projectId === undefined
-          ? { polisId, ...days }
-          : { goalId: projectId, ...days },
-      ),
+      readPages(calendar.around(day)),
     ]);
     const project = opened && answered(this.source, 'имя проекта', opened);
-    const found = answered(this.source, 'итоги дней', listed);
-    if (found === undefined) return ok(named(project?.name));
-    // О компании — только её собственные: у целей свои страницы.
-    const all = found.summaries.filter(
-      ({ goal }) => projectId !== undefined || goal === undefined,
-    );
-    const asked = all.findIndex(({ id }) => id === summaryId);
-    const index = asked < 0 ? all.length - 1 : asked;
-    const summary = all[index];
-    if (summary === undefined) {
-      return ok(
-        await this.empty(project, found.upTo !== undefined, read, context),
-      );
+    const silent = ok(named(project?.name));
+    if (first === undefined) return silent;
+    const pages = first.ever
+      ? await reach(
+          'earlier',
+          first,
+          readPages,
+          calendar,
+          (all) => pick(all, params) !== undefined,
+        )
+      : first;
+    if (pages === undefined) return silent;
+    // Раньше названного дня ничего нет — первый после него.
+    const here = pick(pages.all, params) ?? pages.all[0];
+    if (here === undefined) {
+      return ok(await this.empty(project, pages.ever, read, context));
     }
+    const wide =
+      seek === undefined
+        ? pages
+        : await reach(
+            seek,
+            pages,
+            readPages,
+            calendar,
+            (all) => beside(all, here, seek) !== undefined,
+          );
+    if (wide === undefined) return silent;
+    const sought = seek && beside(wide.all, here, seek);
+    const summary = sought ?? here;
+    const end = sought === undefined ? seek : undefined;
     return ok({
       ...named(projectId === undefined ? summary.polis.name : project?.name),
-      summary: shown(summary, all, calendar, context.locale),
-      ...turn('earlier', all[index - 1]),
-      ...turn('later', all[index + 1]),
+      summary: shown(summary, wide.all, calendar, context.locale),
+      ...(end === 'earlier' ? {} : turn('earlier', summary, wide, calendar)),
+      ...turn('later', summary, wide, calendar),
+      ...(end === undefined ? {} : { end }),
     });
+  }
+
+  private reader(projectId: string | undefined, read: Load['read']): ReadPages {
+    const whose =
+      projectId === undefined
+        ? { polisId: this.source.polisId }
+        : { goalId: projectId };
+    return async (days) => {
+      const found = answered(
+        this.source,
+        'итоги дней',
+        await read(ListDaySummariesUcDef, { ...whose, ...days }),
+      );
+      return (
+        found && {
+          days,
+          // О компании — только её собственные: у целей свои страницы.
+          all: found.summaries.filter(
+            ({ goal }) => projectId !== undefined || goal === undefined,
+          ),
+          ever: found.upTo !== undefined,
+        }
+      );
+    };
   }
 
   /** Показать нечего — тогда когда ждать: час свой у каждой компании. */
