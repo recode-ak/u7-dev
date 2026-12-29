@@ -32,7 +32,7 @@
 
 ## Свойства
 
-- `examples`: company, project, waiting, gathering, quiet, noData, untold, recordsOnly, empty, silent
+- `examples`: company, project, countOnly, waiting, gathering, quiet, noData, untold, recordsOnly, empty, silent
 
 ### `params`
 

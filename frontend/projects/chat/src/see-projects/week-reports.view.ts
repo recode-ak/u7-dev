@@ -21,6 +21,8 @@ const QUIET = {
 const UNTOLD = 'Итога за эту неделю нет, а итоги дней есть — смотри по дням.';
 const RECORDS_ONLY =
   'Итога за эту неделю нет, и итогов дней тоже, хотя записи были.';
+/** Строк нет: «вне этих проектов» было бы ни о чём. */
+const NO_ROWS = 'Рассказов о проектах нет, а записей за неделю';
 const MADE = {
   retold: 'Пересказала модель, возможны неточности.',
   asIs: undefined,
@@ -60,7 +62,9 @@ const rows = (text: TextBuilder, { rows, moreRows, other }: WeekReport) => {
   }
   if (moreRows > 0) facts(text, [['Ещё проектов', moreRows]]);
   if (other === undefined) return;
-  facts(text, [['Записей вне этих проектов', other.count]]);
+  if (rows.length > 0) {
+    facts(text, [['Записей вне этих проектов', other.count]]);
+  } else facts(text, [[NO_ROWS, other.count]]);
   blockers(text, 'Мешает:', other.blockers);
 };
 

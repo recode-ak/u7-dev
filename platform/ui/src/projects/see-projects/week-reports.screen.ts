@@ -132,6 +132,27 @@ export const WeekReportsScreenDef = ScreenDef.define({
         earlier: BEFORE,
       },
     },
+    countOnly: {
+      label: 'Одно число записей',
+      description: 'Работали, но рассказов о проектах нет.',
+      params: { day: BEFORE },
+      data: {
+        week: {
+          words: '21 – 27 декабря',
+          report: {
+            made: 'asIs',
+            blockers: { shown: [], more: 0 },
+            rows: [],
+            moreRows: 0,
+            other: { count: 35, blockers: { shown: [], more: 0 } },
+            missed: 0,
+          },
+          carried: { shown: [], more: 0 },
+        },
+        empty: false,
+        later: '2026-12-28',
+      },
+    },
     waiting: {
       label: 'Неделя идёт',
       description: 'Сказано, когда соберут.',

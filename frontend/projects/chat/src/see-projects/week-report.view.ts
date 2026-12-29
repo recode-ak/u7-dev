@@ -85,7 +85,7 @@ const paragraphs = (report: WeekReport, size: Size): readonly string[] => {
     other === undefined
       ? []
       : [
-          `Записей вне этих проектов: ${other.count}`,
+          `${rows.length > 0 ? 'Записей вне этих проектов' : 'Записей за неделю'}: ${other.count}`,
           ...blockers('Мешает:', few(other.blockers, size.blockers)),
         ],
   ].flatMap((lines) => (lines.length === 0 ? [] : [lines.join('\n')]));

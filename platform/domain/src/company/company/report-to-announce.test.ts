@@ -16,13 +16,13 @@ const WAIT_UNTIL = NINE + 3.5 * HOUR;
 const WEEK: WeekReport = {
   from: '2026-12-28',
   to: '2027-01-03',
-  reports: [{ rows: [] }],
+  reports: [{ words: { text: 'Собрали корзину.', at: 0 } }],
 };
 const PENDING: WeekReport = { ...WEEK, reports: [], pending: true };
 const BEFORE: WeekReport = {
   from: '2026-12-21',
   to: '2026-12-27',
-  reports: [{ rows: [] }],
+  reports: [{ words: { text: 'Собрали корзину.', at: 0 } }],
 };
 
 const sunday = (more: Partial<DaySummary> = {}): DaySummary => ({
@@ -159,6 +159,29 @@ describe('о неделе сказать нечего', () => {
       day: '2027-01-03',
       week: undefined,
     });
+  });
+
+  it('у проектов рассказов нет, одно число записей — не новость', () => {
+    const counted = { ...WEEK, reports: [{ rows: [], other: { count: 35 } }] };
+    expect(told({ weeks: [counted] })).toEqual({
+      day: '2027-01-03',
+      week: undefined,
+    });
+    expect(told({ summaries: [], weeks: [counted] })).toBeUndefined();
+  });
+
+  it('число записей и помеха среди них — уже новость', () => {
+    const blockers = [
+      {
+        text: 'нет цен',
+        polis: { polisId: testUuid('u7-dev'), name: 'u7-dev' },
+        day: '2026-12-30',
+      },
+    ];
+    const weeks = [
+      { ...WEEK, reports: [{ rows: [], other: { count: 35, blockers } }] },
+    ];
+    expect(told({ summaries: [], weeks })).toMatchObject({ week: WEEK.to });
   });
 
   it('день посреди недели — как прежде', () => {

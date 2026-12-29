@@ -34,6 +34,19 @@ export type ReportToAnnounce = {
   readonly summary?: DaySummary;
 };
 
+/**
+ * Есть ли что читать. Одно число записей мимо проектов — не новость: оно
+ * останется на странице недели.
+ */
+const isNews = ({ reports }: WeekReport): boolean => {
+  const story = mainStory(reports);
+  if (story === undefined) return false;
+  const { words, rows = [], other } = story;
+  return (
+    words !== undefined || rows.length > 0 || other?.blockers !== undefined
+  );
+};
+
 /** Последняя собранная неделя, о которой ещё не говорили и ещё не поздно. */
 const weekToAnnounce = (
   { weeks, timeZone }: CompanyReports,
@@ -42,9 +55,7 @@ const weekToAnnounce = (
 ): WeekReport | undefined => {
   if (!isDaytime(at, timeZone)) return undefined;
   const last = weeks
-    .filter(
-      ({ pending, reports }) => !pending && mainStory(reports) !== undefined,
-    )
+    .filter((one) => !one.pending && isNews(one))
     .reduce<WeekReport | undefined>(
       (found, one) => (found && found.to >= one.to ? found : one),
       undefined,

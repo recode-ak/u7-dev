@@ -57,7 +57,7 @@ const WEEK: OutputOf<typeof ListWeeksUcDef>['weeks'][number] = {
       to: '2026-12-29',
       made: 'rows',
       at: NINE,
-      rows: [],
+      words: { text: 'Собрали корзину.', at: 0 },
     },
   ],
   days: [],
