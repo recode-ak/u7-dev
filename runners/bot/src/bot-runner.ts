@@ -1,5 +1,6 @@
+import { join } from 'node:path';
 import { App } from '@u7-dev/assembly';
-import { ConsoleLogger, type Logger } from 'dmg-core/app';
+import { ConsoleLogger, JsonFile, type Logger } from 'dmg-core/app';
 import { BotEnv } from './bot-env';
 import type { BotEnvValue } from './bot-env.types';
 import { BotNode } from './bot-node';
@@ -9,6 +10,7 @@ import { errorTrace } from './error-trace';
 import { FetchBotApi } from './telegram/fetch-bot-api';
 import { TelegramPolling } from './telegram/telegram-polling';
 import { TelegramRefusal } from './telegram/telegram-refusal';
+import { TelegramSign } from './telegram/telegram-sign';
 import { TelegramSilence } from './telegram/telegram-silence';
 
 const SOURCE = 'BotRunner';
@@ -53,14 +55,23 @@ export class BotRunner {
   }
 
   private async serve(
-    { token, polisId }: BotEnvValue,
+    { token, polisId, app: { dataDir } }: BotEnvValue,
     app: App,
     logger: Logger,
     dev: BotDevMode | undefined,
   ) {
     const { root, out } = this.spec;
     const api = new FetchBotApi(token, root === undefined ? {} : { root });
-    const polling = new TelegramPolling({ api, logger });
+    const sign = new TelegramSign({
+      file: new JsonFile(join(dataDir, 'status.json')),
+      clock: app.context.clock,
+      logger,
+    });
+    const polling = new TelegramPolling({
+      api,
+      logger,
+      answered: () => sign.mark(),
+    });
     const { signal } = this.stopping;
     signal.addEventListener('abort', () => polling.stop(), { once: true });
     if (signal.aborted) polling.stop();
@@ -98,6 +109,7 @@ export class BotRunner {
     } catch (error) {
       return this.refused(error, logger);
     } finally {
+      await sign.settled();
       await app.feeds?.stop();
       await app.jobs.stop();
       await node.close();

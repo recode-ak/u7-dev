@@ -110,6 +110,21 @@ describe('BotRunner', () => {
     ]);
   });
 
+  it('Telegram ответил — рядом с данными лежит файл состояния', async () => {
+    await answerStart();
+
+    expect(await Bun.file(dir().file('status.json')).json()).toMatchObject({
+      service: 'u7-dev-bot',
+      level: 'ok',
+    });
+  });
+
+  it('Telegram не ответил ни разу — файла состояния нет', async () => {
+    await run({ getMe: () => new Response('<html>', { status: 502 }) });
+
+    expect(await Bun.file(dir().file('status.json')).exists()).toBe(false);
+  });
+
   it('POLIS_URL и POLIS_ID заданы — компания из сервиса', async () => {
     const service = new PolisService([COMPANY]);
     try {

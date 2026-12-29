@@ -36,15 +36,19 @@ const connect = (answers: readonly Answer[]) => {
   });
   const logger = new MemoryLogger();
   const pauses: number[] = [];
+  const link = { answers: 0 };
   const polling = new TelegramPolling({
     api: new FetchBotApi(TOKEN, { root: server.root }),
     logger,
+    answered: () => {
+      link.answers += 1;
+    },
     pause: async (ms) => {
       pauses.push(ms);
       if (pauses.length > MAX_PAUSES) throw new Error('опрос зациклился');
     },
   });
-  return { polling, logger, pauses };
+  return { polling, logger, pauses, link };
 };
 
 /** Прогон до конца заготовленных ответов: принятое и пройденные паузы. */
@@ -53,7 +57,7 @@ async function drain(
   receive: (id: number) => void = () => {},
 ) {
   const received: number[] = [];
-  const { polling, logger, pauses } = connect(answers);
+  const { polling, logger, pauses, link } = connect(answers);
   await polling.start({
     receive: async (update) => {
       const { update_id } = update as { update_id: number };
@@ -61,7 +65,7 @@ async function drain(
       receive(update_id);
     },
   });
-  return { received, logger, pauses };
+  return { received, logger, pauses, link };
 }
 
 const offsets = () => server.of('getUpdates').map(({ body }) => body.offset);
@@ -107,6 +111,18 @@ describe('TelegramPolling', () => {
     expect(received).toEqual([1, 2]);
     expect(logger.records).toHaveLength(1);
     expect(inspect(logger.records)).not.toContain('личное');
+  });
+
+  it('связь отмечает каждый удачный ответ, сбой и отказ — нет', async () => {
+    const { link } = await drain([
+      updates(1),
+      () => new Response('<html>', { status: 502 }),
+      () => FakeBotApi.refusal(500, 'Internal'),
+      updates(),
+    ]);
+
+    // Снятие вебхука и два ответа с апдейтами.
+    expect(link.answers).toBe(3);
   });
 
   it('сбой сети и сбой Telegram — пауза и повтор с того же места', async () => {

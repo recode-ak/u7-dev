@@ -112,6 +112,7 @@ export class TelegramPolling {
     try {
       const res = await api.call(method, params, { signal, hold });
       if (res.ok) {
+        this.spec.answered?.();
         this.unconfirmed = false;
         return { result: res.result };
       }
