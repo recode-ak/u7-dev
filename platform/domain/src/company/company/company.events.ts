@@ -31,4 +31,26 @@ export const CompanyEvents = EventDef.define('company.company', {
       day: F.day('За какой день итог'),
     }),
   },
+  weekAnnounced: {
+    label: 'Пора сказать об итоге недели',
+    description:
+      'Неделя компании собрана, и настало утро: об этом говорят организатору, каждому своё событие. Последний день недели — в нём же, отдельного события о дне нет.',
+    payload: v.object({
+      companyId: F.uuid('компании'),
+      personId: F.uuid('организатора'),
+      from: F.day('Первый день недели'),
+      to: F.day('Последний день недели'),
+      lastDay: v.pipe(
+        v.optional(
+          v.object({
+            summaryId: F.uuid('итога дня'),
+            day: F.day('За какой день итог'),
+          }),
+        ),
+        v.description(
+          'Итог дня, о котором сказано этим же сообщением; нет — о нём уже говорили или говорить не о чем',
+        ),
+      ),
+    }),
+  },
 });

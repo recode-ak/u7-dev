@@ -18,7 +18,16 @@ new RepoContract<CompanyAr, StateOf<typeof CompanyArDef>, CompanyRepo>({
     expectOk(company.edit('work', 'Приходи', testUuid('nurbolat'), T0));
     expectOk(
       company.announce(
-        { id: testUuid('day'), day: '2026-12-23', to: T0 },
+        {
+          week: { from: '2026-12-17', to: '2026-12-23', reports: [{}] },
+          summary: {
+            id: testUuid('day'),
+            day: '2026-12-23',
+            to: T0,
+            timeZone: 'Asia/Oral',
+            made: 'model',
+          },
+        },
         [],
         T0,
       ),
@@ -52,4 +61,5 @@ it('файл, записанный до рассылки итогов, откр�
 
   expect(company?.pageOf('work')).toBe('Приходи');
   expect(company?.snapshot()).not.toHaveProperty('announcedTo');
+  expect(company?.snapshot()).not.toHaveProperty('announcedWeek');
 });

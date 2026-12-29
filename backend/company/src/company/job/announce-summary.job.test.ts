@@ -7,6 +7,7 @@ import {
 import { GetPolisUcDef, PolisModuleDef } from '@u7-dev/domain/polis/contract';
 import {
   ListDaySummariesUcDef,
+  ListWeeksUcDef,
   ReportsModuleDef,
 } from '@u7-dev/domain/reports/contract';
 import { CoreErrors, type InputOf, type OutputOf, ok } from 'dmg-core';
@@ -33,6 +34,7 @@ const HOUR = 60 * 60 * 1000;
 /** Пять утра 30 декабря в Уральске. */
 const TO = Date.UTC(2026, 11, 30);
 const NINE = TO + 4 * HOUR;
+const ORAL = 'Asia/Oral';
 
 const SUMMARY: Summary = {
   id: testUuid('summary'),
@@ -40,10 +42,25 @@ const SUMMARY: Summary = {
   day: '2026-12-29',
   from: TO - 24 * HOUR,
   to: TO,
-  timeZone: 'Asia/Oral',
+  timeZone: ORAL,
   words: { text: 'Бот показывает вложенные цели.' },
   made: 'model',
   missed: 0,
+};
+const WEEK: OutputOf<typeof ListWeeksUcDef>['weeks'][number] = {
+  from: '2026-12-23',
+  to: '2026-12-29',
+  reports: [
+    {
+      id: testUuid('week'),
+      from: '2026-12-23',
+      to: '2026-12-29',
+      made: 'rows',
+      at: NINE,
+      rows: [],
+    },
+  ],
+  days: [],
 };
 const member = (personId: string, organizer: boolean): Members[number] => ({
   person: { personId },
@@ -89,6 +106,7 @@ beforeEach(() => {
     asked.push(input);
     return ok({ summaries: [SUMMARY], upTo: TO });
   });
+  reports.answer(ListWeeksUcDef, () => ok({ weeks: [], timeZone: ORAL }));
   polis = new StubFacade(PolisModuleDef);
   polis.answer(GetPolisUcDef, () => ok(POLIS));
 });
@@ -153,7 +171,7 @@ describe('рассылка итога дня', () => {
   it('пока читаем организаторов, о нём уже сказали — молчит', async () => {
     polis.answer(GetPolisUcDef, async () => {
       const company = CompanyAr.create({ uuid: ID }, TO);
-      expectOk(company.announce(SUMMARY, [], NINE));
+      expectOk(company.announce({ summary: SUMMARY }, [], NINE));
       await repo.save(company);
       return ok(POLIS);
     });
@@ -194,6 +212,34 @@ describe('рассылка итога дня', () => {
 
     reports.answer(ListDaySummariesUcDef, () => ok({ summaries: [SUMMARY] }));
     expect((await run(NINE + HOUR / 2)).told).toHaveLength(2);
+  });
+
+  it('кончилась неделя — каждому одно сообщение, о неделе вместе с днём', async () => {
+    const asked: InputOf<typeof ListWeeksUcDef>[] = [];
+    reports.answer(ListWeeksUcDef, (input) => {
+      asked.push(input);
+      return ok({ weeks: [WEEK], timeZone: ORAL });
+    });
+    const { told } = await run();
+    expect(told).toEqual(
+      [NURBOLAT, NURLAN].map((personId) => ({
+        companyId: ID,
+        personId,
+        from: '2026-12-23',
+        to: '2026-12-29',
+        lastDay: { summaryId: SUMMARY.id, day: '2026-12-29' },
+      })),
+    );
+    expect(asked).toEqual([
+      { polisId: ID, from: '2026-12-27', to: '2026-12-31' },
+    ]);
+    expect((await run(NINE + HOUR)).told).toEqual([]);
+  });
+
+  it('недели не прочитаны — о дне тоже молчит: они могли быть готовы вместе', async () => {
+    reports.answer(ListWeeksUcDef, SILENT);
+    expect((await run()).report).toEqual({ processed: 0, failed: 1 });
+    expect(await repo.findById(ID)).toBeUndefined();
   });
 
   it('организаторы не прочитаны — то же', async () => {

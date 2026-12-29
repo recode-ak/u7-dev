@@ -14,14 +14,15 @@ export const ANNOUNCE_WITHIN_MS = 2 * 24 * 60 * 60 * 1000;
 /** Что из итога дня open-polis нужно правилу. */
 export type DaySummary = Pick<
   OutputOf<typeof ListDaySummariesUcDef>['summaries'][number],
-  'id' | 'goal' | 'day' | 'to' | 'timeZone' | 'made'
+  'id' | 'goal' | 'day' | 'to' | 'timeZone' | 'made' | 'week'
 >;
 
 /** Свой итог компании, а не цели в ней, и рассказать в нём есть что. */
 const isTold = ({ goal, made }: DaySummary) =>
   goal === undefined && made !== 'none';
 
-const isDaytime = (at: Timestamp, timeZone: string): boolean => {
+/** Днём ли это по часам компании: в другое время не пишем. */
+export const isDaytime = (at: Timestamp, timeZone: string): boolean => {
   const { hour } =
     Temporal.Instant.fromEpochMilliseconds(at).toZonedDateTimeISO(timeZone);
   return hour >= ANNOUNCE_FROM_HOUR && hour < ANNOUNCE_UNTIL_HOUR;

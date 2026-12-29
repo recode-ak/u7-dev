@@ -11,14 +11,18 @@ import { CompanyErrors } from './company.errors';
 import { CompanyEvents } from './company.events';
 import { type CompanyPart, isPage, type PagePart } from './company.parts';
 import { CompanyState, type TextRecord } from './company.state';
+import {
+  type CompanyReports,
+  type ReportToAnnounce,
+  reportToAnnounce,
+} from './report-to-announce';
 import { STARTING_INVITATION, STARTING_TEXTS } from './starting-texts.const';
-import { type DaySummary, summaryToAnnounce } from './summary-to-announce';
 
 export const CompanyArDef = AggregateDef.define({
   name: 'company',
   label: 'Компания',
   description:
-    'Что компания говорит о себе в «Приёмной»: личное руководителя и тексты страниц, — и о каком итоге дня уже сказано организаторам. Появляется с первой правкой или первым итогом; без правок тексты — начальные.',
+    'Что компания говорит о себе в «Приёмной»: личное руководителя и тексты страниц, — и о каких итогах дня и недели уже сказано организаторам. Появляется с первой правкой или первым итогом; без правок тексты — начальные.',
   state: CompanyState,
   statuses: { active: { label: 'Действует' } },
   transitions: {},
@@ -118,32 +122,39 @@ export class CompanyAr extends Aggregate<typeof CompanyArDef> {
     });
   }
 
-  /** Итог дня, о котором пора сказать организаторам; рано, поздно или уже сказали — нет. */
-  summaryToAnnounce(
-    summaries: readonly DaySummary[],
+  /** О каком итоге пора сказать организаторам; рано, поздно или уже сказали — нет. */
+  reportToAnnounce(
+    reports: CompanyReports,
     at: Timestamp,
-  ): DaySummary | undefined {
-    return summaryToAnnounce(summaries, this.state.announcedTo, at);
+  ): ReportToAnnounce | undefined {
+    return reportToAnnounce(reports, this.state, at);
   }
 
-  /** Отмечает итог сказанным; каждому организатору — своё событие. */
+  /** Отмечает итог сказанным; каждому организатору — своё событие, одно и о дне, и о неделе. */
   announce(
-    { id, day, to }: Pick<DaySummary, 'id' | 'day' | 'to'>,
+    { week, summary }: ReportToAnnounce,
     organizers: readonly string[],
     at: Timestamp,
   ): Result<void, never> {
     const companyId = this.uuid;
+    const day = summary && { summaryId: summary.id, day: summary.day };
     return this.change(at, (draft, emit) => {
-      draft.announcedTo = to;
+      if (summary) draft.announcedTo = summary.to;
+      if (week) draft.announcedWeek = week.to;
       for (const personId of organizers) {
-        emit(
-          CompanyEvents.summaryAnnounced.make({
-            companyId,
-            personId,
-            summaryId: id,
-            day,
-          }),
-        );
+        const to = { companyId, personId };
+        if (week) {
+          emit(
+            CompanyEvents.weekAnnounced.make({
+              ...to,
+              from: week.from,
+              to: week.to,
+              ...(day && { lastDay: day }),
+            }),
+          );
+        } else if (day) {
+          emit(CompanyEvents.summaryAnnounced.make({ ...to, ...day }));
+        }
       }
       return ok();
     });

@@ -115,12 +115,14 @@ describe('CompanyAr.announce', () => {
     timeZone: 'Asia/Oral',
     made: 'model',
   };
+  const day = { summaries: [summary], weeks: [], timeZone: 'Asia/Oral' };
+  const week = { from: '2026-12-23', to: '2026-12-29', reports: [{}] };
 
   it('каждому организатору — своё событие, слов итога в нём нет', () => {
     const company = fresh();
-    expect(company.summaryToAnnounce([summary], MORNING)).toEqual(summary);
+    expect(company.reportToAnnounce(day, MORNING)).toEqual({ summary });
 
-    expectOk(company.announce(summary, [NURBOLAT, ALIYA], MORNING));
+    expectOk(company.announce({ summary }, [NURBOLAT, ALIYA], MORNING));
 
     expect(company.pullEvents()).toEqual(
       [NURBOLAT, ALIYA].map((personId) => ({
@@ -137,11 +139,47 @@ describe('CompanyAr.announce', () => {
 
   it('сказали — помнит и после записи; тексты остались начальными', () => {
     const company = fresh();
-    expectOk(company.announce(summary, [NURBOLAT], MORNING));
+    expectOk(company.announce({ summary }, [NURBOLAT], MORNING));
 
     const again = CompanyAr.restore(company.snapshot());
-    expect(again.summaryToAnnounce([summary], MORNING)).toBeUndefined();
+    expect(again.reportToAnnounce(day, MORNING)).toBeUndefined();
     expect(again.textOf('order', NURBOLAT)).toBe(STARTING_TEXTS.order);
     expect(again.canRestore('order', NURBOLAT)).toBe(false);
+  });
+
+  it('неделя с последним днём — одно событие каждому, и помнит об обоих', () => {
+    const company = fresh();
+    const both = { ...day, weeks: [week] };
+    expectOk(company.announce({ week, summary }, [NURBOLAT, ALIYA], MORNING));
+
+    expect(company.pullEvents()).toEqual(
+      [NURBOLAT, ALIYA].map((personId) => ({
+        name: 'company.company.weekAnnounced',
+        payload: {
+          companyId: ID,
+          personId,
+          from: '2026-12-23',
+          to: '2026-12-29',
+          lastDay: { summaryId: summary.id, day: '2026-12-29' },
+        },
+      })),
+    );
+    const again = CompanyAr.restore(company.snapshot());
+    expect(again.reportToAnnounce(both, MORNING)).toBeUndefined();
+    expect(again.reportToAnnounce(day, MORNING)).toBeUndefined();
+  });
+
+  it('о дне сказали раньше — в событии недели его нет, отметка дня прежняя', () => {
+    const company = fresh();
+    expectOk(company.announce({ summary }, [NURBOLAT], MORNING));
+    company.pullEvents();
+    expectOk(company.announce({ week }, [NURBOLAT], MORNING));
+
+    const [event] = company.pullEvents();
+    expect(event?.payload).not.toHaveProperty('lastDay');
+    expect(company.snapshot()).toMatchObject({
+      announcedTo: TO,
+      announcedWeek: '2026-12-29',
+    });
   });
 });

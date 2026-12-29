@@ -4,7 +4,10 @@ import {
   type CompanyModuleDef,
 } from '@u7-dev/domain/company';
 import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
-import { ListDaySummariesUcDef } from '@u7-dev/domain/reports/contract';
+import {
+  ListDaySummariesUcDef,
+  ListWeeksUcDef,
+} from '@u7-dev/domain/reports/contract';
 import { ok, type Timestamp } from 'dmg-core';
 import {
   JobFromDef,
@@ -47,21 +50,25 @@ export class AnnounceSummaryJob extends JobFromDef<
    */
   private async announce(polisId: string, uow: UnitOfWork, trace: Trace) {
     const at = this.now();
-    const read = await this.call(
+    const recent = {
+      polisId,
+      from: dayOf(at - ANNOUNCE_WITHIN_MS - DAY_MS),
+      to: dayOf(at + DAY_MS),
+    };
+    const days = await this.call(
       ListDaySummariesUcDef,
-      {
-        polisId,
-        from: dayOf(at - ANNOUNCE_WITHIN_MS - DAY_MS),
-        to: dayOf(at + DAY_MS),
-      },
+      recent,
       this.caller,
       trace,
     );
-    if (!read.ok) return read;
+    if (!days.ok) return days;
+    // Недели — после дней: соберут между чтениями — увидим и не скажем порознь.
+    const weeks = await this.call(ListWeeksUcDef, recent, this.caller, trace);
+    if (!weeks.ok) return weeks;
     const { companyRepo } = this.resolve;
-    const { summaries } = read.value;
+    const reports = { summaries: days.value.summaries, ...weeks.value };
     const before = await companyOf(companyRepo, polisId, at);
-    if (before.summaryToAnnounce(summaries, at) === undefined) return ok();
+    if (before.reportToAnnounce(reports, at) === undefined) return ok();
     const polis = await this.call(
       GetPolisUcDef,
       { polisId },
@@ -74,9 +81,9 @@ export class AnnounceSummaryJob extends JobFromDef<
         organizerSince === undefined ? [] : [person.personId],
     );
     const company = await companyOf(companyRepo, polisId, at);
-    const summary = company.summaryToAnnounce(summaries, at);
-    if (summary === undefined) return ok();
-    const announced = company.announce(summary, organizers, at);
+    const report = company.reportToAnnounce(reports, at);
+    if (report === undefined) return ok();
+    const announced = company.announce(report, organizers, at);
     if (!announced.ok) return announced;
     uow.register(company, companyRepo);
     return ok();
