@@ -10,7 +10,7 @@
 
 ## Связи
 
-- → Читает UC: [Что сделано по проекту](../../u7-dev/labor/getProjectWork.md) (внешний модуль), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль)
+- → Читает UC: [Что сделано по проекту](../../u7-dev/labor/getProjectWork.md) (внешний модуль), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль), [Вложенные цели](../../u7-dev/projects/listNestedGoals.md) (внешний модуль)
 - ← Включает: [Проекты компании](seeProjects.md)
 - ← Ведёт на экран: [Работы](projectCard.md#work), [Выбрать дни](projectWork.md#days), [За неделю](projectWork.md#week), [За вчера](projectWork.md#yesterday)
 
@@ -30,7 +30,7 @@
 
 ## Свойства
 
-- `examples`: chosenDays, busyWeek, manyTopics, quietWeek, noRecords, pastMidnight, freshToday, agentsOnly, workSilent
+- `examples`: chosenDays, busyWeek, manyTopics, namedAsGoal, quietWeek, noRecords, pastMidnight, freshToday, agentsOnly, workSilent
 
 ### `params`
 
@@ -49,4 +49,4 @@
 | `period` | "week" \| "yesterday" \| "days" | да | За неделю — сегодня и шесть дней до него; за вчера; за выбранные дни |
 | `span` | string | нет | Выбранные дни словами; нет — неделя или вчера |
 | `name` | string | нет | Имя проекта; нет — сейчас не прочитать |
-| `work` | object (поля — в Def, отпечаток 3713) | нет | Работа за промежуток; нет — сейчас не прочитать |
+| `work` | object (поля — в Def, отпечаток b3eb) | нет | Работа за промежуток; нет — сейчас не прочитать |

@@ -50,8 +50,14 @@ const nothing = (work: Work, period: Data['period']): string => {
 };
 
 const topics = (text: TextBuilder, work: Work) => {
-  for (const { topic, phrase, blocker } of work.topics) {
-    text.paragraph().bold(topic).line().text(phrase);
+  for (const { topic, goal, phrase, blocker } of work.topics) {
+    text.paragraph().bold(topic);
+    // Тему часто зовут как саму цель: повторяем имя, только если есть тёзка.
+    const hasTwin = work.topics.filter((one) => one.topic === topic).length > 1;
+    if (goal !== undefined && (goal !== topic || hasTwin)) {
+      text.text(` (цель «${goal}»)`);
+    }
+    text.line().text(phrase);
     if (blocker !== undefined) fact(text.line(), 'Мешает', blocker);
   }
   if (work.more > 0) fact(text.paragraph(), 'Ещё тем', `${work.more}.`);

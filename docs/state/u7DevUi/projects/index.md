@@ -42,7 +42,7 @@
 | [История изменений](projectHistory.md) `projectHistory` | Записи проекта или цели: день, кто, что изменилось и почему. | examples: agreement, goal, goalClosed, parts, wordy, silent |
 | [Проекты](projectList.md) `projectList` | Все проекты компании, и закрытые тоже. | examples: several, noProjects, seenByMember, projectsSilent |
 | [Опции](projectOptions.md) `projectOptions` | В каком порядке листать проекты и показывать ли закрытые. | examples: usual, changed |
-| [Работы по датам](projectWork.md) `projectWork` | Сделанное по темам, помехи и время людей и агентов. | examples: chosenDays, busyWeek, manyTopics, quietWeek, noRecords, pastMidnight, freshToday, agentsOnly, workSilent |
+| [Работы по датам](projectWork.md) `projectWork` | Сделанное по темам, помехи и время людей и агентов. | examples: chosenDays, busyWeek, manyTopics, namedAsGoal, quietWeek, noRecords, pastMidnight, freshToday, agentsOnly, workSilent |
 | [Когда собирают итоги](summaryTimes.md) `summaryTimes` | Во сколько собирают итог дня, в какой день и час — итог недели; организатор меняет их здесь. | examples: organizer, member, gathering, unknownRight, silent |
 | [Итоги недель](weekReports.md) `weekReports` | Итог одной недели — о проекте рассказом, о компании по проектам; соседние недели листают. | examples: company, project, waiting, gathering, quiet, noData, untold, recordsOnly, empty, silent |
 
