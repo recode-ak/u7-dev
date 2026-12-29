@@ -6,7 +6,6 @@ import {
   goalTasks,
   isGoalTaskDone,
   OUR_APP,
-  RETIRED_TASK_KINDS,
   SyncGoalTasksJobDef,
 } from '@u7-dev/domain/company';
 import {
@@ -55,18 +54,14 @@ export class SyncGoalTasksJob extends JobFromDef<
       this.caller,
       trace,
     );
-    const steps = [
-      ...KINDS.map((kind) => async () => {
-        if (!goals.ok) return goals;
-        // Раньше сверки: она закрыла бы сделанное как отменённое.
-        const closed = await this.closeDone(kind, goals.value, trace);
-        if (!closed.ok) return closed;
-        const items = goalTasks(goals.value, { polisId })[kind];
-        return this.sync(GoalTaskKind[kind], items, trace);
-      }),
-      ...RETIRED_TASK_KINDS.map((kind) => () => this.sync(kind, [], trace)),
-    ];
-    return job.forEach(steps, (step) => step());
+    return job.forEach(KINDS, async (kind) => {
+      if (!goals.ok) return goals;
+      // Раньше сверки: она закрыла бы сделанное как отменённое.
+      const closed = await this.closeDone(kind, goals.value, trace);
+      if (!closed.ok) return closed;
+      const items = goalTasks(goals.value, { polisId })[kind];
+      return this.sync(GoalTaskKind[kind], items, trace);
+    });
   }
 
   private async closeDone(

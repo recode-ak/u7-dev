@@ -23,16 +23,6 @@ export const GoalTaskKind = {
   rework: 'projects.reworkGoal',
 } as const;
 
-/**
- * Ушедшие виды: их открывал прежний бот, пока части проекта были стадиями.
- * Сверяются с пустым списком — оставшиеся отменяются. Убрать после первой
- * сверки на живых данных, когда open-polis подтвердит, что таких не осталось.
- */
-export const RETIRED_TASK_KINDS = [
-  'projects.acceptStage',
-  'projects.reworkStage',
-] as const;
-
 export type GoalTasks = Readonly<
   Record<keyof typeof GoalTaskKind, readonly GoalTask[]>
 >;
