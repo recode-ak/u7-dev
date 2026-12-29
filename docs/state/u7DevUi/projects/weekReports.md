@@ -10,7 +10,7 @@
 
 ## Связи
 
-- → Читает UC: [Проект](../../u7-dev/projects/getProject.md) (внешний модуль), [Недели](../../u7-dev/reports/listWeeks.md) (внешний модуль)
+- → Читает UC: [Проект](../../u7-dev/projects/getProject.md) (внешний модуль), [Недели дела](../../u7-dev/reports/listWeeks.md) (внешний модуль)
 - ← Включает: [Проекты компании](seeProjects.md)
 - ← Ведёт на экран: [По неделям](daySummaries.md#weeks), [« Раньше](weekReports.md#earlier), [Позже »](weekReports.md#later)
 - ← Ведёт на экран: [Итог недели](weekReport.md)

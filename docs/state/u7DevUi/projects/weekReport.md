@@ -18,7 +18,7 @@
 
 - → Ведёт на экран: [Итоги дней](daySummaries.md), [Итоги недель](weekReports.md)
 - → Уведомляется событием: [Пора сказать об итоге недели](../../u7-dev/company/events.md#company/weekAnnounced)
-- → Читает UC: [Недели](../../u7-dev/reports/listWeeks.md) (внешний модуль)
+- → Читает UC: [Недели дела](../../u7-dev/reports/listWeeks.md) (внешний модуль)
 - ← Включает: [Бот компании u7-dev](../../index.md#u7DevBot)
 
 ## Свойства
