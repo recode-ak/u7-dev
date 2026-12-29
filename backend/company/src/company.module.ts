@@ -2,6 +2,7 @@ import { CompanyModuleDef } from '@u7-dev/domain/company';
 import type { Identified } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import type { CompanyRepo } from './company/company.repo';
+import { AnnounceSummaryJob } from './company/job/announce-summary.job';
 import { SyncGoalTasksJob } from './company/job/sync-goal-tasks.job';
 import { AcceptGoalUc } from './company/uc/accept-goal.uc';
 import { EditProjectUc } from './company/uc/edit-project.uc';
@@ -41,6 +42,7 @@ export const companyMap = {
   },
   jobs: {
     syncGoalTasks: SyncGoalTasksJob,
+    announceSummary: AnnounceSummaryJob,
     // gen:defs:jobs
   },
 } satisfies ModuleMap<typeof CompanyModuleDef, CompanyDeps, Identified>;

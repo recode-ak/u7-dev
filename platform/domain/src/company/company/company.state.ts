@@ -45,6 +45,13 @@ export const CompanyState = v.object({
     } satisfies Record<CompanyPart, unknown>),
     v.description('Правленые части; нет части — её не правили'),
   ),
+  /** Необязательное: прежние файлы без него открываются, а прежний код его не читает. */
+  announcedTo: v.pipe(
+    v.optional(F.timestamp('конца дня, о котором сказано')),
+    v.description(
+      'Конец последнего дня, об итоге которого сказали организаторам; нет — ещё не говорили',
+    ),
+  ),
   status: F.picklist(['active'], 'Статус'),
 });
 

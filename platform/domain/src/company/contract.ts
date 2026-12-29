@@ -6,6 +6,8 @@
 
 /** Кто: экраны «Приёмной». Зачем: показать и править тексты. */
 export { CompanyErrors } from './company/company.errors';
+/** Кто: уведомление «Итог дня». Зачем: повод написать организатору. */
+export { CompanyEvents } from './company/company.events';
 export { CompanyPart, CompanyRecord } from './company/company.parts';
 export { CompanyText } from './company/company.state';
 /** Кто: карточки задач в «Проектах». Зачем: карточку находят по виду задачи. */

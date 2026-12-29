@@ -1,7 +1,9 @@
 import { ModuleDef } from 'dmg-core';
 import { PolisModuleDef } from '../polis/contract';
 import { ProjectsModuleDef } from '../projects/contract';
+import { ReportsModuleDef } from '../reports/contract';
 import { CompanyArDef } from './company/company.ar';
+import { AnnounceSummaryJobDef } from './company/job/announce-summary.job';
 import { SyncGoalTasksJobDef } from './company/job/sync-goal-tasks.job';
 import { AcceptGoalUcDef } from './company/uc/accept-goal.uc';
 import { EditProjectUcDef } from './company/uc/edit-project.uc';
@@ -18,10 +20,11 @@ export const CompanyModuleDef = ModuleDef.define({
   name: 'company',
   label: 'Компания',
   description:
-    'Хранит, что компания говорит о себе в «Приёмной», и решает, кому править это и её запись в open-polis, кому заводить и менять проекты и принимать цели внутри них.',
+    'Хранит, что компания говорит о себе в «Приёмной», и решает, кому править это и её запись в open-polis, кому заводить и менять проекты и принимать цели внутри них. Утром говорит организаторам, что готов итог дня.',
   dependsOn: [
     PolisModuleDef,
     ProjectsModuleDef,
+    ReportsModuleDef,
     // gen:defs:dependsOn
   ],
   aggregates: [
@@ -45,6 +48,7 @@ export const CompanyModuleDef = ModuleDef.define({
   ],
   jobs: [
     SyncGoalTasksJobDef,
+    AnnounceSummaryJobDef,
     // gen:defs:jobs
   ],
 });

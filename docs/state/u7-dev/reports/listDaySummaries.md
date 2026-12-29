@@ -10,6 +10,7 @@
 
 - → Отказывает ошибкой: [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Проекта нет](../projects/errors.md#project/PROJECT_NOT_FOUND) (внешний модуль)
 - → Работает с агрегатом: [Итог дня](daySummary.md) (внешний модуль)
+- ← Вызывает UC: [Сказать об итоге дня](../company/index.md#announceSummary)
 
 ## Свойства
 

@@ -12,12 +12,13 @@ import { CompanyEvents } from './company.events';
 import { type CompanyPart, isPage, type PagePart } from './company.parts';
 import { CompanyState, type TextRecord } from './company.state';
 import { STARTING_INVITATION, STARTING_TEXTS } from './starting-texts.const';
+import { type DaySummary, summaryToAnnounce } from './summary-to-announce';
 
 export const CompanyArDef = AggregateDef.define({
   name: 'company',
   label: 'Компания',
   description:
-    'Что компания говорит о себе в «Приёмной»: личное руководителя и тексты страниц. Появляется с первой правкой; до неё — начальные тексты.',
+    'Что компания говорит о себе в «Приёмной»: личное руководителя и тексты страниц, — и о каком итоге дня уже сказано организаторам. Появляется с первой правкой или первым итогом; без правок тексты — начальные.',
   state: CompanyState,
   statuses: { active: { label: 'Действует' } },
   transitions: {},
@@ -113,6 +114,37 @@ export class CompanyAr extends Aggregate<typeof CompanyArDef> {
     return this.change(at, (draft, emit) => {
       draft.texts[part] = written(authorId, previous, text);
       emit(CompanyEvents.textRestored.make(this.ref(part, authorId)));
+      return ok();
+    });
+  }
+
+  /** Итог дня, о котором пора сказать организаторам; рано, поздно или уже сказали — нет. */
+  summaryToAnnounce(
+    summaries: readonly DaySummary[],
+    at: Timestamp,
+  ): DaySummary | undefined {
+    return summaryToAnnounce(summaries, this.state.announcedTo, at);
+  }
+
+  /** Отмечает итог сказанным; каждому организатору — своё событие. */
+  announce(
+    { id, day, to }: Pick<DaySummary, 'id' | 'day' | 'to'>,
+    organizers: readonly string[],
+    at: Timestamp,
+  ): Result<void, never> {
+    const companyId = this.uuid;
+    return this.change(at, (draft, emit) => {
+      draft.announcedTo = to;
+      for (const personId of organizers) {
+        emit(
+          CompanyEvents.summaryAnnounced.make({
+            companyId,
+            personId,
+            summaryId: id,
+            day,
+          }),
+        );
+      }
       return ok();
     });
   }

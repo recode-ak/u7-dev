@@ -8,7 +8,7 @@ const payload = v.object({
   authorId: F.uuid('того, кто правил'),
 });
 
-/** Самого текста в событиях нет: в нём бывают личные телефоны. */
+/** Самого текста, и слов итога, в событиях нет: в тексте бывают личные телефоны. */
 export const CompanyEvents = EventDef.define('company.company', {
   textEdited: {
     label: 'Текст изменён',
@@ -19,5 +19,16 @@ export const CompanyEvents = EventDef.define('company.company', {
     label: 'Возвращён прежний текст',
     description: 'Руководитель вернул прежний текст части «Приёмной».',
     payload,
+  },
+  summaryAnnounced: {
+    label: 'Пора сказать об итоге дня',
+    description:
+      'Итог дня компании собран, и настало утро: об этом говорят организатору, каждому своё событие.',
+    payload: v.object({
+      companyId: F.uuid('компании'),
+      personId: F.uuid('организатора'),
+      summaryId: F.uuid('итога дня'),
+      day: F.day('За какой день итог'),
+    }),
   },
 });

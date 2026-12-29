@@ -103,3 +103,45 @@ describe('смена руководителя', () => {
     expect(company.textOf('invitation', undefined)).toBe('Я Нурболат');
   });
 });
+
+describe('CompanyAr.announce', () => {
+  /** Пять утра 30 декабря в Уральске и десять того же утра. */
+  const TO = Date.UTC(2026, 11, 30);
+  const MORNING = TO + 5 * 60 * 60 * 1000;
+  const summary = {
+    id: testUuid('summary'),
+    day: '2026-12-29',
+    to: TO,
+    timeZone: 'Asia/Oral',
+    made: 'model',
+  };
+
+  it('каждому организатору — своё событие, слов итога в нём нет', () => {
+    const company = fresh();
+    expect(company.summaryToAnnounce([summary], MORNING)).toEqual(summary);
+
+    expectOk(company.announce(summary, [NURBOLAT, ALIYA], MORNING));
+
+    expect(company.pullEvents()).toEqual(
+      [NURBOLAT, ALIYA].map((personId) => ({
+        name: 'company.company.summaryAnnounced',
+        payload: {
+          companyId: ID,
+          personId,
+          summaryId: summary.id,
+          day: '2026-12-29',
+        },
+      })),
+    );
+  });
+
+  it('сказали — помнит и после записи; тексты остались начальными', () => {
+    const company = fresh();
+    expectOk(company.announce(summary, [NURBOLAT], MORNING));
+
+    const again = CompanyAr.restore(company.snapshot());
+    expect(again.summaryToAnnounce([summary], MORNING)).toBeUndefined();
+    expect(again.textOf('order', NURBOLAT)).toBe(STARTING_TEXTS.order);
+    expect(again.canRestore('order', NURBOLAT)).toBe(false);
+  });
+});
