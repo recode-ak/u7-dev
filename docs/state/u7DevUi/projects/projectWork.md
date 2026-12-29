@@ -30,7 +30,7 @@
 
 ## Свойства
 
-- `examples`: chosenDays, busyWeek, manyTopics, quietWeek, noRecords, pastMidnight, freshToday, agentsOnly, workSilent
+- `examples`: chosenDays, busyWeek, manyTopics, namedAsGoal, quietWeek, noRecords, pastMidnight, freshToday, agentsOnly, workSilent
 
 ### `params`
 

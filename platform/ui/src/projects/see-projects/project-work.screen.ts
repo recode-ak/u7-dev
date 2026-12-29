@@ -172,6 +172,27 @@ export const ProjectWorkScreenDef = ScreenDef.define({
         },
       },
     },
+    namedAsGoal: {
+      label: 'Темы названы как цели',
+      description: 'Имя цели повторяют, только чтобы отличить тёзку.',
+      params: { projectId: ID, period: 'week' },
+      data: {
+        period: 'week',
+        name: 'Сайт пекарни',
+        work: {
+          ...WORK,
+          topics: [
+            { topic: 'Форма заказа', phrase: 'Решили, что в ней спрашивать' },
+            {
+              topic: 'Форма заказа',
+              goal: 'Форма заказа',
+              phrase: 'Форма отправляет заказ',
+            },
+            { topic: 'Доставка', goal: 'Доставка', phrase: 'Нашли курьера' },
+          ],
+        },
+      },
+    },
     quietWeek: {
       label: 'За неделю не работали',
       description: 'Последняя работа — раньше.',
