@@ -4,6 +4,8 @@ import { ReworkGoalPlugDef } from './goal-tasks/rework-goal.plug';
 import { EditProjectScreenDef } from './run-projects/edit-project.screen';
 import { NewProjectScreenDef } from './run-projects/new-project.screen';
 import { RunProjectsStoryDef } from './run-projects/run-projects.story';
+import { DaySummariesScreenDef } from './see-projects/day-summaries.screen';
+import { DaySummaryNotificationDef } from './see-projects/day-summary.notification';
 import { ProjectHistoryScreenDef } from './see-projects/project-history.screen';
 import { ProjectWorkScreenDef } from './see-projects/project-work.screen';
 import { SeeProjectsStoryDef } from './see-projects/see-projects.story';
@@ -25,6 +27,7 @@ export const ProjectsUiModuleDef = UiModuleDef.define({
     ProjectListScreenDef,
     ProjectCardScreenDef,
     ProjectWorkScreenDef,
+    DaySummariesScreenDef,
     ProjectHistoryScreenDef,
     NewProjectScreenDef,
     EditProjectScreenDef,
@@ -40,6 +43,7 @@ export const ProjectsUiModuleDef = UiModuleDef.define({
     // gen:stories
   ],
   notifications: [
+    DaySummaryNotificationDef,
     // gen:notifications
   ],
   sockets: [

@@ -10,6 +10,7 @@ import * as v from 'valibot';
 import { HaveTaskScreenDef } from '../../reception/shared/have-task.screen';
 import { EditProjectScreenDef } from '../run-projects/edit-project.screen';
 import { NewProjectScreenDef } from '../run-projects/new-project.screen';
+import { DaySummariesScreenDef } from '../see-projects/day-summaries.screen';
 import { ProjectHistoryScreenDef } from '../see-projects/project-history.screen';
 import { ProjectWorkScreenDef } from '../see-projects/project-work.screen';
 import { CanStart } from './can-start';
@@ -133,6 +134,11 @@ export const ProjectCardScreenDef = ScreenDef.define({
       label: 'Работы',
       description: 'Работа по проекту за неделю.',
       to: (): readonly AnyScreenDef[] => [ProjectWorkScreenDef],
+    },
+    days: {
+      label: 'Итоги дней',
+      description: 'Что сделали за последний день; прежние листают.',
+      to: (): readonly AnyScreenDef[] => [DaySummariesScreenDef],
     },
     history: {
       label: 'История',

@@ -7,6 +7,7 @@ import { GoalOptionsScreenDef } from '../shared/goal-options.screen';
 import { ProjectCardScreenDef } from '../shared/project-card.screen';
 import { ProjectListScreenDef } from '../shared/project-list.screen';
 import { ProjectOptionsScreenDef } from '../shared/project-options.screen';
+import { DaySummariesScreenDef } from './day-summaries.screen';
 import { ProjectHistoryScreenDef } from './project-history.screen';
 import { ProjectWorkScreenDef } from './project-work.screen';
 // gen:imports
@@ -20,7 +21,7 @@ export const SeeProjectsStoryDef = StoryDef.define({
   name: 'seeProjects',
   label: 'Проекты компании',
   description:
-    'Человек смотрит проекты компании, цели внутри них, что сделано за неделю и что меняли.',
+    'Человек смотрит проекты компании, цели внутри них, что сделано за неделю и за день и что меняли.',
   callers: ['user'],
   goal: 'чтобы видеть, где проект, и никого об этом не расспрашивать',
   start: ProjectCardScreenDef,
@@ -28,6 +29,7 @@ export const SeeProjectsStoryDef = StoryDef.define({
     ProjectListScreenDef,
     ProjectCardScreenDef,
     ProjectWorkScreenDef,
+    DaySummariesScreenDef,
     ProjectHistoryScreenDef,
     GoalCardScreenDef,
     GoalListScreenDef,

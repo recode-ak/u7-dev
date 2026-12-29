@@ -43,8 +43,10 @@ export const botWorld = (
   feedOf?: (clock: Clock) => AppPorts['feed'],
   /** Собранное приложение: тесту, который зовёт его мимо бота. */
   built: (app: App) => void = () => {},
+  /** Данные, которые переживут мир: тесту о перезапуске; убирает их он сам. */
+  kept?: TempDir,
 ) => {
-  const dir = TempDir.create('u7-bot-');
+  const dir = kept ?? TempDir.create('u7-bot-');
   return TelegramWorld.create({
     app: (ports) => {
       const app = new App(
@@ -74,7 +76,7 @@ export const botWorld = (
         ids,
       }),
     persons: PERSONS,
-    cleanup: () => dir.dispose(),
+    cleanup: () => (kept === undefined ? dir.dispose() : undefined),
   });
 };
 

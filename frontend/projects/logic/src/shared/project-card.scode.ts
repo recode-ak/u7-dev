@@ -5,6 +5,7 @@ import {
   ListProjectsUcDef,
 } from '@u7-dev/domain/projects/contract';
 import {
+  DaySummariesScreenDef,
   EditProjectScreenDef,
   GoalCardScreenDef,
   HaveTaskScreenDef,
@@ -91,6 +92,12 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
           ? ProjectListScreenDef.at({})
           : ProjectWorkScreenDef.at({ projectId, period: 'week' }),
     },
+    days: {
+      done: ({ data: { projectId } }) =>
+        projectId === undefined
+          ? ProjectListScreenDef.at({})
+          : DaySummariesScreenDef.at({ projectId }),
+    },
     previous: {
       done: ({ params, data }) =>
         ProjectCardScreenDef.at({ ...params, ...place(data.previous) }),
@@ -126,6 +133,7 @@ export class ProjectCardScreenCode extends ScreenCode<Screen> {
   override readonly availability: Partial<AvailabilityFns<Screen>> = {
     goals: shownIf(({ project }) => project?.goals !== undefined),
     work: shownIf(({ project }) => project !== undefined),
+    days: shownIf(({ project }) => project !== undefined),
     history: shownIf(({ project }) => project !== undefined),
     edit: shownIf(({ canEdit }) => canEdit),
     // На странице проекта — только о нём: завести и заказать — в списке.

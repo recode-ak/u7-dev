@@ -24,6 +24,7 @@ import {
   ChatViews,
   DialogRenderer,
   MessagePreview,
+  NotificationPresenter,
   ScreenPresenter,
 } from 'dmg-ui/chat-ui';
 import { ExamplePreview, ForeignCodes } from 'dmg-ui/testing';
@@ -43,12 +44,14 @@ const views = AppChatViews.ofSet(U7DevUiSetDef, [
   tasksChatViews,
   reportsChatViews,
   receptionChatViews,
-  ChatViews.of(
-    ProjectsUiModuleDef,
-    ProjectsUiModuleDef.screens.map((screen) =>
+  ChatViews.of(ProjectsUiModuleDef, [
+    ...ProjectsUiModuleDef.screens.map((screen) =>
       ScreenPresenter.for(screen, () => screen.label),
     ),
-  ),
+    ...ProjectsUiModuleDef.notifications.map((notification) =>
+      NotificationPresenter.for(notification, () => notification.label),
+    ),
+  ]),
 ]);
 // Примеры несут готовые данные: компанию никто не читает.
 const codes = AppCodeLoaders.ofSet(U7DevUiSetDef, [

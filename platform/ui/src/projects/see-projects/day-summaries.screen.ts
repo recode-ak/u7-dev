@@ -1,0 +1,249 @@
+import { GetProjectUcDef } from '@u7-dev/domain/projects/contract';
+import {
+  GetSummaryTimeUcDef,
+  ListDaySummariesUcDef,
+} from '@u7-dev/domain/reports/contract';
+import { F } from 'dmg-core';
+import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
+import * as v from 'valibot';
+import { SummaryBlockers } from './summary-blockers.fields';
+
+/** Какой день открыть: за один день итогов бывает два, поэтому ещё и id. */
+const Turn = v.object({
+  day: F.day('День'),
+  summaryId: F.uuid('итога'),
+});
+
+const neighbour = (what: string) =>
+  v.pipe(v.optional(Turn), v.description(what));
+
+const Summary = v.object({
+  day: v.pipe(v.string(), v.description('За какой день, словами')),
+  span: v.pipe(
+    v.optional(v.string()),
+    v.description(
+      'Точные границы; есть, только когда за этот день итогов два: сменили час',
+    ),
+  ),
+  text: v.pipe(v.string(), v.description('Что сделано, а не принято')),
+  made: v.pipe(
+    v.picklist(['retold', 'listed', 'asIs']),
+    v.description('Пересказала модель; перечень записей; слова как есть'),
+  ),
+  people: v.pipe(
+    v.array(
+      v.object({
+        name: v.optional(v.string()),
+        text: v.pipe(
+          v.optional(v.string()),
+          v.description('Что сделал; нет — о нём весь итог'),
+        ),
+      }),
+    ),
+    v.description('По строке на человека; у компании — пусто'),
+  ),
+  blockers: SummaryBlockers,
+  due: v.pipe(v.optional(v.string()), v.description('Срок в тот день')),
+  goals: v.pipe(
+    v.optional(
+      v.object({
+        accepted: v.pipe(v.number(), v.description('Сколько приняли люди')),
+        done: v.pipe(
+          v.number(),
+          v.description('Сколько выполнило приложение, без приёмки'),
+        ),
+        total: v.pipe(v.number(), v.description('Сколько всего')),
+      }),
+    ),
+    v.description('Счёт целей в тот день; нет — считать нечего'),
+  ),
+  missed: v.pipe(v.number(), v.description('Сколько записей не вошло')),
+});
+
+const ID = 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b';
+const EARLIER = {
+  day: '2026-12-28',
+  summaryId: '6b0c1c52-0c5e-4a57-9d3e-6f0f5a1f7c11',
+} as const;
+const LATER = {
+  day: '2026-12-30',
+  summaryId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
+} as const;
+
+const SUMMARY = {
+  day: '29 декабря',
+  text: 'Корзина считает сумму, оплата ещё не выпущена.',
+  made: 'retold',
+  people: [{ name: 'Борис', text: 'сделал расчёт' }],
+  blockers: {
+    shown: [
+      { text: 'нет цен', maybeCleared: false },
+      { text: 'нет макета', maybeCleared: true },
+    ],
+    more: 0,
+  },
+  due: '1 февраля',
+  goals: { accepted: 3, done: 0, total: 5 },
+  missed: 1,
+} as const;
+
+/** Что сделали за день: в проекте или во всей компании. */
+export const DaySummariesScreenDef = ScreenDef.define({
+  name: 'daySummaries',
+  label: 'Итоги дней',
+  description:
+    'Итог одного дня — что сделано, кто, что мешает, срок и сколько принято; соседние дни листают.',
+  params: v.strictObject({
+    projectId: v.pipe(
+      v.optional(F.uuid('проекта')),
+      v.description('Чей итог; нет — всей компании'),
+    ),
+    day: v.pipe(
+      v.optional(F.day('День')),
+      v.description('Нет — последний собранный'),
+    ),
+    summaryId: v.optional(F.uuid('итога')),
+  }),
+  reads: [GetProjectUcDef, ListDaySummariesUcDef, GetSummaryTimeUcDef],
+  data: v.object({
+    name: v.pipe(
+      v.optional(v.string()),
+      v.description('Имя проекта или компании; нет — сейчас не прочитать'),
+    ),
+    summary: v.pipe(
+      v.optional(Summary),
+      v.description('Итог; нет — показать нечего'),
+    ),
+    empty: v.pipe(
+      v.optional(
+        v.object({
+          ever: v.pipe(
+            v.boolean(),
+            v.description('Собирали ли итоги компании хоть раз'),
+          ),
+          next: v.pipe(
+            v.optional(v.string()),
+            v.description('Когда соберут следующий; нет — не прочитать'),
+          ),
+        }),
+      ),
+      v.description('Итогов нет; нет ни их, ни этого — polis не ответил'),
+    ),
+    earlier: neighbour('Собранный день раньше; нет — раньше не собирали'),
+    later: neighbour('Собранный день позже; нет — это последний'),
+  }),
+  actions: {
+    earlier: {
+      label: '« Раньше',
+      description: 'Предыдущий день, за который есть итог.',
+      to: (): readonly AnyScreenDef[] => [DaySummariesScreenDef],
+    },
+    later: {
+      label: 'Позже »',
+      description: 'Следующий день, за который есть итог.',
+      to: (): readonly AnyScreenDef[] => [DaySummariesScreenDef],
+    },
+  },
+  examples: {
+    project: {
+      label: 'День проекта',
+      description: 'Одна помеха, возможно, снята; запись опоздала.',
+      params: { projectId: ID },
+      data: { name: 'Сайт пекарни', summary: SUMMARY, earlier: EARLIER },
+    },
+    company: {
+      label: 'День компании',
+      description: 'Людей нет, у помех — где они; помех больше, чем видно.',
+      params: { ...EARLIER },
+      data: {
+        name: 'u7-dev',
+        summary: {
+          day: '28 декабря',
+          text: 'Бот показывает вложенные цели, проект перенесён и сверен.',
+          made: 'retold',
+          people: [],
+          blockers: {
+            shown: [
+              {
+                text: 'нет договора с банком',
+                place: 'Сайт пекарни',
+                maybeCleared: false,
+              },
+            ],
+            more: 2,
+          },
+          missed: 0,
+        },
+        earlier: { ...EARLIER, day: '2026-12-25' },
+        later: LATER,
+      },
+    },
+    listed: {
+      label: 'Перечень',
+      description:
+        'Модель не ответила; часть целей выполнило приложение, один человек без имени.',
+      params: { projectId: ID },
+      data: {
+        name: 'Сайт пекарни',
+        summary: {
+          ...SUMMARY,
+          text: 'Сделал расчёт\nПоправил форму',
+          made: 'listed',
+          people: [{ name: 'Борис' }, { text: 'поправил форму' }],
+          blockers: { shown: [], more: 0 },
+          goals: { accepted: 1, done: 2, total: 5 },
+          missed: 0,
+        },
+        later: LATER,
+      },
+    },
+    twice: {
+      label: 'Второй итог за тот же день',
+      description: 'Сменили час; единственная запись — как есть.',
+      params: { projectId: ID, ...LATER },
+      data: {
+        name: 'Сайт пекарни',
+        summary: {
+          day: '30 декабря',
+          span: 'с 18:00 30 декабря до 5:00 31 декабря',
+          text: 'Починил корзину.',
+          made: 'asIs',
+          people: [{ name: 'Борис' }],
+          blockers: { shown: [], more: 0 },
+          missed: 0,
+        },
+        earlier: LATER,
+      },
+    },
+    first: {
+      label: 'Ещё не собирали',
+      description: 'Сказано, когда ждать первого.',
+      params: { projectId: ID },
+      data: {
+        name: 'Сайт пекарни',
+        empty: { ever: false, next: '5:00 30 декабря' },
+      },
+    },
+    quiet: {
+      label: 'Давно не работали',
+      description: 'Компания итоги собирает, а здесь за месяц ни одного.',
+      params: { projectId: ID },
+      data: {
+        name: 'Сайт пекарни',
+        empty: { ever: true, next: '5:00 30 декабря' },
+      },
+    },
+    unknownTime: {
+      label: 'Когда соберут, не прочитать',
+      description: 'Час не ответил, а итогов нет.',
+      params: { projectId: ID },
+      data: { name: 'Сайт пекарни', empty: { ever: false } },
+    },
+    silent: {
+      label: 'Итоги не прочитать',
+      description: 'open-polis молчит.',
+      params: { projectId: ID },
+      data: {},
+    },
+  },
+});

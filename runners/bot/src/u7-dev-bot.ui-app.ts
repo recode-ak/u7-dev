@@ -1,4 +1,5 @@
 import {
+  DaySummaryNotificationDef,
   EditTextsStoryDef,
   MeetCompanyStoryDef,
   RunProjectsStoryDef,
@@ -45,6 +46,7 @@ export const U7DevBotUiAppDef = UiAppDef.define({
     TaskOpenedNotificationDef,
     TaskSettledNotificationDef,
     TaskRefusedNotificationDef,
+    DaySummaryNotificationDef,
   ],
   entries: {
     start: {

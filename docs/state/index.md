@@ -57,7 +57,7 @@
 ### Связи
 
 - → Вход: [Сделано мной](u7DevUi/polisReports/myReports.md), [Я поручил](u7DevUi/polisTasks/authoredTasks.md), [На мне](u7DevUi/polisTasks/myTasks.md), [Старт](u7DevUi/reception/welcome.md)
-- → Включает: [Записать сделанное](u7DevUi/polisReports/recordDone.md), [Поставить задачу](u7DevUi/polisTasks/giveTask.md), [Поручение](u7DevUi/polisTasks/handleTask.md), [Новая задача](u7DevUi/polisTasks/taskOpened.md), [Отказ от поручения](u7DevUi/polisTasks/taskRefused.md), [Поручение закрыто](u7DevUi/polisTasks/taskSettled.md), [Я поручил](u7DevUi/polisTasks/viewAuthoredTasks.md), [На мне](u7DevUi/polisTasks/viewMyTasks.md), [Ведение проектов](u7DevUi/projects/runProjects.md), [Проекты компании](u7DevUi/projects/seeProjects.md), [Правка текстов](u7DevUi/reception/editTexts.md), [Знакомство с компанией](u7DevUi/reception/meetCompany.md)
+- → Включает: [Записать сделанное](u7DevUi/polisReports/recordDone.md), [Поставить задачу](u7DevUi/polisTasks/giveTask.md), [Поручение](u7DevUi/polisTasks/handleTask.md), [Новая задача](u7DevUi/polisTasks/taskOpened.md), [Отказ от поручения](u7DevUi/polisTasks/taskRefused.md), [Поручение закрыто](u7DevUi/polisTasks/taskSettled.md), [Я поручил](u7DevUi/polisTasks/viewAuthoredTasks.md), [На мне](u7DevUi/polisTasks/viewMyTasks.md), [Итог дня](u7DevUi/projects/daySummary.md), [Ведение проектов](u7DevUi/projects/runProjects.md), [Проекты компании](u7DevUi/projects/seeProjects.md), [Правка текстов](u7DevUi/reception/editTexts.md), [Знакомство с компанией](u7DevUi/reception/meetCompany.md)
 - → Не включает сторис: [Обсудить заказ](u7DevUi/reception/discussOrder.md)
 
 ### Состав
@@ -116,9 +116,9 @@
 | Вид | Узлов |
 |---|---|
 | Сторис | 10 |
-| Экран | 30 |
-| Уведомление | 3 |
-| Действие экрана | 136 |
+| Экран | 31 |
+| Уведомление | 4 |
+| Действие экрана | 139 |
 | Место | 1 |
 | Вклад | 2 |
 | Вариант вклада | 5 |

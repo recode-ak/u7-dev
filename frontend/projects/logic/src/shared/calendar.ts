@@ -36,6 +36,32 @@ export class Calendar {
     };
   }
 
+  /**
+   * Дни, которые читают ради итога за `day`: месяц до него и месяц после.
+   * День не назван — последний месяц; завтра — если у компании оно уже настало.
+   */
+  around(day: string | undefined): {
+    readonly from: string;
+    readonly to: string;
+  } {
+    const tomorrow = this.today.add({ days: 1 });
+    const middle = day === undefined ? tomorrow : Temporal.PlainDate.from(day);
+    const after = middle.add({ months: 1 });
+    const { compare } = Temporal.PlainDate;
+    return {
+      from: middle.subtract({ months: 1 }).toString(),
+      to: (compare(after, tomorrow) < 0 ? after : tomorrow).toString(),
+    };
+  }
+
+  /** Момент словами: «18:00 30 декабря». */
+  moment(at: Timestamp): string {
+    const { hour, minute } = Temporal.Instant.fromEpochMilliseconds(
+      at,
+    ).toZonedDateTimeISO(this.place.timeZone);
+    return `${hour}:${String(minute).padStart(2, '0')} ${this.at(at)}`;
+  }
+
   /** Дни словами человека; наоборот — меняем местами. Не дни — `undefined`. */
   days(text: string): Chosen | undefined {
     const asked = parseDays(text);

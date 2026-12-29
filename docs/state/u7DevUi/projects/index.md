@@ -15,8 +15,9 @@
 | Вид | Узлов |
 |---|---|
 | Сторис | 2 |
-| Экран | 10 |
-| Действие экрана | 46 |
+| Экран | 11 |
+| Уведомление | 1 |
+| Действие экрана | 49 |
 | Вклад | 2 |
 | Вариант вклада | 5 |
 
@@ -25,12 +26,13 @@
 | Узел | Описание | Свойства |
 |---|---|---|
 | [Ведение проектов](runProjects.md) `runProjects` | Координатор заводит проект, он же или тот, кто проект ведёт, меняет договорённость. | callers: user; goal: чтобы договорённость сразу была там, где её видят заказчик и команда; start: u7DevUi/projects/newProject |
-| [Проекты компании](seeProjects.md) `seeProjects` | Человек смотрит проекты компании, цели внутри них, что сделано за неделю и что меняли. | callers: user; goal: чтобы видеть, где проект, и никого об этом не расспрашивать; start: u7DevUi/projects/projectCard |
+| [Проекты компании](seeProjects.md) `seeProjects` | Человек смотрит проекты компании, цели внутри них, что сделано за неделю и за день и что меняли. | callers: user; goal: чтобы видеть, где проект, и никого об этом не расспрашивать; start: u7DevUi/projects/projectCard |
 
 ## Экран
 
 | Узел | Описание | Свойства |
 |---|---|---|
+| [Итоги дней](daySummaries.md) `daySummaries` | Итог одного дня — что сделано, кто, что мешает, срок и сколько принято; соседние дни листают. | examples: project, company, listed, twice, first, quiet, unknownTime, silent |
 | [Что меняем?](editProject.md) `editProject` | Координатор или тот, кто ведёт проект, меняет в нём одно поле. | examples: ordered, own, lifted, closed, stranger, silent |
 | [Цель](goalCard.md) `goalCard` | Что обещали, что готово и где посмотреть; принимающий принимает или возвращает. | examples: toDecide, own, seen, returned, withGoals, inside, accepted, done, unfinished, none, silent |
 | [Все цели](goalList.md) `goalList` | Цели прямо внутри проекта или цели и что с каждой. | examples: several, none, silent |
@@ -41,6 +43,12 @@
 | [Проекты](projectList.md) `projectList` | Все проекты компании, и закрытые тоже. | examples: several, noProjects, seenByMember, projectsSilent |
 | [Опции](projectOptions.md) `projectOptions` | В каком порядке листать проекты и показывать ли закрытые. | examples: usual, changed |
 | [Работы по датам](projectWork.md) `projectWork` | Сделанное по темам, помехи и время людей и агентов. | examples: chosenDays, busyWeek, manyTopics, quietWeek, noRecords, pastMidnight, freshToday, agentsOnly, workSilent |
+
+## Уведомление
+
+| Узел | Описание | Свойства |
+|---|---|---|
+| [Итог дня](daySummary.md) `daySummary` | Что сделано в компании за день и что мешает. | audience: Организаторам компании, и руководителю; examples: usual, blocked, clear, unread |
 
 ## Вклад
 

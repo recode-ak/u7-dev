@@ -1,5 +1,7 @@
 import {
   AcceptGoalPlugDef,
+  DaySummariesScreenDef,
+  DaySummaryNotificationDef,
   EditProjectScreenDef,
   GoalCardScreenDef,
   GoalListScreenDef,
@@ -40,6 +42,20 @@ export const projectsCodes = (source: ProjectsSource): CodeLoaders =>
         new (
           await import('./see-projects/project-work.scode')
         ).ProjectWorkScreenCode(source),
+    ),
+    CodeLoader.screen(
+      DaySummariesScreenDef,
+      async () =>
+        new (
+          await import('./see-projects/day-summaries.scode')
+        ).DaySummariesScreenCode(source),
+    ),
+    CodeLoader.notification(
+      DaySummaryNotificationDef,
+      async () =>
+        new (
+          await import('./see-projects/day-summary.ncode')
+        ).DaySummaryNotificationCode(source),
     ),
     CodeLoader.screen(
       NewProjectScreenDef,

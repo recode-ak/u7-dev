@@ -7,12 +7,15 @@ export { ProjectsUiModuleDef } from './projects/projects.ui-module';
 export { EditProjectScreenDef } from './projects/run-projects/edit-project.screen';
 export { NewProjectScreenDef } from './projects/run-projects/new-project.screen';
 export { RunProjectsStoryDef } from './projects/run-projects/run-projects.story';
+export { DaySummariesScreenDef } from './projects/see-projects/day-summaries.screen';
+export { DaySummaryNotificationDef } from './projects/see-projects/day-summary.notification';
 export { ProjectHistoryScreenDef } from './projects/see-projects/project-history.screen';
 export {
   ProjectWorkScreenDef,
   TOPICS_MAX,
 } from './projects/see-projects/project-work.screen';
 export { SeeProjectsStoryDef } from './projects/see-projects/see-projects.story';
+export type { SummaryBlockers } from './projects/see-projects/summary-blockers.fields';
 export { type DayPoint, parseDays } from './projects/shared/days-text';
 export { GoalCardScreenDef } from './projects/shared/goal-card.screen';
 export { USUAL_WORDS } from './projects/shared/goal-decision.fields';

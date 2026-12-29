@@ -4,15 +4,33 @@ import type { DataOf } from 'dmg-ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
 
 type Project = NonNullable<DataOf<typeof ProjectCardScreenDef>['project']>;
-type Count = NonNullable<Project['goals']>;
+type Count = Pick<NonNullable<Project['goals']>, 'accepted' | 'done' | 'total'>;
 
-/** Счёт целей внутри; закрытые приложением никто не принимал — отдельно. */
-export const countGoals = (
-  text: TextBuilder,
-  { accepted, done, total }: Count,
-) => {
+/** Счёт целей: подпись и число; закрытые приложением никто не принимал — отдельно. */
+export const goalFacts = ({
+  accepted,
+  done,
+  total,
+}: Count): readonly (readonly [string, string | number])[] => [
   // Остановленные не в счёте: остались только они — считать нечего.
-  if (total === 0) return;
-  fact(text.paragraph(), 'Принято целей', `${accepted} из ${total}`);
-  if (done > 0) fact(text.line(), 'Сделано без приёмки', done);
+  ...(total === 0
+    ? []
+    : ([['Принято целей', `${accepted} из ${total}`]] as const)),
+  ...(total === 0 || done === 0
+    ? []
+    : ([['Сделано без приёмки', done]] as const)),
+];
+
+/** Подписи со значениями своим абзацем, по строке на каждую. */
+export const facts = (
+  text: TextBuilder,
+  list: readonly (readonly [string, string | number])[],
+) => {
+  for (const [index, [label, value]] of list.entries()) {
+    fact(index === 0 ? text.paragraph() : text.line(), label, value);
+  }
 };
+
+/** Счёт целей внутри — своим абзацем. */
+export const countGoals = (text: TextBuilder, count: Count) =>
+  facts(text, goalFacts(count));

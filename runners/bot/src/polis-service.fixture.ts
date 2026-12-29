@@ -36,6 +36,8 @@ export class PolisService {
    * но ответ не дошёл; `newer` — сервис новее бота: отказ, которого бот не знает.
    */
   readonly faults = new Map<string, 'refused' | 'lost' | 'newer'>();
+  /** Ответ операции, которой нечего прочесть в памяти: итоги дня собирает сервис. */
+  readonly answers = new Map<string, unknown>();
   private entry: CommandEndpoint;
   private readonly server: ReturnType<typeof Bun.serve>;
 
@@ -74,6 +76,9 @@ export class PolisService {
     const fault = this.faults.get(uc);
     if (fault === 'refused') return new Response('', { status: 503 });
     if (fault === 'newer') return Response.json(NEWER, { status: 409 });
+    if (this.answers.has(uc)) {
+      return Response.json({ ok: true, value: this.answers.get(uc) });
+    }
     const response = await this.entry.handle(request);
     return fault === 'lost' ? new Response('', { status: 503 }) : response;
   }
