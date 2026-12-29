@@ -7,6 +7,7 @@ import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { SummaryBlockers } from './summary-blockers.fields';
+import { SummaryTimesScreenDef } from './summary-times.screen';
 
 /** Какой день открыть: за один день итогов бывает два, поэтому ещё и id. */
 const Turn = v.object({
@@ -154,6 +155,11 @@ export const DaySummariesScreenDef = ScreenDef.define({
       label: 'Позже »',
       description: 'Следующий день, за который есть итог.',
       to: (): readonly AnyScreenDef[] => [DaySummariesScreenDef],
+    },
+    times: {
+      label: 'Когда собирают',
+      description: 'Расписание итогов; только у итогов компании.',
+      to: (): readonly AnyScreenDef[] => [SummaryTimesScreenDef],
     },
   },
   examples: {

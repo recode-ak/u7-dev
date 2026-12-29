@@ -1,6 +1,7 @@
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { SummaryTimesScreenDef } from '../see-projects/summary-times.screen';
 import { ProjectCardScreenDef } from './project-card.screen';
 import { ProjectOrder, ProjectsPlace } from './projects-place';
 
@@ -48,6 +49,11 @@ export const ProjectOptionsScreenDef = ScreenDef.define({
       label: 'Скрыть закрытые',
       description: 'Листать только открытые проекты.',
       to: CARD,
+    },
+    times: {
+      label: 'Когда собирают итоги',
+      description: 'Расписание итога дня и итога недели компании.',
+      to: (): readonly AnyScreenDef[] => [SummaryTimesScreenDef],
     },
   },
   examples: {

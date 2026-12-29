@@ -1,4 +1,8 @@
-import { ProjectCardScreenDef, type ProjectOptionsScreenDef } from '@u7-dev/ui';
+import {
+  ProjectCardScreenDef,
+  type ProjectOptionsScreenDef,
+  SummaryTimesScreenDef,
+} from '@u7-dev/ui';
 import { ok } from 'dmg-core';
 import {
   type ActionSteps,
@@ -38,6 +42,7 @@ export class ProjectOptionsScreenCode extends ScreenCode<Screen> {
     due: { done: inOrder('due') },
     showClosed: { done: withClosed(true) },
     hideClosed: { done: withClosed(false) },
+    times: { done: () => SummaryTimesScreenDef.at({}) },
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen>> = {

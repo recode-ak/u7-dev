@@ -9,6 +9,7 @@ import { DaySummaryNotificationDef } from './see-projects/day-summary.notificati
 import { ProjectHistoryScreenDef } from './see-projects/project-history.screen';
 import { ProjectWorkScreenDef } from './see-projects/project-work.screen';
 import { SeeProjectsStoryDef } from './see-projects/see-projects.story';
+import { SummaryTimesScreenDef } from './see-projects/summary-times.screen';
 import { GoalCardScreenDef } from './shared/goal-card.screen';
 import { GoalListScreenDef } from './shared/goal-list.screen';
 import { GoalOptionsScreenDef } from './shared/goal-options.screen';
@@ -28,6 +29,7 @@ export const ProjectsUiModuleDef = UiModuleDef.define({
     ProjectCardScreenDef,
     ProjectWorkScreenDef,
     DaySummariesScreenDef,
+    SummaryTimesScreenDef,
     ProjectHistoryScreenDef,
     NewProjectScreenDef,
     EditProjectScreenDef,

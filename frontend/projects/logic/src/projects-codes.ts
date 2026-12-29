@@ -14,6 +14,7 @@ import {
   ProjectsUiModuleDef,
   ProjectWorkScreenDef,
   ReworkGoalPlugDef,
+  SummaryTimesScreenDef,
 } from '@u7-dev/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
 import type { ProjectsSource } from './shared/projects-source.types';
@@ -49,6 +50,13 @@ export const projectsCodes = (source: ProjectsSource): CodeLoaders =>
         new (
           await import('./see-projects/day-summaries.scode')
         ).DaySummariesScreenCode(source),
+    ),
+    CodeLoader.screen(
+      SummaryTimesScreenDef,
+      async () =>
+        new (
+          await import('./see-projects/summary-times.scode')
+        ).SummaryTimesScreenCode(source),
     ),
     CodeLoader.notification(
       DaySummaryNotificationDef,
