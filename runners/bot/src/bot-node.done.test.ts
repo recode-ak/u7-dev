@@ -67,7 +67,13 @@ describe('«Сделано мной»', () => {
     await say('Починил сборку и тесты.');
     expect(leader().last().text).toContain('Сделано: Починил сборку и тесты.');
 
-    await press('Стереть', 'Да');
+    await press('Стереть');
+    // Собранный итог дня не меняется: об этом — до ответа, а не после.
+    expect(leader().last().text).toContain(
+      'В собранном итоге дня пересказ останется',
+    );
+
+    await press('Да');
     expect(leader().last().text).toContain('Запись стёрта');
     expect(leader().last().text).not.toContain('Починил');
   });
