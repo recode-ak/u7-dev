@@ -72,15 +72,6 @@ export class Calendar {
     };
   }
 
-  /** Дни, по которым видно неделю этого дня и обе соседние: длиннее семи дней недели нет. */
-  weekBeside(day: string): Days {
-    const middle = Temporal.PlainDate.from(day);
-    return {
-      from: middle.subtract({ days: 7 }).toString(),
-      to: middle.add({ days: 7 }).toString(),
-    };
-  }
-
   /** Год до завтрашнего дня: дольше за раз не спрашивают. */
   yearBefore(): Days {
     return {

@@ -11,6 +11,7 @@
 - → Проверяет правило: [Компания открыта](../polis/polis.md#timeOfOpen) (внешний модуль), [Называет приложение-хозяин](../polis/polis.md#timeSentByOwner) (внешний модуль), [Час — у компании](companyDay.md#timeOfCompany) (внешний модуль)
 - → Отказывает ошибкой: [Полис закрыт](../polis/errors.md#polis/POLIS_CLOSED) (внешний модуль), [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Полис ведёт другое приложение](../polis/errors.md#polis/POLIS_OWNER_APP_OTHER) (внешний модуль), [Полис — не компания](errors.md#companyDay/COMPANY_DAY_NOT_COMPANY) (внешний модуль), [Час уже такой](errors.md#companyDay/COMPANY_DAY_TIME_SAME) (внешний модуль)
 - → Работает с агрегатом: [День компании](companyDay.md) (внешний модуль)
+- ← Вызывает UC: [Час итога дня](../../u7DevUi/projects/summaryTimes.md#changeDay)
 
 ## Свойства
 

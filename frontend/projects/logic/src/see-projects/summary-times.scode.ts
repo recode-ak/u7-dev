@@ -102,9 +102,10 @@ export class SummaryTimesScreenCode extends ScreenCode<Screen, AppUser> {
         week: {
           weekday: week.weekday,
           hour: week.hour,
-          from: calendar(week.timeZone).day(week.week.from),
-          to: calendar(week.timeZone).day(week.week.to),
-          gather: calendar(week.timeZone).moment(week.week.gatherAt),
+          words: calendar(week.timeZone).span(week.week),
+          ...(week.week.gatherAt <= clock()
+            ? {}
+            : { gather: calendar(week.timeZone).moment(week.week.gatherAt) }),
         },
       }),
       ...(polis && {

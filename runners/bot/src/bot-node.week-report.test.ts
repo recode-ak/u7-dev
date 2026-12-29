@@ -63,7 +63,7 @@ const week = (from: string, to: string) => ({
   from,
   to,
   reports: [story(from, to)],
-  days: [{ day: to, summaries: [], count: 2 }],
+  days: [{ day: to, summaries: [{ ...sunday, day: to }], count: 2 }],
 });
 const LAST = week('2026-12-28', '2027-01-03');
 const OLD = week('2026-12-21', '2026-12-27');

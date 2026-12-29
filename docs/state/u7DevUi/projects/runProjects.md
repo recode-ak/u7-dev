@@ -11,6 +11,8 @@
 ## Вход
 
 - Старт: [Новый проект](newProject.md)
+- Действие [Когда собирают](daySummaries.md#times) на экране [Итоги дней](daySummaries.md) → [Когда собирают итоги](summaryTimes.md)
+- Действие [Когда собирают](weekReports.md#times) на экране [Итоги недель](weekReports.md) → [Когда собирают итоги](summaryTimes.md)
 - Действие [Проекты](../reception/aboutCompany.md#projects) на экране [О компании](../reception/aboutCompany.md) → [Проект](projectCard.md)
 - Действие [Проекты](../reception/haveTask.md#projects) на экране [Хочу заказать](../reception/haveTask.md) → [Проект](projectCard.md)
 - Действие [Проекты](../reception/lobby.md#projects) на экране [Приёмная](../reception/lobby.md) → [Проект](projectCard.md)
@@ -28,11 +30,12 @@
 - [Новый проект](newProject.md) → [Проект](projectCard.md) (Начать), [Проекты](projectList.md) (Начать)
 - [Проект](projectCard.md) → [Итоги дней](daySummaries.md) (Итоги дней), [Что меняем?](editProject.md) (Изменить), [Цель](goalCard.md) (Цели), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (След. », « Пред.), [История изменений](projectHistory.md) (История), [Проекты](projectList.md) (Все проекты), [Опции](projectOptions.md) (Опции), [Работы по датам](projectWork.md) (Работы), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
 - [Проекты](projectList.md) → [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (Открыть проект), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
-- [Опции](projectOptions.md) → [Проект](projectCard.md) (По сроку, Скрыть закрытые, По приоритету, Показать закрытые, Как заводили)
+- [Опции](projectOptions.md) → [Проект](projectCard.md) (По сроку, Скрыть закрытые, По приоритету, Показать закрытые, Как заводили), [Когда собирают итоги](summaryTimes.md) (Когда собирают итоги)
+- [Когда собирают итоги](summaryTimes.md) → [Когда собирают итоги](summaryTimes.md) (Час итога дня, День и час недели)
 
 ## Связи
 
-- → Включает: [Что меняем?](editProject.md), [Цель](goalCard.md), [Все цели](goalList.md), [Опции](goalOptions.md), [Новый проект](newProject.md), [Проект](projectCard.md), [Проекты](projectList.md), [Опции](projectOptions.md)
+- → Включает: [Что меняем?](editProject.md), [Цель](goalCard.md), [Все цели](goalList.md), [Опции](goalOptions.md), [Новый проект](newProject.md), [Проект](projectCard.md), [Проекты](projectList.md), [Опции](projectOptions.md), [Когда собирают итоги](summaryTimes.md)
 - ← Включает: [Бот компании u7-dev](../../index.md#u7DevBot)
 - ← Ведёт в сторис: [Проекты компании](seeProjects.md)
 

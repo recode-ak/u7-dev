@@ -582,6 +582,22 @@ describe('итоги дней', () => {
     ]);
   });
 
+  it('«По неделям» — к неделе дня на экране, а не дня в адресе', async () => {
+    const { kit } = remembering(old('2026-09-02'));
+    const screen = await kit.runtime.open(
+      at({ day: '2026-12-16', seek: 'earlier' }),
+      RuntimeKit.options({}),
+    );
+    const done = await screen.act({
+      action: 'weeks',
+      input: {},
+      revision: screen.view().revision,
+      confirmed: true,
+      trace: Trace.fromRequest({ requestId: 'r-1' }),
+    });
+    expect(done).toMatchObject({ address: { params: { day: '2026-09-02' } } });
+  });
+
   it('итог в первом месяце — чтение одно, даже если раньше пусто', async () => {
     const { kit } = remembering(old('2026-08-05'), summary(22));
     await view(kit, at());

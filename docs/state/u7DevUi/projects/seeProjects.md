@@ -12,6 +12,8 @@
 
 - Старт: [Проект](projectCard.md)
 - Уведомление [Итог дня](daySummary.md), событие [Пора сказать об итоге дня](../../u7-dev/company/events.md#company/summaryAnnounced) → [Итоги дней](daySummaries.md)
+- Уведомление [Итог недели](weekReport.md), событие [Пора сказать об итоге недели](../../u7-dev/company/events.md#company/weekAnnounced) → [Итоги дней](daySummaries.md)
+- Уведомление [Итог недели](weekReport.md), событие [Пора сказать об итоге недели](../../u7-dev/company/events.md#company/weekAnnounced) → [Итоги недель](weekReports.md)
 - Действие [Заказчик](editProject.md#customer) на экране [Что меняем?](editProject.md) → [Проект](projectCard.md)
 - Действие [Заказчик](editProject.md#customer) на экране [Что меняем?](editProject.md) → [Проекты](projectList.md)
 - Действие [Срок](editProject.md#due) на экране [Что меняем?](editProject.md) → [Проект](projectCard.md)
@@ -36,19 +38,21 @@
 
 ## Переходы
 
-- [Итоги дней](daySummaries.md) → [Итоги дней](daySummaries.md) (« Раньше, Позже »)
+- [Итоги дней](daySummaries.md) → [Итоги дней](daySummaries.md) (« Раньше, Позже »), [Когда собирают итоги](summaryTimes.md) (Когда собирают), [Итоги недель](weekReports.md) (По неделям)
 - [Цель](goalCard.md) → [Цель](goalCard.md) (Принять, Вернуть, Цели внутри, След. », К внешней цели, « Пред.), [Все цели](goalList.md) (Все цели), [Опции](goalOptions.md) (Опции), [История изменений](projectHistory.md) (История), [Проекты](projectList.md) (Принять, Вернуть)
 - [Все цели](goalList.md) → [Цель](goalCard.md) (Открыть цель)
 - [Опции](goalOptions.md) → [Цель](goalCard.md) (По сроку, Скрыть закрытые, По плану, По приоритету, Показать закрытые)
 - [Проект](projectCard.md) → [Итоги дней](daySummaries.md) (Итоги дней), [Что меняем?](editProject.md) (Изменить), [Цель](goalCard.md) (Цели), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (След. », « Пред.), [История изменений](projectHistory.md) (История), [Проекты](projectList.md) (Все проекты), [Опции](projectOptions.md) (Опции), [Работы по датам](projectWork.md) (Работы), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
 - [История изменений](projectHistory.md) → [История изменений](projectHistory.md) (« Пред., След. »)
 - [Проекты](projectList.md) → [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (Открыть проект), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
-- [Опции](projectOptions.md) → [Проект](projectCard.md) (По сроку, Скрыть закрытые, По приоритету, Показать закрытые, Как заводили)
+- [Опции](projectOptions.md) → [Проект](projectCard.md) (По сроку, Скрыть закрытые, По приоритету, Показать закрытые, Как заводили), [Когда собирают итоги](summaryTimes.md) (Когда собирают итоги)
 - [Работы по датам](projectWork.md) → [Работы по датам](projectWork.md) (Выбрать дни, За неделю, За вчера)
+- [Когда собирают итоги](summaryTimes.md) → [Когда собирают итоги](summaryTimes.md) (Час итога дня, День и час недели)
+- [Итоги недель](weekReports.md) → [Итоги дней](daySummaries.md) (По дням), [Когда собирают итоги](summaryTimes.md) (Когда собирают), [Итоги недель](weekReports.md) (« Раньше, Позже »)
 
 ## Связи
 
-- → Включает: [Итоги дней](daySummaries.md), [Цель](goalCard.md), [Все цели](goalList.md), [Опции](goalOptions.md), [Проект](projectCard.md), [История изменений](projectHistory.md), [Проекты](projectList.md), [Опции](projectOptions.md), [Работы по датам](projectWork.md)
+- → Включает: [Итоги дней](daySummaries.md), [Цель](goalCard.md), [Все цели](goalList.md), [Опции](goalOptions.md), [Проект](projectCard.md), [История изменений](projectHistory.md), [Проекты](projectList.md), [Опции](projectOptions.md), [Работы по датам](projectWork.md), [Когда собирают итоги](summaryTimes.md), [Итоги недель](weekReports.md)
 - → Ведёт в сторис: [Ведение проектов](runProjects.md), [Обсудить заказ](../reception/discussOrder.md)
 - ← Включает: [Бот компании u7-dev](../../index.md#u7DevBot)
 - ← Ведёт в сторис: [Знакомство с компанией](../reception/meetCompany.md)

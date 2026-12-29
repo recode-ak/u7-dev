@@ -16,12 +16,12 @@
 | Вид | Узлов |
 |---|---|
 | Модуль | 7 |
-| Агрегат | 11 |
-| UC | 96 |
+| Агрегат | 12 |
+| UC | 99 |
 | Задание | 2 |
-| Доменное правило | 41 |
-| Событие | 60 |
-| Ошибка | 90 |
+| Доменное правило | 42 |
+| Событие | 61 |
+| Ошибка | 92 |
 
 ### Модуль
 
@@ -39,12 +39,12 @@
 
 | Модуль | Файлы |
 |---|---|
-| [Компания](u7-dev/company/index.md) | [events.md](u7-dev/company/events.md) 3 · [errors.md](u7-dev/company/errors.md) 2 |
+| [Компания](u7-dev/company/index.md) | [events.md](u7-dev/company/events.md) 4 · [errors.md](u7-dev/company/errors.md) 2 |
 | [История (open-polis)](u7-dev/history/index.md) (внешний модуль) | [errors.md](u7-dev/history/errors.md) 1 |
 | [Труд (open-polis)](u7-dev/labor/index.md) (внешний модуль) | [errors.md](u7-dev/labor/errors.md) 1 |
 | [Полис (open-polis)](u7-dev/polis/index.md) (внешний модуль) | [events.md](u7-dev/polis/events.md) 25 · [errors.md](u7-dev/polis/errors.md) 39 |
 | [Проекты (open-polis)](u7-dev/projects/index.md) (внешний модуль) | [events.md](u7-dev/projects/events.md) 31 · [errors.md](u7-dev/projects/errors.md) 33 |
-| [Отчётность (open-polis)](u7-dev/reports/index.md) (внешний модуль) | [events.md](u7-dev/reports/events.md) 1 · [errors.md](u7-dev/reports/errors.md) 12 |
+| [Отчётность (open-polis)](u7-dev/reports/index.md) (внешний модуль) | [events.md](u7-dev/reports/events.md) 1 · [errors.md](u7-dev/reports/errors.md) 14 |
 | [Пользователи](u7-dev/user/index.md) (внешний модуль) | [errors.md](u7-dev/user/errors.md) 2 |
 
 <a id="u7DevBot"></a>
@@ -57,7 +57,7 @@
 ### Связи
 
 - → Вход: [Сделано мной](u7DevUi/polisReports/myReports.md), [Я поручил](u7DevUi/polisTasks/authoredTasks.md), [На мне](u7DevUi/polisTasks/myTasks.md), [Старт](u7DevUi/reception/welcome.md)
-- → Включает: [Записать сделанное](u7DevUi/polisReports/recordDone.md), [Поставить задачу](u7DevUi/polisTasks/giveTask.md), [Поручение](u7DevUi/polisTasks/handleTask.md), [Новая задача](u7DevUi/polisTasks/taskOpened.md), [Отказ от поручения](u7DevUi/polisTasks/taskRefused.md), [Поручение закрыто](u7DevUi/polisTasks/taskSettled.md), [Я поручил](u7DevUi/polisTasks/viewAuthoredTasks.md), [На мне](u7DevUi/polisTasks/viewMyTasks.md), [Итог дня](u7DevUi/projects/daySummary.md), [Ведение проектов](u7DevUi/projects/runProjects.md), [Проекты компании](u7DevUi/projects/seeProjects.md), [Правка текстов](u7DevUi/reception/editTexts.md), [Знакомство с компанией](u7DevUi/reception/meetCompany.md)
+- → Включает: [Записать сделанное](u7DevUi/polisReports/recordDone.md), [Поставить задачу](u7DevUi/polisTasks/giveTask.md), [Поручение](u7DevUi/polisTasks/handleTask.md), [Новая задача](u7DevUi/polisTasks/taskOpened.md), [Отказ от поручения](u7DevUi/polisTasks/taskRefused.md), [Поручение закрыто](u7DevUi/polisTasks/taskSettled.md), [Я поручил](u7DevUi/polisTasks/viewAuthoredTasks.md), [На мне](u7DevUi/polisTasks/viewMyTasks.md), [Итог дня](u7DevUi/projects/daySummary.md), [Ведение проектов](u7DevUi/projects/runProjects.md), [Проекты компании](u7DevUi/projects/seeProjects.md), [Итог недели](u7DevUi/projects/weekReport.md), [Правка текстов](u7DevUi/reception/editTexts.md), [Знакомство с компанией](u7DevUi/reception/meetCompany.md)
 - → Не включает сторис: [Обсудить заказ](u7DevUi/reception/discussOrder.md)
 
 ### Состав
@@ -116,9 +116,9 @@
 | Вид | Узлов |
 |---|---|
 | Сторис | 10 |
-| Экран | 31 |
-| Уведомление | 4 |
-| Действие экрана | 139 |
+| Экран | 33 |
+| Уведомление | 5 |
+| Действие экрана | 148 |
 | Место | 1 |
 | Вклад | 2 |
 | Вариант вклада | 5 |

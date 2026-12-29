@@ -17,7 +17,7 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 5 |
+| Действие экрана | 6 |
 
 ## Действие экрана
 
@@ -28,6 +28,7 @@
 | <a id="priority"></a>По приоритету `u7DevUi/projects/projectOptions/priority` | Сначала те, где есть что принять. |  | → Ведёт на экран: [Проект](projectCard.md) |
 | <a id="showClosed"></a>Показать закрытые `u7DevUi/projects/projectOptions/showClosed` | Листать и закрытые проекты. |  | → Ведёт на экран: [Проект](projectCard.md) |
 | <a id="since"></a>Как заводили `u7DevUi/projects/projectOptions/since` | В том порядке, в котором проекты завели. |  | → Ведёт на экран: [Проект](projectCard.md) |
+| <a id="times"></a>Когда собирают итоги `u7DevUi/projects/projectOptions/times` | Расписание итога дня и итога недели компании. |  | → Ведёт на экран: [Когда собирают итоги](summaryTimes.md) |
 
 ## Свойства
 

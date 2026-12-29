@@ -15,7 +15,9 @@ const SILENT = 'Итоги сейчас не открываются, загля�
 const EMPTY = 'Недель ещё нет.';
 const GATHERING = 'Итог сейчас собирают, загляни чуть позже.';
 const QUIET = 'За неделю записей нет.';
-const UNTOLD = 'Итога за эту неделю нет, а записи есть — смотри по дням.';
+const UNTOLD = 'Итога за эту неделю нет, а итоги дней есть — смотри по дням.';
+const RECORDS_ONLY =
+  'Итога за эту неделю нет, и итогов дней тоже, хотя записи были.';
 const MADE = {
   retold: 'Пересказала модель, возможны неточности.',
   listed: 'Это перечень записей, без пересказа.',
@@ -77,8 +79,11 @@ const report = (text: TextBuilder, told: WeekReport) => {
 };
 
 /** Итога нет: будет ли и что тогда было. */
-const without = ({ wait, quiet }: Week): string => {
-  if (wait === undefined) return quiet ? QUIET : UNTOLD;
+const without = ({ wait, quiet, told }: Week): string => {
+  if (wait === undefined) {
+    if (quiet) return QUIET;
+    return told === undefined ? RECORDS_ONLY : UNTOLD;
+  }
   if (wait.gather === undefined) return GATHERING;
   return `Неделя ещё не собрана. Итог будет после ${wait.gather}.`;
 };

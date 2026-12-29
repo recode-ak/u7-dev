@@ -24,7 +24,7 @@ type Load = LoadContext<Screen>;
 type Shown = NonNullable<DataOf<Screen>['week']>;
 type Read = (days: Days) => Promise<readonly Week[] | undefined>;
 
-const told = (week: Week) => mainStory(week.reports) !== undefined;
+const isTold = (week: Week) => mainStory(week.reports) !== undefined;
 
 /** Неделя названного дня; не назван — последняя с итогом, нет такой — последняя. */
 const pick = (
@@ -32,7 +32,7 @@ const pick = (
   day: string | undefined,
 ): Week | undefined =>
   day === undefined
-    ? (weeks.findLast(told) ?? weeks.at(-1))
+    ? (weeks.findLast(isTold) ?? weeks.at(-1))
     : (weeks.find(({ from, to }) => from <= day && day <= to) ??
       weeks.findLast(({ to }) => to < day) ??
       weeks[0]);
@@ -44,7 +44,7 @@ const waiting = (
   now: Timestamp,
 ): Pick<Shown, 'wait'> => {
   const { pending, gatherAt } = week;
-  if (told(week) || !pending) return {};
+  if (isTold(week) || !pending) return {};
   return gatherAt === undefined || gatherAt <= now
     ? { wait: {} }
     : { wait: { gather: calendar.moment(gatherAt) } };
@@ -72,7 +72,7 @@ export class WeekReportsScreenCode extends ScreenCode<Screen> {
     },
     days: {
       done: ({ params: { projectId }, data: { week } }) =>
-        DaySummariesScreenDef.at({ projectId, day: week?.last }),
+        DaySummariesScreenDef.at({ projectId, day: week?.told }),
     },
     times: { done: () => SummaryTimesScreenDef.at({}) },
   };
@@ -81,9 +81,7 @@ export class WeekReportsScreenCode extends ScreenCode<Screen> {
     earlier: known('earlier'),
     later: known('later'),
     days: ({ data: { week } }) =>
-      week === undefined || week.quiet
-        ? Availability.hidden()
-        : Availability.yes(),
+      week?.told === undefined ? Availability.hidden() : Availability.yes(),
     times: ({ params: { projectId } }) =>
       projectId === undefined ? Availability.yes() : Availability.hidden(),
   };
@@ -99,16 +97,14 @@ export class WeekReportsScreenCode extends ScreenCode<Screen> {
       projectId === undefined
         ? undefined
         : read(GetProjectUcDef, { projectId }),
-      readWeeks(
-        day === undefined ? calendar.around(day) : calendar.weekBeside(day),
-      ),
+      readWeeks(calendar.around(day)),
     ]);
     const project = opened && answered(this.source, 'имя проекта', opened);
     const name = project === undefined ? {} : { name: project.name };
     if (near === undefined) return ok({ ...name, empty: false });
     // За месяц итога нет — ищем за год, одним запросом: это редкость.
     const weeks =
-      day !== undefined || near.some(told)
+      day !== undefined || near.some(isTold)
         ? near
         : [
             ...((await readWeeks(calendar.yearBefore())) ?? []).filter(
@@ -135,12 +131,13 @@ export class WeekReportsScreenCode extends ScreenCode<Screen> {
     calendar: Calendar,
   ): Shown {
     const report = weekReport(week, about, calendar);
+    const told = week.days.findLast(({ summaries }) => summaries.length > 0);
     return {
       words: calendar.span(week),
-      last: week.to,
+      ...(told && { told: told.day }),
       ...(report && { report }),
       ...waiting(week, calendar, this.source.clock()),
-      quiet: week.days.length === 0,
+      quiet: week.days.every(({ count }) => count === 0),
       carried: carriedBlockers(week, about, calendar),
     };
   }

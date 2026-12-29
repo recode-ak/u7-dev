@@ -170,8 +170,9 @@ export class DaySummariesScreenCode extends ScreenCode<Screen> {
         DaySummariesScreenDef.at({ projectId, ...data.later }),
     },
     weeks: {
-      done: ({ params: { projectId, day } }) =>
-        WeekReportsScreenDef.at({ projectId, day }),
+      // Листая, могли уйти далеко от дня в адресе: важен тот, что на экране.
+      done: ({ params: { projectId, day }, data: { iso = day } }) =>
+        WeekReportsScreenDef.at({ projectId, day: iso }),
     },
     times: { done: () => SummaryTimesScreenDef.at({}) },
   };
@@ -232,6 +233,7 @@ export class DaySummariesScreenCode extends ScreenCode<Screen> {
     return ok({
       ...named(projectId === undefined ? summary.polis.name : project?.name),
       summary: shown(summary, wide.all, calendar, context.locale),
+      iso: summary.day,
       ...(end === 'earlier' ? {} : turn('earlier', summary, wide, calendar)),
       ...turn('later', summary, wide, calendar),
       ...(end === undefined ? {} : { end }),

@@ -46,7 +46,11 @@ export const SummaryTimesView = ScreenPresenter.of(SummaryTimesScreenDef, {
       fact(text, 'Итог недели', `по ${on} в ${week.hour}:00.`);
       text
         .line()
-        .text(`За ${week.from} – ${week.to} соберут в ${week.gather}.`);
+        .text(
+          week.gather === undefined
+            ? `За ${week.words} собирают прямо сейчас.`
+            : `За ${week.words} соберут в ${week.gather}.`,
+        );
     }
     text.paragraph().text(TOLD);
     if (canEdit === false) text.paragraph().text(ONLY_ORGANIZER);

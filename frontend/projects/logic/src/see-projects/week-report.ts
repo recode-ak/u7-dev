@@ -64,9 +64,15 @@ const rowOf = (row: Row, calendar: Calendar): WeekRow => ({
   ...standingOf(row.standing, calendar),
 });
 
-/** Строки сложены из чужих рассказов: предупреждаем, если хоть один — пересказ. */
-const madeOfRows = (rows: readonly Row[]): WeekReport['made'] =>
-  rows.some(({ made }) => madeOf(made) === 'retold') ? 'retold' : 'asIs';
+/** Со строками рядом перечень уже не «без пересказа»: там чужие рассказы. */
+const madeOfAll = (
+  own: readonly string[],
+  rows: readonly Row[] | undefined,
+): WeekReport['made'] => {
+  const makes = [...own, ...(rows ?? []).map(({ made }) => made)].map(madeOf);
+  if (makes.includes('retold')) return 'retold';
+  return rows === undefined && makes.includes('listed') ? 'listed' : 'asIs';
+};
 
 /** Итог недели, каким его показывают. */
 export const weekReport = (
@@ -74,12 +80,18 @@ export const weekReport = (
   about: string | undefined,
   calendar: Calendar,
 ): WeekReport | undefined => {
-  const report = mainStory(week.reports);
-  if (report === undefined) return undefined;
-  const { words, rows, moreRows = 0, other, standing, missed = 0 } = report;
+  const main = mainStory(week.reports);
+  if (main === undefined) return undefined;
+  const { words, standing, missed = 0 } = main;
+  // О компании прислали рассказ — строки проектов стоят за ним, и помехи в них.
+  const {
+    rows,
+    moreRows = 0,
+    other,
+  } = week.reports.find((one) => one.rows !== undefined) ?? main;
   return {
     ...(words === undefined ? {} : { text: words.text }),
-    made: rows === undefined ? madeOf(report.made) : madeOfRows(rows),
+    made: madeOfAll(main.rows === undefined ? [main.made] : [], rows),
     blockers: blockersOf(words ?? {}, about),
     ...standingOf(standing, calendar),
     rows: (rows ?? []).map((row) => rowOf(row, calendar)),

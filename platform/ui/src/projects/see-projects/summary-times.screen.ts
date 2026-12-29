@@ -19,8 +19,7 @@ const DAY = { hour: 5, next: '5:00 31 декабря', timeZone: 'Asia/Oral' };
 const WEEK = {
   weekday: 1,
   hour: 9,
-  from: '28 декабря',
-  to: '3 января',
+  words: '28 декабря – 3 января',
   gather: '9:00 4 января',
 };
 
@@ -51,12 +50,14 @@ export const SummaryTimesScreenDef = ScreenDef.define({
         v.object({
           weekday: F.int('День недели, 1–7, понедельник — 1'),
           hour: hour('Во сколько собирают итог недели'),
-          from: v.pipe(
+          words: v.pipe(
             v.string(),
-            v.description('Первый день ближайшей недели, словами'),
+            v.description('Дни ближайшей недели, словами'),
           ),
-          to: v.pipe(v.string(), v.description('Её последний день')),
-          gather: v.pipe(v.string(), v.description('Когда её соберут')),
+          gather: v.pipe(
+            v.optional(v.string()),
+            v.description('Когда её соберут; нет — собирают прямо сейчас'),
+          ),
         }),
       ),
       v.description('Итог недели; нет — сейчас не прочитать'),
@@ -116,6 +117,17 @@ export const SummaryTimesScreenDef = ScreenDef.define({
       description: 'Только смотрит.',
       params: {},
       data: { name: 'u7-dev', day: DAY, week: WEEK, canEdit: false },
+    },
+    gathering: {
+      label: 'Неделю собирают',
+      description: 'Час настал: прошлого в будущем времени не обещаем.',
+      params: {},
+      data: {
+        name: 'u7-dev',
+        day: DAY,
+        week: { weekday: 2, hour: 9, words: '28 декабря' },
+        canEdit: true,
+      },
     },
     unknownRight: {
       label: 'Право не узнать',

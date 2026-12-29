@@ -15,9 +15,9 @@
 | Вид | Узлов |
 |---|---|
 | Сторис | 2 |
-| Экран | 11 |
-| Уведомление | 1 |
-| Действие экрана | 49 |
+| Экран | 13 |
+| Уведомление | 2 |
+| Действие экрана | 58 |
 | Вклад | 2 |
 | Вариант вклада | 5 |
 
@@ -43,12 +43,15 @@
 | [Проекты](projectList.md) `projectList` | Все проекты компании, и закрытые тоже. | examples: several, noProjects, seenByMember, projectsSilent |
 | [Опции](projectOptions.md) `projectOptions` | В каком порядке листать проекты и показывать ли закрытые. | examples: usual, changed |
 | [Работы по датам](projectWork.md) `projectWork` | Сделанное по темам, помехи и время людей и агентов. | examples: chosenDays, busyWeek, manyTopics, quietWeek, noRecords, pastMidnight, freshToday, agentsOnly, workSilent |
+| [Когда собирают итоги](summaryTimes.md) `summaryTimes` | Во сколько собирают итог дня, в какой день и час — итог недели; организатор меняет их здесь. | examples: organizer, member, gathering, unknownRight, silent |
+| [Итоги недель](weekReports.md) `weekReports` | Итог одной недели — о проекте рассказом, о компании по проектам; соседние недели листают. | examples: company, project, waiting, gathering, quiet, untold, recordsOnly, empty, silent |
 
 ## Уведомление
 
 | Узел | Описание | Свойства |
 |---|---|---|
 | [Итог дня](daySummary.md) `daySummary` | Что сделано в компании за день и что мешает. | audience: Организаторам компании, и руководителю; examples: usual, blocked, clear, unread |
+| [Итог недели](weekReport.md) `weekReport` | Что сделано за неделю по проектам компании и что мешает. | audience: Организаторам компании, и руководителю; examples: usual, carried, unread |
 
 ## Вклад
 

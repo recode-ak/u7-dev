@@ -124,6 +124,10 @@ export const DaySummariesScreenDef = ScreenDef.define({
       v.optional(Summary),
       v.description('Итог; нет — показать нечего'),
     ),
+    iso: v.pipe(
+      v.optional(F.day('День')),
+      v.description('День показанного итога: отсюда идут к его неделе'),
+    ),
     empty: v.pipe(
       v.optional(
         v.object({

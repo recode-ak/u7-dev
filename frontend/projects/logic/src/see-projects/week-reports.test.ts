@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'bun:test';
-import { ListWeeksUcDef } from '@u7-dev/domain/reports/contract';
+import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
+import {
+  GetSummaryTimeUcDef,
+  GetWeekTimeUcDef,
+  ListWeeksUcDef,
+} from '@u7-dev/domain/reports/contract';
 import {
   DaySummariesScreenDef,
+  SummaryTimesScreenDef,
   type WeekReportNotificationDef,
   WeekReportsScreenDef,
 } from '@u7-dev/ui';
@@ -48,11 +54,26 @@ const report = (over: Partial<Report> = {}): Report => ({
   words: { text: 'Собрали корзину.', at: NOW },
   ...over,
 });
+/** Итог последнего дня недели: по нему ведёт «По дням». */
+const daySummary = (
+  day: string,
+): Week['days'][number]['summaries'][number] => ({
+  id: testUuid(day),
+  polis: POLIS,
+  goal: BAKERY,
+  day,
+  from: Date.parse(day),
+  to: Date.parse(day) + 24 * HOUR,
+  timeZone: 'Asia/Oral',
+  words: { text: 'Собрали корзину.' },
+  made: 'model',
+  missed: 0,
+});
 const week = (from: string, to: string, over: Partial<Week> = {}): Week => ({
   from,
   to,
   reports: [report({ from, to })],
-  days: [{ day: to, summaries: [], count: 1 }],
+  days: [{ day: to, summaries: [daySummary(to)], count: 1 }],
   ...over,
 });
 
@@ -115,7 +136,7 @@ describe('итоги недель', () => {
     expect(names).toEqual(['earlier', 'later', 'days']);
   });
 
-  it('по дню — его неделя с соседними; читают только их', async () => {
+  it('по дню — его неделя с соседними; читают месяц в обе стороны', async () => {
     const { data, asked } = await open([OLD, LAST, CURRENT], {
       day: '2026-12-16',
     });
@@ -124,7 +145,7 @@ describe('итоги недель', () => {
       earlier: '2026-12-13',
       later: '2026-12-21',
     });
-    expect(asked).toEqual([{ from: '2026-12-09', to: '2026-12-23' }]);
+    expect(asked).toEqual([{ from: '2026-11-16', to: '2026-12-25' }]);
   });
 
   it('идёт — сказано, когда соберут; час настал — что собирают', async () => {
@@ -200,6 +221,37 @@ describe('итоги недель', () => {
       },
     });
     expect(names).toEqual(['earlier', 'times']);
+  });
+
+  it('одни записи, итогов дней нет — не тихая, но «По дням» вести некуда', async () => {
+    const records = week('2026-12-14', '2026-12-20', {
+      reports: [],
+      days: [{ day: '2026-12-18', summaries: [], count: 3 }],
+    });
+    const { data, names } = await open([records], { day: '2026-12-20' });
+    expect(data).toMatchObject({ week: { quiet: false } });
+    expect(data).not.toHaveProperty('week.told');
+    expect(names).not.toContain('days');
+  });
+
+  it('дни без записей — неделя тихая; «По дням» — на последний с итогом', async () => {
+    const silent = { summaries: [], count: 0 };
+    const none = week('2026-12-14', '2026-12-20', {
+      reports: [],
+      days: [{ day: '2026-12-18', ...silent }],
+    });
+    expect((await open([none], { day: '2026-12-20' })).data).toMatchObject({
+      week: { quiet: true },
+    });
+    const told = week('2026-12-14', '2026-12-20', {
+      days: [
+        { day: '2026-12-17', summaries: [daySummary('2026-12-17')], count: 1 },
+        { day: '2026-12-20', ...silent },
+      ],
+    });
+    expect((await open([told])).data).toMatchObject({
+      week: { told: '2026-12-17' },
+    });
   });
 
   it('стёртый приложением и о труде одного человека — мимо, показывают собранный', async () => {
@@ -296,9 +348,67 @@ describe('неделя компании', () => {
     expect(names).toEqual(['days', 'times']);
   });
 
+  it('приложение прислало слова о компании — строки проектов рядом', async () => {
+    const both = rows('app');
+    const sent = {
+      ...both,
+      reports: [report({ made: 'app' }), ...both.reports],
+    };
+    expect((await open([sent], {})).data).toMatchObject({
+      week: {
+        report: {
+          text: 'Собрали корзину.',
+          made: 'asIs',
+          rows: [{ name: 'Сайт пекарни' }],
+          moreRows: 2,
+        },
+      },
+    });
+  });
+
   it('хоть одну строку пересказала модель — предупреждают', async () => {
     expect((await open([rows('app', 'model')], {})).data).toMatchObject({
       week: { report: { made: 'retold' } },
+    });
+  });
+});
+
+describe('расписание недели', () => {
+  const shown = async (gatherAt: number, from: string) => {
+    const { kit } = projectsKit();
+    const silent = err(
+      ErrorDef.serialize(
+        CoreErrors.SERVICE_UNAVAILABLE.make({ service: 'polis' }),
+      ),
+    );
+    kit.ucs.answer(GetPolisUcDef, silent);
+    kit.ucs.answer(GetSummaryTimeUcDef, silent);
+    kit.ucs.answer(
+      GetWeekTimeUcDef,
+      ok({
+        company: POLIS,
+        weekday: 2,
+        hour: 9,
+        timeZone: 'Asia/Oral',
+        week: { from, to: '2026-12-28', gatherAt },
+      }),
+    );
+    const opened = await kit.runtime.open(
+      SummaryTimesScreenDef.at({}),
+      RuntimeKit.options({}),
+    );
+    return (await opened.view()).data;
+  };
+
+  it('час настал — собирают сейчас, а не «соберут» в прошлом', async () => {
+    const data = await shown(NOW, '2026-12-28');
+    expect(data).toMatchObject({ week: { words: '28 декабря' } });
+    expect(data).not.toHaveProperty('week.gather');
+  });
+
+  it('час впереди — когда соберут', async () => {
+    expect(await shown(Date.UTC(2026, 11, 29, 4), '2026-12-22')).toMatchObject({
+      week: { words: '22 – 28 декабря', gather: '9:00 29 декабря' },
     });
   });
 });

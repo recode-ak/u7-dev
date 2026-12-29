@@ -45,7 +45,10 @@ export const WeekReportsScreenDef = ScreenDef.define({
       v.optional(
         v.object({
           words: v.pipe(v.string(), v.description('Дни недели, словами')),
-          last: v.pipe(F.day('Последний день'), v.description('Для «По дням»')),
+          told: v.pipe(
+            v.optional(F.day('День')),
+            v.description('Последний её день с итогом; нет — итогов дней нет'),
+          ),
           report: v.optional(WeekReport),
           wait: v.pipe(
             v.optional(v.object({ gather: v.optional(v.string()) })),
@@ -102,7 +105,7 @@ export const WeekReportsScreenDef = ScreenDef.define({
       data: {
         week: {
           words: '28 декабря – 3 января',
-          last: '2027-01-03',
+          told: '2027-01-03',
           report: WEEK_EXAMPLES.company,
           quiet: false,
           carried: { shown: [], more: 0 },
@@ -120,7 +123,7 @@ export const WeekReportsScreenDef = ScreenDef.define({
         name: 'Сайт пекарни',
         week: {
           words: '28 декабря – 3 января',
-          last: '2027-01-03',
+          told: '2027-01-03',
           report: WEEK_EXAMPLES.project,
           quiet: false,
           carried: { shown: [], more: 0 },
@@ -136,7 +139,7 @@ export const WeekReportsScreenDef = ScreenDef.define({
       data: {
         week: {
           words: '4 – 10 января',
-          last: '2027-01-10',
+          told: '2027-01-05',
           wait: { gather: '9:00 11 января' },
           quiet: false,
           carried: { shown: [], more: 0 },
@@ -153,7 +156,7 @@ export const WeekReportsScreenDef = ScreenDef.define({
         name: 'Сайт пекарни',
         week: {
           words: '4 – 10 января',
-          last: '2027-01-10',
+          told: '2027-01-05',
           wait: {},
           quiet: false,
           carried: { shown: [], more: 0 },
@@ -169,7 +172,6 @@ export const WeekReportsScreenDef = ScreenDef.define({
       data: {
         week: {
           words: '21 – 27 декабря',
-          last: BEFORE,
           quiet: true,
           carried: CARRIED_EXAMPLE,
         },
@@ -186,7 +188,22 @@ export const WeekReportsScreenDef = ScreenDef.define({
         name: 'Сайт пекарни',
         week: {
           words: '21 – 27 декабря',
-          last: BEFORE,
+          told: BEFORE,
+          quiet: false,
+          carried: { shown: [], more: 0 },
+        },
+        empty: false,
+        later: '2026-12-28',
+      },
+    },
+    recordsOnly: {
+      label: 'Одни записи',
+      description: 'Ни итога недели, ни итогов дней: по дням вести некуда.',
+      params: { projectId: ID, day: BEFORE },
+      data: {
+        name: 'Сайт пекарни',
+        week: {
+          words: '21 – 27 декабря',
           quiet: false,
           carried: { shown: [], more: 0 },
         },

@@ -10,7 +10,7 @@
 
 - → Отказывает ошибкой: [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль)
 - → Работает с агрегатом: [День компании](companyDay.md) (внешний модуль)
-- ← Читает UC: [Итоги дней](../../u7DevUi/projects/daySummaries.md)
+- ← Читает UC: [Итоги дней](../../u7DevUi/projects/daySummaries.md), [Когда собирают итоги](../../u7DevUi/projects/summaryTimes.md)
 
 ## Свойства
 

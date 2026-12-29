@@ -12,8 +12,21 @@ import { blockerText } from './blocker-text';
 
 /** Сообщение — одно: у Telegram предел 4096 знаков. */
 const MAX = 4000;
-/** Не влезло — короче рассказы, помехи остаются; ноль — рассказа нет. */
-const BRIEFS = [200, 120, 60, 0] as const;
+/**
+ * Не влезло — короче рассказы, потом меньше помех у каждого дела: лучше по
+ * одной у всех, чем все у первых. `brief: 0` — рассказа нет.
+ */
+const SIZES = [
+  { text: 1500, brief: 200, blockers: 20 },
+  { text: 800, brief: 120, blockers: 20 },
+  { text: 400, brief: 60, blockers: 20 },
+  { text: 200, brief: 0, blockers: 20 },
+  { text: 200, brief: 0, blockers: 2 },
+  { text: 200, brief: 0, blockers: 1 },
+] as const;
+type Size = (typeof SIZES)[number];
+/** Столько помех прошлых недель остаётся, когда места не хватило. */
+const CARRIED_MIN = 5;
 
 const REST = '\n\nЦеликом — за «Подробнее».';
 const UNREAD = 'Прочитать его сейчас не вышло — открой «Подробнее».';
@@ -28,7 +41,19 @@ const blockers = (
   return lines.length === 1 ? [`${label} ${lines[0]}`] : [label, ...lines];
 };
 
-const standing = ({ due, goals }: WeekRow): readonly string[] => {
+/** Первые `max` помех, остальные — числом. */
+const few = (
+  { shown, more }: SummaryBlockers,
+  max: number,
+): SummaryBlockers => ({
+  shown: shown.slice(0, max),
+  more: more + Math.max(0, shown.length - max),
+});
+
+const standing = ({
+  due,
+  goals,
+}: Pick<WeekReport, 'due' | 'goals'>): readonly string[] => {
   const said = [
     ...(due === undefined ? [] : [`Срок: ${due}`]),
     ...(goals === undefined
@@ -38,29 +63,33 @@ const standing = ({ due, goals }: WeekRow): readonly string[] => {
   return said.length === 0 ? [] : [`${said.join('. ')}.`];
 };
 
-const row = (one: WeekRow, room: number): string =>
+const row = (one: WeekRow, { brief, blockers: max }: Size): string =>
   [
     one.name,
-    ...(room === 0 ? [] : [cut(one.brief, room)]),
-    ...blockers('Мешает:', one.blockers),
+    ...(brief === 0 ? [] : [cut(one.brief, brief)]),
+    ...blockers('Мешает:', few(one.blockers, max)),
     ...standing(one),
   ].join('\n');
 
-const paragraphs = (
-  { rows, moreRows, other }: WeekReport,
-  room: number,
-): readonly string[] => [
-  ...rows.map((one) => row(one, room)),
-  ...(moreRows > 0 ? [`Ещё проектов: ${moreRows}`] : []),
-  ...(other === undefined
-    ? []
-    : [
-        [
+const paragraphs = (report: WeekReport, size: Size): readonly string[] => {
+  const { text, rows, moreRows, other } = report;
+  return [
+    // Слова о самой компании; обычно их нет, есть только строки.
+    [
+      ...(text === undefined ? [] : [cut(text, size.text)]),
+      ...blockers('Мешает:', few(report.blockers, size.blockers)),
+      ...standing(report),
+    ],
+    ...rows.map((one) => [row(one, size)]),
+    moreRows > 0 ? [`Ещё проектов: ${moreRows}`] : [],
+    other === undefined
+      ? []
+      : [
           `Записей вне этих проектов: ${other.count}`,
-          ...blockers('Мешает:', other.blockers),
-        ].join('\n'),
-      ]),
-];
+          ...blockers('Мешает:', few(other.blockers, size.blockers)),
+        ],
+  ].flatMap((lines) => (lines.length === 0 ? [] : [lines.join('\n')]));
+};
 
 /** Текст сообщения; итог целиком — на экране, за «Подробнее». */
 export const weekReportText = ({
@@ -70,19 +99,19 @@ export const weekReportText = ({
 }: NotificationDataOf<typeof WeekReportNotificationDef>): string => {
   const title = `Итог недели: ${words}`;
   if (report === undefined) return `${title}\n${UNREAD}`;
-  const silent = blockers('Мешает с прошлых недель:', carried);
-  const texts = BRIEFS.map((room) =>
-    [
-      title,
-      ...paragraphs(report, room),
-      ...(silent.length === 0 ? [] : [silent.join('\n')]),
-    ].join('\n\n'),
+  const tail = (silent: SummaryBlockers): string => {
+    const lines = blockers('Мешает с прошлых недель:', silent);
+    return lines.length === 0 ? '' : `\n\n${lines.join('\n')}`;
+  };
+  const texts = SIZES.map((size) =>
+    [title, ...paragraphs(report, size)].join('\n\n'),
   );
-  const shortest = texts.at(-1) ?? title;
-  return (
-    texts.find((text) => text.length <= MAX) ??
-    `${cut(shortest, MAX - REST.length)}${REST}`
-  );
+  const full = tail(carried);
+  const whole = texts.find((text) => text.length + full.length <= MAX);
+  if (whole !== undefined) return whole + full;
+  // Режем середину: помехи молчащих проектов больше нигде в сообщении не видны.
+  const end = tail(few(carried, CARRIED_MIN)) + REST;
+  return cut(texts.at(-1) ?? title, MAX - end.length) + end;
 };
 
 /** «Итог недели» в беседе. */
