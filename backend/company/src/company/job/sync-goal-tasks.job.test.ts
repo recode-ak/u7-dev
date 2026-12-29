@@ -77,19 +77,7 @@ const read = (nested: Goal | undefined): Project => ({
   managerLeft: false,
   state: nested?.state ?? 'open',
   dueMoves: 0,
-  progress: {
-    accepted: 0,
-    total: 0,
-    submitted: 0,
-    started: 0,
-    addedAfterStart: 0,
-    removed: 0,
-    split: 0,
-    dueMoves: 0,
-  },
   since: AT,
-  stages: [],
-  dropped: [],
   nested,
 });
 

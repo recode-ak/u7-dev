@@ -53,18 +53,6 @@ const NESTED: NonNullable<Project['nested']> = {
 const OPEN: Project = {
   ...SHARED,
   polis: { polisId: ID, name: 'u7-dev' },
-  progress: {
-    accepted: 0,
-    total: 0,
-    submitted: 0,
-    started: 0,
-    addedAfterStart: 0,
-    removed: 0,
-    split: 0,
-    dueMoves: 0,
-  },
-  stages: [],
-  dropped: [],
   nested: NESTED,
 };
 const trace = Trace.fromRequest({ requestId: 'r-1' });

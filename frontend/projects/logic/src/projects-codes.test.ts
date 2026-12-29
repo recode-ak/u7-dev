@@ -344,7 +344,8 @@ describe('что сделано', () => {
     expect(kit.ucs.calls).toContainEqual(
       expect.objectContaining({
         uc: 'getProjectWork',
-        input: { projectId: PROJECT_ID, ...span },
+        // Работа вложенных целей — на той же странице.
+        input: { projectId: PROJECT_ID, nested: true, ...span },
       }),
     );
   });

@@ -104,6 +104,8 @@ export class ProjectWorkScreenCode extends ScreenCode<Screen> {
       read(GetProjectUcDef, { projectId }),
       read(GetProjectWorkUcDef, {
         projectId,
+        // Работу делают во вложенных целях: без них страница внешней пуста.
+        nested: true,
         from: since,
         ...(until === undefined ? {} : { to: until }),
       }),

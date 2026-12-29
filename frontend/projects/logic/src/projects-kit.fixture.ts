@@ -41,16 +41,6 @@ export const SUMMARY: Summary = {
     total: 2,
     stopped: 0,
   },
-  progress: {
-    accepted: 0,
-    total: 0,
-    submitted: 0,
-    started: 0,
-    addedAfterStart: 0,
-    removed: 0,
-    split: 0,
-    dueMoves: 0,
-  },
 };
 
 export const PROJECT: OutputOf<typeof GetProjectUcDef> = {
@@ -58,8 +48,6 @@ export const PROJECT: OutputOf<typeof GetProjectUcDef> = {
   polis: { polisId: POLIS_ID, name: 'u7-dev' },
   result: 'Заказы приходят с сайта.',
   since: NOW,
-  stages: [],
-  dropped: [],
 };
 
 /** Цель прямо внутри `PROJECT`: идёт, со сроком, решает Нурлан. */
