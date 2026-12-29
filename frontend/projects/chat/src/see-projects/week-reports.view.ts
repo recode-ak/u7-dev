@@ -14,7 +14,10 @@ type Week = NonNullable<DataOf<typeof WeekReportsScreenDef>['week']>;
 const SILENT = 'Итоги сейчас не открываются, загляни чуть позже.';
 const EMPTY = 'Недель ещё нет.';
 const GATHERING = 'Итог сейчас собирают, загляни чуть позже.';
-const QUIET = 'За неделю записей нет.';
+const QUIET = {
+  noRecords: 'За неделю записей нет.',
+  noData: 'Данных за неделю нет: их не прислали.',
+} as const;
 const UNTOLD = 'Итога за эту неделю нет, а итоги дней есть — смотри по дням.';
 const RECORDS_ONLY =
   'Итога за эту неделю нет, и итогов дней тоже, хотя записи были.';
@@ -81,7 +84,7 @@ const report = (text: TextBuilder, told: WeekReport) => {
 /** Итога нет: будет ли и что тогда было. */
 const without = ({ wait, quiet, told }: Week): string => {
   if (wait === undefined) {
-    if (quiet) return QUIET;
+    if (quiet !== undefined) return QUIET[quiet];
     return told === undefined ? RECORDS_ONLY : UNTOLD;
   }
   if (wait.gather === undefined) return GATHERING;

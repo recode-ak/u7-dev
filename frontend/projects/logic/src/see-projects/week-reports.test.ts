@@ -127,7 +127,6 @@ describe('итоги недель', () => {
       week: {
         words: '14 – 20 декабря',
         report: { text: 'Собрали корзину.', made: 'retold' },
-        quiet: false,
       },
       empty: false,
       earlier: '2026-12-13',
@@ -212,7 +211,7 @@ describe('итоги недель', () => {
     const { data, names } = await open([OLD, quiet], { day: '2026-12-20' });
     expect(data).toMatchObject({
       week: {
-        quiet: true,
+        quiet: 'noRecords',
         carried: {
           shown: [
             { text: 'нет цен', said: '10 декабря', place: 'Сайт пекарни' },
@@ -229,29 +228,39 @@ describe('итоги недель', () => {
       days: [{ day: '2026-12-18', summaries: [], count: 3 }],
     });
     const { data, names } = await open([records], { day: '2026-12-20' });
-    expect(data).toMatchObject({ week: { quiet: false } });
+    expect(data).not.toHaveProperty('week.quiet');
     expect(data).not.toHaveProperty('week.told');
     expect(names).not.toContain('days');
   });
 
-  it('дни без записей — неделя тихая; «По дням» — на последний с итогом', async () => {
-    const silent = { summaries: [], count: 0 };
-    const none = week('2026-12-14', '2026-12-20', {
+  it('«Данных нет» во все дни — не «записей нет», и «По дням» вести некуда', async () => {
+    const day = '2026-12-18';
+    const marked = { ...daySummary(day), made: 'none' };
+    const silent = week('2026-12-14', '2026-12-20', {
       reports: [],
-      days: [{ day: '2026-12-18', ...silent }],
+      days: [{ day, summaries: [marked], count: 0 }],
     });
-    expect((await open([none], { day: '2026-12-20' })).data).toMatchObject({
-      week: { quiet: true },
-    });
+    const { data, names } = await open([silent], { day });
+    expect(data).toMatchObject({ week: { quiet: 'noData' } });
+    expect(names).not.toContain('days');
+  });
+
+  it('записи дня стёрли, а рассказ о нём остался — неделя не тихая', async () => {
+    const day = '2026-12-17';
     const told = week('2026-12-14', '2026-12-20', {
+      reports: [],
       days: [
-        { day: '2026-12-17', summaries: [daySummary('2026-12-17')], count: 1 },
-        { day: '2026-12-20', ...silent },
+        { day, summaries: [daySummary(day)], count: 0 },
+        {
+          day: '2026-12-20',
+          summaries: [{ ...daySummary('2026-12-20'), made: 'none' }],
+          count: 0,
+        },
       ],
     });
-    expect((await open([told])).data).toMatchObject({
-      week: { told: '2026-12-17' },
-    });
+    const { data } = await open([told], { day });
+    expect(data).toMatchObject({ week: { told: day } });
+    expect(data).not.toHaveProperty('week.quiet');
   });
 
   it('стёртый приложением и о труде одного человека — мимо, показывают собранный', async () => {

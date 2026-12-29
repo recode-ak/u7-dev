@@ -37,6 +37,18 @@ const pick = (
       weeks.findLast(({ to }) => to < day) ??
       weeks[0]);
 
+type Day = Week['days'][number];
+/** День с рассказом; «Данных нет» — не рассказ, вести к нему незачем. */
+const isDayTold = ({ summaries }: Day) =>
+  summaries.some(({ made }) => made !== 'none');
+
+/** Рассказать нечего: не было записей — или нам их не прислали. */
+const quietOf = ({ days }: Week): Pick<Shown, 'quiet'> => {
+  if (days.some((day) => day.count > 0 || isDayTold(day))) return {};
+  const isMarked = days.some(({ summaries }) => summaries.length > 0);
+  return { quiet: isMarked ? 'noData' : 'noRecords' };
+};
+
 /** Итога ещё нет, но будет: когда — или уже собирают. */
 const waiting = (
   week: Week,
@@ -131,13 +143,13 @@ export class WeekReportsScreenCode extends ScreenCode<Screen> {
     calendar: Calendar,
   ): Shown {
     const report = weekReport(week, about, calendar);
-    const told = week.days.findLast(({ summaries }) => summaries.length > 0);
+    const told = week.days.findLast(isDayTold);
     return {
       words: calendar.span(week),
       ...(told && { told: told.day }),
       ...(report && { report }),
       ...waiting(week, calendar, this.source.clock()),
-      quiet: week.days.every(({ count }) => count === 0),
+      ...quietOf(week),
       carried: carriedBlockers(week, about, calendar),
     };
   }

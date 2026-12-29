@@ -47,7 +47,7 @@ export const WeekReportsScreenDef = ScreenDef.define({
           words: v.pipe(v.string(), v.description('Дни недели, словами')),
           told: v.pipe(
             v.optional(F.day('День')),
-            v.description('Последний её день с итогом; нет — итогов дней нет'),
+            v.description('Последний её день с рассказом; нет — таких нет'),
           ),
           report: v.optional(WeekReport),
           wait: v.pipe(
@@ -57,8 +57,10 @@ export const WeekReportsScreenDef = ScreenDef.define({
             ),
           ),
           quiet: v.pipe(
-            v.boolean(),
-            v.description('За неделю ни одной записи'),
+            v.optional(v.picklist(['noRecords', 'noData'])),
+            v.description(
+              'Почему нечего рассказать: записей не было или данных не прислали; нет — есть что',
+            ),
           ),
           carried: v.pipe(
             SummaryBlockers,
@@ -107,7 +109,6 @@ export const WeekReportsScreenDef = ScreenDef.define({
           words: '28 декабря – 3 января',
           told: '2027-01-03',
           report: WEEK_EXAMPLES.company,
-          quiet: false,
           carried: { shown: [], more: 0 },
         },
         empty: false,
@@ -125,7 +126,6 @@ export const WeekReportsScreenDef = ScreenDef.define({
           words: '28 декабря – 3 января',
           told: '2027-01-03',
           report: WEEK_EXAMPLES.project,
-          quiet: false,
           carried: { shown: [], more: 0 },
         },
         empty: false,
@@ -141,7 +141,6 @@ export const WeekReportsScreenDef = ScreenDef.define({
           words: '4 – 10 января',
           told: '2027-01-05',
           wait: { gather: '9:00 11 января' },
-          quiet: false,
           carried: { shown: [], more: 0 },
         },
         empty: false,
@@ -158,7 +157,6 @@ export const WeekReportsScreenDef = ScreenDef.define({
           words: '4 – 10 января',
           told: '2027-01-05',
           wait: {},
-          quiet: false,
           carried: { shown: [], more: 0 },
         },
         empty: false,
@@ -172,11 +170,26 @@ export const WeekReportsScreenDef = ScreenDef.define({
       data: {
         week: {
           words: '21 – 27 декабря',
-          quiet: true,
+          quiet: 'noRecords',
           carried: CARRIED_EXAMPLE,
         },
         empty: false,
         earlier: '2026-12-20',
+        later: '2026-12-28',
+      },
+    },
+    noData: {
+      label: 'Данных не прислали',
+      description: 'Не «ничего не делали»: приложение за неделю промолчало.',
+      params: { projectId: ID, day: BEFORE },
+      data: {
+        name: 'Сайт пекарни',
+        week: {
+          words: '21 – 27 декабря',
+          quiet: 'noData',
+          carried: { shown: [], more: 0 },
+        },
+        empty: false,
         later: '2026-12-28',
       },
     },
@@ -189,7 +202,6 @@ export const WeekReportsScreenDef = ScreenDef.define({
         week: {
           words: '21 – 27 декабря',
           told: BEFORE,
-          quiet: false,
           carried: { shown: [], more: 0 },
         },
         empty: false,
@@ -204,7 +216,6 @@ export const WeekReportsScreenDef = ScreenDef.define({
         name: 'Сайт пекарни',
         week: {
           words: '21 – 27 декабря',
-          quiet: false,
           carried: { shown: [], more: 0 },
         },
         empty: false,
