@@ -109,11 +109,12 @@ export class BotRunner {
     } catch (error) {
       return this.refused(error, logger);
     } finally {
-      await sign.settled();
       await app.feeds?.stop();
       await app.jobs.stop();
       await node.close();
       unsubscribe();
+      // Последним: зависшая запись не должна держать остальное.
+      await sign.settled();
     }
   }
 

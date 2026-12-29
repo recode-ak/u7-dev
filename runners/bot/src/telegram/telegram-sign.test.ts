@@ -53,6 +53,17 @@ describe('TelegramSign', () => {
     expect(await ts()).toBe('2026-12-30T04:01:00.000Z');
   });
 
+  it('часы ушли назад — пишет дальше, а не ждёт прежнего часа', async () => {
+    const path = dir().file('status.json');
+    const { sign, time } = signAt(path);
+    sign.mark();
+    time.now = START - 3_600_000;
+    sign.mark();
+    await sign.settled();
+
+    expect((await Bun.file(path).json()).ts).toBe('2026-12-30T03:00:00.000Z');
+  });
+
   it('файл не записать — предупреждение, бот работает дальше', async () => {
     const busy = dir().file('занято');
     await Bun.write(busy, '');
