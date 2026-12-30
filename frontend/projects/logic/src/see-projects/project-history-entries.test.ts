@@ -226,6 +226,45 @@ describe('«История»', () => {
     ]);
   });
 
+  it('слова агента исправил человек — отметка у сдачи, у исправления её нет', async () => {
+    const { data } = await open([
+      NESTED(3),
+      {
+        kind: 'goalSubmitted',
+        ...head(2, 3),
+        agent: true,
+        ready: words('Платят.'),
+        where: words('В корзине.'),
+      },
+      {
+        kind: 'wordsCorrected',
+        ...head(3, 3),
+        record: 2,
+        field: 'where',
+        text: 'В корзине.',
+        was: { text: 'На сайте.' },
+      },
+    ]);
+    const { entries = [] } = v.parse(ProjectHistoryScreenDef.data, data);
+    expect(entries.map(({ kind, agent }) => [kind, agent])).toEqual([
+      ['wordsCorrected', undefined],
+      ['goalSubmitted', true],
+      ['goalAdded', undefined],
+    ]);
+  });
+
+  it('записало приложение — отметки агента нет', async () => {
+    const { data } = await open([
+      NESTED(2),
+      { kind: 'goalStarted', no: 2, at: NOW, app: 'open-school' },
+    ]);
+    const { entries = [] } = v.parse(ProjectHistoryScreenDef.data, data);
+    expect(entries.map(({ who, agent }) => [who, agent])).toEqual([
+      ['open-school', undefined],
+      ['Нурлан', undefined],
+    ]);
+  });
+
   it('у каждого вида — свои слова; стадия — под именем того дня', async () => {
     const last = 12;
     const of = (no: number) => ({ ...head(no, last), stage: 1 });

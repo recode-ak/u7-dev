@@ -205,6 +205,15 @@ describe('карточка цели', () => {
     expect(await data(at())).toMatchObject({ goal: { agentForUnknown: true } });
   });
 
+  it.each([
+    ['приняли', goal(1, 'accepted')],
+    ['остановили', goal(1, 'submitted', { state: 'stopped' })],
+  ])('сдал агент, цель %s — отметка остаётся', async (_what, decided) => {
+    const by = { personId: MANAGER, name: 'Нурлан' };
+    plan([{ ...decided, submission: { ...submission, agent: true, by } }]);
+    expect(await data(at())).toMatchObject({ goal: { agentFor: 'Нурлан' } });
+  });
+
   it('сдал человек — об агенте ни слова', async () => {
     const by = { personId: MANAGER, name: 'Нурлан' };
     plan([goal(1, 'submitted', { submission: { ...submission, by } })]);
