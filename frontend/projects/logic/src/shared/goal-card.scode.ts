@@ -24,6 +24,7 @@ import {
   ScreenCode,
 } from 'dmg-ui';
 import { answered } from './answered';
+import { byAgent } from './by-agent';
 import { Calendar } from './calendar';
 import type { NestedGoal } from './goal.types';
 import { goalCount } from './goal-count';
@@ -111,7 +112,11 @@ const card = (goal: NestedGoal, number: number, calendar: Calendar) => {
     // Вернули — прежняя сдача уже не в счёт: она в истории.
     ...(submission === undefined || step === 'started'
       ? {}
-      : { ready: submission.ready.text, where: submission.where.text }),
+      : {
+          ready: submission.ready.text,
+          where: submission.where.text,
+          ...byAgent(submission),
+        }),
     ...(back === undefined ? {} : { remark: back.words.text }),
     ...(acceptance === undefined ? {} : { words: acceptance.words.text }),
     ...(step !== 'done' || closed?.words === undefined

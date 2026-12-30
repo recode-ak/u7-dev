@@ -19,6 +19,7 @@ import {
   type PlugLoaded,
 } from 'dmg-ui';
 import * as v from 'valibot';
+import { byAgent } from '../shared/by-agent';
 import type { ProjectsSource } from '../shared/projects-source.types';
 import { asksWhoChecked, WHO_CHECKED } from '../shared/who-checked.const';
 import { clipped, goalOfTask } from './goal-of-task';
@@ -106,6 +107,7 @@ export class AcceptGoalPlugCode extends PlugCode<Plug> {
         ...(check === undefined ? {} : { check: clipped(check) }),
         ready: clipped(submission.ready.text),
         where: clipped(submission.where.text),
+        ...byAgent(submission),
       },
       take: {},
     };

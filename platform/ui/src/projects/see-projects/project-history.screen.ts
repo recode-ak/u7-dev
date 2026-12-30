@@ -91,6 +91,12 @@ const Entry = v.object({
       'Кто записал: человек или приложение; нет — имени не прочитать',
     ),
   ),
+  agent: v.pipe(
+    v.optional(v.literal(true)),
+    v.description(
+      'Записал агент по поручению того, кто в who; нет — человек сам или приложение',
+    ),
+  ),
   part: v.pipe(
     v.optional(v.string()),
     v.description(
@@ -265,6 +271,52 @@ export const ProjectHistoryScreenDef = ScreenDef.define({
             kind: 'goalAdded',
             day: '2 апреля',
             who: 'Нурлан',
+            changes: [],
+            said: [],
+          },
+        ],
+      },
+    },
+    byAgent: {
+      label: 'Цель ведёт агент',
+      description:
+        'Агент завёл, начал и сдал, вернул человек; у одной записи имени не прочитать.',
+      params: { projectId: ID },
+      data: {
+        name: 'Оплата',
+        page: 1,
+        more: false,
+        entries: [
+          {
+            kind: 'goalReturned',
+            day: '6 апреля',
+            who: 'Нурболат',
+            changes: [],
+            said: [{ as: 'remark', text: 'Чек не приходит.' }],
+          },
+          {
+            kind: 'goalSubmitted',
+            day: '5 апреля',
+            who: 'Нурлан',
+            agent: true,
+            changes: [],
+            said: [
+              { as: 'ready', text: 'Платят картой.' },
+              { as: 'where', text: 'На сайте, в корзине.' },
+            ],
+          },
+          {
+            kind: 'goalStarted',
+            day: '4 апреля',
+            who: 'Нурлан',
+            agent: true,
+            changes: [],
+            said: [],
+          },
+          {
+            kind: 'goalAdded',
+            day: '2 апреля',
+            agent: true,
             changes: [],
             said: [],
           },

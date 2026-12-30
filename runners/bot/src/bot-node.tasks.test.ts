@@ -52,7 +52,7 @@ const goal = (projectId: string, name: string): DevGoal => ({
 let world: BotWorld;
 let feed: MemoryFeed;
 let app: App;
-let source: { down?: boolean };
+let source: { app: string; down: boolean };
 
 const setUp = async (orderGoals: readonly DevGoal[] = []) => {
   const openPolis = {
@@ -203,6 +203,40 @@ describe('«На мне»', () => {
       ['Поставить задачу', 'Я поручил'],
       ['В начало'],
     ]);
+  });
+
+  it('цель сдал агент — видно и в «На мне», и на её карточке, и в «Истории»', async () => {
+    const mark = 'Сдал: агент по поручению — Нурболат';
+    const leader = await open();
+    expect(leader.last().text).not.toContain('агент');
+
+    // Канал агента: так open-polis узнаёт, что пишет он, а не человек сам.
+    source.app = 'agent';
+    await addGoals(app, OWN, [goal(FORM, 'Форма')]);
+    source.app = 'u7-dev';
+    await came(
+      testEnvelope(ProjectNoticeEvents.nestedAwaits, {
+        app: 'u7-dev',
+        polisId: POLIS_ID,
+        projectId: FORM,
+        goalId: OWN,
+      }),
+    );
+    await came(await opened(NURBOLAT, FORM));
+    await leader.press('К задаче');
+    expect(leader.last().text).toContain('Прими цель «Форма»');
+    expect(leader.last().text).toContain(mark);
+
+    await leader.press('К проекту');
+    await leader.press('Цели');
+    expect(leader.last().text).not.toContain('агент');
+    await leader.press('Все цели');
+    await leader.press('3. Форма — ждёт приёмки');
+    expect(leader.last().text).toContain(mark);
+    await leader.press('История');
+    expect(leader.last().text.match(/Нурболат — записал агент/g)).toHaveLength(
+      3,
+    );
   });
 
   it('вернули со словами — задачи нет, цель в работе', async () => {

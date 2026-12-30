@@ -11,6 +11,7 @@ import { CoreErrors, F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ProjectHistoryScreenDef } from '../see-projects/project-history.screen';
+import { ByAgent } from './by-agent';
 import { GoalCount } from './goal-count';
 import {
   ACCEPT_FIELDS,
@@ -59,6 +60,7 @@ const Goal = v.object({
   managerLeft: v.pipe(v.boolean(), v.description('Ведущий вышел из компании')),
   ready: said('Что готово; нет — не сдавали'),
   where: said('Где посмотреть готовое; нет — не сдавали'),
+  ...ByAgent,
   remark: said('Что просили доделать в последний раз; нет — не возвращали'),
   words: said('Слова приёмки; нет — не приняли'),
   outcome: said(
@@ -277,6 +279,22 @@ export const GoalCardScreenDef = ScreenDef.define({
       description: 'Решать ему не предлагают.',
       params: { goalId: BAKERY },
       data: { ...SEEN, goal: SUBMITTED, next: DELIVERY },
+    },
+    byAgent: {
+      label: 'Сдал агент',
+      description: 'Видно, по чьему поручению; решает всё равно человек.',
+      params: { goalId: BAKERY },
+      data: {
+        ...SEEN,
+        canAccept: true,
+        goal: { ...SUBMITTED, agentFor: 'Нурлан' },
+      },
+    },
+    byAgentUnknown: {
+      label: 'Сдал агент, имени не прочитать',
+      description: 'Чьё поручение, не узнать, но что сдал агент — видно.',
+      params: { goalId: BAKERY },
+      data: { ...SEEN, goal: { ...SUBMITTED, agentForUnknown: true } },
     },
     returned: {
       label: 'Вернули доделать',

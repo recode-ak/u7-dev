@@ -34,12 +34,12 @@
 |---|---|---|
 | [Итоги дней](daySummaries.md) `daySummaries` | Итог одного дня — что сделано, кто, что мешает, срок и сколько принято; соседние дни листают. | examples: project, company, listed, twice, oldest, newest, first, quiet, unknownTime, silent |
 | [Что меняем?](editProject.md) `editProject` | Координатор или тот, кто ведёт проект, меняет в нём одно поле. | examples: ordered, own, lifted, closed, stranger, silent |
-| [Цель](goalCard.md) `goalCard` | Что обещали, что готово и где посмотреть; принимающий принимает или возвращает. | examples: toDecide, own, seen, returned, withGoals, inside, accepted, done, unfinished, none, silent |
+| [Цель](goalCard.md) `goalCard` | Что обещали, что готово и где посмотреть; принимающий принимает или возвращает. | examples: toDecide, own, seen, byAgent, byAgentUnknown, returned, withGoals, inside, accepted, done, unfinished, none, silent |
 | [Все цели](goalList.md) `goalList` | Цели прямо внутри проекта или цели и что с каждой. | examples: several, none, silent |
 | [Опции](goalOptions.md) `goalOptions` | В каком порядке листать цели и показывать ли закрытые. | examples: usual, changed |
 | [Новый проект](newProject.md) `newProject` | Координатор заводит проект и сам его ведёт. | primary: start; examples: coordinator, stranger, silent |
 | [Проект](projectCard.md) `projectCard` | Результат, заказчик, кто ведёт, срок и сколько целей принято. | examples: going, mine, moved, fresh, completed, stopped, dueDropped, goalsSilent, projectSilent, noProjects, noneForMember, firstToStart |
-| [История изменений](projectHistory.md) `projectHistory` | Записи проекта или цели: день, кто, что изменилось и почему. | examples: agreement, goal, goalClosed, parts, wordy, silent |
+| [История изменений](projectHistory.md) `projectHistory` | Записи проекта или цели: день, кто, что изменилось и почему. | examples: agreement, goal, byAgent, goalClosed, parts, wordy, silent |
 | [Проекты](projectList.md) `projectList` | Все проекты компании, и закрытые тоже. | examples: several, noProjects, seenByMember, projectsSilent |
 | [Опции](projectOptions.md) `projectOptions` | В каком порядке листать проекты и показывать ли закрытые. | examples: usual, changed |
 | [Работы по датам](projectWork.md) `projectWork` | Сделанное по темам, помехи и время людей и агентов. | examples: chosenDays, busyWeek, manyTopics, namedAsGoal, quietWeek, noRecords, pastMidnight, freshToday, agentsOnly, workSilent |
@@ -57,7 +57,7 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="acceptGoalTask"></a>Принять цель `u7DevUi/projects/acceptGoalTask` | Сданная цель ждёт решения того, кто её принимает. | key: projects.acceptGoal; data: { projectId: string (uuid), topId: string (uuid), project: string, name: string, ordered: boolean, result: string, check: string, ready: string, where: string } | → Вкладывает в место: [Вид задачи](../polisTasks/index.md#taskKind)<br>→ Читает UC: [Права на проекты](../../u7-dev/company/getProjectRights.md), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль) |
+| <a id="acceptGoalTask"></a>Принять цель `u7DevUi/projects/acceptGoalTask` | Сданная цель ждёт решения того, кто её принимает. | key: projects.acceptGoal; data: { projectId: string (uuid), topId: string (uuid), project: string, name: string, ordered: boolean, result: string, check: string, ready: string, where: string, agentFor: string, agentForUnknown: true }; examples: byPerson, byAgent, byAgentUnknown | → Вкладывает в место: [Вид задачи](../polisTasks/index.md#taskKind)<br>→ Читает UC: [Права на проекты](../../u7-dev/company/getProjectRights.md), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль) |
 | <a id="reworkGoalTask"></a>Доделать цель `u7DevUi/projects/reworkGoalTask` | Цель вернули: тому, кто её ведёт, — что доделать. | key: projects.reworkGoal; data: { topId: string (uuid), project: string, name: string, remark: string } | → Вкладывает в место: [Вид задачи](../polisTasks/index.md#taskKind)<br>→ Читает UC: [Проект](../../u7-dev/projects/getProject.md) (внешний модуль) |
 
 ## Вариант вклада

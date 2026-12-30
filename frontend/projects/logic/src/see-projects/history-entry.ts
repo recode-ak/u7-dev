@@ -95,7 +95,7 @@ export class HistoryEntries {
   }
 
   private entry(record: HistoryRecord): Entry {
-    const { at, by, app } = record;
+    const { at, by, app, agent } = record;
     // Записал человек — `by`, приложение само — `app`, его имя.
     const who = by === undefined ? app : by.name;
     const source = this.source(record);
@@ -104,6 +104,7 @@ export class HistoryEntries {
       kind: this.nested ? goalKind(record) : record.kind,
       day: this.calendar.at(at),
       ...(who === undefined ? {} : { who }),
+      ...(agent && { agent }),
       ...(part === undefined ? {} : { part }),
       ...(source === record ? {} : { corrected: this.calendar.at(source.at) }),
       changes: this.changes(record),

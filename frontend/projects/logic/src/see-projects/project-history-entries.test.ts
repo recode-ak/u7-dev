@@ -203,6 +203,29 @@ describe('«История»', () => {
     });
   });
 
+  it('записал агент — отметка у любой его записи, у прочих её нет', async () => {
+    const agent = true;
+    const { data } = await open([
+      { ...NESTED(4), agent },
+      { kind: 'goalStarted', ...head(2, 4), agent, by: { personId: MANAGER } },
+      {
+        kind: 'goalSubmitted',
+        ...head(3, 4),
+        agent,
+        ready: words('Платят.'),
+        where: words('В корзине.'),
+      },
+      { kind: 'goalReturned', ...head(4, 4), words: words('Нет чека.') },
+    ]);
+    const { entries = [] } = v.parse(ProjectHistoryScreenDef.data, data);
+    expect(entries.map(({ kind, who, agent }) => [kind, who, agent])).toEqual([
+      ['goalReturned', 'Нурлан', undefined],
+      ['goalSubmitted', 'Нурлан', true],
+      ['goalStarted', undefined, true],
+      ['goalAdded', 'Нурлан', true],
+    ]);
+  });
+
   it('у каждого вида — свои слова; стадия — под именем того дня', async () => {
     const last = 12;
     const of = (no: number) => ({ ...head(no, last), stage: 1 });

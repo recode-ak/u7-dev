@@ -29,7 +29,7 @@
 
 ## Свойства
 
-- `examples`: agreement, goal, goalClosed, parts, wordy, silent
+- `examples`: agreement, goal, byAgent, goalClosed, parts, wordy, silent
 
 ### `params`
 
@@ -47,4 +47,4 @@
 | `name` | string | нет | Имя проекта или цели; нет — не прочитать |
 | `page` | integer | да | Какая страница открыта |
 | `more` | boolean | да | Есть ли записи старше |
-| `entries` | object[] (поля — в Def, отпечаток 0431) | нет | Записи от новых к старым; нет — не прочитать |
+| `entries` | object[] (поля — в Def, отпечаток af96) | нет | Записи от новых к старым; нет — не прочитать |

@@ -38,7 +38,7 @@
 
 ## Свойства
 
-- `examples`: toDecide, own, seen, returned, withGoals, inside, accepted, done, unfinished, none, silent
+- `examples`: toDecide, own, seen, byAgent, byAgentUnknown, returned, withGoals, inside, accepted, done, unfinished, none, silent
 
 ### `params`
 
@@ -58,7 +58,7 @@
 | `canAccept` | boolean | да | Может ли человек решать об этой цели |
 | `ordered` | boolean | да | Спрашивать ли, кто проверил: есть заказчик и не назван принимающий |
 | `total` | number | нет | Сколько целей рядом с этой; нет — не прочитать |
-| `goal` | object (поля — в Def, отпечаток 3101) | нет | Цель; нет — показывать нечего |
+| `goal` | object (поля — в Def, отпечаток b5ac) | нет | Цель; нет — показывать нечего |
 | `outer` | object (поля — в Def, отпечаток 5886) | нет | Внешняя цель; нет — эта стоит прямо в проекте |
 | `previous` | string (uuid) | нет | Цель перед этой; нет — эта первая |
 | `next` | string (uuid) | нет | Цель после этой; нет — эта последняя |

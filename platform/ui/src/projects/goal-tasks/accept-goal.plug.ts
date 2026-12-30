@@ -12,6 +12,7 @@ import { CoreErrors, F } from 'dmg-core';
 import { type AnyScreenDef, PlugDef } from 'dmg-ui';
 import { TaskKindSocketDef } from 'open-polis/tasks-ui';
 import * as v from 'valibot';
+import { ByAgent } from '../shared/by-agent';
 import {
   ACCEPT_FIELDS,
   ACCEPT_ORDERED_FIELDS,
@@ -68,6 +69,25 @@ const ACCEPT = {
   done: 'Готово, цель «{name}» принята.',
 } as const;
 
+const ID = '6f1c0f0e-3f9a-4f55-9d0e-2f4f6a1f7c01';
+
+/** Показ в «На мне»: цель ждёт с 20 декабря. */
+const SHOWN = {
+  given: { key: ID, refs: {}, since: 1_797_800_000_000 },
+  take: {},
+};
+
+const SUBMITTED = {
+  projectId: ID,
+  topId: '6f1c0f0e-3f9a-4f55-9d0e-2f4f6a1f7c02',
+  project: 'Сайт пекарни',
+  name: 'Оплата',
+  ordered: false,
+  result: 'Заказ оплачивают сразу.',
+  ready: 'Платят картой.',
+  where: 'На сайте, в корзине.',
+};
+
 /** Карточка «Принять цель» в «На мне». */
 export const AcceptGoalPlugDef = PlugDef.define({
   name: 'acceptGoalTask',
@@ -92,6 +112,7 @@ export const AcceptGoalPlugDef = PlugDef.define({
     ),
     ready: v.pipe(v.string(), v.description('Что готово')),
     where: v.pipe(v.string(), v.description('Где посмотреть готовое')),
+    ...ByAgent,
   }),
   texts: {
     title: 'Прими цель «{name}»',
@@ -101,7 +122,14 @@ export const AcceptGoalPlugDef = PlugDef.define({
       'Готово: {ready}',
       'Где посмотреть: {where}',
     ],
-    facts: ['Проект: {project}'],
+    facts: [
+      'Проект: {project}',
+      { when: 'agentFor', text: 'Сдал: агент по поручению — {agentFor}' },
+      {
+        when: 'agentForUnknown',
+        text: 'Сдал: агент по поручению — имя не открывается',
+      },
+    ],
     notice: 'прими цель «{name}», проект «{project}»',
   },
   variants: {
@@ -142,6 +170,26 @@ export const AcceptGoalPlugDef = PlugDef.define({
       description: 'Карточка проекта, где эта цель.',
       effect: 'посмотреть проект целиком',
       to: (): readonly AnyScreenDef[] => [ProjectCardScreenDef],
+    },
+  },
+  examples: {
+    byPerson: {
+      label: 'Сдал человек',
+      description: 'Кто сдал, карточка не говорит.',
+      ...SHOWN,
+      data: SUBMITTED,
+    },
+    byAgent: {
+      label: 'Сдал агент',
+      description: 'Видно, по чьему поручению; решает всё равно человек.',
+      ...SHOWN,
+      data: { ...SUBMITTED, agentFor: 'Нурлан' },
+    },
+    byAgentUnknown: {
+      label: 'Сдал агент, имени не прочитать',
+      description: 'Чьё поручение, не узнать, но что сдал агент — видно.',
+      ...SHOWN,
+      data: { ...SUBMITTED, agentForUnknown: true },
     },
   },
 });

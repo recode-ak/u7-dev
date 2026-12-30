@@ -95,7 +95,7 @@ const lines = (entry: Entry): Line[] => {
   ];
 };
 
-/** «История» в беседе: день и человек, под ними — что изменилось. */
+/** «История» в беседе: день, человек или агент за него, под ними — что изменилось. */
 export const ProjectHistoryView = ScreenPresenter.of(ProjectHistoryScreenDef, {
   render: ({ data }, kit) => {
     const { label } = ProjectHistoryScreenDef;
@@ -106,8 +106,9 @@ export const ProjectHistoryView = ScreenPresenter.of(ProjectHistoryScreenDef, {
     }
     const text = new TextBuilder().bold(`${data.name}. ${label}`);
     for (const entry of data.entries) {
-      const { day, who } = entry;
-      text.paragraph().bold(who === undefined ? day : `${day}, ${who}`);
+      const { day, who, agent } = entry;
+      const when = who === undefined ? day : `${day}, ${who}`;
+      text.paragraph().bold(agent ? `${when} — записал агент` : when);
       for (const line of lines(entry)) {
         if (line.label === undefined) text.line().text(line.text);
         else fact(text.line(), line.label, line.text);

@@ -196,12 +196,31 @@ describe('карточка цели', () => {
     expect(shown).not.toHaveProperty('words');
   });
 
+  it('сдал агент — чьё поручение; имени нет — отметка остаётся', async () => {
+    const byAgent = { ...submission, agent: true } as const;
+    const by = { personId: MANAGER, name: 'Нурлан' };
+    plan([goal(1, 'submitted', { submission: { ...byAgent, by } })]);
+    expect(await data(at())).toMatchObject({ goal: { agentFor: 'Нурлан' } });
+    plan([goal(1, 'submitted', { submission: byAgent })]);
+    expect(await data(at())).toMatchObject({ goal: { agentForUnknown: true } });
+  });
+
+  it('сдал человек — об агенте ни слова', async () => {
+    const by = { personId: MANAGER, name: 'Нурлан' };
+    plan([goal(1, 'submitted', { submission: { ...submission, by } })]);
+    const { goal: shown } = (await data(at())) as { goal: object };
+    expect(shown).not.toHaveProperty('agentFor');
+    expect(shown).not.toHaveProperty('agentForUnknown');
+  });
+
   it('вернули — прежней сдачи на карточке нет', async () => {
-    plan([goal(1, 'started', { returned, submission })]);
+    const byAgent = { ...submission, agent: true } as const;
+    plan([goal(1, 'started', { returned, submission: byAgent })]);
     const { goal: shown } = (await data(at())) as { goal: object };
     expect(shown).toMatchObject({ remark: 'Нет чека' });
     expect(shown).not.toHaveProperty('ready');
     expect(shown).not.toHaveProperty('where');
+    expect(shown).not.toHaveProperty('agentForUnknown');
   });
 
   it('остановили — почему; проверку не назвали — её нет', async () => {

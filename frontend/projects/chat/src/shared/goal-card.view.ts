@@ -28,6 +28,8 @@ const LEFT = {
 
 const about = (goal: Goal, outer: Data['outer']) => {
   const { state, step, due, manager, managerLeft, goals } = goal;
+  const agentFor =
+    goal.agentFor ?? (goal.agentForUnknown && 'имя не открывается');
   const text = new TextBuilder()
     .bold(`${goal.number}. ${goal.name}`)
     .line()
@@ -37,6 +39,9 @@ const about = (goal: Goal, outer: Data['outer']) => {
   if (manager !== undefined) {
     const left = managerLeft ? ', уже не в компании' : '';
     fact(text.line(), 'Ведёт', `${manager}${left}`);
+  }
+  if (agentFor !== undefined) {
+    fact(text.line(), 'Сдал', `агент по поручению — ${agentFor}`);
   }
   const said = (label: string, what: string | undefined) => {
     if (what !== undefined) text.paragraph().bold(label).line().text(what);

@@ -98,6 +98,35 @@ describe('карточка «Принять цель»', () => {
     expect(card?.data).not.toHaveProperty('check');
   });
 
+  it.each([
+    [
+      'агент — чьё поручение',
+      { agent: true, by: { personId: MANAGER, name: 'Нурлан' } },
+      { agentFor: 'Нурлан' },
+    ],
+    [
+      'агент, имени не прочитать — отметка остаётся',
+      { agent: true },
+      { agentForUnknown: true },
+    ],
+    [
+      'человек — отметки нет',
+      { by: { personId: MANAGER, name: 'Нурлан' } },
+      {},
+    ],
+  ] as const)('сдал %s', async (_who, sent, marks) => {
+    const submission = { ...SUBMITTED.submission, ...sent };
+    const card = await accept.load(
+      contextOf(withGoal({ ...SUBMITTED, submission } as NestedGoal)),
+    );
+    const { agentFor, agentForUnknown } = card?.data ?? {};
+    expect({ agentFor, agentForUnknown }).toEqual({
+      agentFor: undefined,
+      agentForUnknown: undefined,
+      ...marks,
+    });
+  });
+
   it('назван принимающий — кто проверил, не спрашиваем', async () => {
     const acceptor = { personId: MANAGER, projectId: PROJECT_ID };
     const card = await accept.load(
