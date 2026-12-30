@@ -47,6 +47,7 @@ export const EditProjectUcDef = UseCaseDef.define({
     ProjectErrors.NAME_TAKEN,
     ProjectErrors.NOTHING_CHANGED,
     ProjectErrors.REASON_REQUIRED,
+    ProjectErrors.BY_PERSON_ONLY,
   ],
   emits: [],
   calls: [GetPolisUcDef, GetProjectUcDef, ChangeProjectUcDef],

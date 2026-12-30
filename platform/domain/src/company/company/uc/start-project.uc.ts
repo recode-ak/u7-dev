@@ -40,6 +40,7 @@ export const StartProjectUcDef = UseCaseDef.define({
     ProjectErrors.OWN_POLIS_BUSY,
     ProjectErrors.OWN_POLIS_WRONG_KIND,
     ProjectErrors.OWN_POLIS_WRONG_PLACE,
+    ProjectErrors.BY_PERSON_ONLY,
   ],
   emits: [],
   calls: [GetPolisUcDef, CreateProjectUcDef],
