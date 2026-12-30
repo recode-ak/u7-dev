@@ -170,6 +170,19 @@ describe('о неделе сказать нечего', () => {
     expect(told({ summaries: [], weeks: [counted] })).toBeUndefined();
   });
 
+  it('строка о проекте без слов о компании — новость', () => {
+    const rows = [
+      {
+        polis: { polisId: testUuid('bakery'), name: 'Сайт пекарни' },
+        made: 'list',
+        brief: 'Собрали корзину.',
+      },
+    ];
+    expect(
+      told({ summaries: [], weeks: [{ ...WEEK, reports: [{ rows }] }] }),
+    ).toMatchObject({ week: WEEK.to });
+  });
+
   it('число записей и помеха среди них — уже новость', () => {
     const blockers = [
       {

@@ -57,7 +57,13 @@ const WEEK: OutputOf<typeof ListWeeksUcDef>['weeks'][number] = {
       to: '2026-12-29',
       made: 'rows',
       at: NINE,
-      words: { text: 'Собрали корзину.', at: 0 },
+      rows: [
+        {
+          polis: { polisId: testUuid('bakery'), name: 'Сайт пекарни' },
+          made: 'list',
+          brief: 'Собрали корзину.',
+        },
+      ],
     },
   ],
   days: [],
