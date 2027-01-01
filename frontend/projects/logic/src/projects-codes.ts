@@ -13,6 +13,7 @@ import {
   ProjectOptionsScreenDef,
   ProjectsUiModuleDef,
   ProjectWorkScreenDef,
+  ReportPartsScreenDef,
   ReworkGoalPlugDef,
   SummaryTimesScreenDef,
   WeekReportNotificationDef,
@@ -52,6 +53,13 @@ export const projectsCodes = (source: ProjectsSource): CodeLoaders =>
         new (
           await import('./see-projects/day-summaries.scode')
         ).DaySummariesScreenCode(source),
+    ),
+    CodeLoader.screen(
+      ReportPartsScreenDef,
+      async () =>
+        new (
+          await import('./see-projects/report-parts.scode')
+        ).ReportPartsScreenCode(source),
     ),
     CodeLoader.screen(
       SummaryTimesScreenDef,

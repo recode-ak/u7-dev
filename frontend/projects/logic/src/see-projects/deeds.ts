@@ -8,6 +8,13 @@ type Task = NonNullable<NonNullable<Said['tasks']>['open']>[number];
 type Step = keyof typeof GOAL_STEPS;
 type GoalShown = NonNullable<Deeds['groups']>[number]['goals'][number];
 type Current = NonNullable<Deeds['current']>;
+type ProjectRow = NonNullable<Said['projects']>[number];
+type Project = NonNullable<Deeds['projects']>[number];
+/** Цель без состояния — из строки проекта: его там может не быть. */
+type Named = Pick<Row, 'goal' | 'tasks' | 'due' | 'brief'> & {
+  readonly state?: Said['state'];
+};
+type CurrentRow = Row & Pick<ProjectRow, 'blockersTotal'>;
 
 /** О ком итог, по чьим дням и кто его читает. */
 type Reading = {
@@ -20,7 +27,7 @@ type Reading = {
 const isStep = (step: string): step is Step => Object.hasOwn(GOAL_STEPS, step);
 
 /** Незнакомое — без состояния: polis заведёт новое раньше, чем бот его узнает. */
-const stepOf = (step: string): { readonly step?: Step } =>
+export const stepOf = (step: string): { readonly step?: Step } =>
   isStep(step) ? { step } : {};
 
 const CLOSED: ReadonlySet<string> = new Set(['accepted', 'done', 'stopped']);
@@ -122,7 +129,11 @@ const topicsOf = ({
  * не быть и при записях: темой становится не всякая.
  */
 const recordsOf = (
-  { outside, topics = [], moreTopics = 0 }: Said,
+  {
+    outside,
+    topics = [],
+    moreTopics = 0,
+  }: Pick<Said, 'outside' | 'topics' | 'moreTopics'>,
   closed: number,
 ) => {
   const count = (outside?.count ?? 0) - closed;
@@ -140,7 +151,7 @@ const recordsOf = (
 };
 
 const goalOf = (
-  { goal, state, tasks, due, brief }: Row,
+  { goal, state, tasks, due, brief }: Named,
   calendar: Calendar,
 ): GoalShown => {
   const closed = isClosed(state);
@@ -189,9 +200,11 @@ const groupsOf = (
   };
 };
 
+const live = (blockers = 0) => (blockers === 0 ? {} : { blockers });
+
 const currentOf = (
-  goals: readonly Row[],
-  said: Said,
+  goals: readonly CurrentRow[],
+  said: Pick<Said, 'outside' | 'topics' | 'moreTopics'>,
   calendar: Calendar,
 ): Pick<Deeds, 'current'> => {
   const { done = 0, open = 0 } = said.outside?.tasks ?? {};
@@ -204,6 +217,7 @@ const currentOf = (
               ? { earlier: row.state.earlier }
               : stepOf(row.state.step)),
             ...goalOf(row, calendar),
+            ...live(row.blockersTotal),
           })),
         }),
     ...(done + open === 0 ? {} : { tasks: { done, left: open } }),
@@ -228,6 +242,143 @@ const blockersOf = (
           more: moreBlockers,
         },
       };
+
+/** В том порядке, в каком polis ставит цели. */
+const STEPS = [
+  'submitted',
+  'accepted',
+  'done',
+  'stopped',
+  'started',
+  'next',
+] as const satisfies readonly Step[];
+
+const stepsOf = (steps: ProjectRow['steps'] = {}): Pick<Project, 'steps'> => {
+  const counted = STEPS.flatMap((step) => {
+    const { [step]: count = 0 } = steps;
+    return count === 0 ? [] : [{ step, count }];
+  });
+  return counted.length === 0 ? {} : { steps: counted };
+};
+
+/** Цели внутри строки проекта: у состояния — счёт вместе с непоместившимися. */
+const countedGroups = (
+  goals: readonly Row[],
+  { steps, moreGoals = 0 }: ProjectRow,
+  calendar: Calendar,
+): Pick<Project, 'groups' | 'moreGoals' | 'steps'> => {
+  // «Текущие» стоят отдельно, а в счёте состояний polis они есть.
+  const { groups } = groupsOf(
+    goals.filter(({ current }) => !current),
+    calendar,
+  );
+  const apart = (step: Step) =>
+    goals.filter(
+      ({ current, state }) => current && !state.earlier && state.step === step,
+    ).length;
+  return {
+    ...(groups === undefined
+      ? {}
+      : {
+          groups: groups.map((group) => {
+            const { step, goals: shown } = group;
+            const all =
+              step === undefined ? 0 : (steps?.[step] ?? 0) - apart(step);
+            return { ...group, total: Math.max(shown.length, all) };
+          }),
+        }),
+    ...(moreGoals === 0 ? {} : { moreGoals }),
+    ...stepsOf(steps),
+  };
+};
+
+/** Проект со своей компанией. */
+const ownProject = (row: ProjectRow, calendar: Calendar): Project => {
+  const { goals = [], goalsTotal, brief } = row;
+  return {
+    name: row.polis.name,
+    ...(goalsTotal === 0 ? { nothing: 'goals' } : {}),
+    ...(goalsTotal === undefined && brief === undefined
+      ? { nothing: 'data' }
+      : {}),
+    ...countedGroups(goals, row, calendar),
+    ...currentOf(
+      goals.filter(({ current }) => current),
+      row,
+      calendar,
+    ),
+  };
+};
+
+/** Цель прямо в компании: с вложенными — проект, без них — сама дело. */
+const directGoal = (
+  row: ProjectRow,
+  goal: Row['goal'],
+  calendar: Calendar,
+): Project => {
+  const { state, goals = [], goalsTotal, outside, brief } = row;
+  const nested = (goalsTotal ?? 0) > 0;
+  const { tasks, due, name } = goalOf({ ...row, goal }, calendar);
+  const standing =
+    state === undefined || (nested && state.step === 'started')
+      ? {}
+      : stateOf({ ...state, people: undefined }, undefined);
+  if (!nested) {
+    return {
+      name,
+      ...(goalsTotal === undefined && brief === undefined
+        ? { nothing: 'data' }
+        : {}),
+      ...standing,
+      ...(tasks === undefined ? {} : { tasks }),
+      ...(due === undefined ? {} : { due }),
+    };
+  }
+  const inside = countedGroups(goals, row, calendar);
+  const today = row.tasks?.done ?? 0;
+  const records = (outside?.count ?? 0) - today;
+  return {
+    name,
+    ...standing,
+    ...(tasks === undefined || today === 0 ? {} : { apart: true, tasks }),
+    // Есть цели — о дне говорят они; нет — хоть что-то скажут записи.
+    ...(inside.groups === undefined && records > 0 ? { records } : {}),
+    ...inside,
+  };
+};
+
+const projectOf = (row: ProjectRow, calendar: Calendar): Project => ({
+  ...(row.goal === undefined
+    ? ownProject(row, calendar)
+    : directGoal(row, row.goal, calendar)),
+  ...(row.brief === undefined ? {} : { brief: row.brief }),
+  ...live(row.blockersTotal),
+});
+
+/** Строка — цель из «Текущих» самой компании. */
+const currentRow = (row: ProjectRow): CurrentRow | undefined => {
+  const { goal, state, current, count = 0 } = row;
+  return current && goal !== undefined && state !== undefined
+    ? { ...row, goal, state, count }
+    : undefined;
+};
+
+/** О компании: проекты, потом её «Текущие»; людей, задач и тем здесь нет. */
+const companyDeeds = (
+  { outside, moreProjects = 0 }: Said,
+  rows: readonly ProjectRow[],
+  calendar: Calendar,
+): Deeds => {
+  const projects = rows.filter((row) => currentRow(row) === undefined);
+  const current = rows.map(currentRow).filter((row) => row !== undefined);
+  return {
+    ...(projects.length === 0
+      ? {}
+      : { projects: projects.map((row) => projectOf(row, calendar)) }),
+    ...(moreProjects === 0 ? {} : { moreProjects }),
+    ...currentOf(current, outside === undefined ? {} : { outside }, calendar),
+  };
+};
 
 /** О самой цели: с вложенными — как проект, без них — задачи и темы. */
 const goalDeeds = (said: Said, { reader }: Reading): Deeds => {
@@ -259,7 +410,8 @@ const goalDeeds = (said: Said, { reader }: Reading): Deeds => {
 /** Итог из дел, каким его показывают. */
 export const deedsOf = (said: Said, reading: Reading): Deeds => {
   const { about, calendar } = reading;
-  const { goals = [], moreGoals = 0 } = said;
+  const { goals = [], moreGoals = 0, projects } = said;
+  if (projects !== undefined) return companyDeeds(said, projects, calendar);
   const ofGoal = about.goal !== undefined;
   // «Текущие» бывают у проекта со своей компанией: итог тогда о ней, не о цели.
   const isCurrent = ({ current }: Row) => !ofGoal && current === true;

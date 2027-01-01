@@ -86,20 +86,25 @@ const wait = ({ ever, next }: Empty): string => {
   return `${ever ? 'За год итогов нет.' : 'Итогов пока нет.'} ${when}, если за день что-то сделают.`;
 };
 
+/** Что сказать вместо итога. */
+const instead = ({ empty, missing }: Pick<Data, 'empty' | 'missing'>) => {
+  if (missing !== undefined) return `За ${missing} итога здесь нет.`;
+  return empty === undefined ? SILENT : wait(empty);
+};
+
 /** «Итоги дней» в беседе. */
 export const DaySummariesView = ScreenPresenter.of(DaySummariesScreenDef, {
   render: ({ data }, kit) => {
     if (data === undefined) return kit.message(DaySummariesScreenDef.label);
-    const { name, summary, empty, end } = data;
-    const { options } = ViewRows.of(kit.options).join('turn', [
-      'earlier',
-      'later',
-    ]);
+    const { name, summary, empty, missing, end } = data;
+    const { options } = ViewRows.of(kit.options)
+      .join('turn', ['earlier', 'later'])
+      .join('level', ['projects', 'goals', 'company', 'project', 'weeks']);
     const text = new TextBuilder();
     if (name !== undefined) text.bold(name).line();
     if (summary === undefined) {
       text.text(DaySummariesScreenDef.label);
-      text.paragraph().text(empty === undefined ? SILENT : wait(empty));
+      text.paragraph().text(instead({ empty, missing }));
       return kit.message(text.build(), options);
     }
     fact(text, 'Итог дня', summary.day);

@@ -8,6 +8,7 @@ import { DaySummariesScreenDef } from './see-projects/day-summaries.screen';
 import { DaySummaryNotificationDef } from './see-projects/day-summary.notification';
 import { ProjectHistoryScreenDef } from './see-projects/project-history.screen';
 import { ProjectWorkScreenDef } from './see-projects/project-work.screen';
+import { ReportPartsScreenDef } from './see-projects/report-parts.screen';
 import { SeeProjectsStoryDef } from './see-projects/see-projects.story';
 import { WeekReportNotificationDef } from './see-projects/week-report.notification';
 import { WeekReportsScreenDef } from './see-projects/week-reports.screen';
@@ -31,6 +32,7 @@ export const ProjectsUiModuleDef = UiModuleDef.define({
     ProjectCardScreenDef,
     ProjectWorkScreenDef,
     DaySummariesScreenDef,
+    ReportPartsScreenDef,
     SummaryTimesScreenDef,
     WeekReportsScreenDef,
     ProjectHistoryScreenDef,

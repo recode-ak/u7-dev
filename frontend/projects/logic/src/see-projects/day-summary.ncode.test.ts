@@ -81,4 +81,27 @@ describe('сообщение «Итог дня»', () => {
       await note.load(stub.notificationContext({ payload, place: PLACE })),
     ).toEqual(ok({ day: '29 декабря' }));
   });
+
+  it('итог из дел — те же дела, что на экране, вместо слов', async () => {
+    const own = { polisId: testUuid('own'), name: 'Сайт пекарни' };
+    const deeds = {
+      projects: [{ polis: own, goalsTotal: 0, blockersTotal: 2 }],
+      moreProjects: 1,
+    };
+    const stub = new ReadStub().answer(
+      ListDaySummariesUcDef,
+      ok({ summaries: [{ ...summary('second'), made: 'deeds', deeds }] }),
+    );
+    expect(
+      await note.load(stub.notificationContext({ payload, place: PLACE })),
+    ).toEqual(
+      ok({
+        day: '29 декабря',
+        deeds: {
+          projects: [{ name: 'Сайт пекарни', nothing: 'goals', blockers: 2 }],
+          moreProjects: 1,
+        },
+      }),
+    );
+  });
 });

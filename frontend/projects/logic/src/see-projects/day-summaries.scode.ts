@@ -1,11 +1,10 @@
+import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import { GetProjectUcDef } from '@u7-dev/domain/projects/contract';
-import {
-  GetSummaryTimeUcDef,
-  ListDaySummariesUcDef,
-} from '@u7-dev/domain/reports/contract';
+import { GetSummaryTimeUcDef } from '@u7-dev/domain/reports/contract';
 import type { AppUser } from '@u7-dev/kernel';
 import {
   DaySummariesScreenDef,
+  ReportPartsScreenDef,
   SummaryTimesScreenDef,
   WeekReportsScreenDef,
 } from '@u7-dev/ui';
@@ -22,6 +21,7 @@ import { answered } from '../shared/answered';
 import { Calendar, type Days } from '../shared/calendar';
 import type { ProjectsSource } from '../shared/projects-source.types';
 import { deedsOf, isClosed } from './deeds';
+import { insideOf, summariesOf, type Whose } from './inside';
 import { type DaySummary, summaryBlockers } from './summary-blockers';
 
 type Screen = typeof DaySummariesScreenDef;
@@ -30,6 +30,8 @@ type Words = Extract<Shown, { readonly kind: 'words' }>;
 type Load = LoadContext<Screen, AppUser>;
 type Address = Load['params'];
 type Side = NonNullable<Address['seek']>;
+type Above = NonNullable<DataOf<Screen>['above']>;
+type Project = OutputOf<typeof GetProjectUcDef>;
 
 /** Прочитанные дни и их итоги, от ранних к поздним. */
 type Pages = {
@@ -101,6 +103,15 @@ const shown = (
   return { kind: 'deeds', ...head, deeds: deedsOf(deeds, reading) };
 };
 
+/** Итог за этот же день; их два — тот, что кончился ближе к названному часу. */
+const nearest = (
+  all: readonly DaySummary[],
+  { day, near = 0 }: Address,
+): DaySummary | undefined =>
+  all
+    .filter((one) => one.day === day)
+    .toSorted((a, b) => Math.abs(a.to - near) - Math.abs(b.to - near))[0];
+
 /** По id; id чужой или не назван — итог за день, а за него пусто — ближайший раньше. */
 const pick = (
   all: readonly DaySummary[],
@@ -165,10 +176,59 @@ const turn = (
 const named = (name: string | undefined) =>
   name === undefined ? {} : { name };
 
+const shownIf = (there: boolean) =>
+  there ? Availability.yes() : Availability.hidden();
+
+type Shows = { readonly data: DataOf<Screen> };
 const known =
   (side: Side) =>
-  ({ data }: { readonly data: DataOf<Screen> }) =>
-    data[side] === undefined ? Availability.hidden() : Availability.yes();
+  ({ data }: Shows) =>
+    shownIf(data[side] !== undefined);
+const within =
+  (kind: NonNullable<DataOf<Screen>['inside']>['kind']) =>
+  ({ data }: Shows) =>
+    shownIf(data.inside?.kind === kind);
+const over =
+  (kind: Above['kind']) =>
+  ({ data }: Shows) =>
+    shownIf(data.above?.kind === kind);
+
+/** Чей итог, одним ключом: названы оба — проект. */
+const whoseOf = ({ projectId, polisId }: Whose): Whose =>
+  projectId === undefined ? { polisId } : { projectId };
+
+/** Кнопка есть только с данными. */
+const present = <T>(value: T | undefined): T => {
+  if (value === undefined) throw new Error('итога на экране нет');
+  return value;
+};
+
+/** К строкам итога, что на экране. */
+const down = {
+  done: ({
+    params,
+    data: { iso, inside },
+  }: Shows & { readonly params: Address }) =>
+    ReportPartsScreenDef.at({
+      ...whoseOf(params),
+      day: present(iso),
+      summaryId: present(inside?.summaryId),
+    }),
+};
+
+/** Ступенью выше — за тот же день, что на экране. */
+const up = {
+  done: ({
+    params: { day, near },
+    data: { above, iso = day, to = near },
+  }: Shows & { readonly params: Address }) =>
+    DaySummariesScreenDef.at({
+      projectId: above?.projectId,
+      polisId: above?.polisId,
+      day: iso,
+      near: to,
+    }),
+};
 
 /** Код «Итоги дней». */
 export class DaySummariesScreenCode extends ScreenCode<Screen, AppUser> {
@@ -178,13 +238,17 @@ export class DaySummariesScreenCode extends ScreenCode<Screen, AppUser> {
 
   override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
     earlier: {
-      done: ({ params: { projectId }, data }) =>
-        DaySummariesScreenDef.at({ projectId, ...data.earlier }),
+      done: ({ params, data }) =>
+        DaySummariesScreenDef.at({ ...whoseOf(params), ...data.earlier }),
     },
     later: {
-      done: ({ params: { projectId }, data }) =>
-        DaySummariesScreenDef.at({ projectId, ...data.later }),
+      done: ({ params, data }) =>
+        DaySummariesScreenDef.at({ ...whoseOf(params), ...data.later }),
     },
+    projects: down,
+    goals: down,
+    company: up,
+    project: up,
     weeks: {
       // Листая, могли уйти далеко от дня в адресе: важен тот, что на экране.
       done: ({ params: { projectId, day }, data: { iso = day } }) =>
@@ -196,8 +260,14 @@ export class DaySummariesScreenCode extends ScreenCode<Screen, AppUser> {
   override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {
     earlier: known('earlier'),
     later: known('later'),
-    times: ({ params: { projectId } }) =>
-      projectId === undefined ? Availability.yes() : Availability.hidden(),
+    projects: within('projects'),
+    goals: within('goals'),
+    company: over('company'),
+    project: over('project'),
+    // По полису недели ещё не открыть: её адрес знает только проект и компанию.
+    weeks: ({ params }) =>
+      shownIf(params.projectId !== undefined || this.ofCompany(params)),
+    times: ({ params }) => shownIf(this.ofCompany(params)),
   };
 
   override async load({
@@ -205,9 +275,12 @@ export class DaySummariesScreenCode extends ScreenCode<Screen, AppUser> {
     read,
     context,
   }: Load): Promise<Result<DataOf<Screen>, DomainError>> {
-    const { projectId, day, seek } = params;
+    const { projectId, day, near, seek } = params;
     const calendar = new Calendar(context, this.source.clock());
-    const readPages = this.reader(projectId, read);
+    const readPages: ReadPages = async (days) => {
+      const found = await summariesOf(this.source, params, days, read);
+      return found && { days, all: found.all, ever: found.upTo !== undefined };
+    };
     const [opened, first] = await Promise.all([
       projectId === undefined
         ? undefined
@@ -217,6 +290,16 @@ export class DaySummariesScreenCode extends ScreenCode<Screen, AppUser> {
     const project = opened && answered(this.source, 'имя проекта', opened);
     const silent = ok(named(project?.name));
     if (first === undefined) return silent;
+    const above = this.above(params, project);
+    // Перешли с другой ступени: чужой день вместо этого молча не открываем.
+    const same = near === undefined ? undefined : nearest(first.all, params);
+    if (near !== undefined && day !== undefined && same === undefined) {
+      return ok({
+        ...named(project?.name ?? (await this.polisName(params, read))),
+        missing: calendar.day(day),
+        ...(above === undefined ? {} : { above }),
+      });
+    }
     const pages = first.ever
       ? await reach(
           'earlier',
@@ -228,9 +311,9 @@ export class DaySummariesScreenCode extends ScreenCode<Screen, AppUser> {
       : first;
     if (pages === undefined) return silent;
     // Раньше названного дня ничего нет — первый после него.
-    const here = pick(pages.all, params) ?? pages.all[0];
+    const here = same ?? pick(pages.all, params) ?? pages.all[0];
     if (here === undefined) {
-      return ok(await this.empty(project, pages.ever, read, context));
+      return ok(await this.empty(params, project, pages.ever, read, context));
     }
     const wide =
       seek === undefined
@@ -246,43 +329,60 @@ export class DaySummariesScreenCode extends ScreenCode<Screen, AppUser> {
     const sought = seek && beside(wide.all, here, seek);
     const summary = sought ?? here;
     const end = sought === undefined ? seek : undefined;
+    const inside = insideOf(summary.deeds ?? {});
+    // К итогу словами кнопок не прибавляем, если на него не перешли.
+    const climbs = summary.words === undefined || near !== undefined;
     return ok({
       ...named(projectId === undefined ? summary.polis.name : project?.name),
       summary: shown(summary, wide.all, calendar, context),
       iso: summary.day,
+      to: summary.to,
+      ...(inside
+        ? { inside: { kind: inside.kind, summaryId: summary.id } }
+        : {}),
+      ...(climbs && above !== undefined ? { above } : {}),
       ...(end === 'earlier' ? {} : turn('earlier', summary, wide, calendar)),
       ...turn('later', summary, wide, calendar),
       ...(end === undefined ? {} : { end }),
     });
   }
 
-  private reader(projectId: string | undefined, read: Load['read']): ReadPages {
-    const whose =
-      projectId === undefined
-        ? { polisId: this.source.polisId }
-        : { goalId: projectId };
-    return async (days) => {
-      const found = answered(
-        this.source,
-        'итоги дней',
-        await read(ListDaySummariesUcDef, { ...whose, ...days }),
-      );
-      return (
-        found && {
-          days,
-          // О компании — только её собственные: у целей свои страницы.
-          all: found.summaries.filter(
-            ({ goal }) => projectId !== undefined || goal === undefined,
-          ),
-          ever: found.upTo !== undefined,
-        }
-      );
-    };
+  private ofCompany({ projectId, polisId = this.source.polisId }: Whose) {
+    return projectId === undefined && polisId === this.source.polisId;
+  }
+
+  /** Где стоит цель, знает её карточка; молчит — кнопки не будет. */
+  private above(whose: Whose, project: Project | undefined): Above | undefined {
+    if (this.ofCompany(whose)) return undefined;
+    if (whose.projectId === undefined) return { kind: 'company' };
+    if (project === undefined) return undefined;
+    const [outer] = project.nested?.within ?? [];
+    if (outer !== undefined) {
+      return { kind: 'project', projectId: outer.projectId };
+    }
+    const { polisId } = project.polis;
+    return polisId === this.source.polisId
+      ? { kind: 'company' }
+      : { kind: 'project', polisId };
+  }
+
+  /** Имя полиса — в самом итоге; спрашиваем, только когда итога нет. */
+  private async polisName(
+    { projectId, polisId = this.source.polisId }: Whose,
+    read: Load['read'],
+  ): Promise<string | undefined> {
+    if (projectId !== undefined) return undefined;
+    return answered(
+      this.source,
+      'имя компании',
+      await read(GetPolisUcDef, { polisId }),
+    )?.name;
   }
 
   /** Показать нечего — тогда когда ждать: час свой у каждой компании. */
   private async empty(
-    project: OutputOf<typeof GetProjectUcDef> | undefined,
+    whose: Whose,
+    project: Project | undefined,
     ever: boolean,
     read: Load['read'],
     { locale }: Load['context'],
@@ -291,14 +391,19 @@ export class DaySummariesScreenCode extends ScreenCode<Screen, AppUser> {
       this.source,
       'час итога дня',
       await read(GetSummaryTimeUcDef, {
-        polisId: project?.polis.polisId ?? this.source.polisId,
+        polisId: project?.polis.polisId ?? whose.polisId ?? this.source.polisId,
       }),
     );
-    if (time === undefined) return { ...named(project?.name), empty: { ever } };
-    const { company, next, timeZone } = time;
+    // Час — у компании, где стоит полис: её имя за его имя не выдаём.
+    const own =
+      whose.projectId !== undefined || this.ofCompany(whose)
+        ? (project?.name ?? time?.company.name)
+        : await this.polisName(whose, read);
+    if (time === undefined) return { ...named(own), empty: { ever } };
+    const { next, timeZone } = time;
     const calendar = new Calendar({ locale, timeZone }, this.source.clock());
     return {
-      name: project?.name ?? company.name,
+      ...named(own),
       empty: { ever, next: calendar.moment(next) },
     };
   }

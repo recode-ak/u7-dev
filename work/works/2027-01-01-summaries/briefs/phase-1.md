@@ -101,7 +101,7 @@
 
 ## Документы
 
-Видимые фразы — [spec](../spec.md#слова-состояний), вид — [screens](../screens.md), `docs/state` — `bun run docs:gen`. `docs/guides/deploy.md` — фаза 4.
+Видимые фразы — [spec](../spec.md#слова-состояний), вид — [screens-day](../screens-day.md), `docs/state` — `bun run docs:gen`. `docs/guides/deploy.md` — фаза 4.
 
 ## Данные, Доступ
 

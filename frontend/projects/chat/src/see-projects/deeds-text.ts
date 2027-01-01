@@ -1,6 +1,15 @@
 import { fact } from '@u7-dev/chat-kit';
 import { type Deeds, GOAL_STEPS } from '@u7-dev/ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
+import { FULL, projectsText, type Size } from './company-text';
+import {
+  capital,
+  counted,
+  details,
+  SPAN,
+  stepWords,
+  titleOf,
+} from './deed-words';
 
 // Итог из дел словами: цель — состояние, задачи или темы; проект — его цели.
 
@@ -14,28 +23,12 @@ type Records = NonNullable<Deeds['records']>;
 type Blocker = NonNullable<Deeds['blockers']>['shown'][number];
 
 const NO_NAME = 'без имени';
-const SPAN = 'за день';
 /** Имена на их местах; прочих состояний polis людьми не сопровождает. */
 const PEOPLE: Partial<Record<NonNullable<State['step']>, string>> = {
   started: 'Ведёт',
   submitted: 'Кто примет',
   accepted: 'Кто принял',
 };
-
-const RULES = new Intl.PluralRules('ru');
-/** «1 задача», «3 задачи», «6 задач». */
-const counted = (
-  count: number,
-  one: string,
-  few: string,
-  many: string,
-): string => {
-  const form = RULES.select(count);
-  return `${count} ${form === 'one' ? one : form === 'few' ? few : many}`;
-};
-
-const capital = (words: string) =>
-  words.charAt(0).toUpperCase() + words.slice(1);
 
 const names = (people: People) =>
   people.map(({ name = NO_NAME }) => name).join(', ');
@@ -60,11 +53,8 @@ const standing = (
     if (due !== undefined) fact(text.line(), 'Срок', due);
     return;
   }
-  const { step, earlier, yours, people } = state;
-  const closed = step === undefined ? 'закрыта' : GOAL_STEPS[step].one;
-  const words = yours
-    ? 'ждёт твоей приёмки'
-    : `${closed}${earlier ? ' раньше' : ''}`;
+  const { step, yours, people } = state;
+  const words = yours ? 'ждёт твоей приёмки' : stepWords(state);
   text.line().text(capital(words) + (due === undefined ? '' : `, срок ${due}`));
   const label = step === undefined ? undefined : PEOPLE[step];
   if (label !== undefined && people !== undefined && !yours) {
@@ -125,20 +115,6 @@ const topics = (text: TextBuilder, { topics = [], moreTopics }: Deeds) => {
   if (moreTopics !== undefined) fact(text.line(), 'И ещё тем', moreTopics);
 };
 
-/** Счёт задач и срок; нечего сказать — `undefined`. */
-const details = ({ tasks, due }: Goal): string | undefined => {
-  const said = [
-    ...(tasks === undefined
-      ? []
-      : [
-          `${counted(tasks.done, 'задача', 'задачи', 'задач')} из ${tasks.total}`,
-          ...(tasks.today === 0 ? [] : [`${SPAN} ${tasks.today}`]),
-        ]),
-    ...(due === undefined ? [] : [`срок ${due}`]),
-  ];
-  return said.length === 0 ? undefined : said.join(', ');
-};
-
 const briefOf = ({ brief }: Goal) => (brief === undefined ? '' : ` — ${brief}`);
 
 const goalLine = (goal: Goal): string => {
@@ -146,17 +122,13 @@ const goalLine = (goal: Goal): string => {
   return goal.name + (said === undefined ? '' : `: ${said}`) + briefOf(goal);
 };
 
-const titleOf = ({ step, earlier, goals }: Group): string => {
-  const form = goals.length === 1 ? 'one' : 'many';
-  if (earlier) {
-    return `${form === 'one' ? 'Закрыта' : 'Закрыты'} раньше, есть записи`;
-  }
-  return step === undefined ? 'Другие цели' : capital(GOAL_STEPS[step][form]);
-};
-
 const groups = (text: TextBuilder, { groups = [], moreGoals }: Deeds) => {
   for (const group of groups) {
-    section(text, titleOf(group), group.goals.map(goalLine));
+    section(
+      text,
+      titleOf(group, group.goals.length),
+      group.goals.map(goalLine),
+    );
   }
   if (moreGoals !== undefined) {
     fact(text.paragraph(), 'И ещё целей', moreGoals);
@@ -173,12 +145,23 @@ const records = (text: TextBuilder, { count, topic, more }: Records) => {
 const current = (
   text: TextBuilder,
   { goals = [], tasks, records: said }: NonNullable<Deeds['current']>,
+  { names }: Size,
 ) => {
   text.paragraph().bold('Текущие');
-  for (const { step, earlier, ...goal } of goals) {
-    const more = earlier ? 'закрыта раньше' : details(goal);
+  if (names === 0 && goals.length > 0) {
+    const blockers = goals.reduce((sum, { blockers = 0 }) => sum + blockers, 0);
+    fact(text.line(), 'Целей', goals.length);
+    if (blockers > 0) text.text(`, мешает: ${blockers}`);
+  }
+  for (const { step, earlier, blockers, ...goal } of names === 0 ? [] : goals) {
+    const more = [
+      earlier ? 'закрыта раньше' : details(goal),
+      blockers === undefined ? undefined : `мешает: ${blockers}`,
+    ].filter((part) => part !== undefined);
     const line =
-      goal.name + (more === undefined ? '' : ` (${more})`) + briefOf(goal);
+      goal.name +
+      (more.length === 0 ? '' : ` (${more.join(', ')})`) +
+      briefOf(goal);
     if (step === undefined) text.line().text(line);
     else fact(text.line(), capital(GOAL_STEPS[step].one), line);
   }
@@ -196,13 +179,15 @@ const current = (
 const blockerLine = ({ text, place, said }: Blocker): string =>
   `${place === undefined ? '' : `${place}: `}${text} (${said})`;
 
-/** Дела — под строкой с днём: сперва о самом месте, потом о целях внутри. */
+/** Дела — под строкой с днём: о самом месте, о целях или проектах внутри, «Текущие». */
 export const deedsText = (
   text: TextBuilder,
   deeds: Deeds,
   due: string | undefined,
+  size = FULL,
 ) => {
   standing(text, deeds, due);
+  projectsText(text, deeds, size);
   groups(text, deeds);
   if (deeds.tasks !== undefined) tasks(text, deeds.tasks);
   topics(text, deeds);
@@ -211,5 +196,5 @@ export const deedsText = (
     section(text, 'Мешает', shown.map(blockerLine), more);
   }
   if (deeds.records !== undefined) records(text.paragraph(), deeds.records);
-  if (deeds.current !== undefined) current(text, deeds.current);
+  if (deeds.current !== undefined) current(text, deeds.current, size);
 };

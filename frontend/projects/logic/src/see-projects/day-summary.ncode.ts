@@ -14,6 +14,7 @@ import {
 import { answered } from '../shared/answered';
 import { Calendar } from '../shared/calendar';
 import type { ProjectsSource } from '../shared/projects-source.types';
+import { deedsOf } from './deeds';
 import { summaryBlockers } from './summary-blockers';
 
 type Note = typeof DaySummaryNotificationDef;
@@ -42,18 +43,17 @@ export class DaySummaryNotificationCode extends NotificationCode<Note> {
       }),
     );
     const summary = listed?.summaries.find(({ id }) => id === summaryId);
-    const words = summary?.words;
-    return ok({
-      day: new Calendar(place, this.source.clock()).day(day),
-      ...(summary === undefined || words === undefined
-        ? {}
-        : {
-            words: {
-              text: words.text,
-              blockers: summaryBlockers(words, summary),
-            },
-          }),
-    });
+    const calendar = new Calendar(place, this.source.clock());
+    const title = { day: calendar.day(day) };
+    if (summary?.words !== undefined) {
+      const { words } = summary;
+      const blockers = summaryBlockers(words, summary);
+      return ok({ ...title, words: { text: words.text, blockers } });
+    }
+    if (summary?.deeds === undefined) return ok(title);
+    // Читателя не называем: «твоей приёмки» в общем итоге компании не говорим.
+    const reading = { about: summary, calendar, reader: undefined };
+    return ok({ ...title, deeds: deedsOf(summary.deeds, reading) });
   }
 
   override links(

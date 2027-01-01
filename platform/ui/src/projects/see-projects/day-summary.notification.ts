@@ -3,6 +3,7 @@ import { ListDaySummariesUcDef } from '@u7-dev/domain/reports/contract';
 import { NotificationDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { DaySummariesScreenDef } from './day-summaries.screen';
+import { Deeds } from './deeds.fields';
 import { SummaryBlockers } from './summary-blockers.fields';
 
 const PAYLOAD = {
@@ -25,7 +26,11 @@ export const DaySummaryNotificationDef = NotificationDef.define({
     day: v.pipe(v.string(), v.description('За какой день, словами')),
     words: v.pipe(
       v.optional(v.object({ text: v.string(), blockers: SummaryBlockers })),
-      v.description('Что сделано и что мешает; нет — polis не ответил'),
+      v.description('Рассказ и что мешает; нет — итог из дел или не прочлось'),
+    ),
+    deeds: v.pipe(
+      v.optional(Deeds),
+      v.description('Итог из дел; нет ни его, ни рассказа — polis не ответил'),
     ),
   }),
   links: () => [{ screen: DaySummariesScreenDef, label: 'Подробнее' }],
@@ -82,6 +87,32 @@ export const DaySummaryNotificationDef = NotificationDef.define({
         words: {
           text: 'Корзина считает сумму.',
           blockers: { shown: [], more: 0 },
+        },
+      },
+    },
+    deeds: {
+      label: 'Итог из дел',
+      description: 'Проекты, цели по состояниям и число помех.',
+      payload: PAYLOAD,
+      data: {
+        day: '31 декабря',
+        deeds: {
+          projects: [
+            {
+              name: 'Разработка бота u7-dev',
+              groups: [
+                {
+                  step: 'started',
+                  goals: [
+                    { name: 'Текущие работы до 3 января', due: '3 января' },
+                  ],
+                  total: 1,
+                },
+              ],
+              steps: [{ step: 'started', count: 1 }],
+              blockers: 1,
+            },
+          ],
         },
       },
     },

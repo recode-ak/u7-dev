@@ -11,7 +11,7 @@
 - → Отказывает ошибкой: [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Проекта нет](../projects/errors.md#project/PROJECT_NOT_FOUND) (внешний модуль)
 - → Работает с агрегатом: [Итог дня](daySummary.md) (внешний модуль)
 - ← Вызывает UC: [Сказать об итоге дня или недели](../company/index.md#announceSummary)
-- ← Читает UC: [Итоги дней](../../u7DevUi/projects/daySummaries.md), [Итог дня](../../u7DevUi/projects/daySummary.md)
+- ← Читает UC: [Итоги дней](../../u7DevUi/projects/daySummaries.md), [Итог дня](../../u7DevUi/projects/daySummary.md), [Итоги внутри](../../u7DevUi/projects/reportParts.md)
 
 ## Свойства
 

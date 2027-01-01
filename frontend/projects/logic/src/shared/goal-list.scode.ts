@@ -14,6 +14,7 @@ import {
 import { answered } from './answered';
 import type { NestedGoal } from './goal.types';
 import { goalsInOrder } from './goals-in-order';
+import { namedLine } from './named-line';
 import type { ProjectsSource } from './projects-source.types';
 
 type Screen = typeof GoalListScreenDef;
@@ -27,21 +28,10 @@ const LEFT = {
   done: GOAL_STEPS.done.one,
 } as const;
 
-/** Длиннее кнопка обрезает сама, а вместе с концом строки — и состояние. */
-const LINE = 64;
-
 /** Номер, имя и состояние; не помещаются — короче становится имя. */
 const lineOf = (number: number, { name, state, step }: NestedGoal) => {
   const words = state === 'stopped' ? LEFT[step] : GOAL_STEPS[step].one;
-  const room = LINE - `${number}.  — ${words}`.length;
-  const short =
-    name.length <= room
-      ? name
-      : `${name
-          .slice(0, room - 1)
-          .replace(/[\uD800-\uDBFF]$/, '')
-          .trimEnd()}…`;
-  return `${number}. ${short} — ${words}`;
+  return namedLine(name, words, `${number}. `);
 };
 
 /** Код «Всех целей»: номер — по плану, место — по выбранному порядку. */

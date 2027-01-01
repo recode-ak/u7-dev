@@ -15,6 +15,7 @@ export {
   ProjectWorkScreenDef,
   TOPICS_MAX,
 } from './projects/see-projects/project-work.screen';
+export { ReportPartsScreenDef } from './projects/see-projects/report-parts.screen';
 export { SeeProjectsStoryDef } from './projects/see-projects/see-projects.story';
 export type { SummaryBlockers } from './projects/see-projects/summary-blockers.fields';
 export type {

@@ -66,13 +66,88 @@ const Goal = {
   ),
 };
 
+const RECORDS = 'Сколько записей, кроме закрытых задач';
 const Records = v.object({
-  count: count('Сколько записей, кроме закрытых задач'),
+  count: count(RECORDS),
   topic: v.pipe(
     v.optional(v.string()),
     v.description('Последняя тема; нет — все записи без темы'),
   ),
   more: count('Сколько ещё тем'),
+});
+
+const Blockers = v.pipe(
+  v.optional(v.number()),
+  v.description('Сколько живых помех; нет — ни одной'),
+);
+
+const Current = v.object({
+  goals: v.pipe(
+    v.optional(
+      v.array(
+        v.object({ step: Step, earlier: Earlier, ...Goal, blockers: Blockers }),
+      ),
+    ),
+    v.description('Цели из «Текущих»: среди прочих их нет'),
+  ),
+  tasks: v.pipe(
+    v.optional(
+      v.object({
+        done: count('Сколько сделано за день'),
+        left: count('Сколько осталось'),
+      }),
+    ),
+    v.description('Задачи «Текущих»: без названий'),
+  ),
+  records: v.optional(Records),
+});
+
+/** Проект или цель в итоге компании: без людей, задач и текста помех. */
+const Project = v.object({
+  ...Goal,
+  name: v.pipe(v.string(), v.description('Проект или цель прямо в компании')),
+  nothing: v.pipe(
+    v.optional(v.picklist(['goals', 'data'])),
+    v.description('Целей не заводили; приложение ничего не прислало'),
+  ),
+  state: v.pipe(
+    v.optional(v.object({ step: Step, earlier: Earlier })),
+    v.description('Состояние цели прямо в компании; у проекта нет'),
+  ),
+  apart: v.pipe(
+    v.optional(v.literal(true)),
+    v.description('Внутри цели есть другие: счёт задач — только её самой'),
+  ),
+  records: v.pipe(
+    v.optional(v.number()),
+    v.description(`${RECORDS}: на саму цель, когда целей внутри не показать`),
+  ),
+  groups: v.pipe(
+    v.optional(
+      v.array(
+        v.object({
+          step: Step,
+          earlier: Earlier,
+          goals: v.array(v.object(Goal)),
+          total: count('Сколько их всего, и непоместившихся'),
+        }),
+      ),
+    ),
+    v.description('Цели внутри, по состояниям'),
+  ),
+  moreGoals: more('целей внутри'),
+  steps: v.pipe(
+    v.optional(
+      v.array(
+        v.object({ step: KnownStep, count: count('Сколько целей в нём') }),
+      ),
+    ),
+    v.description(
+      'Счёт целей по состояниям, и из «Текущих»; закрытых раньше в нём нет',
+    ),
+  ),
+  current: v.pipe(v.optional(Current), v.description('Его «Текущие»')),
+  blockers: Blockers,
 });
 
 export const Deeds = v.object({
@@ -178,28 +253,14 @@ export const Deeds = v.object({
     v.optional(Records),
     v.description('Записанное на саму цель, когда внутри неё есть другие'),
   ),
+  projects: v.pipe(
+    v.optional(v.array(Project)),
+    v.description('Проекты компании, где за день что-то двигалось'),
+  ),
+  moreProjects: more('проектов'),
   current: v.pipe(
-    v.optional(
-      v.object({
-        goals: v.pipe(
-          v.optional(
-            v.array(v.object({ step: Step, earlier: Earlier, ...Goal })),
-          ),
-          v.description('Цели из «Текущих»: среди прочих их нет'),
-        ),
-        tasks: v.pipe(
-          v.optional(
-            v.object({
-              done: count('Сколько сделано за день'),
-              left: count('Сколько осталось'),
-            }),
-          ),
-          v.description('Задачи «Текущих»: без названий'),
-        ),
-        records: v.optional(Records),
-      }),
-    ),
-    v.description('«Текущие»: бывают у проекта со своей компанией'),
+    v.optional(Current),
+    v.description('«Текущие»: бывают у компании и у проекта со своей'),
   ),
 });
 

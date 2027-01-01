@@ -1,3 +1,4 @@
+import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import { GetProjectUcDef } from '@u7-dev/domain/projects/contract';
 import {
   GetSummaryTimeUcDef,
@@ -8,6 +9,7 @@ import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { SummaryTimesScreenDef } from '../shared/summary-times.screen';
 import { Deeds } from './deeds.fields';
+import { ReportPartsScreenDef } from './report-parts.screen';
 import { SummaryBlockers } from './summary-blockers.fields';
 import { WeekReportsScreenDef } from './week-reports.screen';
 
@@ -91,6 +93,68 @@ const LATER = {
   summaryId: '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02',
 } as const;
 
+/** Дела компании: проект со своей, цель-проект и чего у проекта может не быть. */
+const PROJECTS = [
+  {
+    name: 'Сайт пекарни',
+    groups: [
+      { step: 'submitted', goals: [{ name: 'Опора' }], total: 1 },
+      {
+        step: 'started',
+        goals: [
+          { name: 'Корзина', due: '15 января' },
+          { name: 'Форма заказа' },
+        ],
+        total: 4,
+      },
+      { earlier: true, goals: [{ name: 'Меню' }], total: 1 },
+    ],
+    moreGoals: 2,
+    steps: [
+      { step: 'submitted', count: 1 },
+      { step: 'started', count: 5 },
+    ],
+    current: {
+      goals: [
+        { step: 'started', name: 'Переезд на новый домен' },
+        { name: 'Новая вывеска' },
+      ],
+      tasks: { done: 2, left: 3 },
+      records: { count: 20, more: 0 },
+    },
+    blockers: 7,
+  },
+  {
+    name: 'Разработка бота u7-dev',
+    groups: [
+      {
+        step: 'started',
+        goals: [{ name: 'Текущие работы до 3 января', due: '3 января' }],
+        total: 1,
+      },
+    ],
+    steps: [{ step: 'started', count: 1 }],
+    blockers: 1,
+  },
+  {
+    name: 'Учёт смен',
+    apart: true,
+    tasks: { done: 3, total: 9, today: 2 },
+    records: 4,
+  },
+  {
+    name: 'Карта приложений',
+    state: { step: 'started' },
+    tasks: { done: 1, total: 4, today: 1 },
+    due: '15 января',
+  },
+  { name: 'Отчёт о людях', state: { step: 'submitted' } },
+  { name: 'Опрос о делах', state: { step: 'accepted', earlier: true } },
+  { name: 'Школа', brief: 'Уроки открываются в браузере.' },
+  { name: 'Склад', nothing: 'goals' },
+  { name: 'Сервер', nothing: 'data' },
+] as const;
+
 const SUMMARY = {
   kind: 'words',
   day: '29 декабря',
@@ -118,19 +182,36 @@ export const DaySummariesScreenDef = ScreenDef.define({
   params: v.strictObject({
     projectId: v.pipe(
       v.optional(F.uuid('проекта')),
-      v.description('Чей итог; нет — всей компании'),
+      v.description('Чей итог; нет ни его, ни полиса — всей компании'),
+    ),
+    polisId: v.pipe(
+      v.optional(F.uuid('полиса')),
+      v.description(
+        'Чей итог, когда у проекта своя компания; назван и проект — берём его',
+      ),
     ),
     day: v.pipe(
       v.optional(F.day('День')),
       v.description('Нет — последний собранный'),
     ),
     summaryId: v.optional(F.uuid('итога')),
+    near: v.pipe(
+      v.optional(F.timestamp('конца итога')),
+      v.description(
+        'Конец итога, с которого перешли: открыть ближайший к нему и только за этот день; нет — можно и соседний',
+      ),
+    ),
     seek: v.pipe(
       v.optional(v.picklist(['earlier', 'later'])),
       v.description('Открыть не этот день, а ближайший итог раньше или позже'),
     ),
   }),
-  reads: [GetProjectUcDef, ListDaySummariesUcDef, GetSummaryTimeUcDef],
+  reads: [
+    GetProjectUcDef,
+    GetPolisUcDef,
+    ListDaySummariesUcDef,
+    GetSummaryTimeUcDef,
+  ],
   data: v.object({
     name: v.pipe(
       v.optional(v.string()),
@@ -143,6 +224,35 @@ export const DaySummariesScreenDef = ScreenDef.define({
     iso: v.pipe(
       v.optional(F.day('День')),
       v.description('День показанного итога: отсюда идут к его неделе'),
+    ),
+    to: v.pipe(
+      v.optional(F.timestamp('конца итога')),
+      v.description('Когда этот день кончился: итогов за день бывает два'),
+    ),
+    missing: v.pipe(
+      v.optional(v.string()),
+      v.description(
+        'День, словами: перешли за его итогом, а его здесь нет; другой не открыт',
+      ),
+    ),
+    inside: v.pipe(
+      v.optional(
+        v.object({
+          kind: v.picklist(['projects', 'goals']),
+          summaryId: F.uuid('итога'),
+        }),
+      ),
+      v.description('Чьи итоги внутри; нет — внутри ничего не двигалось'),
+    ),
+    above: v.pipe(
+      v.optional(
+        v.object({
+          kind: v.picklist(['company', 'project']),
+          projectId: v.optional(F.uuid('проекта')),
+          polisId: v.optional(F.uuid('полиса')),
+        }),
+      ),
+      v.description('Чей итог ступенью выше; нет — выше некуда или неизвестно'),
     ),
     empty: v.pipe(
       v.optional(
@@ -175,6 +285,26 @@ export const DaySummariesScreenDef = ScreenDef.define({
     later: {
       label: 'Позже »',
       description: 'Следующий день, за который есть итог.',
+      to: (): readonly AnyScreenDef[] => [DaySummariesScreenDef],
+    },
+    projects: {
+      label: 'По проектам',
+      description: 'Проекты этого итога: у каждого свой за тот же день.',
+      to: (): readonly AnyScreenDef[] => [ReportPartsScreenDef],
+    },
+    goals: {
+      label: 'По целям',
+      description: 'Цели этого итога: у каждой свой за тот же день.',
+      to: (): readonly AnyScreenDef[] => [ReportPartsScreenDef],
+    },
+    company: {
+      label: 'К компании',
+      description: 'Итог компании за тот же день.',
+      to: (): readonly AnyScreenDef[] => [DaySummariesScreenDef],
+    },
+    project: {
+      label: 'К проекту',
+      description: 'Итог проекта, где стоит цель, за тот же день.',
       to: (): readonly AnyScreenDef[] => [DaySummariesScreenDef],
     },
     weeks: {
@@ -693,6 +823,96 @@ export const DaySummariesScreenDef = ScreenDef.define({
           deeds: { topics: [{ topic: 'Логин', text: 'Отложили.' }] },
           missed: 0,
         },
+      },
+    },
+    companyDeeds: {
+      label: 'День компании из дел',
+      description:
+        'Проект со своей компанией, проект-цель, цели прямо в компании, рассказ приложения, пустые; «Текущие» — последними.',
+      params: { ...EARLIER },
+      data: {
+        name: 'u7-dev',
+        summary: {
+          kind: 'deeds',
+          day: '31 декабря',
+          deeds: {
+            projects: PROJECTS,
+            moreProjects: 2,
+            current: {
+              goals: [
+                {
+                  step: 'started',
+                  name: 'Новый договор',
+                  due: '10 января',
+                  blockers: 1,
+                },
+                { earlier: true, name: 'Фото вывески', blockers: 2 },
+              ],
+              tasks: { done: 1, left: 3 },
+              records: { count: 4, more: 0 },
+            },
+          },
+          missed: 0,
+        },
+        iso: '2026-12-31',
+        inside: { kind: 'projects', summaryId: ID },
+        earlier: EARLIER,
+        later: LATER,
+      },
+    },
+    insideProject: {
+      label: 'Проект, открытый из компании',
+      description: 'Вниз — к целям, вверх — к компании.',
+      params: { projectId: ID, day: '2026-12-31', near: 1798761600000 },
+      data: {
+        name: 'Разработка бота u7-dev',
+        summary: {
+          kind: 'deeds',
+          day: '31 декабря',
+          deeds: {
+            groups: [
+              {
+                step: 'started',
+                goals: [{ name: 'Текущие работы до 3 января' }],
+              },
+            ],
+          },
+          missed: 0,
+        },
+        iso: '2026-12-31',
+        inside: { kind: 'goals', summaryId: ID },
+        above: { kind: 'company' },
+        earlier: EARLIER,
+        later: LATER,
+      },
+    },
+    insideGoal: {
+      label: 'Цель, внутри которой есть другие',
+      description: 'Вниз, вверх и к неделе — одним рядом.',
+      params: { projectId: ID, day: '2026-12-31', near: 1798761600000 },
+      data: {
+        name: 'Оплата',
+        summary: {
+          kind: 'deeds',
+          day: '31 декабря',
+          deeds: { groups: [{ step: 'started', goals: [{ name: 'Чеки' }] }] },
+          missed: 0,
+        },
+        iso: '2026-12-31',
+        inside: { kind: 'goals', summaryId: ID },
+        above: { kind: 'project', projectId: ID },
+        earlier: EARLIER,
+        later: LATER,
+      },
+    },
+    missing: {
+      label: 'За этот день итога нет',
+      description: 'Перешли с итога другой ступени; другой день не открыт.',
+      params: { projectId: ID, day: '2026-12-31', near: 1798761600000 },
+      data: {
+        name: 'Сайт пекарни',
+        missing: '31 декабря',
+        above: { kind: 'company' },
       },
     },
     noData: {
