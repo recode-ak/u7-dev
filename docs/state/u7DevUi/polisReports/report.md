@@ -23,7 +23,7 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="erase"></a>Стереть `u7DevUi/polisReports/report/erase` | Убрать слова, и прежние тоже; след остаётся. | confirm: Стереть запись?; confirmDescription: Текст не вернуть, и прежний тоже. Останется след: за какой день, где и что запись стёрта. В собранном итоге дня пересказ останется | → Вызывает UC: [Стереть отчёт](../../u7-dev/reports/eraseReport.md) (внешний модуль) |
+| <a id="erase"></a>Стереть `u7DevUi/polisReports/report/erase` | Убрать слова, и прежние тоже; след остаётся. | confirm: Стереть запись?; confirmDescription: Текст не вернуть, и прежний тоже. Останется след: за какой день, где и что запись стёрта. В собранном итоге дня слова останутся | → Вызывает UC: [Стереть отчёт](../../u7-dev/reports/eraseReport.md) (внешний модуль) |
 | <a id="leave"></a>В начало `u7DevUi/polisReports/report/leave` | Уйти к началу приложения. |  |  |
 | <a id="list"></a>К записям `u7DevUi/polisReports/report/list` | Все свои записи. | back: true | → Ведёт на экран: [Сделано мной](myReports.md) |
 | <a id="revise"></a>Исправить текст `u7DevUi/polisReports/report/revise` | Написать иначе, прежние слова остаются в polis. | input: { text: string } | → Вызывает UC: [Исправить отчёт](../../u7-dev/reports/reviseReport.md) (внешний модуль) |
