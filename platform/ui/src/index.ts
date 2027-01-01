@@ -33,6 +33,7 @@ export {
   GOAL_STEPS,
   SPANS,
   type SpanName,
+  WEEK_WORDS,
 } from './projects/shared/goal-steps.const';
 export { ProjectCardScreenDef } from './projects/shared/project-card.screen';
 export { ProjectListScreenDef } from './projects/shared/project-list.screen';

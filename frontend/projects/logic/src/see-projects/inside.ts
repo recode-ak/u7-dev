@@ -1,6 +1,6 @@
 import { GOAL_STEPS, SPANS, type SpanName } from '@u7-dev/ui';
 import { namedLine } from '../shared/named-line';
-import { stepOf } from './deeds';
+import { stepOf } from './deed-goals';
 import type { DaySummary } from './summary-blockers';
 
 // Чьи итоги внутри открытого: одно для экранов дня и недели и для списка.

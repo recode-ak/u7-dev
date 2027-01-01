@@ -386,6 +386,32 @@ describe('список недели', () => {
     expect(await partsAt(kit, at)).toEqual({ week: true, day: '20 декабря' });
   });
 
+  it('всё рассказали приложения: вид прежний, а вниз — той же неделей', async () => {
+    const told: NonNullable<Report['rows']> = [
+      { polis: OWN, made: 'app', brief: 'Сделали меню.' },
+      { polis: COMPANY, goal: FORM, made: 'app', brief: 'Форма готова.' },
+    ];
+    const story = reportOf({ made: 'app', words: { text: 'Меню.', at: 0 } });
+    const { kit } = weeksWith([
+      owned(POLIS_ID, rowsOf(told)),
+      owned(polisId, story),
+    ]);
+    const { data, names } = await weekAt(kit);
+    expect(names).toEqual(['earlier', 'projects', 'days', 'times']);
+    expect(data.week?.report).not.toHaveProperty('deeds');
+    expect(data.week?.report?.rows).toHaveLength(2);
+    expect(data).not.toHaveProperty('name');
+    const list = await press(kit, WeekReportsScreenDef.at({}), 'projects');
+    expect(list.params).toEqual(at);
+    const inside = await press(kit, list, 'open', { id: polisId });
+    expect(paramsOf(inside)).toEqual({ polisId, ...SAME });
+    expect((await weekAt(kit, paramsOf(inside))).names).toContain('company');
+    // Среди строк есть и прежняя — неделя прежняя.
+    const old = { polis: OWN, made: 'list' };
+    const mixed = weeksWith([owned(POLIS_ID, rowsOf([...told, old]))]);
+    expect((await weekAt(mixed.kit)).names).not.toContain('projects');
+  });
+
   it('прежняя неделя — кнопок вниз нет', async () => {
     const old = { polis: OWN, made: 'list', brief: 'Собрали корзину.' };
     const { kit } = weeksWith([owned(POLIS_ID, rowsOf([old]))]);

@@ -399,12 +399,16 @@ describe('цели внутри', () => {
         left: 1,
       },
       groups: [{ step: 'started', goals: [{ name: 'Анкеты' }] }],
-      records: { count: 20, topic: 'Копия', more: 15 },
+      records: { count: 20, topic: 'Копия', more: 15, apart: true },
     });
   });
 
   it.each([
-    ['часть — закрытые задачи, и непоместившиеся', 7, { count: 4, more: 0 }],
+    [
+      'часть — закрытые задачи, и непоместившиеся',
+      7,
+      { count: 4, more: 0, apart: true as const },
+    ],
     ['все — закрытые задачи: они уже названы', 3, undefined],
   ])('записей на саму цель: %s', async (_name, count, records) => {
     const said = await shown({

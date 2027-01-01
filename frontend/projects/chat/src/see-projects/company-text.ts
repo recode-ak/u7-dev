@@ -2,16 +2,18 @@ import { fact } from '@u7-dev/chat-kit';
 import { type Deeds, GOAL_STEPS } from '@u7-dev/ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
 import { cut } from '../shared/cut';
-import { goalFacts } from '../shared/goal-count';
+import { EVER, goalFacts } from '../shared/goal-count';
 import {
   capital,
   closedBefore,
   details,
+  HERE_RECORDS,
   NO_GOAL_RECORDS,
   noGoalTasks,
   noRecords,
   ownTasks,
   type Span,
+  silence,
   stepWords,
   titleOf,
 } from './deed-words';
@@ -52,7 +54,7 @@ const standing = (
   const words = capital(stepWords(state, span));
   if (said === undefined) text.line().text(words);
   else fact(text.line(), words, said);
-  if (silent) text.text(` — ${noRecords(span)}`);
+  if (silent) text.text(silence(said, span));
 };
 
 const rest = (count: number) => (count > 0 ? ` и ещё ${count}` : '');
@@ -158,7 +160,7 @@ const project = (text: TextBuilder, one: Project, how: How) => {
     text.line().text(cut(brief, how.brief));
   }
   if (one.counted !== undefined) {
-    for (const [label, value] of goalFacts(one.counted)) {
+    for (const [label, value] of goalFacts(one.counted, EVER)) {
       fact(text.line(), label, value);
     }
   }
@@ -168,7 +170,7 @@ const project = (text: TextBuilder, one: Project, how: How) => {
     fact(text.line(), 'Задачи прямо здесь', ownTasks(one.tasks, how.span));
   }
   if (one.records !== undefined) {
-    fact(text.line(), 'Записей о работе', one.records);
+    fact(text.line(), HERE_RECORDS, one.records);
   }
   if (current !== undefined) currentLines(text, current, how);
   if (one.blockers !== undefined) fact(text.line(), 'Мешает', one.blockers);

@@ -148,13 +148,12 @@ describe('прежняя строка рядом с новой', () => {
     standing: { due: '2026-12-31', accepted: 4, total: 5 },
   };
 
-  it('рассказ, срок, счёт принятого и помехи числом; «данных нет» не говорим', async () => {
+  it('рассказ, счёт принятого и помехи числом; «данных нет» не говорим', async () => {
     expect(await projects(direct('Карта'), old)).toEqual([
       { name: 'Карта', state: { step: 'started' } },
       {
         name: 'Сайт пекарни',
         brief: 'Собрали корзину.',
-        due: '31 декабря',
         counted: { accepted: 4, done: 0, total: 5 },
         blockers: 5,
       },
@@ -166,6 +165,15 @@ describe('прежняя строка рядом с новой', () => {
         name: 'Сайт пекарни',
       });
     }
+  });
+
+  it('срока нет и у цели: с вложенными она — проект, а по строке не узнать', async () => {
+    const standing = { due: '2026-12-31' };
+    const told = { ...direct('Карта'), made: 'app', brief: 'Сделали.' };
+    const [, shown] =
+      (await projects(direct('Бот'), { ...told, standing })) ?? [];
+    expect(shown).toMatchObject({ name: 'Карта', brief: 'Сделали.' });
+    expect(shown).not.toHaveProperty('due');
   });
 
   it.each([
@@ -202,23 +210,61 @@ describe('записей за неделю нет', () => {
     const [shown] = (await projects(row)) ?? [];
     expect(shown?.groups).toEqual([
       { step: 'submitted', goals: [{ name: 'Опора' }], total: 1 },
-      // 8 в работе, «Текущая» — отдельно. Не поместились стоящие: polis ставит их
-      // после тех, у кого записи есть.
+      // 8 в работе, «Текущая» — отдельно. Есть ли записи у непоместившихся,
+      // неизвестно: они — в «И ещё целей», а не при стоящих.
       { step: 'started', goals: [{ name: 'Корзина' }], total: 1 },
       {
         step: 'started',
         silent: true,
         goals: [{ name: 'Форма', due: '31 декабря' }, { name: 'Доставка' }],
-        total: 6,
+        total: 2,
       },
       { step: 'next', goals: [{ name: 'Отзывы' }], total: 1 },
       { earlier: true, goals: [{ name: 'Меню' }], total: 1 },
     ]);
+    expect(shown?.moreGoals).toBe(5);
     expect(shown?.steps).toContainEqual({ step: 'started', count: 7 });
     expect(shown?.current).toEqual({
       goals: [{ step: 'started', silent: true, name: 'Домен' }],
       records: { count: 20, more: 0 },
     });
+  });
+
+  it('новая этой недели, ещё без записей: polis ставит её первой — остаток не стоящий', async () => {
+    const row = own({
+      goalsTotal: 15,
+      goals: [silentRow('Новая'), goalRow('Корзина', 'started')],
+      moreGoals: 13,
+      steps: { started: 15 },
+    });
+    const [shown] = (await projects(row)) ?? [];
+    expect(shown?.groups?.map(({ silent, total }) => [silent, total])).toEqual([
+      [undefined, 1],
+      [true, 1],
+    ]);
+  });
+
+  it('рассказ приложения есть — не стоит, хотя записей ноль', async () => {
+    const brief = 'Форма готова, проверяют на телефонах.';
+    const told = silentRow('Форма', { brief });
+    const current = { current: true as const };
+    const [row, goal] = (await projects(
+      own({ goals: [told, silentRow('Чеки')] }),
+      direct('Карта', { count: 0, brief }),
+    )) ?? [undefined, undefined];
+    expect(row?.groups).toEqual([
+      { step: 'started', goals: [{ name: 'Форма', brief }], total: 1 },
+      { step: 'started', silent: true, goals: [{ name: 'Чеки' }], total: 1 },
+    ]);
+    expect(goal).toEqual({ name: 'Карта', state: { step: 'started' }, brief });
+    const ofProject = await ofGoal({ goals: [told] });
+    expect(ofProject.deeds?.groups).toEqual([
+      { step: 'started', goals: [{ name: 'Форма', brief }] },
+    ]);
+    const inCurrent = await projects(own({ goals: [{ ...told, ...current }] }));
+    expect(inCurrent?.[0]?.current?.goals).toEqual([
+      { step: 'started', name: 'Форма', brief },
+    ]);
   });
 
   it('работающих без записей не видно — лишней группы нет', async () => {
@@ -259,6 +305,23 @@ describe('записей за неделю нет', () => {
       { name: 'Бот', steps: [{ step: 'started', count: 2 }] },
       { name: 'Опрос', state: { step: 'submitted' } },
     ]);
+  });
+
+  it('срок — у цели, у проекта его нет', async () => {
+    const due = '2026-12-31';
+    const goals = [goalRow('Форма', 'started', { due })];
+    const [project, nested, goal] = (await projects(
+      own({ due, goals }),
+      direct('Бот', { due, goalsTotal: 2, goals }),
+      direct('Карта', { due }),
+    )) ?? [undefined, undefined, undefined];
+    for (const one of [project, nested]) {
+      expect(one).not.toHaveProperty('due');
+      expect(one?.groups?.[0]?.goals).toEqual([
+        { name: 'Форма', due: '31 декабря' },
+      ]);
+    }
+    expect(goal).toMatchObject({ due: '31 декабря' });
   });
 
   it('на странице проекта — у самой цели; рядом записи на проект', async () => {

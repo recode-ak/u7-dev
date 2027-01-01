@@ -2,6 +2,7 @@ import { fact, whole } from '@u7-dev/chat-kit';
 import {
   SPANS,
   type SummaryBlockers,
+  WEEK_WORDS,
   type WeekReport,
   WeekReportsScreenDef,
 } from '@u7-dev/ui';
@@ -19,7 +20,7 @@ const SILENT = 'Итоги сейчас не открываются, загля�
 const EMPTY = 'Недель ещё нет.';
 const GATHERING = 'Итог сейчас собирают, загляни чуть позже.';
 const QUIET = {
-  noRecords: 'За неделю записей нет.',
+  noRecords: WEEK_WORDS.noRecords,
   noData: 'Данных за неделю нет: их не прислали.',
 } as const;
 const UNTOLD = 'Итога за эту неделю нет, а итоги дней есть — смотри по дням.';
@@ -87,10 +88,7 @@ const retold = (text: TextBuilder, told: WeekReport) => {
 
 const report = (text: TextBuilder, told: WeekReport) => {
   if (told.deeds === undefined) retold(text, told);
-  else {
-    weekText(text, told);
-    if (told.goals !== undefined) facts(text, goalFacts(told.goals));
-  }
+  else weekText(text, told);
   const said = [
     MADE[told.made],
     told.missed > 0 ? `Не вошло записей: ${told.missed}.` : undefined,

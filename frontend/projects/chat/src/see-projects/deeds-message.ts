@@ -61,15 +61,16 @@ export const deedsMessage = (
   deeds: Deeds,
   write: (text: TextBuilder, deeds: Deeds, size: MessageSize) => void,
 ): FormattedText => {
-  const { projects = [], moreProjects = 0 } = deeds;
+  const { projects = [], moreProjects = 0, ...own } = deeds;
   const told = (size: MessageSize, count = projects.length) => {
     const text = new TextBuilder();
     const more = moreProjects + projects.length - count;
     write(
       text,
       {
-        ...deeds,
-        projects: projects.slice(0, count),
+        ...own,
+        // Пустого списка не даём: о пришедшем без дел так и скажут.
+        ...(count === 0 ? {} : { projects: projects.slice(0, count) }),
         ...(more === 0 ? {} : { moreProjects: more }),
       },
       size,

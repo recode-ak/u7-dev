@@ -164,6 +164,8 @@ describe('сколько записей у самой цели', () => {
 
   type Records = NonNullable<Deeds['records']>;
   const only = (count: number): Records => ({ count, more: 0 });
+  /** У места с целями внутри записи — не все, а только его. */
+  const here = (count: number): Records => ({ ...only(count), apart: true });
 
   it.each<[string, Said, Records | undefined]>([
     ['ни закрытых, ни тем', { count: 4 }, only(4)],
@@ -186,7 +188,7 @@ describe('сколько записей у самой цели', () => {
     [
       'есть вложенные — записанное на неё саму',
       { count: 9, outside: { count: 2 }, steps: { started: 1 } },
-      only(2),
+      here(2),
     ],
   ])('%s', async (_name, over, records) => {
     const deeds: Said = { state: stateOf('started'), ...over };

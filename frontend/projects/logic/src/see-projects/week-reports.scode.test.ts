@@ -364,7 +364,7 @@ describe('неделя компании', () => {
       },
     });
     expect(data).not.toHaveProperty('name');
-    expect(names).toEqual(['days', 'times']);
+    expect(names).toEqual(['projects', 'days', 'times']);
   });
 
   it('строка без начала рассказа — неделя открывается', async () => {

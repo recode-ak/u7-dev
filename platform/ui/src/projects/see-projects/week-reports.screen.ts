@@ -249,7 +249,7 @@ export const WeekReportsScreenDef = ScreenDef.define({
     },
     rowless: {
       label: 'Строк нет, а неделя не тихая',
-      description: 'Её могли не собрать: «ничего не двигалось» не говорим.',
+      description: 'Её могли не собрать: «записей нет» не говорим.',
       params: { day: BEFORE },
       data: {
         name: 'u7-dev',

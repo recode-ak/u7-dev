@@ -60,8 +60,7 @@ const notes = (text: TextBuilder, summary: Summary) => {
 const told = (text: TextBuilder, summary: Summary) => {
   if (summary.kind === 'deeds') {
     const { deeds, due, goals } = summary;
-    deedsText(text, deeds, due);
-    standing(text, { goals });
+    deedsText(text, deeds, due, { goals });
     return;
   }
   if (summary.kind === 'words') {

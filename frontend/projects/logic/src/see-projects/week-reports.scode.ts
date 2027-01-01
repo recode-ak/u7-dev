@@ -36,6 +36,7 @@ import {
   carriedBlockers,
   insideId,
   isFresh,
+  leadsDown,
   nameIn,
   type Week,
   weekInside,
@@ -200,7 +201,7 @@ export class WeekReportsScreenCode extends ScreenCode<Screen, AppUser> {
         empty: true,
       });
     }
-    // К прежней неделе компании не прибавляем ни имени, ни кнопок.
+    // К прежней неделе компании не прибавляем ни имени, ни «вверх».
     const fresh = isFresh(week);
     const name = company && !fresh ? undefined : await nameFor(week);
     const asker: Asker = {
@@ -212,7 +213,7 @@ export class WeekReportsScreenCode extends ScreenCode<Screen, AppUser> {
       name: company ? undefined : name,
       reader: context.subject?.uuid,
     };
-    const inside = fresh ? kindOf(weekInside(week)) : undefined;
+    const inside = leadsDown(week) ? kindOf(weekInside(week)) : undefined;
     const summaryId = insideId(week);
     const levels = {
       ...(inside === undefined || summaryId === undefined

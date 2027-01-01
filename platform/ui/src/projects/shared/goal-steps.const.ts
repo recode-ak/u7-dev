@@ -31,3 +31,10 @@ export const SPANS = {
   },
 } as const;
 export type SpanName = keyof typeof SPANS;
+
+/** Что говорит только неделя — о себе целиком. */
+export const WEEK_WORDS = {
+  noRecords: 'За неделю записей нет.',
+  rowless: 'Итога по проектам нет: возможно, он не собрался.',
+  others: 'Других записей за неделю',
+} as const;

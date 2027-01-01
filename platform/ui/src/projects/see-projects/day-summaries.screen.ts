@@ -439,7 +439,7 @@ export const DaySummariesScreenDef = ScreenDef.define({
       description: 'Кто закрыл и кто ведёт; поместились не все.',
       params: { projectId: ID },
       data: {
-        name: 'Код-ревью и парное программирование',
+        name: 'Проверка кода',
         summary: {
           kind: 'deeds',
           day: '31 декабря',
@@ -486,7 +486,7 @@ export const DaySummariesScreenDef = ScreenDef.define({
       description: 'Задачи не перечислены: все у одного агента.',
       params: { projectId: ID },
       data: {
-        name: 'Код-ревью и парное программирование',
+        name: 'Парная работа',
         summary: {
           kind: 'deeds',
           day: '31 декабря',
@@ -726,6 +726,7 @@ export const DaySummariesScreenDef = ScreenDef.define({
               count: 20,
               topic: 'Проверки на отдельной копии проекта',
               more: 15,
+              apart: true,
             },
           },
           missed: 0,

@@ -1,18 +1,28 @@
 import { fact } from '@u7-dev/chat-kit';
-import { type Deeds, GOAL_STEPS, SPANS, type SpanName } from '@u7-dev/ui';
+import {
+  type Deeds,
+  GOAL_STEPS,
+  SPANS,
+  type SpanName,
+  type WeekReport,
+} from '@u7-dev/ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
 import { cut } from '../shared/cut';
+import { EVER, facts, goalFacts } from '../shared/goal-count';
 import { FULL, type How, projectsText, type Size } from './company-text';
 import {
   capital,
   closedBefore,
   counted,
   details,
+  HERE_RECORDS,
   NO_GOAL_RECORDS,
+  noDetails,
   noGoalTasks,
   noRecords,
   ownTasks,
   type Span,
+  silence,
   stepWords,
   titleOf,
 } from './deed-words';
@@ -141,7 +151,7 @@ const goalLine = (goal: Goal, span: Span): string => {
   return [
     goal.name,
     said === undefined ? '' : `: ${said}`,
-    goal.silent ? ` — ${noRecords(span)}` : '',
+    goal.silent ? silence(said, span) : '',
     briefOf(goal),
   ].join('');
 };
@@ -221,7 +231,8 @@ const blockerLine = ({ text, place, said }: Blocker): string =>
   `${place === undefined ? '' : `${place}: `}${text} (записано ${said})`;
 
 /** Сказано ли что-то до проектов: без заголовка они читались бы как цели. */
-const hasOwn = (deeds: Deeds) =>
+const hasOwn = (deeds: Deeds, count: ReturnType<typeof goalFacts>) =>
+  count.length > 0 ||
   [
     deeds.state,
     deeds.groups,
@@ -232,23 +243,33 @@ const hasOwn = (deeds: Deeds) =>
     deeds.records,
   ].some((part) => part !== undefined);
 
+type Extra = {
+  readonly size?: Size;
+  readonly span?: SpanName;
+  /** Счёт принятого за всё время у того, о ком итог. */
+  readonly goals?: WeekReport['goals'];
+  /** Итог сказал что-то и без дел: о пустых молчим. */
+  readonly said?: boolean;
+};
+
 /**
  * Дела — под строкой с промежутком: сперва всё о самом месте, потом проекты
- * внутри, «Текущие» — последними. «Мешает» — до проектов: после них оно
- * читалось бы как помехи последнего.
+ * внутри, «Текущие» — последними. «Мешает» и счёт принятого — до проектов:
+ * после них они читались бы как сказанное о последнем.
  */
 export const deedsText = (
   text: TextBuilder,
   deeds: Deeds,
   due: string | undefined,
-  {
-    size = FULL,
-    span: name = 'day',
-  }: { readonly size?: Size; readonly span?: SpanName } = {},
+  { size = FULL, span: name = 'day', goals, said = false }: Extra = {},
 ) => {
   const span = SPANS[name];
+  const count = goals === undefined ? [] : goalFacts(goals, EVER);
   const how = { ...size, span };
   standing(text, deeds, due, span);
+  if (!said && Object.keys(deeds).length === 0) {
+    text.paragraph().text(noDetails(span));
+  }
   groups(text, deeds, span);
   if (deeds.tasks !== undefined) tasks(text, deeds.tasks, span);
   topics(text, deeds);
@@ -256,8 +277,14 @@ export const deedsText = (
     const { shown, more } = deeds.blockers;
     section(text, 'Мешает', shown.map(blockerLine), more);
   }
-  if (deeds.records !== undefined) records(text.paragraph(), deeds.records);
-  if (deeds.projects?.length && hasOwn(deeds)) text.paragraph().bold('Проекты');
+  if (deeds.records !== undefined) {
+    const label = deeds.records.apart ? HERE_RECORDS : undefined;
+    records(text.paragraph(), deeds.records, label);
+  }
+  facts(text, count);
+  if (deeds.projects?.length && hasOwn(deeds, count)) {
+    text.paragraph().bold('Проекты');
+  }
   projectsText(text, deeds, how);
   if (deeds.current !== undefined) current(text, deeds.current, how);
 };

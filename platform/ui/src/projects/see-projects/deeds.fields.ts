@@ -75,14 +75,15 @@ const Goal = {
 };
 
 const RECORDS = 'Сколько записей, кроме закрытых задач';
-const Records = v.object({
+const RecordsFields = {
   count: count(RECORDS),
   topic: v.pipe(
     v.optional(v.string()),
     v.description('Последняя тема; нет — все записи без темы'),
   ),
   more: count('Сколько ещё тем'),
-});
+};
+const Records = v.object(RecordsFields);
 
 const Blockers = v.pipe(
   v.optional(v.number()),
@@ -173,7 +174,9 @@ const Project = v.object({
   current: v.pipe(v.optional(Current), v.description('Его «Текущие»')),
   counted: v.pipe(
     v.optional(GoalCount),
-    v.description('Счёт принятого; бывает у строки прежней недели'),
+    v.description(
+      'Счёт принятого за всё время; бывает у строки прежней недели',
+    ),
   ),
   blockers: Blockers,
 });
@@ -280,7 +283,15 @@ export const Deeds = v.object({
     v.description('Что мешает, только живое'),
   ),
   records: v.pipe(
-    v.optional(Records),
+    v.optional(
+      v.object({
+        ...RecordsFields,
+        apart: v.pipe(
+          v.optional(v.literal(true)),
+          v.description('Внутри цели есть другие: записи — только её самой'),
+        ),
+      }),
+    ),
     v.description(
       'Записанное на саму цель, когда внутри неё есть другие или больше сказать о ней нечего',
     ),

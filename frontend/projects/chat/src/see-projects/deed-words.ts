@@ -75,6 +75,17 @@ export const closedBefore = ({ before }: Span, count = 1): string =>
 /** Начата и стоит; об этом говорит только неделя. */
 export const noRecords = ({ during }: Span): string => `записей ${during} нет`;
 
+/** То же при имени или состоянии: одно — в скобках, после счёта и срока — тире. */
+export const silence = (said: string | undefined, span: Span): string =>
+  said === undefined ? ` (${noRecords(span)})` : ` — ${noRecords(span)}`;
+
+/** Дела пришли пустыми: и об этом сказать, а не показать пустое. */
+export const noDetails = ({ during }: Span): string =>
+  `Подробностей ${during} нет.`;
+
+/** Записанное на место, внутри которого есть цели: в пару к его задачам. */
+export const HERE_RECORDS = 'Записей прямо здесь';
+
 /** Заголовок целей в одном состоянии. */
 export const titleOf = (
   { step, earlier, silent }: Stand,

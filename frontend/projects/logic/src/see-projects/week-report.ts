@@ -5,7 +5,8 @@ import {
 import type { SummaryBlockers, WeekReport, WeekRow } from '@u7-dev/ui';
 import type { OutputOf } from 'dmg-core';
 import type { Calendar } from '../shared/calendar';
-import { deedsOf, isClosed } from './deeds';
+import { isClosed } from './deed-goals';
+import { deedsOf } from './deeds';
 import type { About } from './summary-blockers';
 
 export type Week = OutputOf<typeof ListWeeksUcDef>['weeks'][number];
@@ -95,6 +96,17 @@ export const isFresh = (week: Week): boolean => {
   );
 };
 
+/**
+ * Всё рассказали приложения: дел нет, показана как прежняя, но у каждой строки
+ * своя неделя есть. Собранная до выпуска — неотличима и тоже ведёт вниз. Без
+ * строк ответ не важен: вести не к кому.
+ */
+const byApps = (week: Week): boolean =>
+  (storiesOf(week)?.listed.rows ?? []).every(({ made }) => made === 'app');
+
+/** Ведёт ли неделя к тем, кто в её строках. */
+export const leadsDown = (week: Week): boolean => isFresh(week) || byApps(week);
+
 /** Что внутри недели: у компании — строки, у прочих — в делах. */
 export const weekInside = (week: Week) => {
   const { main, listed } = storiesOf(week) ?? {};
@@ -116,7 +128,10 @@ export const nameIn = ({ days }: Week): string | undefined => {
   return told && (told.goal ?? told.polis).name;
 };
 
-/** Строка прежней недели рядом с новыми: помехи числом, срок и счёт — её. */
+/**
+ * Строка прежней недели рядом с новыми: помехи числом, счёт — её. Срока не
+ * берём: проект это или цель, по ней не узнать, а у проекта его не показываем.
+ */
 const plainRow = ({
   blockers = [],
   moreBlockers = 0,
@@ -126,7 +141,6 @@ const plainRow = ({
   const { accepted, done = 0, total } = standing;
   return {
     ...row,
-    due: row.due ?? standing.due,
     blockersTotal: row.blockersTotal ?? blockers.length + moreBlockers,
     ...(accepted === undefined || total === undefined
       ? {}

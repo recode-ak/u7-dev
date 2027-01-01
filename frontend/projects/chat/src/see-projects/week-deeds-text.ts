@@ -1,5 +1,10 @@
 import { fact } from '@u7-dev/chat-kit';
-import { GOAL_STEPS, type SummaryBlockers, type WeekReport } from '@u7-dev/ui';
+import {
+  GOAL_STEPS,
+  type SummaryBlockers,
+  WEEK_WORDS,
+  type WeekReport,
+} from '@u7-dev/ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
 import { cut } from '../shared/cut';
 import { blockerText } from './blocker-text';
@@ -8,9 +13,6 @@ import { capital } from './deed-words';
 import { deedsText, section } from './deeds-text';
 
 // Неделя из дел под своим заголовком: одно для экрана и для сообщения.
-
-const QUIET = 'За неделю ничего не двигалось.';
-const ROWLESS = 'Итога по проектам нет: неделю могли не собрать.';
 
 /** Счёт компании: «Принято целей: 4 · ждут приёмки: 7». */
 const totals = (
@@ -31,22 +33,24 @@ export const weekText = (
   report: WeekReport,
   size: Size & { readonly text: number } = { ...FULL, text: FULL.brief },
 ) => {
-  const { deeds = {}, quiet, rowless, blockers, other } = report;
+  const { deeds = {}, quiet, rowless, blockers, other, due, goals } = report;
   if (report.totals !== undefined) totals(text, report.totals);
-  if (quiet) text.line().text(QUIET);
-  if (rowless) text.line().text(ROWLESS);
+  if (quiet) text.line().text(WEEK_WORDS.noRecords);
+  if (rowless) text.line().text(WEEK_WORDS.rowless);
   if (report.text !== undefined) {
     text.paragraph().text(cut(report.text, size.text));
   }
   if (sum(blockers) > 0) {
     section(text, 'Мешает', blockers.shown.map(blockerText), blockers.more);
   }
-  deedsText(text, deeds, report.due, { size, span: 'week' });
+  const said =
+    quiet ||
+    rowless ||
+    sum(blockers) > 0 ||
+    [report.totals, report.text, other].some((part) => part !== undefined);
+  deedsText(text, deeds, due, { size, span: 'week', goals, said });
   if (other === undefined) return;
-  const label = rowless
-    ? 'Других записей за неделю'
-    : 'Записей вне этих проектов';
-  fact(text.paragraph(), label, other.count);
+  fact(text.paragraph(), WEEK_WORDS.others, other.count);
   // Сами помехи — у проектов и целей: компании хватает числа.
   if (sum(other.blockers) > 0) text.text(`, мешает: ${sum(other.blockers)}`);
 };

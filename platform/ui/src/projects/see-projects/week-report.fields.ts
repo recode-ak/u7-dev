@@ -132,13 +132,17 @@ export const WEEK_EXAMPLES = {
     moreRows: 0,
     other: { count: 2, blockers: NONE },
     missed: 0,
-    totals: { accepted: 4, submitted: 7 },
+    totals: { accepted: 1, submitted: 2 },
     deeds: {
       projects: [
         {
           name: 'Сайт пекарни',
           groups: [
-            { step: 'submitted', goals: [{ name: 'Опора' }], total: 1 },
+            {
+              step: 'submitted',
+              goals: [{ name: 'Опора' }, { name: 'Касса' }],
+              total: 2,
+            },
             { step: 'accepted', goals: [{ name: 'Меню' }], total: 1 },
             {
               step: 'started',
@@ -149,13 +153,13 @@ export const WEEK_EXAMPLES = {
               step: 'started',
               silent: true,
               goals: [{ name: 'Форма заказа' }, { name: 'Доставка' }],
-              total: 4,
+              total: 2,
             },
             { step: 'next', goals: [{ name: 'Отзывы' }], total: 1 },
           ],
           moreGoals: 2,
           steps: [
-            { step: 'submitted', count: 1 },
+            { step: 'submitted', count: 2 },
             { step: 'accepted', count: 1 },
             { step: 'started', count: 5 },
             { step: 'next', count: 1 },
@@ -220,7 +224,7 @@ export const WEEK_EXAMPLES = {
       blockers: {
         shown: [
           {
-            text: 'ждут ответа, отправлять ли изменения',
+            text: 'ждём утверждения экрана пары',
             place: 'Код-ревью и парное программирование',
             said: '1 января',
           },
@@ -231,6 +235,7 @@ export const WEEK_EXAMPLES = {
         count: 20,
         topic: 'Проверки на отдельной копии проекта',
         more: 15,
+        apart: true,
       },
     },
   },
@@ -246,9 +251,18 @@ export const WEEK_EXAMPLES = {
       tasks: {
         done: [
           { text: 'Бот читает пул-реквест', by: 'person', name: 'Данияр' },
+          { text: 'Позвать на код-ревью', by: 'agent', name: 'Данияр' },
+          { text: 'Убрать старый стенд', by: 'agent' },
         ],
-        open: [{ text: 'Работа в паре', by: 'agent' }],
-        left: 1,
+        open: [
+          { text: 'Работа в паре', by: 'agent' },
+          { text: 'Короткая оценка', by: 'agent' },
+          { text: 'Экран пары', by: 'agent' },
+          { text: 'Напоминания', by: 'agent' },
+          { text: 'Проверить на двух парах', by: 'agent' },
+          { text: 'Описать порядок', by: 'agent' },
+        ],
+        left: 6,
       },
       blockers: {
         shown: [{ text: 'ждём утверждения экрана пары', said: '1 января' }],

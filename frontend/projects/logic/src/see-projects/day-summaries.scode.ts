@@ -18,7 +18,8 @@ import {
 import { answered } from '../shared/answered';
 import { Calendar, type Days } from '../shared/calendar';
 import type { ProjectsSource } from '../shared/projects-source.types';
-import { deedsOf, isClosed } from './deeds';
+import { isClosed } from './deed-goals';
+import { deedsOf } from './deeds';
 import { kindOf } from './inside';
 import {
   aboveOf,

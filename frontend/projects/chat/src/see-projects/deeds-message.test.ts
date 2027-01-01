@@ -100,10 +100,10 @@ describe('слово о промежутке — недели', () => {
       { name: 'Чеки', silent, due: '15 января' },
     ];
     expect(said({ groups: [{ step, goals }] })).toBe(
-      'В работе\nФорма — записей за неделю нет\nЧеки: срок 15 января — записей за неделю нет',
+      'В работе\nФорма (записей за неделю нет)\nЧеки: срок 15 января — записей за неделю нет',
     );
     expect(lines({ state: { step }, silent })).toEqual([
-      'В работе — записей за неделю нет',
+      'В работе (записей за неделю нет)',
     ]);
     expect(lines({ state: { step }, silent, due: '15 января' })).toEqual([
       'В работе: срок 15 января — записей за неделю нет',
@@ -136,7 +136,7 @@ describe('слово о промежутке — недели', () => {
     ).toEqual([
       'Срок 31 декабря',
       'Собрали корзину.',
-      'Принято целей: 4 из 5',
+      'Принято целей всего: 4 из 5',
       'Сделано без приёмки: 1',
     ]);
   });
@@ -190,6 +190,131 @@ describe('проект, внутри которого проекты', () => {
   });
 });
 
+/** Экран недели и экран дня с этими делами: текст целиком. */
+const screens = (deeds: Deeds, over: Partial<WeekReport> = {}) => {
+  const { due, goals } = over;
+  const data = (at: object) => ({ data: { empty: false, ...at } }) as never;
+  const week = {
+    words: 'неделя',
+    report: report({ ...over, deeds }),
+    carried: NONE,
+  };
+  const summary = { kind: 'deeds', day: 'день', due, goals, missed: 0, deeds };
+  const [ofWeek, ofDay] = [
+    WeekReportsView.render(data({ week }), KIT),
+    DaySummariesView.render(data({ summary }), KIT),
+  ].map((shown) =>
+    [shown]
+      .flat()
+      .map((one) => ('text' in one ? plain(one.text as never) : ''))
+      .join('')
+      .split('\n')
+      .slice(1),
+  );
+  return { week: ofWeek, day: ofDay };
+};
+
+describe('счёт принятого за всё время', () => {
+  const goals = { accepted: 5, done: 1, total: 9 };
+  const count = ['Принято целей всего: 5 из 9', 'Сделано без приёмки: 1'];
+
+  it('после своего, до проектов и «Текущих» — иначе он читался бы о них', () => {
+    const shown = screens(
+      {
+        groups: [{ step: 'started', goals: [{ name: 'Анкеты' }] }],
+        projects: [{ name: 'Поток', blockers: 2 }],
+        current: { records: { count: 3, more: 0 } },
+      },
+      { goals },
+    );
+    const lines = [
+      '',
+      'В работе',
+      'Анкеты',
+      '',
+      ...count,
+      '',
+      'Проекты',
+      '',
+      'Поток',
+      'Мешает: 2',
+      '',
+      'Текущие',
+      'Записей о работе без цели: 3',
+    ];
+    expect(shown).toEqual({ week: lines, day: lines });
+  });
+
+  it('своего, кроме счёта, нет — заголовок всё равно есть; считать нечего — нет', () => {
+    const deeds = { projects: [{ name: 'Поток', blockers: 2 }] };
+    const lines = ['', ...count, '', 'Проекты', '', 'Поток', 'Мешает: 2'];
+    expect(screens(deeds, { goals })).toEqual({ week: lines, day: lines });
+    const none = screens(deeds, { goals: { accepted: 0, done: 0, total: 0 } });
+    expect(none).toEqual({
+      week: ['', 'Поток', 'Мешает: 2'],
+      day: ['', 'Поток', 'Мешает: 2'],
+    });
+  });
+});
+
+describe('дел не пришло — экран не пустой', () => {
+  it('так и сказано; срок и счёт — рядом', () => {
+    expect(screens({})).toEqual({
+      week: ['', 'Подробностей за неделю нет.'],
+      day: ['', 'Подробностей за день нет.'],
+    });
+    const over = {
+      due: '1 февраля',
+      goals: { accepted: 5, done: 0, total: 9 },
+    };
+    expect(screens({}, over).week).toEqual([
+      'Срок: 1 февраля',
+      '',
+      'Подробностей за неделю нет.',
+      '',
+      'Принято целей всего: 5 из 9',
+    ]);
+  });
+
+  it.each<[string, Partial<WeekReport>]>([
+    ['записей не было', { quiet: true }],
+    ['не собралась', { rowless: true }],
+    ['есть слова', { text: 'Выпустили бота.' }],
+    ['есть счёт компании', { totals: { accepted: 1 } }],
+    ['есть другие записи', { other: { count: 2, blockers: NONE } }],
+    [
+      'есть помеха',
+      {
+        blockers: {
+          shown: [{ text: 'нет цен', maybeCleared: false }],
+          more: 0,
+        },
+      },
+    ],
+  ])('неделя: %s — этого не говорим', (_name, over) => {
+    expect(screens({}, over).week?.join()).not.toContain('Подробностей');
+  });
+
+  it('и в сообщении — не один заголовок', () => {
+    expect(plain(dayDeedsText('20 декабря', {}))).toContain(
+      'Подробностей за день нет.',
+    );
+    expect(note({})).toContain('Подробностей за неделю нет.');
+  });
+});
+
+it('записей за неделю не было — та же фраза, что без итога', () => {
+  expect(screens({}, { quiet: true }).week).toEqual(['За неделю записей нет.']);
+});
+
+it('записанное на место, внутри которого цели, — «прямо здесь»', () => {
+  const records = { count: 20, topic: 'Вид', more: 15 };
+  expect(said({ records: { ...records, apart: true } })).toBe(
+    'Записей прямо здесь: 20 — Вид и ещё 15 тем',
+  );
+  expect(said({ records })).toBe('Записей о работе: 20 — Вид и ещё 15 тем');
+});
+
 describe('сообщение о неделе', () => {
   it.each<[string, WeekReport['totals'], string]>([
     [
@@ -206,7 +331,7 @@ describe('сообщение о неделе', () => {
     ]);
   });
 
-  it('строк нет, а тихой не названа — не «ничего не двигалось»', () => {
+  it('строк нет, а тихой не названа — не «записей нет»', () => {
     const text = note({
       rowless: true,
       deeds: { current: { records: { count: 4, more: 0 } } },
@@ -214,7 +339,7 @@ describe('сообщение о неделе', () => {
     });
     expect(text.split('\n')).toEqual([
       'Итог недели: 28 декабря – 3 января',
-      'Итога по проектам нет: неделю могли не собрать.',
+      'Итога по проектам нет: возможно, он не собрался.',
       '',
       'Текущие',
       'Записей о работе без цели: 4',
@@ -246,7 +371,7 @@ describe('сообщение о неделе', () => {
       'Сайт',
       'Мешает: 1',
       '',
-      'Записей вне этих проектов: 5',
+      'Других записей за неделю: 5',
       '',
       'Мешает с прошлых недель',
       'нет цен, сказано 20 декабря',
@@ -264,7 +389,7 @@ it('помехи прошлых недель — и на экране недел
   const [message] = [WeekReportsView.render({ data } as never, KIT)].flat();
   if (message === undefined || !('text' in message)) throw new Error('пусто');
   expect(plain(message.text)).toBe(
-    'Итог недели: неделя\n\nМешает с прошлых недель\nнет цен, сказано 20 декабря — возможно, снята',
+    'Итог недели: неделя\n\nПодробностей за неделю нет.\n\nМешает с прошлых недель\nнет цен, сказано 20 декабря — возможно, снята',
   );
 });
 
@@ -275,7 +400,7 @@ describe('до 4000 знаков на любом ответе', () => {
     groups: [
       { step: 'submitted', goals: list(5, 'Ц', size), total: 5 },
       { step: 'started', goals: list(1, 'Р', size), total: 1 },
-      { step: 'started', silent: true, goals: list(3, 'С', size), total: 6 },
+      { step: 'started', silent: true, goals: list(3, 'С', size), total: 3 },
       { earlier: true, goals: list(1, 'З', size), total: 1 },
     ],
     moreGoals: 3,
@@ -296,20 +421,21 @@ describe('до 4000 знаков на любом ответе', () => {
   const first = (text: string) => text.split('\n\n')[1]?.split('\n') ?? [];
   const last = { count: 9, blockers: { shown: [], more: 2 } };
 
-  it('по три имени: непоместившиеся стоящие — при стоящих', () => {
-    const text = note({ totals, deeds: { projects: rows(8, 20) } });
+  it('по три имени: непоместившиеся — отдельно, не при стоящих', () => {
+    const text = note({ totals, deeds: { projects: rows(8, 18) } });
     expect(text.length).toBeLessThanOrEqual(4000);
     const three = (name: string) =>
-      list(3, name, 20)
+      list(3, name, 18)
         .map(({ name }) => name)
         .join(', ');
     expect(first(text)).toEqual([
       'Проект 1',
       `Ждут приёмки: ${three('Ц')} и ещё 2`,
-      `В работе: ${list(1, 'Р', 20)[0]?.name}`,
-      `Записей за неделю нет: ${three('С')} и ещё 3`,
-      `Закрыта до этой недели, но к ней возвращались: ${list(1, 'З', 20)[0]?.name}`,
-      `Текущие: ${list(2, 'Т', 20)
+      `В работе: ${list(1, 'Р', 18)[0]?.name}`,
+      `Записей за неделю нет: ${three('С')}`,
+      `Закрыта до этой недели, но к ней возвращались: ${list(1, 'З', 18)[0]?.name}`,
+      'И ещё целей: 3',
+      `Текущие: ${list(2, 'Т', 18)
         .map(({ name }) => `${name} (в работе)`)
         .join(', ')}`,
       'Задачи без цели: сделано за неделю 2, осталось 3',
@@ -344,7 +470,7 @@ describe('до 4000 знаков на любом ответе', () => {
       expect(text).toContain('Принято целей: 4 · ждут приёмки: 7');
       const shown = text.match(/^Мешает: 7$/gm)?.length ?? 0;
       expect(text).toEndWith(
-        `Ещё проектов: ${38 - shown}\n\nЗаписей вне этих проектов: 9, мешает: 2`,
+        `Ещё проектов: ${38 - shown}\n\nДругих записей за неделю: 9, мешает: 2`,
       );
     },
   );
