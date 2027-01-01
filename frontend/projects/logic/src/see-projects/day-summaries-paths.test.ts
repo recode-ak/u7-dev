@@ -137,8 +137,8 @@ describe('чей итог', () => {
       above: { kind: 'company' },
     });
     expect(data).not.toHaveProperty('later');
-    // Неделю по полису откроет фаза 3, а расписание — только у компании.
-    expect(names).toEqual(['earlier', 'company']);
+    // Расписание — только у компании.
+    expect(names).toEqual(['earlier', 'company', 'weeks']);
   });
 
   it('полис ещё без итогов — назван он, а не компания', async () => {

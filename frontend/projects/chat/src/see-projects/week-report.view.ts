@@ -1,17 +1,19 @@
+import { fact } from '@u7-dev/chat-kit';
 import {
+  SPANS,
   type SummaryBlockers,
   type WeekReport,
   WeekReportNotificationDef,
   type WeekRow,
 } from '@u7-dev/ui';
 import type { NotificationDataOf } from 'dmg-ui';
-import { NotificationPresenter } from 'dmg-ui/chat-ui';
+import { type FormattedText, NotificationPresenter } from 'dmg-ui/chat-ui';
 import { cut } from '../shared/cut';
 import { goalFacts } from '../shared/goal-count';
 import { blockerText } from './blocker-text';
+import { deedsMessage, MAX } from './deeds-message';
+import { carriedText, weekText } from './week-deeds-text';
 
-/** Сообщение — одно: у Telegram предел 4096 знаков. */
-const MAX = 4000;
 /**
  * Не влезло — короче рассказы, потом меньше помех у каждого дела: лучше по
  * одной у всех, чем все у первых. `brief: 0` — рассказа нет.
@@ -91,13 +93,24 @@ const paragraphs = (report: WeekReport, size: Size): readonly string[] => {
   ].flatMap((lines) => (lines.length === 0 ? [] : [lines.join('\n')]));
 };
 
-/** Текст сообщения; итог целиком — на экране, за «Подробнее». */
-export const weekReportText = ({
+type Data = NotificationDataOf<typeof WeekReportNotificationDef>;
+type Told = Data & { readonly report: WeekReport };
+
+/** Неделя из дел; ступени — те же, что у дня. */
+export const weekDeedsText = ({
   words,
   report,
   carried,
-}: NotificationDataOf<typeof WeekReportNotificationDef>): string => {
-  const title = `Итог недели: ${words}`;
+}: Told): FormattedText =>
+  deedsMessage(report.deeds ?? {}, (text, deeds, size) => {
+    fact(text, SPANS.week.title, words);
+    weekText(text, { ...report, deeds }, size);
+    carriedText(text, carried, size.carried);
+  });
+
+/** Прежняя неделя; итог целиком — на экране, за «Подробнее». */
+export const weekReportText = ({ words, report, carried }: Data): string => {
+  const title = `${SPANS.week.title}: ${words}`;
   if (report === undefined) return `${title}\n${UNREAD}`;
   const tail = (silent: SummaryBlockers): string => {
     const lines = blockers('Мешает с прошлых недель:', silent);
@@ -117,5 +130,8 @@ export const weekReportText = ({
 /** «Итог недели» в беседе. */
 export const WeekReportView = NotificationPresenter.for(
   WeekReportNotificationDef,
-  weekReportText,
+  (data) =>
+    data.report?.deeds === undefined
+      ? weekReportText(data)
+      : weekDeedsText({ ...data, report: data.report }),
 );

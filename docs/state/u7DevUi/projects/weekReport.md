@@ -23,14 +23,14 @@
 
 ## Свойства
 
-- `examples`: usual, carried, unread
+- `examples`: usual, carried, deeds, unread
 
 ### `data`
 
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `words` | string | да | Дни недели, словами |
-| `report` | object (поля — в Def, отпечаток 8505) | нет | Итог; нет — polis не ответил |
+| `report` | object (поля — в Def, отпечаток f5d5) | нет | Итог; нет — polis не ответил |
 | `carried` | object (поля — в Def, отпечаток b921) | да | Что мешает с прошлых недель; в эту о нём молчали |
 
 ### `linkLabels`

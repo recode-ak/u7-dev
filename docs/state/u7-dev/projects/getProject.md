@@ -11,7 +11,7 @@
 - → Отказывает ошибкой: [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Проекта нет](errors.md#project/PROJECT_NOT_FOUND) (внешний модуль)
 - → Работает с агрегатом: [Проект](project.md) (внешний модуль)
 - ← Вызывает UC: [Принять цель](../company/acceptGoal.md), [Изменить проект](../company/editProject.md), [Права на проекты](../company/getProjectRights.md), [Вернуть цель](../company/returnGoal.md), [Сверить задачи о целях](../company/index.md#syncGoalTasks)
-- ← Читает UC: [Принять цель](../../u7DevUi/projects/index.md#acceptGoalTask), [Итоги дней](../../u7DevUi/projects/daySummaries.md), [Что меняем?](../../u7DevUi/projects/editProject.md), [Проект](../../u7DevUi/projects/projectCard.md), [История изменений](../../u7DevUi/projects/projectHistory.md), [Работы по датам](../../u7DevUi/projects/projectWork.md), [Доделать цель](../../u7DevUi/projects/index.md#reworkGoalTask), [Итоги недель](../../u7DevUi/projects/weekReports.md)
+- ← Читает UC: [Принять цель](../../u7DevUi/projects/index.md#acceptGoalTask), [Итоги дней](../../u7DevUi/projects/daySummaries.md), [Что меняем?](../../u7DevUi/projects/editProject.md), [Проект](../../u7DevUi/projects/projectCard.md), [История изменений](../../u7DevUi/projects/projectHistory.md), [Работы по датам](../../u7DevUi/projects/projectWork.md), [Итоги внутри](../../u7DevUi/projects/reportParts.md), [Доделать цель](../../u7DevUi/projects/index.md#reworkGoalTask), [Итоги недель](../../u7DevUi/projects/weekReports.md)
 
 ## Свойства
 

@@ -1,7 +1,9 @@
 import * as v from 'valibot';
+import { GoalCount } from './goal-count.fields';
 
-// Итог, собранный из дел. Чего нет, того поля нет: пустых списков и нулей не
-// бывает, а слова состояний даёт представление.
+// Итог, собранный из дел, — за день или за неделю. Чего нет, того поля нет:
+// пустых списков и нулей не бывает, а слова состояний и промежутка даёт
+// представление.
 
 const count = (what: string) => v.pipe(v.number(), v.description(what));
 const more = (what: string) =>
@@ -20,12 +22,18 @@ const KnownStep = v.picklist([
 ]);
 const Step = v.pipe(
   v.optional(KnownStep),
-  v.description('Где стоит цель к концу дня; нет — состояние незнакомое'),
+  v.description(
+    'Где стоит цель к концу промежутка; нет — состояние незнакомое',
+  ),
 );
 
 const Earlier = v.pipe(
   v.optional(v.literal(true)),
-  v.description('Закрыта до этого дня, но записи за него есть'),
+  v.description('Закрыта до этого промежутка, но записи за него есть'),
+);
+const Silent = v.pipe(
+  v.optional(v.literal(true)),
+  v.description('Начата, а записей за неделю нет; в дне такого не говорим'),
 );
 
 const People = v.array(v.object({ name: v.optional(v.string()) }));
@@ -51,7 +59,7 @@ const Goal = {
       v.object({
         done: count('Сколько сделано за всё время'),
         total: count('Сколько всего'),
-        today: count('Сколько сделано за этот день'),
+        today: count('Сколько сделано за этот промежуток'),
       }),
     ),
     v.description('Счёт задач; нет — их не было или цель закрыта'),
@@ -93,6 +101,7 @@ const Current = v.object({
         v.object({
           step: Step,
           earlier: Earlier,
+          silent: Silent,
           ...Goal,
           apart: Apart,
           blockers: Blockers,
@@ -104,7 +113,7 @@ const Current = v.object({
   tasks: v.pipe(
     v.optional(
       v.object({
-        done: count('Сколько сделано за день'),
+        done: count('Сколько сделано за промежуток'),
         left: count('Сколько осталось'),
       }),
     ),
@@ -121,13 +130,16 @@ const Project = v.object({
   ...Goal,
   name: v.pipe(v.string(), v.description('Проект или цель прямо в компании')),
   nothing: v.pipe(
-    v.optional(v.picklist(['goals', 'data'])),
-    v.description('Целей не заводили; приложение ничего не прислало'),
+    v.optional(v.picklist(['goals', 'open', 'data'])),
+    v.description(
+      'Целей не заводили; заводили, но открытых за неделю нет; приложение ничего не прислало',
+    ),
   ),
   state: v.pipe(
     v.optional(v.object({ step: Step, earlier: Earlier })),
     v.description('Состояние цели прямо в компании; у проекта нет'),
   ),
+  silent: Silent,
   apart: Apart,
   records: v.pipe(
     v.optional(v.number()),
@@ -139,6 +151,7 @@ const Project = v.object({
         v.object({
           step: Step,
           earlier: Earlier,
+          silent: Silent,
           goals: v.array(v.object(Goal)),
           total: count('Сколько их всего, и непоместившихся'),
         }),
@@ -154,10 +167,14 @@ const Project = v.object({
       ),
     ),
     v.description(
-      'Счёт целей по состояниям, с непоместившимися; видимых «Текущих» и закрытых до этого дня в нём нет',
+      'Счёт целей по состояниям, с непоместившимися; видимых «Текущих» и закрытых до этого промежутка в нём нет',
     ),
   ),
   current: v.pipe(v.optional(Current), v.description('Его «Текущие»')),
+  counted: v.pipe(
+    v.optional(GoalCount),
+    v.description('Счёт принятого; бывает у строки прежней недели'),
+  ),
   blockers: Blockers,
 });
 
@@ -168,7 +185,7 @@ export const Deeds = v.object({
         step: v.pipe(
           v.optional(KnownStep),
           v.description(
-            'Нет — незнакомое, известно лишь, что закрыта до этого дня',
+            'Нет — незнакомое, известно лишь, что закрыта до этого промежутка',
           ),
         ),
         earlier: Earlier,
@@ -194,12 +211,12 @@ export const Deeds = v.object({
         v.object({
           step: Step,
           earlier: Earlier,
-          goals: v.array(v.object(Goal)),
+          goals: v.array(v.object({ ...Goal, silent: Silent })),
         }),
       ),
     ),
     v.description(
-      'Цели внутри, по состояниям; закрытые до этого дня — одной группой, последней',
+      'Цели внутри, по состояниям; закрытые до этого промежутка — одной группой, последней',
     ),
   ),
   moreGoals: more('целей внутри'),
@@ -214,9 +231,9 @@ export const Deeds = v.object({
         ),
         done: v.pipe(
           v.optional(v.array(Task)),
-          v.description('Сделанные за день'),
+          v.description('Сделанные за промежуток'),
         ),
-        moreDone: more('сделано за день'),
+        moreDone: more('сделано за промежуток'),
         open: v.pipe(v.optional(v.array(Task)), v.description('Открытые')),
         left: v.pipe(
           v.optional(v.number()),
@@ -240,7 +257,7 @@ export const Deeds = v.object({
       ),
     ),
     v.description(
-      'Темы работы; видны, когда за день не закрыто ни одной задачи',
+      'Темы работы; видны, когда за промежуток не закрыто ни одной задачи',
     ),
   ),
   moreTopics: more('тем'),
@@ -264,11 +281,15 @@ export const Deeds = v.object({
   ),
   records: v.pipe(
     v.optional(Records),
-    v.description('Записанное на саму цель, когда внутри неё есть другие'),
+    v.description(
+      'Записанное на саму цель, когда внутри неё есть другие или больше сказать о ней нечего',
+    ),
   ),
   projects: v.pipe(
     v.optional(v.array(Project)),
-    v.description('Проекты компании, где за день что-то двигалось'),
+    v.description(
+      'Проекты внутри — компании или проекта; в дне только те, где что-то двигалось',
+    ),
   ),
   moreProjects: more('проектов'),
   current: v.pipe(

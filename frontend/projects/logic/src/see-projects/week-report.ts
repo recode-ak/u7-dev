@@ -5,6 +5,8 @@ import {
 import type { SummaryBlockers, WeekReport, WeekRow } from '@u7-dev/ui';
 import type { OutputOf } from 'dmg-core';
 import type { Calendar } from '../shared/calendar';
+import { deedsOf, isClosed } from './deeds';
+import type { About } from './summary-blockers';
 
 export type Week = OutputOf<typeof ListWeeksUcDef>['weeks'][number];
 type Report = Week['reports'][number];
@@ -16,11 +18,12 @@ type Blockers = {
 };
 
 /**
- * Дословно — только присланное приложением. Перечень polis складывает из
+ * Дословно — только дела и присланное приложением. Перечень polis складывает из
  * итогов дней, а их пересказала модель; незнакомое — тоже предупредить честнее.
  */
+const AS_IS: ReadonlySet<string> = new Set(['app', 'deeds']);
 const madeOf = (makes: readonly string[]): WeekReport['made'] =>
-  makes.every((made) => made === 'app') ? 'asIs' : 'retold';
+  makes.every((made) => AS_IS.has(made)) ? 'asIs' : 'retold';
 
 const nameOf = ({ polis, goal }: Pick<Row, 'polis' | 'goal'>) =>
   goal?.name ?? polis.name;
@@ -64,35 +67,146 @@ const rowOf = (row: Row, calendar: Calendar): WeekRow => ({
   ...standingOf(row.standing, calendar),
 });
 
+/** О компании прислали рассказ — строки проектов стоят за ним, и помехи в них. */
+const storiesOf = ({ reports }: Week) => {
+  const main = mainStory(reports);
+  return (
+    main && {
+      main,
+      listed: reports.find(({ rows }) => rows !== undefined) ?? main,
+    }
+  );
+};
+
+/** Неделя из дел; прежние показываем, как показывали. */
+export const isFresh = (week: Week): boolean => {
+  const stories = storiesOf(week);
+  if (stories === undefined) return false;
+  const { main, listed } = stories;
+  return (
+    main.deeds !== undefined ||
+    main.quiet === true ||
+    listed.steps !== undefined ||
+    listed.outside !== undefined ||
+    (listed.rows ?? []).some(
+      ({ made, state, goalsTotal }) =>
+        made === 'deeds' || state !== undefined || goalsTotal !== undefined,
+    )
+  );
+};
+
+/** Что внутри недели: у компании — строки, у прочих — в делах. */
+export const weekInside = (week: Week) => {
+  const { main, listed } = storiesOf(week) ?? {};
+  const { rows, moreRows } = listed ?? {};
+  return {
+    ...main?.deeds,
+    ...(rows === undefined ? {} : { projects: rows }),
+    ...(moreRows === undefined ? {} : { moreProjects: moreRows }),
+  };
+};
+
+/** Отчёт, чьи это строки: по нему их находит список. */
+export const insideId = (week: Week): string | undefined =>
+  storiesOf(week)?.listed.id;
+
+/** Чья неделя — по итогам дней в ней. */
+export const nameIn = ({ days }: Week): string | undefined => {
+  const told = days.flatMap(({ summaries }) => summaries).at(-1);
+  return told && (told.goal ?? told.polis).name;
+};
+
+/** Строка прежней недели рядом с новыми: помехи числом, срок и счёт — её. */
+const plainRow = ({
+  blockers = [],
+  moreBlockers = 0,
+  standing = {},
+  ...row
+}: Omit<Row, 'made'>) => {
+  const { accepted, done = 0, total } = standing;
+  return {
+    ...row,
+    due: row.due ?? standing.due,
+    blockersTotal: row.blockersTotal ?? blockers.length + moreBlockers,
+    ...(accepted === undefined || total === undefined
+      ? {}
+      : { counted: { accepted, done, total } }),
+  };
+};
+
+const totalsOf = ({
+  accepted = 0,
+  submitted = 0,
+}: NonNullable<Report['steps']>): Pick<WeekReport, 'totals'> =>
+  accepted + submitted === 0
+    ? {}
+    : {
+        totals: {
+          ...(accepted === 0 ? {} : { accepted }),
+          ...(submitted === 0 ? {} : { submitted }),
+        },
+      };
+
+/** О ком неделя и кто её читает. */
+export type Asker = {
+  readonly about: About;
+  readonly ofCompany: boolean;
+  /** Имя того, о ком; нет — места у помех названы все. */
+  readonly name: string | undefined;
+  readonly reader: string | undefined;
+};
+
 /** Итог недели, каким его показывают. */
 export const weekReport = (
   week: Week,
-  about: string | undefined,
+  { name, ...asker }: Asker,
   calendar: Calendar,
 ): WeekReport | undefined => {
-  const main = mainStory(week.reports);
-  if (main === undefined) return undefined;
-  const { words, standing, missed = 0 } = main;
-  // О компании прислали рассказ — строки проектов стоят за ним, и помехи в них.
-  const {
-    rows,
-    moreRows = 0,
-    other,
-  } = week.reports.find((one) => one.rows !== undefined) ?? main;
-  return {
+  const stories = storiesOf(week);
+  if (stories === undefined) return undefined;
+  const { main, listed } = stories;
+  const { words, missed = 0 } = main;
+  const { rows = [], moreRows = 0, other } = listed;
+  const report = {
     ...(words === undefined ? {} : { text: words.text }),
     made: madeOf([
       ...(main.rows === undefined ? [main.made] : []),
-      ...(rows ?? []).map(({ made }) => made),
+      ...rows.map(({ made }) => made),
     ]),
-    blockers: blockersOf(words ?? {}, about),
-    ...standingOf(standing, calendar),
-    rows: (rows ?? []).map((row) => rowOf(row, calendar)),
-    moreRows,
+    blockers: blockersOf(words ?? {}, name),
     ...(other && {
-      other: { count: other.count, blockers: blockersOf(other, about) },
+      other: { count: other.count, blockers: blockersOf(other, name) },
     }),
     missed,
+  };
+  const { due, goals } = standingOf(main.standing, calendar);
+  const count = goals === undefined ? {} : { goals };
+  if (!isFresh(week)) {
+    return {
+      ...report,
+      ...(due === undefined ? {} : { due }),
+      ...count,
+      rows: rows.map((row) => rowOf(row, calendar)),
+      moreRows,
+    };
+  }
+  const { outside = main.deeds?.outside } = listed;
+  const inside = weekInside(week);
+  const said = {
+    ...inside,
+    ...(inside.projects && { projects: inside.projects.map(plainRow) }),
+    outside,
+  };
+  return {
+    ...report,
+    ...(due === undefined || isClosed(main.deeds?.state) ? {} : { due }),
+    ...count,
+    rows: [],
+    moreRows: 0,
+    deeds: deedsOf(said, { ...asker, span: 'week', calendar }),
+    ...(main.quiet ? { quiet: true } : {}),
+    ...(listed.rows?.length === 0 && !main.quiet ? { rowless: true } : {}),
+    ...totalsOf(listed.steps ?? {}),
   };
 };
 

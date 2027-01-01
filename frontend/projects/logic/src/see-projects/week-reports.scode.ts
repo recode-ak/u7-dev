@@ -1,14 +1,15 @@
 import { GetProjectUcDef } from '@u7-dev/domain/projects/contract';
-import { ListWeeksUcDef, mainStory } from '@u7-dev/domain/reports/contract';
+import { mainStory } from '@u7-dev/domain/reports/contract';
+import type { AppUser } from '@u7-dev/kernel';
 import {
   DaySummariesScreenDef,
+  ReportPartsScreenDef,
   SummaryTimesScreenDef,
   WeekReportsScreenDef,
 } from '@u7-dev/ui';
 import { type DomainError, ok, type Result, type Timestamp } from 'dmg-core';
 import {
   type ActionSteps,
-  Availability,
   type AvailabilityFns,
   type DataOf,
   type LoadContext,
@@ -17,14 +18,41 @@ import {
 import { answered } from '../shared/answered';
 import { Calendar, type Days } from '../shared/calendar';
 import type { ProjectsSource } from '../shared/projects-source.types';
-import { carriedBlockers, type Week, weekReport } from './week-report';
+import { kindOf } from './inside';
+import {
+  aboveOf,
+  isCompany,
+  listOf,
+  named,
+  polisName,
+  present,
+  shownIf,
+  ways,
+  weeksOf,
+  whoseOf,
+} from './levels';
+import {
+  type Asker,
+  carriedBlockers,
+  insideId,
+  isFresh,
+  nameIn,
+  type Week,
+  weekInside,
+  weekReport,
+} from './week-report';
 
 type Screen = typeof WeekReportsScreenDef;
-type Load = LoadContext<Screen>;
+type Load = LoadContext<Screen, AppUser>;
+type Address = Load['params'];
 type Shown = NonNullable<DataOf<Screen>['week']>;
-type Read = (days: Days) => Promise<readonly Week[] | undefined>;
 
 const isTold = (week: Week) => mainStory(week.reports) !== undefined;
+
+const holds =
+  (day: string) =>
+  ({ from, to }: Week) =>
+    from <= day && day <= to;
 
 /** Неделя названного дня; не назван — последняя с итогом, нет такой — последняя. */
 const pick = (
@@ -33,7 +61,7 @@ const pick = (
 ): Week | undefined =>
   day === undefined
     ? (weeks.findLast(isTold) ?? weeks.at(-1))
-    : (weeks.find(({ from, to }) => from <= day && day <= to) ??
+    : (weeks.find(holds(day)) ??
       weeks.findLast(({ to }) => to < day) ??
       weeks[0]);
 
@@ -62,49 +90,69 @@ const waiting = (
     : { wait: { gather: calendar.moment(gatherAt) } };
 };
 
-const known =
-  (side: 'earlier' | 'later') =>
-  ({ data }: { readonly data: DataOf<Screen> }) =>
-    data[side] === undefined ? Availability.hidden() : Availability.yes();
+type Acting = { readonly params: Address; readonly data: DataOf<Screen> };
+/** К строкам итога, что на экране. */
+const down = (kind: 'projects' | 'goals') => ({
+  done: ({ params, data: { week, inside } }: Acting) =>
+    ReportPartsScreenDef.at({
+      ...whoseOf(params),
+      day: present(week?.to),
+      week: true,
+      ...listOf(kind, inside),
+    }),
+});
+
+/** Ступенью выше — за ту же неделю, и если её итога здесь нет. */
+const up = {
+  done: ({ params: { day, from }, data: { above, week } }: Acting) =>
+    WeekReportsScreenDef.at({
+      projectId: above?.projectId,
+      polisId: above?.polisId,
+      day: week?.to ?? day,
+      from: week?.from ?? from,
+    }),
+};
 
 /** Код «Итоги недель». */
-export class WeekReportsScreenCode extends ScreenCode<Screen> {
+export class WeekReportsScreenCode extends ScreenCode<Screen, AppUser> {
   constructor(private readonly source: ProjectsSource) {
     super();
   }
 
-  override readonly actions: Partial<ActionSteps<Screen>> = {
+  override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
     earlier: {
-      done: ({ params: { projectId }, data: { earlier } }) =>
-        WeekReportsScreenDef.at({ projectId, day: earlier }),
+      done: ({ params, data: { earlier } }) =>
+        WeekReportsScreenDef.at({ ...whoseOf(params), day: earlier }),
     },
     later: {
-      done: ({ params: { projectId }, data: { later } }) =>
-        WeekReportsScreenDef.at({ projectId, day: later }),
+      done: ({ params, data: { later } }) =>
+        WeekReportsScreenDef.at({ ...whoseOf(params), day: later }),
     },
+    projects: down('projects'),
+    goals: down('goals'),
+    company: up,
+    project: up,
     days: {
-      done: ({ params: { projectId }, data: { week } }) =>
-        DaySummariesScreenDef.at({ projectId, day: week?.told }),
+      done: ({ params, data: { week } }) =>
+        DaySummariesScreenDef.at({ ...whoseOf(params), day: week?.told }),
     },
     times: { done: () => SummaryTimesScreenDef.at({}) },
   };
 
-  override readonly availability: Partial<AvailabilityFns<Screen>> = {
-    earlier: known('earlier'),
-    later: known('later'),
-    days: ({ data: { week } }) =>
-      week?.told === undefined ? Availability.hidden() : Availability.yes(),
-    times: ({ params: { projectId } }) =>
-      projectId === undefined ? Availability.yes() : Availability.hidden(),
+  override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {
+    ...ways,
+    days: ({ data: { week } }) => shownIf(week?.told !== undefined),
+    times: ({ params }) => shownIf(isCompany(this.source, params)),
   };
 
   override async load({
-    params: { projectId, day },
+    params,
     read,
     context,
   }: Load): Promise<Result<DataOf<Screen>, DomainError>> {
+    const { projectId, day, from } = params;
     const calendar = new Calendar(context, this.source.clock());
-    const readWeeks = this.reader(projectId, read);
+    const readWeeks = (days: Days) => weeksOf(this.source, params, days, read);
     const [opened, near] = await Promise.all([
       projectId === undefined
         ? undefined
@@ -112,37 +160,85 @@ export class WeekReportsScreenCode extends ScreenCode<Screen> {
       readWeeks(calendar.around(day)),
     ]);
     const project = opened && answered(this.source, 'имя проекта', opened);
-    const name = project === undefined ? {} : { name: project.name };
-    if (near === undefined) return ok({ ...name, empty: false });
+    const company = isCompany(this.source, params);
+    const nameFor = async (week?: Week) =>
+      projectId === undefined
+        ? ((week && nameIn(week)) ??
+          (await polisName(this.source, params, read)))
+        : project?.name;
+    if (near === undefined) {
+      return ok({
+        ...named(company ? undefined : await nameFor()),
+        empty: false,
+      });
+    }
+    const way = aboveOf(this.source, params, project);
+    const above = way === undefined ? {} : { above: way };
+    // Перешли с другой ступени: чужую неделю вместо этой молча не открываем.
+    if (from !== undefined && day !== undefined && !near.some(holds(day))) {
+      return ok({
+        ...named(await nameFor()),
+        empty: false,
+        missing: calendar.span({ from, to: day }),
+        ...above,
+      });
+    }
     // За месяц итога нет — ищем за год, одним запросом: это редкость.
     const weeks =
       day !== undefined || near.some(isTold)
         ? near
         : [
             ...((await readWeeks(calendar.yearBefore())) ?? []).filter(
-              ({ from }) => near[0] === undefined || from < near[0].from,
+              (one) => near[0] === undefined || one.from < near[0].from,
             ),
             ...near,
           ];
     const week = pick(weeks, day);
-    if (week === undefined) return ok({ ...name, empty: true });
+    if (week === undefined) {
+      return ok({
+        ...named(company ? undefined : await nameFor()),
+        empty: true,
+      });
+    }
+    // К прежней неделе компании не прибавляем ни имени, ни кнопок.
+    const fresh = isFresh(week);
+    const name = company && !fresh ? undefined : await nameFor(week);
+    const asker: Asker = {
+      about:
+        projectId === undefined
+          ? { polis: { polisId: params.polisId ?? this.source.polisId } }
+          : { goal: { projectId } },
+      ofCompany: company,
+      name: company ? undefined : name,
+      reader: context.subject?.uuid,
+    };
+    const inside = fresh ? kindOf(weekInside(week)) : undefined;
+    const summaryId = insideId(week);
+    const levels = {
+      ...(inside === undefined || summaryId === undefined
+        ? {}
+        : { inside: { kind: inside, summaryId } }),
+      ...(fresh || from !== undefined ? above : {}),
+    };
     const index = weeks.indexOf(week);
     const [before, after] = [weeks[index - 1], weeks[index + 1]];
     return ok({
-      ...name,
-      week: this.shown(week, project?.name, calendar),
+      ...named(name),
+      week: {
+        ...this.shown(week, asker, calendar),
+        ...(Object.keys(levels).length === 0
+          ? {}
+          : { from: week.from, to: week.to }),
+      },
       empty: false,
+      ...levels,
       ...(before && { earlier: before.to }),
       ...(after && { later: after.from }),
     });
   }
 
-  private shown(
-    week: Week,
-    about: string | undefined,
-    calendar: Calendar,
-  ): Shown {
-    const report = weekReport(week, about, calendar);
+  private shown(week: Week, asker: Asker, calendar: Calendar): Shown {
+    const report = weekReport(week, asker, calendar);
     const told = week.days.findLast(isDayTold);
     return {
       words: calendar.span(week),
@@ -150,20 +246,7 @@ export class WeekReportsScreenCode extends ScreenCode<Screen> {
       ...(report && { report }),
       ...waiting(week, calendar, this.source.clock()),
       ...quietOf(week),
-      carried: carriedBlockers(week, about, calendar),
+      carried: carriedBlockers(week, asker.name, calendar),
     };
-  }
-
-  private reader(projectId: string | undefined, read: Load['read']): Read {
-    const whose =
-      projectId === undefined
-        ? { polisId: this.source.polisId }
-        : { goalId: projectId };
-    return async (days) =>
-      answered(
-        this.source,
-        'итоги недель',
-        await read(ListWeeksUcDef, { ...whose, ...days }),
-      )?.weeks;
   }
 }

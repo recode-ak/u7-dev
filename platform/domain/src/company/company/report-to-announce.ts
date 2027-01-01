@@ -35,15 +35,19 @@ export type ReportToAnnounce = {
 };
 
 /**
- * Есть ли что читать. Одно число записей мимо проектов — не новость: оно
- * останется на странице недели.
+ * Есть ли что читать. Тихая неделя — не новость, хотя строки в ней есть: они о
+ * том, что стоит. Одно число записей — тоже: оно останется на странице недели.
  */
 const isNews = ({ reports }: WeekReport): boolean => {
   const story = mainStory(reports);
-  if (story === undefined) return false;
-  const { words, rows = [], other } = story;
+  if (story === undefined || story.quiet) return false;
+  const { words, deeds, rows = [], outside, other } = story;
   return (
-    words !== undefined || rows.length > 0 || other?.blockers !== undefined
+    words !== undefined ||
+    deeds !== undefined ||
+    rows.length > 0 ||
+    other?.blockers !== undefined ||
+    (outside?.tasks?.done ?? 0) > 0
   );
 };
 

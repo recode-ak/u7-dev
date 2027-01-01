@@ -52,7 +52,13 @@ export class DaySummaryNotificationCode extends NotificationCode<Note> {
     }
     if (summary?.deeds === undefined) return ok(title);
     // Читателя не называем: «твоей приёмки» в общем итоге компании не говорим.
-    const reading = { about: summary, calendar, reader: undefined };
+    const reading = {
+      about: summary,
+      ofCompany: true,
+      span: 'day',
+      calendar,
+      reader: undefined,
+    } as const;
     return ok({ ...title, deeds: deedsOf(summary.deeds, reading) });
   }
 

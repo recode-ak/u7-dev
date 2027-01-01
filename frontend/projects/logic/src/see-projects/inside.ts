@@ -1,76 +1,61 @@
-import { ListDaySummariesUcDef } from '@u7-dev/domain/reports/contract';
-import { BEFORE_DAY, GOAL_STEPS } from '@u7-dev/ui';
-import type { ReadPort } from 'dmg-ui';
-import { answered } from '../shared/answered';
-import type { Days } from '../shared/calendar';
+import { GOAL_STEPS, SPANS, type SpanName } from '@u7-dev/ui';
 import { namedLine } from '../shared/named-line';
-import type { ProjectsSource } from '../shared/projects-source.types';
 import { stepOf } from './deeds';
 import type { DaySummary } from './summary-blockers';
 
-// Чей итог открыт и чьи итоги внутри него: одно для экрана дня и для списка.
+// Чьи итоги внутри открытого: одно для экранов дня и недели и для списка.
 
-type Said = NonNullable<DaySummary['deeds']>;
-type State = NonNullable<Said['state']>;
-/** Чей итог — как в адресе: проекта, полиса или, без обоих, самой компании. */
-export type Whose = { readonly projectId?: string; readonly polisId?: string };
+type Said = Pick<
+  NonNullable<DaySummary['deeds']>,
+  'projects' | 'moreProjects' | 'goals' | 'moreGoals'
+>;
+type State = NonNullable<NonNullable<Said['goals']>[number]['state']>;
+export type Kind = 'projects' | 'goals';
 
-/** Итоги названного за эти дни; о полисе — без итогов его целей. */
-export const summariesOf = async (
-  source: ProjectsSource,
-  { projectId, polisId = source.polisId }: Whose,
-  days: Days,
-  read: ReadPort<{ readonly reads: readonly [typeof ListDaySummariesUcDef] }>,
-) => {
-  const found = answered(
-    source,
-    'итоги дней',
-    await read(ListDaySummariesUcDef, {
-      ...(projectId === undefined ? { polisId } : { goalId: projectId }),
-      ...days,
-    }),
-  );
-  return (
-    found && {
-      upTo: found.upTo,
-      all: found.summaries.filter(
-        ({ goal }) => projectId !== undefined || goal === undefined,
-      ),
-    }
-  );
+/** Что внутри; открывать нечего — `undefined`. */
+export const kindOf = ({
+  projects = [],
+  goals = [],
+}: Said): Kind | 'both' | undefined => {
+  if (projects.length === 0) return goals.length === 0 ? undefined : 'goals';
+  return goals.length === 0 ? 'projects' : 'both';
 };
 
-const wordsOf = (state: State | undefined): string | undefined => {
-  if (state?.earlier) return `закрыта ${BEFORE_DAY}`;
+const wordsOf = (
+  state: State | undefined,
+  span: SpanName,
+): string | undefined => {
+  if (state?.earlier) return `закрыта ${SPANS[span].before}`;
   const step = state && stepOf(state.step).step;
   return step && GOAL_STEPS[step].one;
 };
 
-/** Строки итога: к кому ведёт и что на кнопке; внутри пусто — `undefined`. */
-export const insideOf = ({
-  projects = [],
-  moreProjects,
-  goals = [],
-  moreGoals,
-}: Said) => {
-  if (projects.length > 0) {
+/**
+ * Строки итога: к кому ведёт и что на кнопке; внутри пусто — `undefined`.
+ * Есть и проекты, и цели, а `kind` не назван — проекты.
+ */
+export const insideOf = (said: Said, span: SpanName, kind?: Kind) => {
+  const { projects = [], moreProjects, goals = [], moreGoals } = said;
+  const there = kindOf(said);
+  if (there === undefined) return undefined;
+  const shown = there === 'both' ? (kind ?? 'projects') : there;
+  if (shown === 'projects') {
     return {
-      kind: 'projects',
+      kind: shown,
       more: moreProjects,
       parts: projects.map(({ polis, goal, state }) => ({
         id: goal?.projectId ?? polis.polisId,
-        line: namedLine(goal?.name ?? polis.name, wordsOf(state)),
+        line: namedLine(goal?.name ?? polis.name, wordsOf(state, span)),
         ...(goal === undefined ? { own: true as const } : {}),
       })),
-    } as const;
+    };
   }
-  if (goals.length === 0) return undefined;
   return {
-    kind: 'goals',
+    kind: shown,
     more: moreGoals,
     parts: goals.map(({ goal: { projectId, name }, state }) => ({
       id: projectId,
-      line: namedLine(name, wordsOf(state)),
+      line: namedLine(name, wordsOf(state, span)),
     })),
-  } as const;
+  };
 };

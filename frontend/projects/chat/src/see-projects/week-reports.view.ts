@@ -1,13 +1,17 @@
 import { fact, whole } from '@u7-dev/chat-kit';
 import {
+  SPANS,
   type SummaryBlockers,
   type WeekReport,
   WeekReportsScreenDef,
 } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
-import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
+import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 import { facts, goalFacts } from '../shared/goal-count';
 import { blockerText } from './blocker-text';
+import { FULL } from './company-text';
+import { levelRows } from './level-rows';
+import { carriedText, weekText } from './week-deeds-text';
 
 type Week = NonNullable<DataOf<typeof WeekReportsScreenDef>['week']>;
 
@@ -69,7 +73,8 @@ const rows = (text: TextBuilder, { rows, moreRows, other }: WeekReport) => {
   blockers(text, 'Мешает:', other.blockers);
 };
 
-const report = (text: TextBuilder, told: WeekReport) => {
+/** Прежняя неделя: рассказы и помехи словами. */
+const retold = (text: TextBuilder, told: WeekReport) => {
   if (told.text !== undefined) text.paragraph().text(told.text);
   if (told.blockers.shown.length > 0 || told.blockers.more > 0) {
     blockers(text.line(), 'Мешает:', told.blockers);
@@ -78,6 +83,14 @@ const report = (text: TextBuilder, told: WeekReport) => {
     standing(text.line(), told);
   }
   rows(text, told);
+};
+
+const report = (text: TextBuilder, told: WeekReport) => {
+  if (told.deeds === undefined) retold(text, told);
+  else {
+    weekText(text, told);
+    if (told.goals !== undefined) facts(text, goalFacts(told.goals));
+  }
   const said = [
     MADE[told.made],
     told.missed > 0 ? `Не вошло записей: ${told.missed}.` : undefined,
@@ -95,26 +108,30 @@ const without = ({ wait, quiet, told }: Week): string => {
   return `Неделя ещё не собрана. Итог будет после ${wait.gather}.`;
 };
 
+const instead = (empty: boolean, missing: string | undefined): string => {
+  if (missing !== undefined) return `За ${missing} итога здесь нет.`;
+  return empty ? EMPTY : SILENT;
+};
+
 /** «Итоги недель» в беседе. */
 export const WeekReportsView = ScreenPresenter.of(WeekReportsScreenDef, {
   render: ({ data }, kit) => {
     if (data === undefined) return kit.message(WeekReportsScreenDef.label);
-    const { name, week, empty } = data;
-    const { options } = ViewRows.of(kit.options).join('turn', [
-      'earlier',
-      'later',
-    ]);
+    const { name, week, empty, missing } = data;
+    const options = levelRows(kit.options, 'days');
     const text = new TextBuilder();
     if (name !== undefined) text.bold(name).line();
     if (week === undefined) {
       text.text(WeekReportsScreenDef.label);
-      text.paragraph().text(empty ? EMPTY : SILENT);
+      text.paragraph().text(instead(empty, missing));
       return kit.message(text.build(), options);
     }
-    fact(text, 'Итог недели', week.words);
+    fact(text, SPANS.week.title, week.words);
     if (week.report === undefined) text.paragraph().text(without(week));
     else report(text, week.report);
-    if (week.carried.shown.length > 0) {
+    if (week.report?.deeds !== undefined) {
+      carriedText(text, week.carried, FULL.names);
+    } else if (week.carried.shown.length > 0) {
       blockers(text.line(), 'Мешает с прошлых недель:', week.carried);
     }
     return whole(kit, text.build(), options);

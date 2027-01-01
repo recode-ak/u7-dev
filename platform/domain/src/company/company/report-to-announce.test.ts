@@ -197,6 +197,44 @@ describe('о неделе сказать нечего', () => {
     expect(told({ summaries: [], weeks })).toMatchObject({ week: WEEK.to });
   });
 
+  const moved = {
+    polis: { polisId: testUuid('bakery'), name: 'Сайт пекарни' },
+    made: 'deeds',
+    goalsTotal: 1,
+  };
+
+  it('тихая, хоть и со строками, — не новость, а её последний день — новость', () => {
+    const quiet = {
+      ...WEEK,
+      reports: [{ rows: [moved], quiet: true as const }],
+    };
+    expect(told({ summaries: [], weeks: [quiet] })).toBeUndefined();
+    const summaries = [sunday({ week: LAST_DAY })];
+    expect(told({ summaries, weeks: [quiet] })).toEqual({
+      day: '2027-01-03',
+      week: undefined,
+    });
+  });
+
+  it.each([
+    ['строки из дел', { rows: [moved] }, WEEK.to],
+    ['дела без строк', { deeds: { count: 1 } }, WEEK.to],
+    [
+      'закрыты задачи без цели',
+      { rows: [], outside: { count: 2, tasks: { done: 2, open: 0 } } },
+      WEEK.to,
+    ],
+    [
+      'без цели — одни записи и открытые задачи',
+      { rows: [], outside: { count: 2, tasks: { done: 0, open: 3 } } },
+      undefined,
+    ],
+    ['без цели — одни записи', { rows: [], outside: { count: 2 } }, undefined],
+  ])('%s', (_name, report, week) => {
+    const weeks = [{ ...WEEK, reports: [report] }];
+    expect(told({ summaries: [], weeks })?.week).toBe(week);
+  });
+
   it('день посреди недели — как прежде', () => {
     const wednesday = sunday({ day: '2026-12-30', to: CLOSED - 4 * DAY });
     expect(

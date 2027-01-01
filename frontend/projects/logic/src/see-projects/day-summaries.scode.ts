@@ -1,4 +1,3 @@
-import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import { GetProjectUcDef } from '@u7-dev/domain/projects/contract';
 import { GetSummaryTimeUcDef } from '@u7-dev/domain/reports/contract';
 import type { AppUser } from '@u7-dev/kernel';
@@ -11,7 +10,6 @@ import {
 import { type DomainError, type OutputOf, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
-  Availability,
   type AvailabilityFns,
   type DataOf,
   type LoadContext,
@@ -21,7 +19,20 @@ import { answered } from '../shared/answered';
 import { Calendar, type Days } from '../shared/calendar';
 import type { ProjectsSource } from '../shared/projects-source.types';
 import { deedsOf, isClosed } from './deeds';
-import { insideOf, summariesOf, type Whose } from './inside';
+import { kindOf } from './inside';
+import {
+  aboveOf,
+  isCompany,
+  listOf,
+  named,
+  polisName,
+  present,
+  shownIf,
+  summariesOf,
+  type Whose,
+  ways,
+  whoseOf,
+} from './levels';
 import { type DaySummary, summaryBlockers } from './summary-blockers';
 
 type Screen = typeof DaySummariesScreenDef;
@@ -30,7 +41,6 @@ type Words = Extract<Shown, { readonly kind: 'words' }>;
 type Load = LoadContext<Screen, AppUser>;
 type Address = Load['params'];
 type Side = NonNullable<Address['seek']>;
-type Above = NonNullable<DataOf<Screen>['above']>;
 type Project = OutputOf<typeof GetProjectUcDef>;
 
 /** Прочитанные дни и их итоги, от ранних к поздним. */
@@ -81,6 +91,7 @@ const shown = (
   all: readonly DaySummary[],
   calendar: Calendar,
   { locale, subject }: Load['context'],
+  ofCompany: boolean,
 ): Shown => {
   const { day, from, to, timeZone, words, deeds, missed } = summary;
   // Границы — по часам компании: в них её и назвали.
@@ -99,7 +110,13 @@ const shown = (
     return { kind: 'words', ...head, ...story(summary, words) };
   }
   if (deeds === undefined) return { kind: 'none', ...head };
-  const reading = { about: summary, calendar, reader: subject?.uuid };
+  const reading = {
+    about: summary,
+    ofCompany,
+    span: 'day',
+    calendar,
+    reader: subject?.uuid,
+  } as const;
   return { kind: 'deeds', ...head, deeds: deedsOf(deeds, reading) };
 };
 
@@ -173,55 +190,26 @@ const turn = (
   return { [side]: { day: summary.day, summaryId: summary.id, seek: side } };
 };
 
-const named = (name: string | undefined) =>
-  name === undefined ? {} : { name };
-
-const shownIf = (there: boolean) =>
-  there ? Availability.yes() : Availability.hidden();
-
-type Shows = { readonly data: DataOf<Screen> };
-const known =
-  (side: Side) =>
-  ({ data }: Shows) =>
-    shownIf(data[side] !== undefined);
-const within =
-  (kind: NonNullable<DataOf<Screen>['inside']>['kind']) =>
-  ({ data }: Shows) =>
-    shownIf(data.inside?.kind === kind);
-const over =
-  (kind: Above['kind']) =>
-  ({ data }: Shows) =>
-    shownIf(data.above?.kind === kind);
-
-/** Чей итог, одним ключом: названы оба — проект. */
-const whoseOf = ({ projectId, polisId }: Whose): Whose =>
-  projectId === undefined ? { polisId } : { projectId };
-
-/** Кнопка есть только с данными. */
-const present = <T>(value: T | undefined): T => {
-  if (value === undefined) throw new Error('итога на экране нет');
-  return value;
+type Acting = {
+  readonly params: Address;
+  readonly data: DataOf<Screen>;
 };
-
 /** К строкам итога, что на экране. */
-const down = {
-  done: ({
-    params,
-    data: { iso, inside },
-  }: Shows & { readonly params: Address }) =>
+const down = (kind: 'projects' | 'goals') => ({
+  done: ({ params, data: { iso, inside } }: Acting) =>
     ReportPartsScreenDef.at({
       ...whoseOf(params),
       day: present(iso),
-      summaryId: present(inside?.summaryId),
+      ...listOf(kind, inside),
     }),
-};
+});
 
 /** Ступенью выше — за тот же день, что на экране. */
 const up = {
   done: ({
     params: { day, near },
     data: { above, iso = day, to = near },
-  }: Shows & { readonly params: Address }) =>
+  }: Acting) =>
     DaySummariesScreenDef.at({
       projectId: above?.projectId,
       polisId: above?.polisId,
@@ -245,29 +233,21 @@ export class DaySummariesScreenCode extends ScreenCode<Screen, AppUser> {
       done: ({ params, data }) =>
         DaySummariesScreenDef.at({ ...whoseOf(params), ...data.later }),
     },
-    projects: down,
-    goals: down,
+    projects: down('projects'),
+    goals: down('goals'),
     company: up,
     project: up,
     weeks: {
       // Листая, могли уйти далеко от дня в адресе: важен тот, что на экране.
-      done: ({ params: { projectId, day }, data: { iso = day } }) =>
-        WeekReportsScreenDef.at({ projectId, day: iso }),
+      done: ({ params, data: { iso = params.day } }) =>
+        WeekReportsScreenDef.at({ ...whoseOf(params), day: iso }),
     },
     times: { done: () => SummaryTimesScreenDef.at({}) },
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {
-    earlier: known('earlier'),
-    later: known('later'),
-    projects: within('projects'),
-    goals: within('goals'),
-    company: over('company'),
-    project: over('project'),
-    // По полису недели ещё не открыть: её адрес знает только проект и компанию.
-    weeks: ({ params }) =>
-      shownIf(params.projectId !== undefined || this.ofCompany(params)),
-    times: ({ params }) => shownIf(this.ofCompany(params)),
+    ...ways,
+    times: ({ params }) => shownIf(isCompany(this.source, params)),
   };
 
   override async load({
@@ -290,12 +270,12 @@ export class DaySummariesScreenCode extends ScreenCode<Screen, AppUser> {
     const project = opened && answered(this.source, 'имя проекта', opened);
     const silent = ok(named(project?.name));
     if (first === undefined) return silent;
-    const above = this.above(params, project);
+    const above = aboveOf(this.source, params, project);
     // Перешли с другой ступени: чужой день вместо этого молча не открываем.
     const same = near === undefined ? undefined : nearest(first.all, params);
     if (near !== undefined && day !== undefined && same === undefined) {
       return ok({
-        ...named(project?.name ?? (await this.polisName(params, read))),
+        ...named(project?.name ?? (await polisName(this.source, params, read))),
         missing: calendar.day(day),
         ...(above === undefined ? {} : { above }),
       });
@@ -329,55 +309,27 @@ export class DaySummariesScreenCode extends ScreenCode<Screen, AppUser> {
     const sought = seek && beside(wide.all, here, seek);
     const summary = sought ?? here;
     const end = sought === undefined ? seek : undefined;
-    const inside = insideOf(summary.deeds ?? {});
+    const inside = kindOf(summary.deeds ?? {});
     // К итогу словами кнопок не прибавляем, если на него не перешли.
     const climbs = summary.words === undefined || near !== undefined;
     return ok({
       // Карточка молчит — имя знает сам итог: цели, а без неё — полиса.
       ...named(project?.name ?? (summary.goal ?? summary.polis).name),
-      summary: shown(summary, wide.all, calendar, context),
+      summary: shown(
+        summary,
+        wide.all,
+        calendar,
+        context,
+        isCompany(this.source, params),
+      ),
       iso: summary.day,
       to: summary.to,
-      ...(inside
-        ? { inside: { kind: inside.kind, summaryId: summary.id } }
-        : {}),
+      ...(inside ? { inside: { kind: inside, summaryId: summary.id } } : {}),
       ...(climbs && above !== undefined ? { above } : {}),
       ...(end === 'earlier' ? {} : turn('earlier', summary, wide, calendar)),
       ...turn('later', summary, wide, calendar),
       ...(end === undefined ? {} : { end }),
     });
-  }
-
-  private ofCompany({ projectId, polisId = this.source.polisId }: Whose) {
-    return projectId === undefined && polisId === this.source.polisId;
-  }
-
-  /** Где стоит цель, знает её карточка; молчит — кнопки не будет. */
-  private above(whose: Whose, project: Project | undefined): Above | undefined {
-    if (this.ofCompany(whose)) return undefined;
-    if (whose.projectId === undefined) return { kind: 'company' };
-    if (project === undefined) return undefined;
-    const [outer] = project.nested?.within ?? [];
-    if (outer !== undefined) {
-      return { kind: 'project', projectId: outer.projectId };
-    }
-    const { polisId } = project.polis;
-    return polisId === this.source.polisId
-      ? { kind: 'company' }
-      : { kind: 'project', polisId };
-  }
-
-  /** Имя полиса — в самом итоге; спрашиваем, только когда итога нет. */
-  private async polisName(
-    { projectId, polisId = this.source.polisId }: Whose,
-    read: Load['read'],
-  ): Promise<string | undefined> {
-    if (projectId !== undefined) return undefined;
-    return answered(
-      this.source,
-      'имя компании',
-      await read(GetPolisUcDef, { polisId }),
-    )?.name;
   }
 
   /** Показать нечего — тогда когда ждать: час свой у каждой компании. */
@@ -397,9 +349,9 @@ export class DaySummariesScreenCode extends ScreenCode<Screen, AppUser> {
     );
     // Час — у компании, где стоит полис: её имя за его имя не выдаём.
     const own =
-      whose.projectId !== undefined || this.ofCompany(whose)
+      whose.projectId !== undefined || isCompany(this.source, whose)
         ? (project?.name ?? time?.company.name)
-        : await this.polisName(whose, read);
+        : await polisName(this.source, whose, read);
     if (time === undefined) return { ...named(own), empty: { ever } };
     const { next, timeZone } = time;
     const calendar = new Calendar({ locale, timeZone }, this.source.clock());

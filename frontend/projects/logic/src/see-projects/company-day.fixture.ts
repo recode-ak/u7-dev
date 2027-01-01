@@ -1,6 +1,10 @@
 import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import { ListDaySummariesUcDef } from '@u7-dev/domain/reports/contract';
-import { DaySummariesScreenDef, ReportPartsScreenDef } from '@u7-dev/ui';
+import {
+  DaySummariesScreenDef,
+  ReportPartsScreenDef,
+  WeekReportsScreenDef,
+} from '@u7-dev/ui';
 import { type OutputOf, ok } from 'dmg-core';
 import { Trace } from 'dmg-core/app';
 import { testUuid } from 'dmg-core/testing';
@@ -51,7 +55,7 @@ export const summaryOf = (over: Partial<Summary> = {}): Summary => ({
   ...over,
 });
 
-const ASKED = v.object({
+export const ASKED = v.object({
   polisId: v.optional(v.string()),
   goalId: v.optional(v.string()),
   from: v.string(),
@@ -89,9 +93,9 @@ export const polisWith = (...summaries: readonly Summary[]) => {
   );
   return made;
 };
-type Kit = ReturnType<typeof projectsKit>['kit'];
+export type Kit = ReturnType<typeof projectsKit>['kit'];
 
-const open = (kit: Kit, address: Address) =>
+export const open = (kit: Kit, address: Address) =>
   kit.runtime.open(address, RuntimeKit.options({}));
 
 /** Что на экране дня: данные и имена кнопок. */
@@ -131,9 +135,19 @@ export const press = async (
   });
   if (!('address' in done)) throw new Error(`не перешли: ${done.kind}`);
   const { screen: to, params } = done.address;
-  return to.endsWith(`/${ReportPartsScreenDef.name}`)
-    ? ReportPartsScreenDef.at(v.parse(ReportPartsScreenDef.params, params))
-    : DaySummariesScreenDef.at(v.parse(DaySummariesScreenDef.params, params));
+  if (to.endsWith(`/${ReportPartsScreenDef.name}`)) {
+    return ReportPartsScreenDef.at(
+      v.parse(ReportPartsScreenDef.params, params),
+    );
+  }
+  if (to.endsWith(`/${WeekReportsScreenDef.name}`)) {
+    return WeekReportsScreenDef.at(
+      v.parse(WeekReportsScreenDef.params, params),
+    );
+  }
+  return DaySummariesScreenDef.at(
+    v.parse(DaySummariesScreenDef.params, params),
+  );
 };
 
 /** Дела компании, какими их видит экран. */

@@ -1,8 +1,8 @@
 import { fact } from '@u7-dev/chat-kit';
-import { type Deeds, GOAL_STEPS } from '@u7-dev/ui';
+import { type Deeds, GOAL_STEPS, SPANS, type SpanName } from '@u7-dev/ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
 import { cut } from '../shared/cut';
-import { FULL, projectsText, type Size } from './company-text';
+import { FULL, type How, projectsText, type Size } from './company-text';
 import {
   capital,
   closedBefore,
@@ -10,13 +10,15 @@ import {
   details,
   NO_GOAL_RECORDS,
   noGoalTasks,
+  noRecords,
   ownTasks,
-  SPAN,
+  type Span,
   stepWords,
   titleOf,
 } from './deed-words';
 
-// Итог из дел словами: цель — состояние, задачи или темы; проект — его цели.
+// Итог из дел словами: цель — состояние, задачи или темы; проект — его цели и
+// проекты внутри.
 
 type State = NonNullable<Deeds['state']>;
 type Tasks = NonNullable<Deeds['tasks']>;
@@ -40,7 +42,7 @@ const PEOPLE: Partial<Record<NonNullable<State['step']>, string>> = {
 const names = (people: People) =>
   people.map(({ name = NO_NAME }) => name).join(', ');
 
-const section = (
+export const section = (
   text: TextBuilder,
   title: string,
   lines: readonly string[],
@@ -55,13 +57,14 @@ const standing = (
   text: TextBuilder,
   { state }: Deeds,
   due: string | undefined,
+  span: Span,
 ) => {
   if (state === undefined) {
     if (due !== undefined) fact(text.line(), 'Срок', due);
     return;
   }
   const { step, yours, people } = state;
-  const words = yours ? 'ждёт твоей приёмки' : stepWords(state);
+  const words = yours ? 'ждёт твоей приёмки' : stepWords(state, span);
   text.line().text(capital(words) + (due === undefined ? '' : `, срок ${due}`));
   const label = step === undefined ? undefined : PEOPLE[step];
   if (label !== undefined && people !== undefined && !yours) {
@@ -88,6 +91,7 @@ const ledBy = ({ by, name }: Task): string | undefined => {
 const tasks = (
   text: TextBuilder,
   { apart, done = [], moreDone, open = [], left = 0 }: Tasks,
+  { during }: Span,
 ) => {
   if (done.length > 0) {
     const lines = done.map((task) => {
@@ -95,7 +99,7 @@ const tasks = (
       return who === undefined ? task.text : `${task.text} (${who})`;
     });
     const title = apart ? 'Задачи прямо здесь, сделано' : 'Сделано';
-    section(text, `${title} ${SPAN}`, lines, moreDone);
+    section(text, `${title} ${during}`, lines, moreDone);
   }
   if (open.length === 0) return;
   const label = apart ? 'Задач прямо здесь осталось' : 'Осталось задач';
@@ -132,17 +136,26 @@ const topics = (
 const briefOf = ({ brief }: Goal, room = FULL.brief) =>
   brief === undefined ? '' : ` — ${cut(brief, room)}`;
 
-const goalLine = (goal: Goal): string => {
-  const said = details(goal);
-  return goal.name + (said === undefined ? '' : `: ${said}`) + briefOf(goal);
+const goalLine = (goal: Goal, span: Span): string => {
+  const said = details(goal, span);
+  return [
+    goal.name,
+    said === undefined ? '' : `: ${said}`,
+    goal.silent ? ` — ${noRecords(span)}` : '',
+    briefOf(goal),
+  ].join('');
 };
 
-const groups = (text: TextBuilder, { groups = [], moreGoals }: Deeds) => {
+const groups = (
+  text: TextBuilder,
+  { groups = [], moreGoals }: Deeds,
+  span: Span,
+) => {
   for (const group of groups) {
     section(
       text,
-      titleOf(group, group.goals.length),
-      group.goals.map(goalLine),
+      titleOf(group, group.goals.length, span),
+      group.goals.map((goal) => goalLine(goal, span)),
     );
   }
   if (moreGoals !== undefined) {
@@ -162,17 +175,17 @@ const records = (
 };
 
 /** Что о цели из «Текущих» в скобках. */
-const aside = ({
-  earlier,
-  apart,
-  tasks,
-  due,
-  blockers,
-}: CurrentGoal): string => {
+const aside = (
+  { earlier, silent, apart, tasks, due, blockers }: CurrentGoal,
+  span: Span,
+): string => {
   const own = apart && tasks !== undefined;
   const said = [
-    own ? `задачи прямо здесь: ${ownTasks(tasks)}` : undefined,
-    earlier ? closedBefore() : details(own ? { due } : { tasks, due }),
+    own ? `задачи прямо здесь: ${ownTasks(tasks, span)}` : undefined,
+    earlier
+      ? closedBefore(span)
+      : details(own ? { due } : { tasks, due }, span),
+    silent ? noRecords(span) : undefined,
     blockers === undefined ? undefined : `мешает: ${blockers}`,
   ].filter((part) => part !== undefined);
   return said.length === 0 ? '' : ` (${said.join(own ? '; ' : ', ')})`;
@@ -181,12 +194,12 @@ const aside = ({
 const current = (
   text: TextBuilder,
   { goals = [], tasks, records: said }: Current,
-  { names, brief }: Size,
+  { names, brief, span }: How,
 ) => {
   text.paragraph().bold('Текущие');
   const shown = goals.slice(0, names);
   for (const goal of shown) {
-    const line = goal.name + aside(goal) + briefOf(goal, brief);
+    const line = goal.name + aside(goal, span) + briefOf(goal, brief);
     if (goal.step === undefined) text.line().text(line);
     else fact(text.line(), capital(GOAL_STEPS[goal.step].one), line);
   }
@@ -200,29 +213,51 @@ const current = (
     fact(text.line(), label, hidden.length);
     if (blockers > 0) text.text(`, мешает: ${blockers}`);
   }
-  if (tasks !== undefined) noGoalTasks(text.line(), tasks);
+  if (tasks !== undefined) noGoalTasks(text.line(), tasks, span);
   if (said !== undefined) records(text.line(), said, NO_GOAL_RECORDS);
 };
 
 const blockerLine = ({ text, place, said }: Blocker): string =>
-  `${place === undefined ? '' : `${place}: `}${text} (${said})`;
+  `${place === undefined ? '' : `${place}: `}${text} (записано ${said})`;
 
-/** Дела — под строкой с днём: о самом месте, о целях или проектах внутри, «Текущие». */
+/** Сказано ли что-то до проектов: без заголовка они читались бы как цели. */
+const hasOwn = (deeds: Deeds) =>
+  [
+    deeds.state,
+    deeds.groups,
+    deeds.moreGoals,
+    deeds.tasks,
+    deeds.topics,
+    deeds.blockers,
+    deeds.records,
+  ].some((part) => part !== undefined);
+
+/**
+ * Дела — под строкой с промежутком: сперва всё о самом месте, потом проекты
+ * внутри, «Текущие» — последними. «Мешает» — до проектов: после них оно
+ * читалось бы как помехи последнего.
+ */
 export const deedsText = (
   text: TextBuilder,
   deeds: Deeds,
   due: string | undefined,
-  size = FULL,
+  {
+    size = FULL,
+    span: name = 'day',
+  }: { readonly size?: Size; readonly span?: SpanName } = {},
 ) => {
-  standing(text, deeds, due);
-  projectsText(text, deeds, size);
-  groups(text, deeds);
-  if (deeds.tasks !== undefined) tasks(text, deeds.tasks);
+  const span = SPANS[name];
+  const how = { ...size, span };
+  standing(text, deeds, due, span);
+  groups(text, deeds, span);
+  if (deeds.tasks !== undefined) tasks(text, deeds.tasks, span);
   topics(text, deeds);
   if (deeds.blockers !== undefined) {
     const { shown, more } = deeds.blockers;
     section(text, 'Мешает', shown.map(blockerLine), more);
   }
   if (deeds.records !== undefined) records(text.paragraph(), deeds.records);
-  if (deeds.current !== undefined) current(text, deeds.current, size);
+  if (deeds.projects?.length && hasOwn(deeds)) text.paragraph().bold('Проекты');
+  projectsText(text, deeds, how);
+  if (deeds.current !== undefined) current(text, deeds.current, how);
 };

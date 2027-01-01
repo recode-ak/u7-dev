@@ -2,18 +2,21 @@ import { fact } from '@u7-dev/chat-kit';
 import { type Deeds, GOAL_STEPS } from '@u7-dev/ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
 import { cut } from '../shared/cut';
+import { goalFacts } from '../shared/goal-count';
 import {
   capital,
   closedBefore,
   details,
   NO_GOAL_RECORDS,
   noGoalTasks,
+  noRecords,
   ownTasks,
+  type Span,
   stepWords,
   titleOf,
 } from './deed-words';
 
-// Проекты компании: имя, под ним состояния с именами целей и число помех.
+// Проекты внутри итога: имя, под ним состояния с именами целей и число помех.
 
 type Project = NonNullable<Deeds['projects']>[number];
 type Groups = NonNullable<Project['groups']>;
@@ -27,15 +30,29 @@ export const FULL: Size = {
   brief: Number.POSITIVE_INFINITY,
 };
 
-const NOTHING = { goals: 'Целей нет', data: 'Данных нет' } as const;
+/** Сколько помещаем и какими словами говорим о промежутке. */
+export type How = Size & { readonly span: Span };
 
-const standing = (text: TextBuilder, { state, apart, ...rest }: Project) => {
-  const said = apart ? undefined : details(rest);
+const NOTHING = {
+  goals: 'Целей нет',
+  open: 'Открытых целей нет',
+  data: 'Данных нет',
+} as const;
+
+const standing = (
+  text: TextBuilder,
+  { state, apart, silent, ...rest }: Project,
+  span: Span,
+) => {
+  const said = apart ? undefined : details(rest, span);
   if (state === undefined) {
     if (said !== undefined) text.line().text(capital(said));
-  } else if (said === undefined) {
-    text.line().text(capital(stepWords(state)));
-  } else fact(text.line(), capital(stepWords(state)), said);
+    return;
+  }
+  const words = capital(stepWords(state, span));
+  if (said === undefined) text.line().text(words);
+  else fact(text.line(), words, said);
+  if (silent) text.text(` — ${noRecords(span)}`);
 };
 
 const rest = (count: number) => (count > 0 ? ` и ещё ${count}` : '');
@@ -44,7 +61,7 @@ const named = (
   text: TextBuilder,
   groups: Groups,
   moreGoals: number,
-  { names }: Size,
+  { names, span }: How,
 ) => {
   // Сказанное в строке состояния второй раз под целями не считаем.
   let said = 0;
@@ -59,7 +76,7 @@ const named = (
       .join(', ');
     fact(
       text.line(),
-      titleOf(group, shown.length + hidden),
+      titleOf(group, shown.length + hidden, span),
       line + rest(hidden),
     );
   }
@@ -75,6 +92,7 @@ const sum = (counts: readonly number[]) => counts.reduce((a, b) => a + b, 0);
 const numbers = (
   text: TextBuilder,
   { groups = [], steps = [], moreGoals = 0 }: Project,
+  span: Span,
 ) => {
   const closed = groups.find(({ earlier }) => earlier)?.total ?? 0;
   const all = sum(groups.map(({ goals }) => goals.length)) + moreGoals;
@@ -88,7 +106,9 @@ const numbers = (
       label: GOAL_STEPS[step][count === 1 ? 'one' : 'many'],
       count,
     })),
-    ...(closed === 0 ? [] : [{ label: closedBefore(closed), count: closed }]),
+    ...(closed === 0
+      ? []
+      : [{ label: closedBefore(span, closed), count: closed }]),
     ...(more > 0 ? [{ label: 'ещё целей', count: more }] : []),
   ];
   for (const [index, { label, count }] of said.entries()) {
@@ -99,12 +119,17 @@ const numbers = (
 
 const currentGoals = (
   goals: NonNullable<Current['goals']>,
-  names: number,
+  { names, span }: How,
 ): string => {
   if (names === 0) return `целей ${goals.length}`;
-  const shown = goals.slice(0, names).map(({ name, ...state }) => {
-    if (state.earlier) return `${name} (${closedBefore()})`;
-    return state.step === undefined ? name : `${name} (${stepWords(state)})`;
+  const shown = goals.slice(0, names).map(({ name, silent, ...state }) => {
+    if (state.earlier) return `${name} (${closedBefore(span)})`;
+    if (state.step === undefined) return name;
+    const words = [
+      stepWords(state, span),
+      ...(silent ? [noRecords(span)] : []),
+    ];
+    return `${name} (${words.join(', ')})`;
   });
   return shown.join(', ') + rest(goals.length - shown.length);
 };
@@ -113,34 +138,39 @@ const currentGoals = (
 const currentLines = (
   text: TextBuilder,
   { goals = [], tasks, records }: Current,
-  { names }: Size,
+  how: How,
 ) => {
   if (goals.length > 0) {
-    fact(text.line(), 'Текущие', currentGoals(goals, names));
+    fact(text.line(), 'Текущие', currentGoals(goals, how));
   }
-  if (tasks !== undefined) noGoalTasks(text.line(), tasks);
+  if (tasks !== undefined) noGoalTasks(text.line(), tasks, how.span);
   if (records !== undefined) {
     fact(text.line(), NO_GOAL_RECORDS, records.count);
   }
 };
 
-const project = (text: TextBuilder, one: Project, size: Size) => {
+const project = (text: TextBuilder, one: Project, how: How) => {
   const { name, nothing, brief, groups = [], moreGoals = 0, current } = one;
   text.paragraph().bold(name);
-  standing(text, one);
+  standing(text, one, how.span);
   if (nothing !== undefined) text.line().text(NOTHING[nothing]);
-  if (brief !== undefined && size.brief > 0) {
-    text.line().text(cut(brief, size.brief));
+  if (brief !== undefined && how.brief > 0) {
+    text.line().text(cut(brief, how.brief));
   }
-  if (size.names > 0) named(text, groups, moreGoals, size);
-  else numbers(text, one);
+  if (one.counted !== undefined) {
+    for (const [label, value] of goalFacts(one.counted)) {
+      fact(text.line(), label, value);
+    }
+  }
+  if (how.names > 0) named(text, groups, moreGoals, how);
+  else numbers(text, one, how.span);
   if (one.apart && one.tasks !== undefined) {
-    fact(text.line(), 'Задачи прямо здесь', ownTasks(one.tasks));
+    fact(text.line(), 'Задачи прямо здесь', ownTasks(one.tasks, how.span));
   }
   if (one.records !== undefined) {
     fact(text.line(), 'Записей о работе', one.records);
   }
-  if (current !== undefined) currentLines(text, current, size);
+  if (current !== undefined) currentLines(text, current, how);
   if (one.blockers !== undefined) fact(text.line(), 'Мешает', one.blockers);
 };
 
@@ -148,9 +178,9 @@ const project = (text: TextBuilder, one: Project, size: Size) => {
 export const projectsText = (
   text: TextBuilder,
   { projects = [], moreProjects }: Deeds,
-  size: Size,
+  how: How,
 ) => {
-  for (const one of projects) project(text, one, size);
+  for (const one of projects) project(text, one, how);
   if (moreProjects !== undefined) {
     fact(text.paragraph(), 'Ещё проектов', moreProjects);
   }

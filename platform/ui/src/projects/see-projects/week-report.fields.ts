@@ -1,19 +1,12 @@
 import * as v from 'valibot';
+import { Deeds } from './deeds.fields';
+import { GoalCount } from './goal-count.fields';
 import { SummaryBlockers } from './summary-blockers.fields';
-
-const Goals = v.object({
-  accepted: v.pipe(v.number(), v.description('Сколько приняли люди')),
-  done: v.pipe(
-    v.number(),
-    v.description('Сколько выполнило приложение, без приёмки'),
-  ),
-  total: v.pipe(v.number(), v.description('Сколько всего')),
-});
 
 /** Где дело стоит к концу недели. */
 const Standing = {
   due: v.pipe(v.optional(v.string()), v.description('Срок, словами')),
-  goals: v.optional(Goals),
+  goals: v.optional(GoalCount),
 };
 
 /** Проект в итоге недели компании: начало его рассказа, помехи и счёт. */
@@ -29,7 +22,7 @@ const WeekRow = v.object({
 
 export type WeekRow = v.InferOutput<typeof WeekRow>;
 
-/** Итог недели: рассказ о проекте или строки о проектах компании. */
+/** Итог недели: из дел, рассказом о проекте или строками о проектах компании. */
 export const WeekReport = v.object({
   text: v.pipe(
     v.optional(v.string()),
@@ -60,6 +53,33 @@ export const WeekReport = v.object({
     v.description('Записи мимо этих проектов; нет — всё в строках'),
   ),
   missed: v.pipe(v.number(), v.description('Сколько записей не вошло')),
+  deeds: v.pipe(
+    v.optional(Deeds),
+    v.description(
+      'Дела; у компании — проекты и её «Текущие». Есть — строк `rows` нет',
+    ),
+  ),
+  quiet: v.pipe(
+    v.optional(v.literal(true)),
+    v.description('За неделю ничего не двигалось; дела говорят, что стоит'),
+  ),
+  rowless: v.pipe(
+    v.optional(v.literal(true)),
+    v.description(
+      'Ни одного проекта, а тихой неделю polis не назвал: её могли не собрать',
+    ),
+  ),
+  totals: v.pipe(
+    v.optional(
+      v.object({
+        accepted: v.optional(v.number()),
+        submitted: v.optional(v.number()),
+      }),
+    ),
+    v.description(
+      'Сколько целей компании приняли за неделю и сколько ждёт приёмки, вместе с непоказанными',
+    ),
+  ),
 });
 
 export type WeekReport = v.InferOutput<typeof WeekReport>;
@@ -103,6 +123,164 @@ export const WEEK_EXAMPLES = {
     rows: [],
     moreRows: 0,
     missed: 1,
+  },
+  /** Из дел: проекты компании, и те, где ничего не двигалось. */
+  companyDeeds: {
+    made: 'asIs',
+    blockers: NONE,
+    rows: [],
+    moreRows: 0,
+    other: { count: 2, blockers: NONE },
+    missed: 0,
+    totals: { accepted: 4, submitted: 7 },
+    deeds: {
+      projects: [
+        {
+          name: 'Сайт пекарни',
+          groups: [
+            { step: 'submitted', goals: [{ name: 'Опора' }], total: 1 },
+            { step: 'accepted', goals: [{ name: 'Меню' }], total: 1 },
+            {
+              step: 'started',
+              goals: [{ name: 'Корзина', due: '15 января' }],
+              total: 1,
+            },
+            {
+              step: 'started',
+              silent: true,
+              goals: [{ name: 'Форма заказа' }, { name: 'Доставка' }],
+              total: 4,
+            },
+            { step: 'next', goals: [{ name: 'Отзывы' }], total: 1 },
+          ],
+          moreGoals: 2,
+          steps: [
+            { step: 'submitted', count: 1 },
+            { step: 'accepted', count: 1 },
+            { step: 'started', count: 5 },
+            { step: 'next', count: 1 },
+          ],
+          current: {
+            goals: [
+              {
+                step: 'started',
+                silent: true,
+                name: 'Переезд на новый домен',
+              },
+            ],
+            tasks: { done: 2, left: 3 },
+            records: { count: 20, more: 0 },
+          },
+          blockers: 7,
+        },
+        {
+          name: 'Карта приложений',
+          state: { step: 'started' },
+          silent: true,
+          tasks: { done: 1, total: 4, today: 0 },
+          due: '15 января',
+        },
+        { name: 'Школа', brief: 'Уроки открываются в браузере.' },
+        { name: 'Архив', nothing: 'open' },
+        { name: 'Склад', nothing: 'goals' },
+      ],
+      moreProjects: 2,
+      current: {
+        goals: [{ step: 'started', name: 'Новый договор', due: '10 января' }],
+        records: { count: 4, more: 0 },
+      },
+    },
+  },
+  projectDeeds: {
+    made: 'asIs',
+    blockers: NONE,
+    due: '1 февраля',
+    goals: { accepted: 5, done: 0, total: 9 },
+    rows: [],
+    moreRows: 0,
+    missed: 0,
+    deeds: {
+      groups: [
+        { step: 'submitted', goals: [{ name: 'Опора' }] },
+        { step: 'accepted', goals: [{ name: 'Приёмная' }] },
+        {
+          step: 'started',
+          goals: [
+            {
+              name: 'Код-ревью и парное программирование',
+              tasks: { done: 3, total: 9, today: 3 },
+              due: '15 января',
+            },
+            { name: 'Итоги дня и недели', silent: true },
+          ],
+        },
+        { step: 'next', goals: [{ name: 'Досье студента' }] },
+        { earlier: true, goals: [{ name: 'Мои задачи' }] },
+      ],
+      blockers: {
+        shown: [
+          {
+            text: 'ждут ответа, отправлять ли изменения',
+            place: 'Код-ревью и парное программирование',
+            said: '1 января',
+          },
+        ],
+        more: 0,
+      },
+      records: {
+        count: 20,
+        topic: 'Проверки на отдельной копии проекта',
+        more: 15,
+      },
+    },
+  },
+  goalDeeds: {
+    made: 'asIs',
+    blockers: NONE,
+    due: '15 января',
+    rows: [],
+    moreRows: 0,
+    missed: 0,
+    deeds: {
+      state: { step: 'started', people: [{ name: 'Данияр' }] },
+      tasks: {
+        done: [
+          { text: 'Бот читает пул-реквест', by: 'person', name: 'Данияр' },
+        ],
+        open: [{ text: 'Работа в паре', by: 'agent' }],
+        left: 1,
+      },
+      blockers: {
+        shown: [{ text: 'ждём утверждения экрана пары', said: '1 января' }],
+        more: 0,
+      },
+      records: { count: 4, topic: 'Вид итогов', more: 2 },
+    },
+  },
+  quietDeeds: {
+    made: 'asIs',
+    blockers: NONE,
+    rows: [],
+    moreRows: 0,
+    missed: 0,
+    quiet: true,
+    deeds: {
+      groups: [
+        { step: 'submitted', goals: [{ name: 'Опора' }] },
+        { step: 'next', goals: [{ name: 'Досье студента' }] },
+      ],
+      current: { tasks: { done: 0, left: 3 } },
+    },
+  },
+  /** Строк нет, но и «тихой» её polis не назвал. */
+  rowless: {
+    made: 'asIs',
+    blockers: NONE,
+    rows: [],
+    moreRows: 0,
+    missed: 0,
+    rowless: true,
+    deeds: { current: { records: { count: 4, more: 0 } } },
   },
 } satisfies Record<string, WeekReport>;
 

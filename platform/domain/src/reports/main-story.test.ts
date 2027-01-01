@@ -17,4 +17,11 @@ describe('mainStory', () => {
     });
     expect(mainStory([{ person, words }, {}])).toBeUndefined();
   });
+
+  it('из дел и тихий — слов в них нет, а говорить есть о чём', () => {
+    const deeds = { count: 3 };
+    expect(mainStory([{}, { deeds }])).toEqual({ deeds });
+    expect(mainStory([{}, { quiet: true }])).toEqual({ quiet: true });
+    expect(mainStory([{ person, deeds }])).toBeUndefined();
+  });
 });

@@ -106,4 +106,24 @@ describe('сообщение «Итог дня»', () => {
       }),
     );
   });
+
+  it('помех и тем словами нет, даже если polis их пришлёт', async () => {
+    const deeds = {
+      outside: { count: 3 },
+      topics: [{ topic: 'Тайна', text: 'Тайна', at: 0, count: 1 }],
+      blockers: [{ text: 'Тайная помеха', polis: POLIS, day: '2026-12-29' }],
+    };
+    const stub = new ReadStub().answer(
+      ListDaySummariesUcDef,
+      ok({ summaries: [{ ...summary('second'), made: 'deeds', deeds }] }),
+    );
+    expect(
+      await note.load(stub.notificationContext({ payload, place: PLACE })),
+    ).toEqual(
+      ok({
+        day: '29 декабря',
+        deeds: { current: { records: { count: 3, more: 0 } } },
+      }),
+    );
+  });
 });

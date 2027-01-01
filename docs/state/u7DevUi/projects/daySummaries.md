@@ -36,7 +36,7 @@
 
 ## Свойства
 
-- `examples`: project, company, listed, twice, oldest, newest, first, quiet, unknownTime, silent, goalTasks, agentLeft, agentTopics, accepted, acceptedEarlier, goalTopics, yours, submitted, nested, ownCompany, currentLeft, unknownStep, companyDeeds, insideProject, insideGoal, missing, noData
+- `examples`: project, company, listed, twice, oldest, newest, first, quiet, unknownTime, silent, goalTasks, agentLeft, agentTopics, accepted, acceptedEarlier, goalTopics, yours, submitted, nested, ownCompany, currentLeft, unknownStep, companyDeeds, insideProject, insideGoal, innerProjects, missing, noData
 
 ### `params`
 
@@ -56,11 +56,11 @@
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `name` | string | нет | Имя проекта или компании; нет — сейчас не прочитать |
-| `summary` | object \| object \| object (поля — в Def, отпечаток b129) | нет | Итог; нет — показать нечего |
+| `summary` | object \| object \| object (поля — в Def, отпечаток bed1) | нет | Итог; нет — показать нечего |
 | `iso` | string (date) | нет | День показанного итога: отсюда идут к его неделе |
 | `to` | integer | нет | Когда этот день кончился: итогов за день бывает два |
 | `missing` | string | нет | День, словами: перешли за его итогом, а его здесь нет; другой не открыт |
-| `inside` | object (поля — в Def, отпечаток 6a32) | нет | Чьи итоги внутри; нет — внутри ничего не двигалось |
+| `inside` | object (поля — в Def, отпечаток 116f) | нет | Чьи итоги внутри; нет — показать нечего |
 | `above` | object (поля — в Def, отпечаток 5a7f) | нет | Чей итог ступенью выше; нет — выше некуда или неизвестно |
 | `empty` | object (поля — в Def, отпечаток ed1d) | нет | Итогов нет; нет ни их, ни этого — polis не ответил |
 | `earlier` | object (поля — в Def, отпечаток 6cff) | нет | Собранный день раньше или откуда его искать |

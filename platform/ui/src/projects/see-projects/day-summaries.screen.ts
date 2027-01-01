@@ -9,6 +9,8 @@ import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { SummaryTimesScreenDef } from '../shared/summary-times.screen';
 import { Deeds } from './deeds.fields';
+import { GoalCount } from './goal-count.fields';
+import { Above, Inside } from './levels.fields';
 import { ReportPartsScreenDef } from './report-parts.screen';
 import { SummaryBlockers } from './summary-blockers.fields';
 import { WeekReportsScreenDef } from './week-reports.screen';
@@ -37,16 +39,7 @@ const Head = {
   ),
   due: v.pipe(v.optional(v.string()), v.description('Срок в тот день')),
   goals: v.pipe(
-    v.optional(
-      v.object({
-        accepted: v.pipe(v.number(), v.description('Сколько приняли люди')),
-        done: v.pipe(
-          v.number(),
-          v.description('Сколько выполнило приложение, без приёмки'),
-        ),
-        total: v.pipe(v.number(), v.description('Сколько всего')),
-      }),
-    ),
+    v.optional(GoalCount),
     v.description('Счёт целей в тот день; нет — считать нечего'),
   ),
   missed: v.pipe(v.number(), v.description('Сколько записей не вошло')),
@@ -235,25 +228,8 @@ export const DaySummariesScreenDef = ScreenDef.define({
         'День, словами: перешли за его итогом, а его здесь нет; другой не открыт',
       ),
     ),
-    inside: v.pipe(
-      v.optional(
-        v.object({
-          kind: v.picklist(['projects', 'goals']),
-          summaryId: F.uuid('итога'),
-        }),
-      ),
-      v.description('Чьи итоги внутри; нет — внутри ничего не двигалось'),
-    ),
-    above: v.pipe(
-      v.optional(
-        v.object({
-          kind: v.picklist(['company', 'project']),
-          projectId: v.optional(F.uuid('проекта')),
-          polisId: v.optional(F.uuid('полиса')),
-        }),
-      ),
-      v.description('Чей итог ступенью выше; нет — выше некуда или неизвестно'),
-    ),
+    inside: Inside,
+    above: Above,
     empty: v.pipe(
       v.optional(
         v.object({
@@ -901,6 +877,53 @@ export const DaySummariesScreenDef = ScreenDef.define({
         iso: '2026-12-31',
         inside: { kind: 'goals', summaryId: ID },
         above: { kind: 'project', projectId: ID },
+        earlier: EARLIER,
+        later: LATER,
+      },
+    },
+    innerProjects: {
+      label: 'Проект, внутри которого проекты',
+      description:
+        'Сперва всё своё, под заголовком — проекты внутри; помехи у них числом.',
+      params: { polisId: ID, day: '2026-12-31', near: 1798761600000 },
+      data: {
+        name: 'Школа',
+        summary: {
+          kind: 'deeds',
+          day: '31 декабря',
+          deeds: {
+            groups: [{ step: 'started', goals: [{ name: 'Анкеты' }] }],
+            blockers: {
+              shown: [
+                {
+                  text: 'нет согласия родителей',
+                  place: 'Анкеты',
+                  said: '31 декабря',
+                },
+              ],
+              more: 0,
+            },
+            projects: [
+              {
+                name: 'Весенний поток',
+                groups: [
+                  {
+                    step: 'submitted',
+                    goals: [{ name: 'Расписание' }],
+                    total: 1,
+                  },
+                ],
+                steps: [{ step: 'submitted', count: 1 }],
+                blockers: 2,
+              },
+            ],
+            current: { records: { count: 3, more: 0 } },
+          },
+          missed: 0,
+        },
+        iso: '2026-12-31',
+        inside: { kind: 'both', summaryId: ID },
+        above: { kind: 'company' },
         earlier: EARLIER,
         later: LATER,
       },

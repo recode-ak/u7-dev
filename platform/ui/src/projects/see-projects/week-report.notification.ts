@@ -75,6 +75,16 @@ export const WeekReportNotificationDef = NotificationDef.define({
         carried: CARRIED_EXAMPLE,
       },
     },
+    deeds: {
+      label: 'Из дел',
+      description: 'Проекты по состояниям, счёт компании — шапкой.',
+      payload: PAYLOAD,
+      data: {
+        words: '28 декабря – 3 января',
+        report: WEEK_EXAMPLES.companyDeeds,
+        carried: { shown: [], more: 0 },
+      },
+    },
     unread: {
       label: 'Итог не прочитать',
       description: 'polis замолчал между отметкой и сообщением.',

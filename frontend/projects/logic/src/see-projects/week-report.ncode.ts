@@ -40,7 +40,14 @@ export class WeekReportNotificationCode extends NotificationCode<Note> {
       await read(ListWeeksUcDef, { polisId: companyId, from: to, to }),
     );
     const week = listed?.weeks.find((one) => one.to === to);
-    const report = week && weekReport(week, undefined, calendar);
+    // Читателя не называем: «твоей приёмки» в общем итоге компании не говорим.
+    const asker = {
+      about: { polis: { polisId: companyId } },
+      ofCompany: true,
+      name: undefined,
+      reader: undefined,
+    };
+    const report = week && weekReport(week, asker, calendar);
     return ok({
       words: calendar.span({ from, to }),
       ...(report && { report }),
