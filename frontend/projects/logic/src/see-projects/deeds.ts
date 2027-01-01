@@ -27,7 +27,7 @@ const CLOSED: ReadonlySet<string> = new Set(['accepted', 'done', 'stopped']);
 
 /** Закрыта: срок и оставшиеся задачи уже ни о чём не говорят. */
 export const isClosed = (state: Said['state']): boolean =>
-  state !== undefined && CLOSED.has(state.step);
+  state !== undefined && (state.earlier === true || CLOSED.has(state.step));
 
 const peopleOf = (people: NonNullable<Said['state']>['people'] = []) =>
   people.length === 0
@@ -37,15 +37,20 @@ const peopleOf = (people: NonNullable<Said['state']>['people'] = []) =>
       };
 
 const stateOf = (
-  { step, people }: NonNullable<Said['state']>,
+  { step, earlier, people }: NonNullable<Said['state']>,
   reader: string | undefined,
 ): Pick<Deeds, 'state'> => {
-  if (!isStep(step)) return {};
+  if (!isStep(step) && !earlier) return {};
   const yours =
     step === 'submitted' &&
     people?.some(({ personId }) => personId === reader) === true;
   return {
-    state: { step, ...(yours ? { yours } : {}), ...peopleOf(people) },
+    state: {
+      ...stepOf(step),
+      ...(earlier ? { earlier } : {}),
+      ...(yours ? { yours } : {}),
+      ...peopleOf(people),
+    },
   };
 };
 
@@ -155,18 +160,32 @@ const goalOf = (
   };
 };
 
-/** По состояниям; порядок — polis, у него сперва то, что ждёт приёмки. */
+/**
+ * По состояниям; порядок — polis, у него сперва то, что ждёт приёмки. Закрытые
+ * раньше — последними и вместе: в этот день их не принимали и не закрывали.
+ */
 const groupsOf = (
   goals: readonly Row[],
   calendar: Calendar,
 ): Pick<Deeds, 'groups'> => {
   if (goals.length === 0) return {};
-  const groups = Map.groupBy(goals, ({ state }) => stepOf(state.step).step);
+  const shown = (rows: readonly Row[]) =>
+    rows.map((row) => goalOf(row, calendar));
+  const earlier = goals.filter(({ state }) => state.earlier);
+  const groups = Map.groupBy(
+    goals.filter(({ state }) => !state.earlier),
+    ({ state }) => stepOf(state.step).step,
+  );
   return {
-    groups: [...groups].map(([step, rows]) => ({
-      ...(step === undefined ? {} : { step }),
-      goals: rows.map((row) => goalOf(row, calendar)),
-    })),
+    groups: [
+      ...[...groups].map(([step, rows]) => ({
+        ...(step === undefined ? {} : { step }),
+        goals: shown(rows),
+      })),
+      ...(earlier.length === 0
+        ? []
+        : [{ earlier: true as const, goals: shown(earlier) }]),
+    ],
   };
 };
 
@@ -181,7 +200,9 @@ const currentOf = (
       ? {}
       : {
           goals: goals.map((row) => ({
-            ...stepOf(row.state.step),
+            ...(row.state.earlier
+              ? { earlier: row.state.earlier }
+              : stepOf(row.state.step)),
             ...goalOf(row, calendar),
           })),
         }),

@@ -23,6 +23,11 @@ const Step = v.pipe(
   v.description('Где стоит цель к концу дня; нет — состояние незнакомое'),
 );
 
+const Earlier = v.pipe(
+  v.optional(v.literal(true)),
+  v.description('Закрыта до этого дня, но записи за него есть'),
+);
+
 const People = v.array(v.object({ name: v.optional(v.string()) }));
 
 const Task = v.object({
@@ -74,7 +79,11 @@ export const Deeds = v.object({
   state: v.pipe(
     v.optional(
       v.object({
-        step: KnownStep,
+        step: v.pipe(
+          v.optional(KnownStep),
+          v.description('Нет — незнакомое, известно лишь, что закрыта раньше'),
+        ),
+        earlier: Earlier,
         yours: v.pipe(
           v.optional(v.literal(true)),
           v.description('Цель сдана, и принять её вправе сам читатель'),
@@ -93,9 +102,17 @@ export const Deeds = v.object({
   ),
   groups: v.pipe(
     v.optional(
-      v.array(v.object({ step: Step, goals: v.array(v.object(Goal)) })),
+      v.array(
+        v.object({
+          step: Step,
+          earlier: Earlier,
+          goals: v.array(v.object(Goal)),
+        }),
+      ),
     ),
-    v.description('Цели внутри, по состояниям'),
+    v.description(
+      'Цели внутри, по состояниям; закрытые раньше — одной группой, последней',
+    ),
   ),
   moreGoals: more('целей внутри'),
   tasks: v.pipe(
@@ -165,7 +182,9 @@ export const Deeds = v.object({
     v.optional(
       v.object({
         goals: v.pipe(
-          v.optional(v.array(v.object({ step: Step, ...Goal }))),
+          v.optional(
+            v.array(v.object({ step: Step, earlier: Earlier, ...Goal })),
+          ),
           v.description('Цели из «Текущих»: среди прочих их нет'),
         ),
         tasks: v.pipe(

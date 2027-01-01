@@ -24,6 +24,23 @@ describe('итог из дел словами', () => {
     expect(said({ state: { step } })).toBe(words);
   });
 
+  it.each([
+    ['accepted', 'Принята раньше'],
+    ['done', 'Сделана раньше'],
+    ['stopped', 'Остановлена раньше'],
+    [undefined, 'Закрыта раньше'],
+  ] as const)('сама цель закрыта раньше: %s — %s', (step, words) => {
+    const state = { ...(step && { step }), earlier: true as const };
+    expect(said({ state })).toBe(words);
+  });
+
+  it('закрытая раньше внутри одна — заголовок в единственном числе', () => {
+    const goals = [{ name: 'Приёмная' }];
+    expect(said({ groups: [{ earlier: true, goals }], moreGoals: 2 })).toBe(
+      'Закрыта раньше, есть записи\nПриёмная\n\nИ ещё целей: 2',
+    );
+  });
+
   it('открытых задач нет — об оставшихся ни слова', () => {
     expect(
       said({ tasks: { done: [{ text: 'Убрать стенд', by: 'agent' }] } }),

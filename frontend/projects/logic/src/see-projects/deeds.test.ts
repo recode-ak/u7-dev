@@ -49,6 +49,10 @@ const row = (
   step: string,
   over: Partial<GoalRow> = {},
 ): GoalRow => ({ goal: goal(name), state: state(step), count: 1, ...over });
+/** Закрыта до этого дня, а записи за него есть. */
+const before = (step: string): Partial<GoalRow> => ({
+  state: { ...state(step), earlier: true },
+});
 const task = (text: string, over: Partial<Task>): Task => ({
   taskId: testUuid(text),
   text,
@@ -154,6 +158,34 @@ describe('состояние цели', () => {
     );
     expect(said).toMatchObject({ kind: 'deeds' });
     expect(said?.due).toBe(due);
+  });
+});
+
+describe('цель, закрытая раньше', () => {
+  const of = (step: string) =>
+    summary({
+      deeds: { state: { ...state(step, [OLGA]), earlier: true } },
+      standing: { due: '2026-12-31' },
+    });
+
+  it.each(['accepted', 'done', 'stopped'] as const)(
+    'состояние — с пометкой «раньше», срока нет: %s',
+    async (step) => {
+      const said = await open(of(step));
+      expect(said).toHaveProperty('deeds.state', {
+        step,
+        earlier: true,
+        people: [{ name: 'Ольга' }],
+      });
+      expect(said?.due).toBeUndefined();
+    },
+  );
+
+  it('состояние незнакомое — известно, что закрыта раньше', async () => {
+    const said = await open(of('archived'));
+    expect(said).toHaveProperty('deeds.state.earlier', true);
+    expect(said).not.toHaveProperty('deeds.state.step');
+    expect(said?.due).toBeUndefined();
   });
 });
 
@@ -315,18 +347,34 @@ describe('цели внутри', () => {
     });
   });
 
-  it('строк больше, чем сдвинулось за день, — видны все, «ещё» не выдумано', async () => {
-    const goals = [row('Анкеты', 'accepted'), row('Приёмная', 'accepted')];
-    const deeds = { state: state('started'), goals, steps: { accepted: 1 } };
-    const groups = [
-      {
-        step: 'accepted' as const,
-        goals: [{ name: 'Анкеты' }, { name: 'Приёмная' }],
-      },
-    ];
-    expect(await shown(deeds)).toEqual({ groups });
-    expect(await shown({ ...deeds, moreGoals: 2 })).toEqual({
-      groups,
+  it('закрытые раньше — своей группой после всех; «ещё» — какое прислали', async () => {
+    const said = await shown({
+      state: state('started'),
+      goals: [
+        row('Приёмная', 'accepted', before('accepted')),
+        row('Карта', 'done', before('done')),
+        row('Анкеты', 'accepted'),
+        row('Сайт', 'stopped', { ...before('stopped'), due: '2026-12-30' }),
+        row('Сервер', 'archived', before('archived')),
+        row('Логин', 'paused'),
+      ],
+      moreGoals: 2,
+      steps: { accepted: 1 },
+    });
+    expect(said).toEqual({
+      groups: [
+        { step: 'accepted', goals: [{ name: 'Анкеты' }] },
+        { goals: [{ name: 'Логин' }] },
+        {
+          earlier: true,
+          goals: [
+            { name: 'Приёмная' },
+            { name: 'Карта' },
+            { name: 'Сайт' },
+            { name: 'Сервер' },
+          ],
+        },
+      ],
       moreGoals: 2,
     });
   });
@@ -413,6 +461,19 @@ describe('проект со своей компанией: «Текущие»', 
         tasks: { done: 2, left: 3 },
         // Две из двадцати — сами закрытые задачи: они уже в счёте рядом.
         records: { count: 18, topic: 'Копия', more: 0 },
+      },
+    });
+  });
+
+  it('закрытая раньше — с пометкой вместо состояния, в группах её нет', async () => {
+    const old = { ...before('accepted'), current: true as const };
+    const goals = [current, row('Вывеска', 'accepted', old)];
+    expect(await ofProject({ goals })).toEqual({
+      current: {
+        goals: [
+          { step: 'started', name: 'Переезд', due: '28 декабря' },
+          { earlier: true, name: 'Вывеска' },
+        ],
       },
     });
   });

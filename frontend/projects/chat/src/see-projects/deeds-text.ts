@@ -7,7 +7,8 @@ import type { TextBuilder } from 'dmg-ui/chat-ui';
 type State = NonNullable<Deeds['state']>;
 type Tasks = NonNullable<Deeds['tasks']>;
 type Task = NonNullable<Tasks['open']>[number];
-type Goal = NonNullable<Deeds['groups']>[number]['goals'][number];
+type Group = NonNullable<Deeds['groups']>[number];
+type Goal = Group['goals'][number];
 type People = NonNullable<State['people']>;
 type Records = NonNullable<Deeds['records']>;
 type Blocker = NonNullable<Deeds['blockers']>['shown'][number];
@@ -15,7 +16,7 @@ type Blocker = NonNullable<Deeds['blockers']>['shown'][number];
 const NO_NAME = 'без имени';
 const SPAN = 'за день';
 /** Имена на их местах; прочих состояний polis людьми не сопровождает. */
-const PEOPLE: Partial<Record<State['step'], string>> = {
+const PEOPLE: Partial<Record<NonNullable<State['step']>, string>> = {
   started: 'Ведёт',
   submitted: 'Кто примет',
   accepted: 'Кто принял',
@@ -59,10 +60,13 @@ const standing = (
     if (due !== undefined) fact(text.line(), 'Срок', due);
     return;
   }
-  const { step, yours, people } = state;
-  const words = yours ? 'ждёт твоей приёмки' : GOAL_STEPS[step].one;
+  const { step, earlier, yours, people } = state;
+  const closed = step === undefined ? 'закрыта' : GOAL_STEPS[step].one;
+  const words = yours
+    ? 'ждёт твоей приёмки'
+    : `${closed}${earlier ? ' раньше' : ''}`;
   text.line().text(capital(words) + (due === undefined ? '' : `, срок ${due}`));
-  const label = PEOPLE[step];
+  const label = step === undefined ? undefined : PEOPLE[step];
   if (label !== undefined && people !== undefined && !yours) {
     fact(text.line(), label, names(people));
   }
@@ -142,13 +146,17 @@ const goalLine = (goal: Goal): string => {
   return goal.name + (said === undefined ? '' : `: ${said}`) + briefOf(goal);
 };
 
+const titleOf = ({ step, earlier, goals }: Group): string => {
+  const form = goals.length === 1 ? 'one' : 'many';
+  if (earlier) {
+    return `${form === 'one' ? 'Закрыта' : 'Закрыты'} раньше, есть записи`;
+  }
+  return step === undefined ? 'Другие цели' : capital(GOAL_STEPS[step][form]);
+};
+
 const groups = (text: TextBuilder, { groups = [], moreGoals }: Deeds) => {
-  for (const { step, goals } of groups) {
-    const title =
-      step === undefined
-        ? 'Другие цели'
-        : capital(GOAL_STEPS[step][goals.length === 1 ? 'one' : 'many']);
-    section(text, title, goals.map(goalLine));
+  for (const group of groups) {
+    section(text, titleOf(group), group.goals.map(goalLine));
   }
   if (moreGoals !== undefined) {
     fact(text.paragraph(), 'И ещё целей', moreGoals);
@@ -167,8 +175,8 @@ const current = (
   { goals = [], tasks, records: said }: NonNullable<Deeds['current']>,
 ) => {
   text.paragraph().bold('Текущие');
-  for (const { step, ...goal } of goals) {
-    const more = details(goal);
+  for (const { step, earlier, ...goal } of goals) {
+    const more = earlier ? 'закрыта раньше' : details(goal);
     const line =
       goal.name + (more === undefined ? '' : ` (${more})`) + briefOf(goal);
     if (step === undefined) text.line().text(line);

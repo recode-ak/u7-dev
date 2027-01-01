@@ -446,6 +446,27 @@ export const DaySummariesScreenDef = ScreenDef.define({
         },
       },
     },
+    acceptedEarlier: {
+      label: 'Цель принята раньше',
+      description: 'Её закрыли до этого дня, но записи за него есть.',
+      params: { projectId: ID },
+      data: {
+        name: 'Опрос о делах',
+        summary: {
+          kind: 'deeds',
+          day: '31 декабря',
+          deeds: {
+            state: {
+              step: 'accepted',
+              earlier: true,
+              people: [{ name: 'Ольга' }],
+            },
+            topics: [{ topic: 'Ответы', text: 'Дописали выводы опроса.' }],
+          },
+          missed: 0,
+        },
+      },
+    },
     goalTopics: {
       label: 'Цель без задач',
       description: 'Темы: последняя запись и чьи они; запись опоздала.',
@@ -572,6 +593,10 @@ export const DaySummariesScreenDef = ScreenDef.define({
                 goals: [{ name: 'Дела деревом' }, { name: 'Мероприятия' }],
               },
               { goals: [{ name: 'Логин GitHub' }] },
+              {
+                earlier: true,
+                goals: [{ name: 'Опрос о делах' }, { name: 'Вход по ссылке' }],
+              },
             ],
             moreGoals: 2,
             tasks: {
@@ -627,6 +652,7 @@ export const DaySummariesScreenDef = ScreenDef.define({
                   due: '10 января',
                 },
                 { name: 'Новая вывеска' },
+                { earlier: true, name: 'Фото витрины' },
               ],
               tasks: { done: 2, left: 3 },
               records: {
