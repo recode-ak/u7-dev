@@ -112,7 +112,7 @@ const PROJECTS = [
     moreGoals: 2,
     steps: [
       { step: 'submitted', count: 1 },
-      { step: 'started', count: 5 },
+      { step: 'started', count: 4 },
     ],
     current: {
       goals: [
@@ -288,22 +288,22 @@ export const DaySummariesScreenDef = ScreenDef.define({
       to: (): readonly AnyScreenDef[] => [DaySummariesScreenDef],
     },
     projects: {
-      label: 'По проектам',
+      label: 'Выбрать проект',
       description: 'Проекты этого итога: у каждого свой за тот же день.',
       to: (): readonly AnyScreenDef[] => [ReportPartsScreenDef],
     },
     goals: {
-      label: 'По целям',
+      label: 'Выбрать цель',
       description: 'Цели этого итога: у каждой свой за тот же день.',
       to: (): readonly AnyScreenDef[] => [ReportPartsScreenDef],
     },
     company: {
-      label: 'К компании',
+      label: 'Итог компании',
       description: 'Итог компании за тот же день.',
       to: (): readonly AnyScreenDef[] => [DaySummariesScreenDef],
     },
     project: {
-      label: 'К проекту',
+      label: 'Итог проекта',
       description: 'Итог проекта, где стоит цель, за тот же день.',
       to: (): readonly AnyScreenDef[] => [DaySummariesScreenDef],
     },
@@ -577,7 +577,7 @@ export const DaySummariesScreenDef = ScreenDef.define({
       },
     },
     acceptedEarlier: {
-      label: 'Цель принята раньше',
+      label: 'Цель принята до этого дня',
       description: 'Её закрыли до этого дня, но записи за него есть.',
       params: { projectId: ID },
       data: {
@@ -846,7 +846,7 @@ export const DaySummariesScreenDef = ScreenDef.define({
                   due: '10 января',
                   blockers: 1,
                 },
-                { earlier: true, name: 'Фото вывески', blockers: 2 },
+                { earlier: true, name: 'Фото вывески' },
               ],
               tasks: { done: 1, left: 3 },
               records: { count: 4, more: 0 },
@@ -888,7 +888,7 @@ export const DaySummariesScreenDef = ScreenDef.define({
     },
     insideGoal: {
       label: 'Цель, внутри которой есть другие',
-      description: 'Вниз, вверх и к неделе — одним рядом.',
+      description: 'Вниз и вверх — одним рядом, неделя — своим.',
       params: { projectId: ID, day: '2026-12-31', near: 1798761600000 },
       data: {
         name: 'Оплата',

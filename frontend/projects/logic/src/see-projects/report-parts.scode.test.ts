@@ -19,12 +19,12 @@ import {
   summaryOf,
 } from './company-day.fixture';
 
-// «По проектам» и «По целям»: строки того же итога, что был на экране.
+// «Выбрать проект» и «Выбрать цель»: строки того же итога, что был на экране.
 
 const at = { day: DAY, summaryId: testUuid('company') };
 
 describe('из чего итог', () => {
-  it('проекты компании: имя, у цели — и состояние', async () => {
+  it('проекты компании и цели её «Текущих»: имя, у цели — и состояние', async () => {
     const { kit } = polisWith(
       summaryOf({
         deeds: {
@@ -36,7 +36,12 @@ describe('из чего итог', () => {
               state: stateOf('started'),
             },
             { polis: COMPANY, goal: goalOf('Опрос'), state: earlier('done') },
-            { polis: COMPANY, goal: goalOf('Логин'), state: stateOf('paused') },
+            {
+              polis: COMPANY,
+              goal: goalOf('Логин'),
+              state: stateOf('paused'),
+              current: true,
+            },
           ],
           moreProjects: 2,
         },
@@ -50,7 +55,7 @@ describe('из чего итог', () => {
       parts: [
         { id: OWN.polisId, line: 'Сайт пекарни', own: true },
         { id: goalOf('Карта').projectId, line: 'Карта — в работе' },
-        { id: goalOf('Опрос').projectId, line: 'Опрос — закрыта раньше' },
+        { id: goalOf('Опрос').projectId, line: 'Опрос — закрыта до этого дня' },
         { id: goalOf('Логин').projectId, line: 'Логин' },
       ],
       more: 2,

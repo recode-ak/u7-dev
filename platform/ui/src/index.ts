@@ -29,7 +29,7 @@ export { GoalCardScreenDef } from './projects/shared/goal-card.screen';
 export { USUAL_WORDS } from './projects/shared/goal-decision.fields';
 export { GoalListScreenDef } from './projects/shared/goal-list.screen';
 export { GoalOptionsScreenDef } from './projects/shared/goal-options.screen';
-export { GOAL_STEPS } from './projects/shared/goal-steps.const';
+export { BEFORE_DAY, GOAL_STEPS } from './projects/shared/goal-steps.const';
 export { ProjectCardScreenDef } from './projects/shared/project-card.screen';
 export { ProjectListScreenDef } from './projects/shared/project-list.screen';
 export { ProjectOptionsScreenDef } from './projects/shared/project-options.screen';

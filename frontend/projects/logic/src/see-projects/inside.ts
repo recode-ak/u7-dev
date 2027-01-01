@@ -1,5 +1,5 @@
 import { ListDaySummariesUcDef } from '@u7-dev/domain/reports/contract';
-import { GOAL_STEPS } from '@u7-dev/ui';
+import { BEFORE_DAY, GOAL_STEPS } from '@u7-dev/ui';
 import type { ReadPort } from 'dmg-ui';
 import { answered } from '../shared/answered';
 import type { Days } from '../shared/calendar';
@@ -41,7 +41,7 @@ export const summariesOf = async (
 };
 
 const wordsOf = (state: State | undefined): string | undefined => {
-  if (state?.earlier) return 'закрыта раньше';
+  if (state?.earlier) return `закрыта ${BEFORE_DAY}`;
   const step = state && stepOf(state.step).step;
   return step && GOAL_STEPS[step].one;
 };

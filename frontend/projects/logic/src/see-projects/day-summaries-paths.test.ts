@@ -238,11 +238,24 @@ describe('вверх', () => {
     expect(paramsOf(await press(kit, at, kind))).toEqual({ ...to, ...inside });
   });
 
-  it('где цель стоит, не прочлось — кнопки нет', async () => {
-    const { kit } = polisWith(goalDay(BAKERY));
+  it('где цель стоит, не прочлось — кнопки нет, а имя берём из итога', async () => {
+    const { kit } = polisWith(goalDay(FORM));
     kit.ucs.answer(GetProjectUcDef, SILENT);
-    const { names } = await dayAt(kit, { projectId: PROJECT_ID });
+    const { projectId } = FORM;
+    const { data, names } = await dayAt(kit, { projectId });
     expect(names).toEqual(['earlier', 'weeks']);
+    expect(data.name).toBe('Форма');
+  });
+
+  it('карточка молчит, а итог проекта лежит у его полиса — имя полиса', async () => {
+    const { kit } = polisWith();
+    kit.ucs.answer(GetProjectUcDef, SILENT);
+    kit.ucs.answer(
+      ListDaySummariesUcDef,
+      ok({ summaries: [summaryOf({ polis: OWN })], upTo: END }),
+    );
+    const { data } = await dayAt(kit, { projectId: PROJECT_ID });
+    expect(data.name).toBe('Сайт пекарни');
   });
 
   it('итог словами — кнопок не прибавилось; перешли на него — есть «вверх»', async () => {
@@ -266,20 +279,29 @@ describe('вниз', () => {
   const day = (deeds: Summary['deeds'], over: Partial<Summary> = {}) =>
     dayAt(polisWith(summaryOf({ deeds, ...over })).kit);
 
-  it('есть проекты — «По проектам»; внутри пусто — кнопки нет', async () => {
-    const projects = [{ polis: OWN }];
-    expect((await day({ projects })).names).toEqual([
+  it.each([
+    ['проекты', { polis: OWN }],
+    // Список открывает и их: без кнопки к такой цели отсюда не попасть.
+    [
+      'одни цели из «Текущих»',
+      { polis: COMPANY, goal: FORM, state: stateOf('started'), current: true },
+    ],
+  ] as const)('есть %s — «Выбрать проект»', async (_name, row) => {
+    expect((await day({ projects: [row] })).names).toEqual([
       'earlier',
       'projects',
       'weeks',
       'times',
     ]);
+  });
+
+  it('внутри пусто — кнопки нет', async () => {
     expect((await day({ outside: { count: 1 } })).names).not.toContain(
       'projects',
     );
   });
 
-  it('есть цели — «По целям»', async () => {
+  it('есть цели — «Выбрать цель»', async () => {
     const { kit } = polisWith(
       goalDay(BAKERY, { deeds: { goals: [goalRow('Форма', 'started')] } }),
     );

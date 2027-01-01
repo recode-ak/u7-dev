@@ -1,7 +1,12 @@
 import { fact, whole } from '@u7-dev/chat-kit';
 import { DaySummariesScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
-import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
+import {
+  ScreenPresenter,
+  TextBuilder,
+  type ViewOption,
+  ViewRows,
+} from 'dmg-ui/chat-ui';
 import { facts, goalFacts } from '../shared/goal-count';
 import { blockerText } from './blocker-text';
 import { deedsText } from './deeds-text';
@@ -92,14 +97,24 @@ const instead = ({ empty, missing }: Pick<Data, 'empty' | 'missing'>) => {
   return empty === undefined ? SILENT : wait(empty);
 };
 
+const LEVELS: readonly string[] = ['projects', 'goals', 'company', 'project'];
+
+/** Вниз и вверх — рядом, и неделя с ними, пока в ряду не больше двух. */
+const rows = (options: readonly ViewOption[]) => {
+  const levels = options.filter(
+    (option) => option.kind === 'action' && LEVELS.includes(option.name),
+  );
+  return ViewRows.of(options)
+    .join('turn', ['earlier', 'later'])
+    .join('level', levels.length > 1 ? LEVELS : [...LEVELS, 'weeks']).options;
+};
+
 /** «Итоги дней» в беседе. */
 export const DaySummariesView = ScreenPresenter.of(DaySummariesScreenDef, {
   render: ({ data }, kit) => {
     if (data === undefined) return kit.message(DaySummariesScreenDef.label);
     const { name, summary, empty, missing, end } = data;
-    const { options } = ViewRows.of(kit.options)
-      .join('turn', ['earlier', 'later'])
-      .join('level', ['projects', 'goals', 'company', 'project', 'weeks']);
+    const options = rows(kit.options);
     const text = new TextBuilder();
     if (name !== undefined) text.bold(name).line();
     if (summary === undefined) {

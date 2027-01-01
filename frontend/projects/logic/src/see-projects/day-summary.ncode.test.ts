@@ -87,6 +87,7 @@ describe('сообщение «Итог дня»', () => {
     const deeds = {
       projects: [{ polis: own, goalsTotal: 0, blockersTotal: 2 }],
       moreProjects: 1,
+      outside: { count: 3 },
     };
     const stub = new ReadStub().answer(
       ListDaySummariesUcDef,
@@ -100,6 +101,7 @@ describe('сообщение «Итог дня»', () => {
         deeds: {
           projects: [{ name: 'Сайт пекарни', nothing: 'goals', blockers: 2 }],
           moreProjects: 1,
+          current: { records: { count: 3, more: 0 } },
         },
       }),
     );

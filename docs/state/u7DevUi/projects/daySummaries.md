@@ -12,7 +12,7 @@
 
 - → Читает UC: [Полис](../../u7-dev/polis/getPolis.md) (внешний модуль), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль), [Час итога дня](../../u7-dev/reports/getSummaryTime.md) (внешний модуль), [Итоги дней](../../u7-dev/reports/listDaySummaries.md) (внешний модуль)
 - ← Включает: [Проекты компании](seeProjects.md)
-- ← Ведёт на экран: [К компании](daySummaries.md#company), [« Раньше](daySummaries.md#earlier), [Позже »](daySummaries.md#later), [К проекту](daySummaries.md#project), [Итоги дней](projectCard.md#days), [Открыть итог](reportParts.md#open), [По дням](weekReports.md#days)
+- ← Ведёт на экран: [Итог компании](daySummaries.md#company), [« Раньше](daySummaries.md#earlier), [Позже »](daySummaries.md#later), [Итог проекта](daySummaries.md#project), [Итоги дней](projectCard.md#days), [Открыть итог](reportParts.md#open), [По дням](weekReports.md#days)
 - ← Ведёт на экран: [Итог дня](daySummary.md), [Итог недели](weekReport.md)
 
 ## Состав
@@ -25,12 +25,12 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="company"></a>К компании `u7DevUi/projects/daySummaries/company` | Итог компании за тот же день. |  | → Ведёт на экран: [Итоги дней](daySummaries.md) |
+| <a id="company"></a>Итог компании `u7DevUi/projects/daySummaries/company` | Итог компании за тот же день. |  | → Ведёт на экран: [Итоги дней](daySummaries.md) |
 | <a id="earlier"></a>« Раньше `u7DevUi/projects/daySummaries/earlier` | Предыдущий день, за который есть итог. |  | → Ведёт на экран: [Итоги дней](daySummaries.md) |
-| <a id="goals"></a>По целям `u7DevUi/projects/daySummaries/goals` | Цели этого итога: у каждой свой за тот же день. |  | → Ведёт на экран: [Итоги внутри](reportParts.md) |
+| <a id="goals"></a>Выбрать цель `u7DevUi/projects/daySummaries/goals` | Цели этого итога: у каждой свой за тот же день. |  | → Ведёт на экран: [Итоги внутри](reportParts.md) |
 | <a id="later"></a>Позже » `u7DevUi/projects/daySummaries/later` | Следующий день, за который есть итог. |  | → Ведёт на экран: [Итоги дней](daySummaries.md) |
-| <a id="project"></a>К проекту `u7DevUi/projects/daySummaries/project` | Итог проекта, где стоит цель, за тот же день. |  | → Ведёт на экран: [Итоги дней](daySummaries.md) |
-| <a id="projects"></a>По проектам `u7DevUi/projects/daySummaries/projects` | Проекты этого итога: у каждого свой за тот же день. |  | → Ведёт на экран: [Итоги внутри](reportParts.md) |
+| <a id="project"></a>Итог проекта `u7DevUi/projects/daySummaries/project` | Итог проекта, где стоит цель, за тот же день. |  | → Ведёт на экран: [Итоги дней](daySummaries.md) |
+| <a id="projects"></a>Выбрать проект `u7DevUi/projects/daySummaries/projects` | Проекты этого итога: у каждого свой за тот же день. |  | → Ведёт на экран: [Итоги внутри](reportParts.md) |
 | <a id="times"></a>Когда собирают `u7DevUi/projects/daySummaries/times` | Расписание итогов; только у итогов компании. |  | → Ведёт на экран: [Когда собирают итоги](summaryTimes.md) |
 | <a id="weeks"></a>По неделям `u7DevUi/projects/daySummaries/weeks` | Итоги недель: та, в которой этот день, или последняя. |  | → Ведёт на экран: [Итоги недель](weekReports.md) |
 
@@ -56,7 +56,7 @@
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `name` | string | нет | Имя проекта или компании; нет — сейчас не прочитать |
-| `summary` | object \| object \| object (поля — в Def, отпечаток 9387) | нет | Итог; нет — показать нечего |
+| `summary` | object \| object \| object (поля — в Def, отпечаток b129) | нет | Итог; нет — показать нечего |
 | `iso` | string (date) | нет | День показанного итога: отсюда идут к его неделе |
 | `to` | integer | нет | Когда этот день кончился: итогов за день бывает два |
 | `missing` | string | нет | День, словами: перешли за его итогом, а его здесь нет; другой не открыт |

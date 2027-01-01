@@ -2,6 +2,7 @@ import { ListDaySummariesUcDef } from '@u7-dev/domain/reports/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { BEFORE_DAY } from '../shared/goal-steps.const';
 import { DaySummariesScreenDef } from './day-summaries.screen';
 
 const ID = 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b';
@@ -11,7 +12,7 @@ const PLACE = {
 } as const;
 const PartId = F.uuid('проекта, полиса или цели');
 
-/** «По проектам», «По целям»: строки открытого итога, за каждой — её итог. */
+/** «Выбрать проект», «Выбрать цель»: строки открытого итога, за каждой — её итог. */
 export const ReportPartsScreenDef = ScreenDef.define({
   name: 'reportParts',
   label: 'Итоги внутри',
@@ -113,7 +114,7 @@ export const ReportPartsScreenDef = ScreenDef.define({
           },
           {
             id: '3f1c9a52-0b7e-4d5a-9c1f-6a2e8d4b7c10',
-            line: 'Форма заказа — закрыта раньше',
+            line: `Форма заказа — закрыта ${BEFORE_DAY}`,
           },
         ],
       },

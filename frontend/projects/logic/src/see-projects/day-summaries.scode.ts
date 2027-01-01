@@ -333,7 +333,8 @@ export class DaySummariesScreenCode extends ScreenCode<Screen, AppUser> {
     // К итогу словами кнопок не прибавляем, если на него не перешли.
     const climbs = summary.words === undefined || near !== undefined;
     return ok({
-      ...named(projectId === undefined ? summary.polis.name : project?.name),
+      // Карточка молчит — имя знает сам итог: цели, а без неё — полиса.
+      ...named(project?.name ?? (summary.goal ?? summary.polis).name),
       summary: shown(summary, wide.all, calendar, context),
       iso: summary.day,
       to: summary.to,

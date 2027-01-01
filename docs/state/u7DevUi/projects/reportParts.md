@@ -12,7 +12,7 @@
 
 - → Читает UC: [Итоги дней](../../u7-dev/reports/listDaySummaries.md) (внешний модуль)
 - ← Включает: [Проекты компании](seeProjects.md)
-- ← Ведёт на экран: [По целям](daySummaries.md#goals), [По проектам](daySummaries.md#projects)
+- ← Ведёт на экран: [Выбрать цель](daySummaries.md#goals), [Выбрать проект](daySummaries.md#projects)
 
 ## Состав
 

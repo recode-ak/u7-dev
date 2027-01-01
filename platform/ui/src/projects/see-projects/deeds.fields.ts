@@ -81,11 +81,22 @@ const Blockers = v.pipe(
   v.description('Сколько живых помех; нет — ни одной'),
 );
 
+const Apart = v.pipe(
+  v.optional(v.literal(true)),
+  v.description('Внутри цели есть другие: счёт задач — только её самой'),
+);
+
 const Current = v.object({
   goals: v.pipe(
     v.optional(
       v.array(
-        v.object({ step: Step, earlier: Earlier, ...Goal, blockers: Blockers }),
+        v.object({
+          step: Step,
+          earlier: Earlier,
+          ...Goal,
+          apart: Apart,
+          blockers: Blockers,
+        }),
       ),
     ),
     v.description('Цели из «Текущих»: среди прочих их нет'),
@@ -97,9 +108,12 @@ const Current = v.object({
         left: count('Сколько осталось'),
       }),
     ),
-    v.description('Задачи «Текущих»: без названий'),
+    v.description('Задачи без цели: счёт, без названий'),
   ),
-  records: v.optional(Records),
+  records: v.pipe(
+    v.optional(Records),
+    v.description('Записанное без цели; у компании — и в её подразделениях'),
+  ),
 });
 
 /** Проект или цель в итоге компании: без людей, задач и текста помех. */
@@ -114,10 +128,7 @@ const Project = v.object({
     v.optional(v.object({ step: Step, earlier: Earlier })),
     v.description('Состояние цели прямо в компании; у проекта нет'),
   ),
-  apart: v.pipe(
-    v.optional(v.literal(true)),
-    v.description('Внутри цели есть другие: счёт задач — только её самой'),
-  ),
+  apart: Apart,
   records: v.pipe(
     v.optional(v.number()),
     v.description(`${RECORDS}: на саму цель, когда целей внутри не показать`),
@@ -143,7 +154,7 @@ const Project = v.object({
       ),
     ),
     v.description(
-      'Счёт целей по состояниям, и из «Текущих»; закрытых раньше в нём нет',
+      'Счёт целей по состояниям, с непоместившимися; видимых «Текущих» и закрытых до этого дня в нём нет',
     ),
   ),
   current: v.pipe(v.optional(Current), v.description('Его «Текущие»')),
@@ -156,7 +167,9 @@ export const Deeds = v.object({
       v.object({
         step: v.pipe(
           v.optional(KnownStep),
-          v.description('Нет — незнакомое, известно лишь, что закрыта раньше'),
+          v.description(
+            'Нет — незнакомое, известно лишь, что закрыта до этого дня',
+          ),
         ),
         earlier: Earlier,
         yours: v.pipe(
@@ -186,7 +199,7 @@ export const Deeds = v.object({
       ),
     ),
     v.description(
-      'Цели внутри, по состояниям; закрытые раньше — одной группой, последней',
+      'Цели внутри, по состояниям; закрытые до этого дня — одной группой, последней',
     ),
   ),
   moreGoals: more('целей внутри'),

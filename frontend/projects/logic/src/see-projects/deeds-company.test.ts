@@ -25,7 +25,7 @@ const direct = (name: string, over: Partial<ProjectRow>): ProjectRow => ({
 });
 
 describe('день компании: строка проекта', () => {
-  it('со своей компанией: цели, счёт вместе с непоместившимися, «Текущие», помехи', async () => {
+  it('со своей компанией: цели, счёт вместе с непоместившимися и без «Текущих», помехи', async () => {
     const row: ProjectRow = {
       polis: OWN,
       goalsTotal: 9,
@@ -56,7 +56,7 @@ describe('день компании: строка проекта', () => {
         moreGoals: 3,
         steps: [
           { step: 'submitted', count: 1 },
-          { step: 'started', count: 5 },
+          { step: 'started', count: 4 },
           { step: 'next', count: 1 },
         ],
         current: {
@@ -89,6 +89,25 @@ describe('день компании: строка проекта', () => {
     expect(project?.groups?.map(({ step, total }) => [step, total])).toEqual([
       ['submitted', 3],
       ['accepted', 2],
+    ]);
+    expect(project?.steps).toEqual([
+      { step: 'submitted', count: 3 },
+      { step: 'accepted', count: 2 },
+    ]);
+  });
+
+  it('в состоянии одни «Текущие» — в счёте его нет', async () => {
+    const row: ProjectRow = {
+      polis: OWN,
+      goalsTotal: 1,
+      goals: [goalRow('Домен', 'started', { current: true })],
+      steps: { started: 1 },
+    };
+    expect(await projects(row)).toEqual([
+      {
+        name: 'Сайт пекарни',
+        current: { goals: [{ step: 'started', name: 'Домен' }] },
+      },
     ]);
   });
 
@@ -279,6 +298,31 @@ describe('день компании: «Текущие» и остатки', () =
         ],
         tasks: { done: 0, left: 3 },
       },
+    });
+  });
+
+  it.each([
+    [
+      'за день закрыли две — счёт только её самой',
+      2,
+      { apart: true, tasks: { done: 3, total: 9, today: 2 } },
+    ],
+    ['за день ни одной — о них ни слова', 0, {}],
+  ] as const)('цель оттуда с вложенными: %s', async (_name, done, said) => {
+    const row = direct('Договор', {
+      ...current,
+      state: stateOf('started'),
+      goalsTotal: 2,
+      tasks: { doneTotal: 3, total: 9, done },
+    });
+    expect((await companyDeeds({ projects: [row] })).current?.goals).toEqual([
+      { step: 'started', name: 'Договор', ...said },
+    ]);
+  });
+
+  it('проектов нет совсем — одни «Текущие»', async () => {
+    expect(await companyDeeds({ outside: { count: 1 } })).toEqual({
+      current: { records: { count: 1, more: 0 } },
     });
   });
 

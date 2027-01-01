@@ -51,6 +51,41 @@ export const daySummaryText = ({
 const fits = (text: FormattedText) =>
   text.reduce((sum, part) => sum + part.text.length, 0) <= MAX;
 
+const REST = '\n\nОстальное — на экране, открой «Подробнее».';
+
+/** Заголовок — строка, выделенная целиком: у прочих за подписью есть слова. */
+const isTitle = (text: FormattedText, from: number, to: number): boolean => {
+  let at = 0;
+  return text.every((part) => {
+    const start = at;
+    at += part.text.length;
+    return at <= from || start >= to || part.styles.includes('bold');
+  });
+};
+
+/**
+ * Не влезло и самое короткое: целые строки, сколько поместится. Заголовок, под
+ * которым ничего не осталось, — не строка.
+ */
+const byLines = (text: FormattedText): FormattedText => {
+  const plain = text.map((part) => part.text).join('');
+  const endOf = (end: number): number => {
+    const left = plain.slice(0, end).trimEnd().length;
+    const start = plain.lastIndexOf('\n', left - 1) + 1;
+    return isTitle(text, start, left) ? endOf(start) : left;
+  };
+  let left = endOf(plain.lastIndexOf('\n', MAX - REST.length));
+  const kept = text.map((part) => {
+    const said = part.text.slice(0, left);
+    left -= said.length;
+    return { ...part, text: said };
+  });
+  return [
+    ...kept.filter((part) => part.text !== ''),
+    { text: REST, styles: [] },
+  ];
+};
+
 /** То же из дел; числами не влезло — последние проекты остаются счётом. */
 export const dayDeedsText = (day: string, deeds: Deeds): FormattedText => {
   const { projects = [], moreProjects = 0 } = deeds;
@@ -73,7 +108,8 @@ export const dayDeedsText = (day: string, deeds: Deeds): FormattedText => {
   const last = SIZES[2];
   let count = projects.length;
   while (count > 0 && !fits(told(last, count))) count -= 1;
-  return told(last, count);
+  const text = told(last, count);
+  return fits(text) ? text : byLines(text);
 };
 
 /** «Итог дня» в беседе. */

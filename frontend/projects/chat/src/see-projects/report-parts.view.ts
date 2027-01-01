@@ -6,16 +6,15 @@ const { projects, goals } = DaySummariesScreenDef.actions;
 const KINDS = {
   projects: {
     title: projects.label,
-    comeIn: 'Открой проект — увидишь его итог за этот день.',
     more: 'Ещё проектов',
   },
   goals: {
     title: goals.label,
-    comeIn: 'Открой цель — увидишь её итог за этот день.',
     more: 'И ещё целей',
   },
 } as const;
 const SILENT = 'Итоги сейчас не открываются, загляни чуть позже.';
+const COME_IN = 'Открой строку — увидишь её итог за этот день.';
 const NONE = 'Внутри этого итога открывать нечего.';
 
 /** «Итоги внутри» в беседе: строки — кнопками, в тексте только куда пришли. */
@@ -32,7 +31,9 @@ export const ReportPartsView = ScreenPresenter.of(ReportPartsScreenDef, {
     fact(text, 'Итог дня', day);
     text
       .paragraph()
-      .text(parts === undefined ? SILENT : (words?.comeIn ?? NONE));
+      .text(
+        parts === undefined ? SILENT : words === undefined ? NONE : COME_IN,
+      );
     if (words !== undefined && more !== undefined) {
       fact(text.paragraph(), words.more, more);
     }

@@ -14,7 +14,7 @@ type Project = NonNullable<Deeds['projects']>[number];
 type Named = Pick<Row, 'goal' | 'tasks' | 'due' | 'brief'> & {
   readonly state?: Said['state'];
 };
-type CurrentRow = Row & Pick<ProjectRow, 'blockersTotal'>;
+type CurrentRow = Row & Pick<ProjectRow, 'blockersTotal' | 'goalsTotal'>;
 
 /** О ком итог, по чьим дням и кто его читает. */
 type Reading = {
@@ -150,6 +150,16 @@ const recordsOf = (
   };
 };
 
+/** Внутри есть другие цели: о её собственных задачах — только когда их закрывали. */
+const ownTasks = (
+  { goalsTotal = 0 }: Pick<ProjectRow, 'goalsTotal'>,
+  { tasks, ...goal }: GoalShown,
+): GoalShown & Pick<Project, 'apart'> => {
+  if (tasks === undefined) return goal;
+  if (goalsTotal === 0) return { ...goal, tasks };
+  return tasks.today === 0 ? goal : { ...goal, apart: true, tasks };
+};
+
 const goalOf = (
   { goal, state, tasks, due, brief }: Named,
   calendar: Calendar,
@@ -216,7 +226,7 @@ const currentOf = (
             ...(row.state.earlier
               ? { earlier: row.state.earlier }
               : stepOf(row.state.step)),
-            ...goalOf(row, calendar),
+            ...ownTasks(row, goalOf(row, calendar)),
             ...live(row.blockersTotal),
           })),
         }),
@@ -253,13 +263,18 @@ const STEPS = [
   'next',
 ] as const satisfies readonly Step[];
 
-const stepsOf = (steps: ProjectRow['steps'] = {}): Pick<Project, 'steps'> => {
-  const counted = STEPS.flatMap((step) => {
-    const { [step]: count = 0 } = steps;
-    return count === 0 ? [] : [{ step, count }];
+/** Счёт состояний без видимых «Текущих»: они стоят отдельно, а у polis они в нём. */
+const stepsOf = (
+  steps: ProjectRow['steps'] = {},
+  current: readonly Row[],
+): NonNullable<Project['steps']> =>
+  STEPS.flatMap((step) => {
+    const apart = current.filter(
+      ({ state }) => !state.earlier && state.step === step,
+    );
+    const count = (steps[step] ?? 0) - apart.length;
+    return count <= 0 ? [] : [{ step, count }];
   });
-  return counted.length === 0 ? {} : { steps: counted };
-};
 
 /** Цели внутри строки проекта: у состояния — счёт вместе с непоместившимися. */
 const countedGroups = (
@@ -267,28 +282,29 @@ const countedGroups = (
   { steps, moreGoals = 0 }: ProjectRow,
   calendar: Calendar,
 ): Pick<Project, 'groups' | 'moreGoals' | 'steps'> => {
-  // «Текущие» стоят отдельно, а в счёте состояний polis они есть.
   const { groups } = groupsOf(
     goals.filter(({ current }) => !current),
     calendar,
   );
-  const apart = (step: Step) =>
-    goals.filter(
-      ({ current, state }) => current && !state.earlier && state.step === step,
-    ).length;
+  const counted = stepsOf(
+    steps,
+    goals.filter(({ current }) => current),
+  );
   return {
     ...(groups === undefined
       ? {}
       : {
           groups: groups.map((group) => {
-            const { step, goals: shown } = group;
-            const all =
-              step === undefined ? 0 : (steps?.[step] ?? 0) - apart(step);
-            return { ...group, total: Math.max(shown.length, all) };
+            const { goals: shown } = group;
+            const all = counted.find(({ step }) => step === group.step);
+            return {
+              ...group,
+              total: Math.max(shown.length, all?.count ?? 0),
+            };
           }),
         }),
     ...(moreGoals === 0 ? {} : { moreGoals }),
-    ...stepsOf(steps),
+    ...(counted.length === 0 ? {} : { steps: counted }),
   };
 };
 
@@ -318,7 +334,10 @@ const directGoal = (
 ): Project => {
   const { state, goals = [], goalsTotal, outside, brief } = row;
   const nested = (goalsTotal ?? 0) > 0;
-  const { tasks, due, name } = goalOf({ ...row, goal }, calendar);
+  const { tasks, due, name } = ownTasks(
+    row,
+    goalOf({ ...row, goal }, calendar),
+  );
   const standing =
     state === undefined || (nested && state.step === 'started')
       ? {}
@@ -335,12 +354,11 @@ const directGoal = (
     };
   }
   const inside = countedGroups(goals, row, calendar);
-  const today = row.tasks?.done ?? 0;
-  const records = (outside?.count ?? 0) - today;
+  const records = (outside?.count ?? 0) - (row.tasks?.done ?? 0);
   return {
     name,
     ...standing,
-    ...(tasks === undefined || today === 0 ? {} : { apart: true, tasks }),
+    ...(tasks === undefined ? {} : { apart: true, tasks }),
     // Есть цели — о дне говорят они; нет — хоть что-то скажут записи.
     ...(inside.groups === undefined && records > 0 ? { records } : {}),
     ...inside,
@@ -355,7 +373,7 @@ const projectOf = (row: ProjectRow, calendar: Calendar): Project => ({
   ...live(row.blockersTotal),
 });
 
-/** Строка — цель из «Текущих» самой компании. */
+/** Строка — цель из «Текущих» компании. */
 const currentRow = (row: ProjectRow): CurrentRow | undefined => {
   const { goal, state, current, count = 0 } = row;
   return current && goal !== undefined && state !== undefined
