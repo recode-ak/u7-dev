@@ -62,7 +62,7 @@ const Goal = {
 };
 
 const Records = v.object({
-  count: count('Сколько записей'),
+  count: count('Сколько записей, кроме закрытых задач'),
   topic: v.pipe(
     v.optional(v.string()),
     v.description('Последняя тема; нет — все записи без темы'),
@@ -101,6 +101,12 @@ export const Deeds = v.object({
   tasks: v.pipe(
     v.optional(
       v.object({
+        apart: v.pipe(
+          v.optional(v.literal(true)),
+          v.description(
+            'Внутри цели есть другие: эти задачи — только её самой, не все',
+          ),
+        ),
         done: v.pipe(
           v.optional(v.array(Task)),
           v.description('Сделанные за день'),
@@ -128,7 +134,9 @@ export const Deeds = v.object({
         }),
       ),
     ),
-    v.description('Темы работы; видны, когда показать задач нельзя'),
+    v.description(
+      'Темы работы; видны, когда за день не закрыто ни одной задачи',
+    ),
   ),
   moreTopics: more('тем'),
   blockers: v.pipe(

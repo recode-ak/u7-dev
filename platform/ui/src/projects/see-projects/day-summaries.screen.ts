@@ -398,6 +398,54 @@ export const DaySummariesScreenDef = ScreenDef.define({
         },
       },
     },
+    agentTopics: {
+      label: 'За день ничего не закрыто',
+      description: 'Под открытой задачей — темы, что записали за день.',
+      params: { projectId: ID },
+      data: {
+        name: 'Итоги дня и недели',
+        summary: {
+          kind: 'deeds',
+          day: '31 декабря',
+          due: '15 января',
+          deeds: {
+            state: { step: 'started' },
+            tasks: { open: [{ text: 'Экран дня', by: 'agent' }], left: 1 },
+            topics: [
+              {
+                topic: 'Вид итогов',
+                text: 'Договорились о словах состояний.',
+                people: [{ name: 'Данияр' }],
+              },
+            ],
+            blockers: {
+              shown: [{ text: 'ждём схему ответа', said: '31 декабря' }],
+              more: 0,
+            },
+          },
+          missed: 0,
+        },
+      },
+    },
+    accepted: {
+      label: 'Цель принята',
+      description: 'Кто принял и что закрыли в тот же день; срока уже нет.',
+      params: { projectId: ID },
+      data: {
+        name: 'Приёмная',
+        summary: {
+          kind: 'deeds',
+          day: '31 декабря',
+          deeds: {
+            state: { step: 'accepted', people: [{ name: 'Ольга' }] },
+            tasks: {
+              done: [{ text: 'Показать заявку', by: 'person', name: 'Данияр' }],
+            },
+          },
+          missed: 0,
+        },
+      },
+    },
     goalTopics: {
       label: 'Цель без задач',
       description: 'Темы: последняя запись и чьи они; запись опоздала.',
@@ -493,6 +541,14 @@ export const DaySummariesScreenDef = ScreenDef.define({
                 goals: [{ name: 'Приёмная' }, { name: 'Мои задачи' }],
               },
               {
+                step: 'done',
+                goals: [{ name: 'Общая карта' }, { name: 'Отчёт о людях' }],
+              },
+              {
+                step: 'stopped',
+                goals: [{ name: 'Бот без сервера' }, { name: 'Старый сайт' }],
+              },
+              {
                 step: 'started',
                 goals: [
                   {
@@ -511,10 +567,16 @@ export const DaySummariesScreenDef = ScreenDef.define({
                   { name: 'Школа в браузере' },
                 ],
               },
+              {
+                step: 'next',
+                goals: [{ name: 'Дела деревом' }, { name: 'Мероприятия' }],
+              },
               { goals: [{ name: 'Логин GitHub' }] },
             ],
             moreGoals: 2,
             tasks: {
+              apart: true,
+              done: [{ text: 'Убрать старый стенд', by: 'agent' }],
               open: [{ text: 'Собрать отзывы', by: 'nobody' }],
               left: 1,
             },

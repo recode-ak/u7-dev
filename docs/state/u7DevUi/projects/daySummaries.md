@@ -32,7 +32,7 @@
 
 ## Свойства
 
-- `examples`: project, company, listed, twice, oldest, newest, first, quiet, unknownTime, silent, goalTasks, agentLeft, goalTopics, yours, submitted, nested, ownCompany, currentLeft, unknownStep, noData
+- `examples`: project, company, listed, twice, oldest, newest, first, quiet, unknownTime, silent, goalTasks, agentLeft, agentTopics, accepted, goalTopics, yours, submitted, nested, ownCompany, currentLeft, unknownStep, noData
 
 ### `params`
 
@@ -50,7 +50,7 @@
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `name` | string | нет | Имя проекта или компании; нет — сейчас не прочитать |
-| `summary` | object \| object \| object (поля — в Def, отпечаток 6739) | нет | Итог; нет — показать нечего |
+| `summary` | object \| object \| object (поля — в Def, отпечаток b5bd) | нет | Итог; нет — показать нечего |
 | `iso` | string (date) | нет | День показанного итога: отсюда идут к его неделе |
 | `empty` | object (поля — в Def, отпечаток ed1d) | нет | Итогов нет; нет ни их, ни этого — polis не ответил |
 | `earlier` | object (поля — в Def, отпечаток 6cff) | нет | Собранный день раньше или откуда его искать |

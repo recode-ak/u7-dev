@@ -238,13 +238,34 @@ describe('задачи и темы цели', () => {
     });
   });
 
-  it('есть задачи — тем не видно', async () => {
+  it('за день ничего не закрыто — и открытые задачи, и темы', async () => {
     const said = await shown({
       state: state('started'),
-      tasks: { doneTotal: 0, total: 1, open: [task('одна', {})] },
+      tasks: { doneTotal: 3, total: 4, open: [task('одна', {})] },
       topics,
+      moreTopics: 2,
+    });
+    expect(said).toMatchObject({
+      tasks: { open: [{ text: 'одна' }], left: 1 },
+      topics: [{ topic: 'Карта' }, { text: 'Без темы' }],
+      moreTopics: 2,
+    });
+  });
+
+  it('закрыта хоть одна — тем не видно, открытые на месте', async () => {
+    const said = await shown({
+      state: state('started'),
+      tasks: {
+        doneTotal: 1,
+        total: 2,
+        done: [task('сам', { state: 'done', person: DANIYAR })],
+        open: [task('одна', {})],
+      },
+      topics,
+      moreTopics: 2,
     });
     expect(Object.keys(said)).toEqual(['state', 'tasks']);
+    expect(said.tasks).toMatchObject({ left: 1 });
   });
 
   it('задачи давно закрыты — вместо пустоты темы', async () => {
@@ -324,10 +345,35 @@ describe('цели внутри', () => {
       moreTopics: 14,
     });
     expect(said).toEqual({
-      tasks: { open: [{ text: 'одна', by: 'nobody' }], left: 1 },
+      tasks: {
+        apart: true,
+        open: [{ text: 'одна', by: 'nobody' }],
+        left: 1,
+      },
       groups: [{ step: 'started', goals: [{ name: 'Анкеты' }] }],
       records: { count: 20, topic: 'Копия', more: 15 },
     });
+  });
+
+  it.each([
+    ['часть — закрытые задачи, и непоместившиеся', 7, { count: 4, more: 0 }],
+    ['все — закрытые задачи: они уже названы', 3, undefined],
+  ])('записей на саму цель: %s', async (_name, count, records) => {
+    const said = await shown({
+      state: state('started'),
+      outside: { count },
+      tasks: {
+        doneTotal: 3,
+        total: 3,
+        done: [
+          task('сам', { state: 'done', person: DANIYAR }),
+          task('агентом', { state: 'done', agent: true }),
+        ],
+        moreDone: 1,
+      },
+    });
+    expect(said.tasks?.done).toHaveLength(2);
+    expect(said.records).toEqual(records);
   });
 
   it.each([
@@ -365,8 +411,16 @@ describe('проект со своей компанией: «Текущие»', 
       current: {
         goals: [{ step: 'started', name: 'Переезд', due: '28 декабря' }],
         tasks: { done: 2, left: 3 },
-        records: { count: 20, topic: 'Копия', more: 0 },
+        // Две из двадцати — сами закрытые задачи: они уже в счёте рядом.
+        records: { count: 18, topic: 'Копия', more: 0 },
       },
+    });
+  });
+
+  it('все записи — закрытые задачи: строки о записях нет', async () => {
+    const outside = { count: 2, tasks: { done: 2, open: 0 } };
+    expect(await ofProject({ outside })).toEqual({
+      current: { tasks: { done: 2, left: 0 } },
     });
   });
 

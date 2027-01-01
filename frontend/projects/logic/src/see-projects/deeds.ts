@@ -111,15 +111,23 @@ const topicsOf = ({
   ...(moreTopics === 0 ? {} : { moreTopics }),
 });
 
-/** Записанное на само место: сколько, последняя тема и сколько ещё тем. */
-const recordsOf = ({ outside, topics = [], moreTopics = 0 }: Said) => {
-  if (outside === undefined || outside.count === 0) return {};
+/**
+ * Записанное на само место: сколько, последняя тема и сколько ещё тем. Закрытую
+ * задачу polis считает и записью, а она уже названа рядом — вычитаем. Тем может
+ * не быть и при записях: темой становится не всякая.
+ */
+const recordsOf = (
+  { outside, topics = [], moreTopics = 0 }: Said,
+  closed: number,
+) => {
+  const count = (outside?.count ?? 0) - closed;
+  if (count <= 0) return {};
   const [last, ...others] = topics
     .map(({ topic }) => topic)
     .filter((topic) => topic !== undefined);
   return {
     records: {
-      count: outside.count,
+      count,
       ...(last === undefined ? {} : { topic: last }),
       more: others.length + moreTopics,
     },
@@ -178,7 +186,7 @@ const currentOf = (
           })),
         }),
     ...(done + open === 0 ? {} : { tasks: { done, left: open } }),
-    ...recordsOf(said),
+    ...recordsOf(said, done),
   };
   return Object.keys(current).length === 0 ? {} : { current };
 };
@@ -200,7 +208,7 @@ const blockersOf = (
         },
       };
 
-/** О самой цели: с вложенными — как проект, без них — задачи или темы. */
+/** О самой цели: с вложенными — как проект, без них — задачи и темы. */
 const goalDeeds = (said: Said, { reader }: Reading): Deeds => {
   const { state, goals, steps, outside } = said;
   const nested =
@@ -210,9 +218,21 @@ const goalDeeds = (said: Said, { reader }: Reading): Deeds => {
     state === undefined || (nested && state.step === 'started')
       ? {}
       : stateOf(state, reader);
-  const tasks = tasksOf(said.tasks);
-  if (nested) return { ...step, ...tasks, ...recordsOf(said) };
-  return { ...step, ...tasks, ...(tasks.tasks ? {} : topicsOf(said)) };
+  const { tasks } = tasksOf(said.tasks);
+  const closed = (tasks?.done?.length ?? 0) + (tasks?.moreDone ?? 0);
+  if (nested) {
+    return {
+      ...step,
+      ...(tasks === undefined ? {} : { tasks: { apart: true, ...tasks } }),
+      ...recordsOf(said, closed),
+    };
+  }
+  return {
+    ...step,
+    ...(tasks === undefined ? {} : { tasks }),
+    // Закрытые задачи говорят о дне сами; темы — когда закрытых нет.
+    ...(closed === 0 ? topicsOf(said) : {}),
+  };
 };
 
 /** Итог из дел, каким его показывают. */

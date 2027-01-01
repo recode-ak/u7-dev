@@ -13,6 +13,7 @@ type Records = NonNullable<Deeds['records']>;
 type Blocker = NonNullable<Deeds['blockers']>['shown'][number];
 
 const NO_NAME = 'без имени';
+const SPAN = 'за день';
 /** Имена на их местах; прочих состояний polis людьми не сопровождает. */
 const PEOPLE: Partial<Record<State['step'], string>> = {
   started: 'Ведёт',
@@ -85,17 +86,19 @@ const ledBy = ({ by, name }: Task): string | undefined => {
 
 const tasks = (
   text: TextBuilder,
-  { done = [], moreDone, open = [], left = 0 }: Tasks,
+  { apart, done = [], moreDone, open = [], left = 0 }: Tasks,
 ) => {
   if (done.length > 0) {
     const lines = done.map((task) => {
       const who = closedBy(task);
       return who === undefined ? task.text : `${task.text} (${who})`;
     });
-    section(text, 'Сделано за день', lines, moreDone);
+    const title = apart ? 'Отдельные задачи, сделано' : 'Сделано';
+    section(text, `${title} ${SPAN}`, lines, moreDone);
   }
   if (open.length === 0) return;
-  fact(text.paragraph(), 'Осталось задач', left);
+  const label = apart ? 'Отдельных задач осталось' : 'Осталось задач';
+  fact(text.paragraph(), label, left);
   const more = left - open.length;
   // О непоместившихся не известно, кто их ведёт: «агент» — только когда видны все.
   if (more === 0 && open.every(({ by }) => by === 'agent')) {
@@ -125,7 +128,7 @@ const details = ({ tasks, due }: Goal): string | undefined => {
       ? []
       : [
           `${counted(tasks.done, 'задача', 'задачи', 'задач')} из ${tasks.total}`,
-          ...(tasks.today === 0 ? [] : [`за день ${tasks.today}`]),
+          ...(tasks.today === 0 ? [] : [`${SPAN} ${tasks.today}`]),
         ]),
     ...(due === undefined ? [] : [`срок ${due}`]),
   ];
@@ -175,7 +178,7 @@ const current = (
     const { done, left } = tasks;
     if (done === 0) fact(text.line(), 'Осталось задач', left);
     else {
-      fact(text.line(), 'Задач сделано', done);
+      fact(text.line(), `Сделано задач ${SPAN}`, done);
       if (left > 0) text.text(`, осталось: ${left}`);
     }
   }
