@@ -184,6 +184,7 @@ export const WEEK_EXAMPLES = {
           tasks: { done: 1, total: 4, today: 0 },
           due: '15 января',
         },
+        { name: 'Учёт смен', state: { step: 'started' }, noted: 5 },
         { name: 'Школа', brief: 'Уроки открываются в браузере.' },
         { name: 'Архив', nothing: 'open' },
         { name: 'Склад', nothing: 'goals' },

@@ -1,7 +1,7 @@
 import { type ViewOption, ViewRows } from 'dmg-ui/chat-ui';
 
 const DOWN: readonly string[] = ['projects', 'goals'];
-const UP: readonly string[] = ['company', 'project'];
+const UP: readonly string[] = ['company', 'department', 'project', 'upper'];
 
 /**
  * Ряды кнопок итога: листание, вниз и вверх, «По неделям» или «По дням» —

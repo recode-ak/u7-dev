@@ -21,7 +21,12 @@ export const Inside = v.pipe(
 export const Above = v.pipe(
   v.optional(
     v.object({
-      kind: v.picklist(['company', 'project']),
+      kind: v.pipe(
+        v.picklist(['company', 'department', 'project', 'upper']),
+        v.description(
+          'Кто это; `upper` — неизвестно, проект или подразделение',
+        ),
+      ),
       projectId: v.optional(F.uuid('проекта')),
       polisId: v.optional(F.uuid('полиса')),
     }),

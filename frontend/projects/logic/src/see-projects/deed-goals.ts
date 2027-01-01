@@ -158,6 +158,22 @@ export const isSilent = (
 export const silentIf = (silent: boolean) =>
   silent ? { silent: true as const } : {};
 
+/**
+ * Кроме состояния, сказать нечего — говорим, сколько записей. Закрытую задачу
+ * polis считает и записью: у закрытой цели задач не видно, и её вычитаем. Только
+ * о цели без вложенных: чужих закрытых задач из числа не вычесть.
+ */
+export const notedOf = (
+  { count = 0, tasks }: Pick<ProjectRow, 'count' | 'tasks'>,
+  said: GoalShown,
+): Pick<Project, 'noted'> => {
+  const noted = count - (tasks?.done ?? 0);
+  const isSaid = [said.tasks, said.due, said.brief].some(
+    (part) => part !== undefined,
+  );
+  return isSaid || noted <= 0 ? {} : { noted };
+};
+
 type Grouped = Pick<Group, 'step' | 'earlier'> & {
   readonly rows: readonly Row[];
 };

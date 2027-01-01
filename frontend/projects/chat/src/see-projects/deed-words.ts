@@ -6,6 +6,7 @@ import type { TextBuilder } from 'dmg-ui/chat-ui';
 
 type Group = NonNullable<Deeds['groups']>[number];
 type Goal = Group['goals'][number];
+type Project = NonNullable<Deeds['projects']>[number];
 type Current = NonNullable<Deeds['current']>;
 type Stand = Pick<Group, 'step' | 'earlier'> & { readonly silent?: true };
 /** Слова о промежутке: дня или недели. */
@@ -26,9 +27,9 @@ export const counted = (
 export const capital = (words: string) =>
   words.charAt(0).toUpperCase() + words.slice(1);
 
-/** Счёт задач и срок; нечего сказать — `undefined`. */
+/** Счёт задач и срок, без них — записи; нечего сказать — `undefined`. */
 export const details = (
-  { tasks, due }: Pick<Goal, 'tasks' | 'due'>,
+  { tasks, due, noted }: Pick<Project, 'tasks' | 'due' | 'noted'>,
   { during }: Span,
 ): string | undefined => {
   const said = [
@@ -39,6 +40,7 @@ export const details = (
           ...(tasks.today === 0 ? [] : [`${during} ${tasks.today}`]),
         ]),
     ...(due === undefined ? [] : [`срок ${due}`]),
+    ...(noted === undefined ? [] : [`записей ${during} ${noted}`]),
   ];
   return said.length === 0 ? undefined : said.join(', ');
 };

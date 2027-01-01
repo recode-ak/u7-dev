@@ -16,10 +16,14 @@ import {
   DAY,
   dayAt,
   END,
+  GOAL_ABOVE,
   goalOf,
   goalRow,
   HOUR,
+  OUTER,
   OWN,
+  POLIS_ABOVE,
+  polisCard,
   polisWith,
   press,
   type Summary,
@@ -40,6 +44,12 @@ const goalDay = (goal: Summary['goal'], over: Partial<Summary> = {}) =>
     deeds: { state: stateOf('started') },
     ...over,
   });
+const HOUR_OF_COMPANY = ok({
+  company: COMPANY,
+  hour: 5,
+  timeZone: 'Asia/Oral',
+  next: END + 48 * HOUR,
+});
 const nested = {
   ...PROJECT,
   ...FORM,
@@ -120,7 +130,7 @@ describe('тот же день, ближайший по времени', () => {
     const { kit } = polisWith();
     kit.ucs.answer(ListDaySummariesUcDef, SILENT);
     const shown = await dayAt(kit, { polisId: OWN.polisId, ...inside });
-    expect(shown.data).toEqual({});
+    expect(shown.data).toEqual({ name: 'Сайт пекарни' });
   });
 });
 
@@ -148,17 +158,24 @@ describe('чей итог', () => {
     expect(data).toMatchObject({ name: 'Сайт пекарни', empty: { ever: true } });
   });
 
+  it.each([
+    ['цели', { projectId: PROJECT_ID }, GetProjectUcDef],
+    ['полиса', { polisId: OWN.polisId }, GetPolisUcDef],
+  ])(
+    'итогов ещё нет, а карточка %s молчит — имени нет, и чужого тоже',
+    async (_name, whose, uc) => {
+      const { kit } = polisWith();
+      kit.ucs.answer(uc, SILENT);
+      kit.ucs.answer(GetSummaryTimeUcDef, HOUR_OF_COMPANY);
+      const { data } = await dayAt(kit, whose);
+      expect(data.empty).toBeDefined();
+      expect(data).not.toHaveProperty('name');
+    },
+  );
+
   it('компания ещё без итогов — имя пришло с часом, второй раз не спрашиваем', async () => {
     const { kit } = polisWith();
-    kit.ucs.answer(
-      GetSummaryTimeUcDef,
-      ok({
-        company: COMPANY,
-        hour: 5,
-        timeZone: 'Asia/Oral',
-        next: END + 48 * HOUR,
-      }),
-    );
+    kit.ucs.answer(GetSummaryTimeUcDef, HOUR_OF_COMPANY);
     expect((await dayAt(kit)).data.name).toBe('u7-dev');
     expect(kit.ucs.calls.map(({ uc }) => uc)).not.toContain('getPolis');
   });
@@ -212,6 +229,13 @@ describe('чей итог', () => {
   });
 });
 
+const UP = ['company', 'department', 'project', 'upper'];
+/** Кнопки «вверх» на экране: она одна, и слово у неё своё. */
+const upNames = async (
+  kit: Parameters<typeof dayAt>[0],
+  params: Parameters<typeof dayAt>[1],
+) => (await dayAt(kit, params)).names.filter((name) => UP.includes(name));
+
 describe('вверх', () => {
   it.each([
     [
@@ -221,12 +245,15 @@ describe('вверх', () => {
       'project',
     ],
     [
-      'цель в другом полисе — к нему',
-      { ...PROJECT, polis: OWN },
-      { polisId: OWN.polisId },
+      'вложенная в цель подразделения — к цели: она старше вида',
+      { ...nested, polis: { ...OWN, kind: 'department' } },
+      { projectId: PROJECT_ID },
       'project',
     ],
-    ['цель прямо в компании — к ней', PROJECT, {}, 'company'],
+    ...GOAL_ABOVE.map(
+      ([name, over, kind, to]) =>
+        [`цель: ${name}`, { ...PROJECT, ...over }, to, kind] as const,
+    ),
   ] as const)('%s', async (_name, project, to, kind) => {
     const { kit } = polisWith(goalDay(BAKERY));
     kit.ucs.answer(GetProjectUcDef, ok(project));
@@ -235,7 +262,48 @@ describe('вверх', () => {
       kind,
       ...to,
     });
+    expect(await upNames(kit, { projectId: PROJECT_ID })).toEqual([kind]);
     expect(paramsOf(await press(kit, at, kind))).toEqual({ ...to, ...inside });
+  });
+
+  it.each(POLIS_ABOVE)('полис: %s', async (_name, over, kind, to) => {
+    const { polisId } = OWN;
+    const { kit } = polisWith(summaryOf({ polis: OWN }));
+    kit.ucs.answer(GetPolisUcDef, ok(polisCard(over)));
+    expect(await upNames(kit, { polisId })).toEqual([kind]);
+    const at = DaySummariesScreenDef.at({ polisId });
+    expect(paramsOf(await press(kit, at, kind))).toEqual({ ...to, ...inside });
+  });
+
+  it('полис: карточка не прочлась — к компании, а имя берём из итога', async () => {
+    const { polisId } = OWN;
+    const { kit } = polisWith(summaryOf({ polis: OWN }));
+    kit.ucs.answer(GetPolisUcDef, SILENT);
+    const { data } = await dayAt(kit, { polisId });
+    expect(data).toMatchObject({
+      name: 'Сайт пекарни',
+      above: { kind: 'company' },
+    });
+    expect(await upNames(kit, { polisId })).toEqual(['company']);
+  });
+
+  it('итога за день нет — «вверх» ведёт туда же; карточку читаем один раз', async () => {
+    const { polisId } = OWN;
+    const { kit } = polisWith();
+    kit.ucs.answer(GetPolisUcDef, ok(polisCard({ parent: OUTER })));
+    expect((await dayAt(kit, { polisId, ...inside })).data).toEqual({
+      name: 'Сайт пекарни',
+      missing: '22 декабря',
+      above: { kind: 'upper', polisId: OUTER.polisId },
+    });
+    const asked = kit.ucs.calls.filter(({ uc }) => uc === 'getPolis');
+    expect(asked.map(({ input }) => input)).toEqual([{ polisId }]);
+  });
+
+  it('у самой компании карточку ради «вверх» не читаем', async () => {
+    const { kit } = polisWith(summaryOf());
+    expect(await upNames(kit, {})).toEqual([]);
+    expect(kit.ucs.calls.map(({ uc }) => uc)).not.toContain('getPolis');
   });
 
   it('где цель стоит, не прочлось — кнопки нет, а имя берём из итога', async () => {

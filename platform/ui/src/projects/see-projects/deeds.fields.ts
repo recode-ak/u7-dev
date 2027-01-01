@@ -74,6 +74,13 @@ const Goal = {
   ),
 };
 
+const Noted = v.pipe(
+  v.optional(v.number()),
+  v.description(
+    'Сколько записей, кроме закрытых задач; есть, только когда, кроме состояния, сказать о цели нечего',
+  ),
+);
+
 const RECORDS = 'Сколько записей, кроме закрытых задач';
 const RecordsFields = {
   count: count(RECORDS),
@@ -141,6 +148,7 @@ const Project = v.object({
     v.description('Состояние цели прямо в компании; у проекта нет'),
   ),
   silent: Silent,
+  noted: Noted,
   apart: Apart,
   records: v.pipe(
     v.optional(v.number()),

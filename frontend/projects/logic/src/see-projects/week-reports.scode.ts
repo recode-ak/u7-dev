@@ -1,4 +1,3 @@
-import { GetProjectUcDef } from '@u7-dev/domain/projects/contract';
 import { mainStory } from '@u7-dev/domain/reports/contract';
 import type { AppUser } from '@u7-dev/kernel';
 import {
@@ -15,16 +14,15 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import { answered } from '../shared/answered';
 import { Calendar, type Days } from '../shared/calendar';
 import type { ProjectsSource } from '../shared/projects-source.types';
 import { kindOf } from './inside';
 import {
-  aboveOf,
+  cardOf,
+  companyName,
   isCompany,
   listOf,
   named,
-  polisName,
   present,
   shownIf,
   ways,
@@ -132,7 +130,9 @@ export class WeekReportsScreenCode extends ScreenCode<Screen, AppUser> {
     projects: down('projects'),
     goals: down('goals'),
     company: up,
+    department: up,
     project: up,
+    upper: up,
     days: {
       done: ({ params, data: { week } }) =>
         DaySummariesScreenDef.at({ ...whoseOf(params), day: week?.told }),
@@ -154,27 +154,23 @@ export class WeekReportsScreenCode extends ScreenCode<Screen, AppUser> {
     const { projectId, day, from } = params;
     const calendar = new Calendar(context, this.source.clock());
     const readWeeks = (days: Days) => weeksOf(this.source, params, days, read);
-    const [opened, near] = await Promise.all([
-      projectId === undefined
-        ? undefined
-        : read(GetProjectUcDef, { projectId }),
+    const [card, near] = await Promise.all([
+      cardOf(this.source, params, read),
       readWeeks(calendar.around(day)),
     ]);
-    const project = opened && answered(this.source, 'имя проекта', opened);
     const company = isCompany(this.source, params);
     const nameFor = async (week?: Week) =>
       projectId === undefined
         ? ((week && nameIn(week)) ??
-          (await polisName(this.source, params, read)))
-        : project?.name;
+          (company ? await companyName(this.source, read) : card.name))
+        : card.name;
     if (near === undefined) {
       return ok({
         ...named(company ? undefined : await nameFor()),
         empty: false,
       });
     }
-    const way = aboveOf(this.source, params, project);
-    const above = way === undefined ? {} : { above: way };
+    const above = card.above === undefined ? {} : { above: card.above };
     // Перешли с другой ступени: чужую неделю вместо этой молча не открываем.
     if (from !== undefined && day !== undefined && !near.some(holds(day))) {
       return ok({

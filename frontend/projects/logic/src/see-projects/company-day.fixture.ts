@@ -29,6 +29,10 @@ export const HOUR = 60 * 60 * 1000;
 export const COMPANY = { polisId: POLIS_ID, name: 'u7-dev' };
 export const OWN = { polisId: testUuid('own'), name: 'Сайт пекарни' };
 
+/** Проект, внутри которого стоит «Сайт пекарни». */
+export const OUTER = { polisId: testUuid('outer'), name: 'Торговый дом' };
+const OWN_ONLY = { polisId: OWN.polisId };
+
 export const goalOf = (name: string) => ({ projectId: testUuid(name), name });
 export const stateOf = (step: string) => ({ step, at: NOW });
 export const earlier = (step: string) => ({
@@ -62,6 +66,20 @@ export const ASKED = v.object({
   to: v.string(),
 });
 
+/** Карточка проекта со своей компанией; кто над ним — в `over`. */
+export const polisCard = (
+  over: Partial<OutputOf<typeof GetPolisUcDef>> = {},
+): OutputOf<typeof GetPolisUcDef> => ({
+  ...OWN,
+  kind: 'project',
+  enrollmentOpen: false,
+  since: NOW,
+  leader: { personId: MANAGER },
+  members: [],
+  inside: [],
+  ...over,
+});
+
 /** polis с этими итогами: отдаёт, как и он, по цели, по полису и по дням. */
 export const polisWith = (...summaries: readonly Summary[]) => {
   const made = projectsKit();
@@ -79,18 +97,7 @@ export const polisWith = (...summaries: readonly Summary[]) => {
       upTo: NOW,
     });
   });
-  made.kit.ucs.answer(
-    GetPolisUcDef,
-    ok({
-      ...OWN,
-      kind: 'project',
-      enrollmentOpen: false,
-      since: NOW,
-      leader: { personId: MANAGER },
-      members: [],
-      inside: [],
-    }),
-  );
+  made.kit.ucs.answer(GetPolisUcDef, ok(polisCard()));
   return made;
 };
 export type Kit = ReturnType<typeof projectsKit>['kit'];
@@ -149,6 +156,40 @@ export const press = async (
     v.parse(DaySummariesScreenDef.params, params),
   );
 };
+
+/** Чья цель и куда ведёт «вверх»: сама карточка, имя кнопки и чей итог. */
+export const GOAL_ABOVE = [
+  ['наш полис', { polis: COMPANY }, 'company', {}],
+  // Свой полис узнаём по id: вид ему не указ.
+  [
+    'наш полис, каким бы вид ни пришёл',
+    { polis: { ...COMPANY, kind: 'department' } },
+    'company',
+    {},
+  ],
+  ['проект', { polis: { ...OWN, kind: 'project' } }, 'project', OWN_ONLY],
+  [
+    'подразделение',
+    { polis: { ...OWN, kind: 'department' } },
+    'department',
+    OWN_ONLY,
+  ],
+  [
+    'другая компания',
+    { polis: { ...OWN, kind: 'company' } },
+    'upper',
+    OWN_ONLY,
+  ],
+  ['вида нет', { polis: OWN }, 'upper', OWN_ONLY],
+  ['вид незнакомый', { polis: { ...OWN, kind: 'guild' } }, 'upper', OWN_ONLY],
+] as const;
+
+/** Полис, чей итог открыт: кто над ним в его карточке. */
+export const POLIS_ABOVE = [
+  ['над ним наша компания', { parent: COMPANY }, 'company', {}],
+  ['над ним другой', { parent: OUTER }, 'upper', { polisId: OUTER.polisId }],
+  ['над ним никого', {}, 'company', {}],
+] as const;
 
 /** Дела компании, какими их видит экран. */
 export const companyDeeds = async (deeds: Said) => {

@@ -150,7 +150,7 @@ describe('прежняя строка рядом с новой', () => {
 
   it('рассказ, счёт принятого и помехи числом; «данных нет» не говорим', async () => {
     expect(await projects(direct('Карта'), old)).toEqual([
-      { name: 'Карта', state: { step: 'started' } },
+      { name: 'Карта', state: { step: 'started' }, noted: 1 },
       {
         name: 'Сайт пекарни',
         brief: 'Собрали корзину.',

@@ -141,7 +141,7 @@ const PROJECTS = [
     tasks: { done: 1, total: 4, today: 1 },
     due: '15 января',
   },
-  { name: 'Отчёт о людях', state: { step: 'submitted' } },
+  { name: 'Отчёт о людях', state: { step: 'submitted' }, noted: 3 },
   { name: 'Опрос о делах', state: { step: 'accepted', earlier: true } },
   { name: 'Школа', brief: 'Уроки открываются в браузере.' },
   { name: 'Склад', nothing: 'goals' },
@@ -281,6 +281,17 @@ export const DaySummariesScreenDef = ScreenDef.define({
     project: {
       label: 'Итог проекта',
       description: 'Итог проекта, где стоит цель, за тот же день.',
+      to: (): readonly AnyScreenDef[] => [DaySummariesScreenDef],
+    },
+    department: {
+      label: 'Итог подразделения',
+      description: 'Итог подразделения, где стоит цель, за тот же день.',
+      to: (): readonly AnyScreenDef[] => [DaySummariesScreenDef],
+    },
+    upper: {
+      label: 'На уровень выше',
+      description:
+        'Итог того, внутри чего стоит это место, за тот же день; проект это или подразделение, неизвестно.',
       to: (): readonly AnyScreenDef[] => [DaySummariesScreenDef],
     },
     weeks: {
@@ -880,6 +891,44 @@ export const DaySummariesScreenDef = ScreenDef.define({
         above: { kind: 'project', projectId: ID },
         earlier: EARLIER,
         later: LATER,
+      },
+    },
+    insideDepartment: {
+      label: 'Цель подразделения',
+      description: 'Кроме состояния, сказать о целях внутри нечего.',
+      params: { projectId: ID, day: '2026-12-31', near: 1798761600000 },
+      data: {
+        name: 'Набор',
+        summary: {
+          kind: 'deeds',
+          day: '31 декабря',
+          deeds: {
+            groups: [{ step: 'started', goals: [{ name: 'Анкеты' }] }],
+          },
+          missed: 0,
+        },
+        iso: '2026-12-31',
+        inside: { kind: 'goals', summaryId: ID },
+        above: { kind: 'department', polisId: ID },
+        earlier: EARLIER,
+        later: LATER,
+      },
+    },
+    insideUpper: {
+      label: 'Проект внутри другого',
+      description: 'Проект над ним или подразделение, неизвестно.',
+      params: { polisId: ID, day: '2026-12-31', near: 1798761600000 },
+      data: {
+        name: 'Весенний поток',
+        summary: {
+          kind: 'deeds',
+          day: '31 декабря',
+          deeds: { current: { records: { count: 3, more: 0 } } },
+          missed: 0,
+        },
+        iso: '2026-12-31',
+        above: { kind: 'upper', polisId: ID },
+        earlier: EARLIER,
       },
     },
     innerProjects: {

@@ -1,4 +1,3 @@
-import { GetProjectUcDef } from '@u7-dev/domain/projects/contract';
 import { GetSummaryTimeUcDef } from '@u7-dev/domain/reports/contract';
 import type { AppUser } from '@u7-dev/kernel';
 import {
@@ -7,7 +6,7 @@ import {
   SummaryTimesScreenDef,
   WeekReportsScreenDef,
 } from '@u7-dev/ui';
-import { type DomainError, type OutputOf, ok, type Result } from 'dmg-core';
+import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
   type AvailabilityFns,
@@ -22,11 +21,12 @@ import { isClosed } from './deed-goals';
 import { deedsOf } from './deeds';
 import { kindOf } from './inside';
 import {
-  aboveOf,
+  type Card,
+  cardOf,
+  companyName,
   isCompany,
   listOf,
   named,
-  polisName,
   present,
   shownIf,
   summariesOf,
@@ -42,7 +42,6 @@ type Words = Extract<Shown, { readonly kind: 'words' }>;
 type Load = LoadContext<Screen, AppUser>;
 type Address = Load['params'];
 type Side = NonNullable<Address['seek']>;
-type Project = OutputOf<typeof GetProjectUcDef>;
 
 /** Прочитанные дни и их итоги, от ранних к поздним. */
 type Pages = {
@@ -237,7 +236,9 @@ export class DaySummariesScreenCode extends ScreenCode<Screen, AppUser> {
     projects: down('projects'),
     goals: down('goals'),
     company: up,
+    department: up,
     project: up,
+    upper: up,
     weeks: {
       // Листая, могли уйти далеко от дня в адресе: важен тот, что на экране.
       done: ({ params, data: { iso = params.day } }) =>
@@ -256,27 +257,25 @@ export class DaySummariesScreenCode extends ScreenCode<Screen, AppUser> {
     read,
     context,
   }: Load): Promise<Result<DataOf<Screen>, DomainError>> {
-    const { projectId, day, near, seek } = params;
+    const { day, near, seek } = params;
     const calendar = new Calendar(context, this.source.clock());
     const readPages: ReadPages = async (days) => {
       const found = await summariesOf(this.source, params, days, read);
       return found && { days, all: found.all, ever: found.upTo !== undefined };
     };
-    const [opened, first] = await Promise.all([
-      projectId === undefined
-        ? undefined
-        : read(GetProjectUcDef, { projectId }),
+    const [card, first] = await Promise.all([
+      cardOf(this.source, params, read),
       readPages(calendar.around(day)),
     ]);
-    const project = opened && answered(this.source, 'имя проекта', opened);
-    const silent = ok(named(project?.name));
+    const { above } = card;
+    const company = isCompany(this.source, params);
+    const silent = ok(named(card.name));
     if (first === undefined) return silent;
-    const above = aboveOf(this.source, params, project);
     // Перешли с другой ступени: чужой день вместо этого молча не открываем.
     const same = near === undefined ? undefined : nearest(first.all, params);
     if (near !== undefined && day !== undefined && same === undefined) {
       return ok({
-        ...named(project?.name ?? (await polisName(this.source, params, read))),
+        ...named(company ? await companyName(this.source, read) : card.name),
         missing: calendar.day(day),
         ...(above === undefined ? {} : { above }),
       });
@@ -294,7 +293,7 @@ export class DaySummariesScreenCode extends ScreenCode<Screen, AppUser> {
     // Раньше названного дня ничего нет — первый после него.
     const here = same ?? pick(pages.all, params) ?? pages.all[0];
     if (here === undefined) {
-      return ok(await this.empty(params, project, pages.ever, read, context));
+      return ok(await this.empty(params, card, pages.ever, read, context));
     }
     const wide =
       seek === undefined
@@ -314,15 +313,9 @@ export class DaySummariesScreenCode extends ScreenCode<Screen, AppUser> {
     // К итогу словами кнопок не прибавляем, если на него не перешли.
     const climbs = summary.words === undefined || near !== undefined;
     return ok({
-      // Карточка молчит — имя знает сам итог: цели, а без неё — полиса.
-      ...named(project?.name ?? (summary.goal ?? summary.polis).name),
-      summary: shown(
-        summary,
-        wide.all,
-        calendar,
-        context,
-        isCompany(this.source, params),
-      ),
+      // Карточки нет — имя знает сам итог: цели, а без неё — полиса.
+      ...named(card.name ?? (summary.goal ?? summary.polis).name),
+      summary: shown(summary, wide.all, calendar, context, company),
       iso: summary.day,
       to: summary.to,
       ...(inside ? { inside: { kind: inside, summaryId: summary.id } } : {}),
@@ -336,7 +329,7 @@ export class DaySummariesScreenCode extends ScreenCode<Screen, AppUser> {
   /** Показать нечего — тогда когда ждать: час свой у каждой компании. */
   private async empty(
     whose: Whose,
-    project: Project | undefined,
+    card: Card,
     ever: boolean,
     read: Load['read'],
     { locale }: Load['context'],
@@ -345,14 +338,13 @@ export class DaySummariesScreenCode extends ScreenCode<Screen, AppUser> {
       this.source,
       'час итога дня',
       await read(GetSummaryTimeUcDef, {
-        polisId: project?.polis.polisId ?? whose.polisId ?? this.source.polisId,
+        polisId: card.polisId ?? this.source.polisId,
       }),
     );
-    // Час — у компании, где стоит полис: её имя за его имя не выдаём.
+    // Час — у компании, где стоит место: её имя за его имя не выдаём.
     const own =
-      whose.projectId !== undefined || isCompany(this.source, whose)
-        ? (project?.name ?? time?.company.name)
-        : await polisName(this.source, whose, read);
+      card.name ??
+      (isCompany(this.source, whose) ? time?.company.name : undefined);
     if (time === undefined) return { ...named(own), empty: { ever } };
     const { next, timeZone } = time;
     const calendar = new Calendar({ locale, timeZone }, this.source.clock());

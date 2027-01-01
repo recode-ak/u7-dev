@@ -151,6 +151,17 @@ export const WeekReportsScreenDef = ScreenDef.define({
       description: 'Итог проекта, где стоит цель, за ту же неделю.',
       to: (): readonly AnyScreenDef[] => [WeekReportsScreenDef],
     },
+    department: {
+      label: 'Итог подразделения',
+      description: 'Итог подразделения, где стоит цель, за ту же неделю.',
+      to: (): readonly AnyScreenDef[] => [WeekReportsScreenDef],
+    },
+    upper: {
+      label: 'На уровень выше',
+      description:
+        'Итог того, внутри чего стоит это место, за ту же неделю; проект это или подразделение, неизвестно.',
+      to: (): readonly AnyScreenDef[] => [WeekReportsScreenDef],
+    },
     days: {
       label: 'По дням',
       description: 'Итоги дней, с последнего дня этой недели.',
@@ -255,6 +266,31 @@ export const WeekReportsScreenDef = ScreenDef.define({
         name: 'u7-dev',
         week: { ...MOVED, report: WEEK_EXAMPLES.rowless },
         empty: false,
+        earlier: BEFORE,
+      },
+    },
+    insideDepartment: {
+      label: 'Цель подразделения',
+      description: 'Вверх — к подразделению.',
+      params: { projectId: ID },
+      data: {
+        name: 'Набор',
+        week: { ...MOVED, report: WEEK_EXAMPLES.goalDeeds },
+        empty: false,
+        above: { kind: 'department', polisId: ID },
+        earlier: BEFORE,
+      },
+    },
+    insideUpper: {
+      label: 'Проект внутри другого',
+      description: 'Проект над ним или подразделение, неизвестно.',
+      params: { polisId: ID },
+      data: {
+        name: 'Весенний поток',
+        week: { ...MOVED, report: WEEK_EXAMPLES.quietDeeds },
+        empty: false,
+        inside: { kind: 'goals', summaryId: ID },
+        above: { kind: 'upper', polisId: ID },
         earlier: BEFORE,
       },
     },

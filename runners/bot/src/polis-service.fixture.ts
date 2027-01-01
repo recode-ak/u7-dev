@@ -14,7 +14,7 @@ import {
 } from 'open-polis/connect';
 import * as v from 'valibot';
 
-const Named = v.object({ uc: v.string() });
+const Named = v.object({ uc: v.string(), input: v.unknown() });
 
 /** Код отказа, появившегося в сервисе позже, чем собран бот. */
 export const NEWER_CODE = 'PROJECT_ON_HOLD';
@@ -38,6 +38,8 @@ export class PolisService {
   readonly faults = new Map<string, 'refused' | 'lost' | 'newer'>();
   /** Ответ операции, которой нечего прочесть в памяти: итоги дня собирает сервис. */
   readonly answers = new Map<string, unknown>();
+  /** То же, но ответ зависит от входа: у каждого места свои итоги. */
+  readonly byInput = new Map<string, (input: unknown) => unknown>();
   private entry: CommandEndpoint;
   private readonly server: ReturnType<typeof Bun.serve>;
 
@@ -72,10 +74,14 @@ export class PolisService {
   private async answer(request: Request): Promise<Response> {
     if (this.state === 'silent') return new Response('', { status: 503 });
     if (this.state === 'hung') return new Promise(() => {});
-    const { uc } = v.parse(Named, await request.clone().json());
+    const { uc, input } = v.parse(Named, await request.clone().json());
     const fault = this.faults.get(uc);
     if (fault === 'refused') return new Response('', { status: 503 });
     if (fault === 'newer') return Response.json(NEWER, { status: 409 });
+    const asked = this.byInput.get(uc);
+    if (asked !== undefined) {
+      return Response.json({ ok: true, value: asked(input) });
+    }
     if (this.answers.has(uc)) {
       return Response.json({ ok: true, value: this.answers.get(uc) });
     }

@@ -5,7 +5,7 @@ import {
   ListWeeksUcDef,
 } from '@u7-dev/domain/reports/contract';
 import type { DaySummariesScreenDef } from '@u7-dev/ui';
-import type { AnyUseCaseDef, OutputOf } from 'dmg-core';
+import type { AnyUseCaseDef } from 'dmg-core';
 import { Availability, type DataOf, type ReadPort } from 'dmg-ui';
 import { answered } from '../shared/answered';
 import type { Days } from '../shared/calendar';
@@ -26,6 +26,10 @@ type Shows = {
 };
 type Reads<Uc extends AnyUseCaseDef> = ReadPort<{
   readonly reads: readonly [Uc];
+}>;
+
+type CardReads = ReadPort<{
+  readonly reads: readonly [typeof GetProjectUcDef, typeof GetPolisUcDef];
 }>;
 
 /** Одним ключом: названы оба — проект. */
@@ -77,55 +81,92 @@ export const weeksOf = async (
     await read(ListWeeksUcDef, { ...asked(source, whose), ...days }),
   )?.weeks;
 
-/** Имя полиса, когда в самом итоге его нет. */
-export const polisName = async (
+const KINDS: ReadonlyMap<string | undefined, Above['kind']> = new Map([
+  ['project', 'project'],
+  ['department', 'department'],
+]);
+
+/** Полис ступенью выше: свой узнаём по id, прочий называем по виду. */
+const toPolis = (
   source: ProjectsSource,
-  { projectId, polisId = source.polisId }: Whose,
+  { polisId, kind }: { readonly polisId: string; readonly kind?: string },
+): Above =>
+  polisId === source.polisId
+    ? { kind: 'company' }
+    : { kind: KINDS.get(kind) ?? 'upper', polisId };
+
+/** Чей итог — по его карточке: имя, полис и чей итог ступенью выше. */
+export type Card = {
+  readonly name?: string;
+  readonly polisId?: string;
+  readonly above?: Above;
+};
+
+/**
+ * Читает карточку цели или полиса. У самой компании её нет: выше некуда, а имя
+ * знает итог. Где стоит цель, не прочлось — «вверх» нет; о полисе — к компании.
+ */
+export const cardOf = async (
+  source: ProjectsSource,
+  whose: Whose,
+  read: CardReads,
+): Promise<Card> => {
+  const { projectId, polisId } = whose;
+  if (projectId !== undefined) {
+    const project = answered(
+      source,
+      'имя проекта',
+      await read(GetProjectUcDef, { projectId }),
+    );
+    if (project === undefined) return {};
+    const { name, nested, polis } = project;
+    const [outer] = nested?.within ?? [];
+    return {
+      name,
+      polisId: polis.polisId,
+      above:
+        outer === undefined
+          ? toPolis(source, polis)
+          : { kind: 'project', projectId: outer.projectId },
+    };
+  }
+  if (polisId === undefined || isCompany(source, whose)) return {};
+  const polis = answered(
+    source,
+    'имя полиса',
+    await read(GetPolisUcDef, { polisId }),
+  );
+  return {
+    ...named(polis?.name),
+    polisId,
+    // Вида родителя в ответе нет; второго чтения ради слова не делаем.
+    above:
+      polis?.parent === undefined
+        ? { kind: 'company' }
+        : toPolis(source, { polisId: polis.parent.polisId }),
+  };
+};
+
+/** Имя своей компании, когда в самом итоге его нет. */
+export const companyName = async (
+  source: ProjectsSource,
   read: Reads<typeof GetPolisUcDef>,
-): Promise<string | undefined> => {
-  if (projectId !== undefined) return undefined;
-  return answered(
+): Promise<string | undefined> =>
+  answered(
     source,
     'имя компании',
-    await read(GetPolisUcDef, { polisId }),
+    await read(GetPolisUcDef, { polisId: source.polisId }),
   )?.name;
-};
 
 /** Имя того, чей итог, когда сам итог его не назвал. */
 export const nameOf = async (
   source: ProjectsSource,
   whose: Whose,
-  read: ReadPort<{
-    readonly reads: readonly [typeof GetProjectUcDef, typeof GetPolisUcDef];
-  }>,
-): Promise<string | undefined> => {
-  const { projectId } = whose;
-  if (projectId === undefined) return polisName(source, whose, read);
-  return answered(
-    source,
-    'имя проекта',
-    await read(GetProjectUcDef, { projectId }),
-  )?.name;
-};
-
-/** Ступень выше: где стоит цель, знает её карточка; молчит — кнопки не будет. */
-export const aboveOf = (
-  source: ProjectsSource,
-  whose: Whose,
-  project: OutputOf<typeof GetProjectUcDef> | undefined,
-): Above | undefined => {
-  if (isCompany(source, whose)) return undefined;
-  if (whose.projectId === undefined) return { kind: 'company' };
-  if (project === undefined) return undefined;
-  const [outer] = project.nested?.within ?? [];
-  if (outer !== undefined) {
-    return { kind: 'project', projectId: outer.projectId };
-  }
-  const { polisId } = project.polis;
-  return polisId === source.polisId
-    ? { kind: 'company' }
-    : { kind: 'project', polisId };
-};
+  read: CardReads,
+): Promise<string | undefined> =>
+  isCompany(source, whose)
+    ? companyName(source, read)
+    : (await cardOf(source, whose, read)).name;
 
 export const named = (name: string | undefined) =>
   name === undefined ? {} : { name };
@@ -149,7 +190,9 @@ export const ways = {
   projects: within('projects'),
   goals: within('goals'),
   company: over('company'),
+  department: over('department'),
   project: over('project'),
+  upper: over('upper'),
 };
 
 /** Кнопка есть только с данными. */

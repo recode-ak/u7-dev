@@ -6,6 +6,7 @@ import {
   isClosed,
   isSilent,
   live,
+  notedOf,
   ownTasks,
   type Project,
   type ProjectRow,
@@ -126,12 +127,10 @@ const directGoal = (
   goal: Row['goal'],
   reading: Reading,
 ): Project => {
-  const { state, goals = [], goalsTotal, outside } = row;
+  const { state, goals = [], goalsTotal, outside, blockersTotal = 0 } = row;
   const nested = (goalsTotal ?? 0) > 0;
-  const { tasks, due, name } = ownTasks(
-    row,
-    goalOf({ ...row, goal }, reading.calendar),
-  );
+  const said = ownTasks(row, goalOf({ ...row, goal }, reading.calendar));
+  const { tasks, due, name } = said;
   const standing =
     state === undefined || (nested && state.step === 'started')
       ? {}
@@ -145,6 +144,7 @@ const directGoal = (
       ...silentIf(isSilent(row, reading)),
       ...(tasks === undefined ? {} : { tasks }),
       ...(due === undefined ? {} : { due }),
+      ...(blockersTotal > 0 ? {} : notedOf(row, said)),
     };
   }
   const records = (outside?.count ?? 0) - (row.tasks?.done ?? 0);

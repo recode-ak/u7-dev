@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import { GetProjectUcDef } from '@u7-dev/domain/projects/contract';
 import { ListWeeksUcDef } from '@u7-dev/domain/reports/contract';
 import {
@@ -14,11 +15,15 @@ import { GOAL, POLIS_ID, PROJECT, PROJECT_ID } from '../projects-kit.fixture';
 import {
   COMPANY,
   earlier,
+  GOAL_ABOVE,
   goalOf,
   goalRow,
   type Kit,
+  OUTER,
   OWN,
+  POLIS_ABOVE,
   partsAt,
+  polisCard,
   press,
   stateOf,
   summaryOf,
@@ -254,6 +259,66 @@ describe('перешли — открыта только та же неделя'
     kit.ucs.answer(GetProjectUcDef, SILENT);
     const { names } = await weekAt(kit, { projectId: PROJECT_ID });
     expect(names).toEqual(['earlier', 'days']);
+  });
+});
+
+const UP = ['company', 'department', 'project', 'upper'];
+/** Кнопки «вверх» на экране: она одна, и слово у неё своё. */
+const upNames = async (kit: Kit, whose: Parameters<typeof weekAt>[1]) =>
+  (await weekAt(kit, whose)).names.filter((name) => UP.includes(name));
+
+describe('вверх — той же неделей', () => {
+  it.each([
+    [
+      'внутри цели — к ней, какой бы вид ни был у полиса',
+      { ...nested, polis: { ...OWN, kind: 'department' } },
+      'project',
+      { projectId: PROJECT_ID },
+    ],
+    ...GOAL_ABOVE,
+  ] as const)('цель: %s', async (_name, over, kind, to) => {
+    const { kit } = weeksWith([owned(PROJECT_ID, reportOf({ deeds: {} }))]);
+    kit.ucs.answer(GetProjectUcDef, ok({ ...PROJECT, ...over }));
+    const whose = { projectId: PROJECT_ID };
+    expect(await upNames(kit, whose)).toEqual([kind]);
+    const at = WeekReportsScreenDef.at(whose);
+    expect(paramsOf(await press(kit, at, kind))).toEqual({ ...to, ...SAME });
+  });
+
+  it.each(POLIS_ABOVE)('полис: %s', async (_name, over, kind, to) => {
+    const { kit } = weeksWith([owned(polisId, reportOf({ deeds: {} }))]);
+    kit.ucs.answer(GetPolisUcDef, ok(polisCard(over)));
+    expect(await upNames(kit, { polisId })).toEqual([kind]);
+    const at = WeekReportsScreenDef.at({ polisId });
+    expect(paramsOf(await press(kit, at, kind))).toEqual({ ...to, ...SAME });
+  });
+
+  it('полис: карточка не прочлась — к компании, имя — из итогов дней', async () => {
+    const day = dayInside({ polis: OWN });
+    const { kit } = weeksWith([
+      {
+        id: polisId,
+        weeks: [weekOf([reportOf({ deeds: {} })], { days: [day] })],
+      },
+    ]);
+    kit.ucs.answer(GetPolisUcDef, SILENT);
+    expect((await weekAt(kit, { polisId })).data).toMatchObject({
+      name: 'Сайт пекарни',
+      above: { kind: 'company' },
+    });
+  });
+
+  it('недели нет — «вверх» ведёт туда же; карточку читаем один раз', async () => {
+    const { kit } = weeksWith([]);
+    kit.ucs.answer(GetPolisUcDef, ok(polisCard({ parent: OUTER })));
+    expect((await weekAt(kit, { polisId, ...SAME })).data).toEqual({
+      name: 'Сайт пекарни',
+      empty: false,
+      missing: '14 – 20 декабря',
+      above: { kind: 'upper', polisId: OUTER.polisId },
+    });
+    const asked = kit.ucs.calls.filter(({ uc }) => uc === 'getPolis');
+    expect(asked.map(({ input }) => input)).toEqual([{ polisId }]);
   });
 });
 

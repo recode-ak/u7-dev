@@ -418,6 +418,17 @@ describe('до 4000 знаков на любом ответе', () => {
   const rows = (count: number, size: number, name = 'Проект') =>
     Array.from({ length: count }, (_, at) => busy(`${name} ${at + 1}`, size));
   const totals = { accepted: 4, submitted: 7 };
+
+  it('одни числа — а у места с одними записями строка та же', () => {
+    const quiet = {
+      name: 'Отзывы',
+      state: { step: 'started' },
+      noted: 5,
+    } as const;
+    const text = note({ deeds: { projects: [quiet, ...rows(20, 60)] } });
+    expect(text).toContain('Отзывы\nВ работе: записей за неделю 5\n');
+    expect(text).toContain('Проект 1\nЖдут приёмки: 5, в работе: 7');
+  });
   const first = (text: string) => text.split('\n\n')[1]?.split('\n') ?? [];
   const last = { count: 9, blockers: { shown: [], more: 2 } };
 
