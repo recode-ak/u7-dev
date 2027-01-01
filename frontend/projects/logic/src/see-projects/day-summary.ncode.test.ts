@@ -22,14 +22,14 @@ const payload: NotificationPayloadOf<typeof DaySummaryNotificationDef> = {
   summaryId: testUuid('second'),
   day: '2026-12-29',
 };
-const summary = (id: string, text: string) => ({
+const summary = (id: string, text?: string) => ({
   id: testUuid(id),
   polis: POLIS,
   day: '2026-12-29',
   from: 0,
   to: 1,
   timeZone: 'Asia/Oral',
-  words: { text },
+  ...(text === undefined ? {} : { words: { text } }),
   made: 'model',
   missed: 0,
 });
@@ -66,6 +66,16 @@ describe('сообщение «Итог дня»', () => {
     const stub = new ReadStub().answer(
       ListDaySummariesUcDef,
       CoreErrors.SERVICE_UNAVAILABLE.err({ service: 'polis' }),
+    );
+    expect(
+      await note.load(stub.notificationContext({ payload, place: PLACE })),
+    ).toEqual(ok({ day: '29 декабря' }));
+  });
+
+  it('итог без слов — сообщение уходит и не падает', async () => {
+    const stub = new ReadStub().answer(
+      ListDaySummariesUcDef,
+      ok({ summaries: [summary('second')] }),
     );
     expect(
       await note.load(stub.notificationContext({ payload, place: PLACE })),

@@ -9,6 +9,7 @@ export { NewProjectScreenDef } from './projects/run-projects/new-project.screen'
 export { RunProjectsStoryDef } from './projects/run-projects/run-projects.story';
 export { DaySummariesScreenDef } from './projects/see-projects/day-summaries.screen';
 export { DaySummaryNotificationDef } from './projects/see-projects/day-summary.notification';
+export type { Deeds } from './projects/see-projects/deeds.fields';
 export { ProjectHistoryScreenDef } from './projects/see-projects/project-history.screen';
 export {
   ProjectWorkScreenDef,
@@ -27,6 +28,7 @@ export { GoalCardScreenDef } from './projects/shared/goal-card.screen';
 export { USUAL_WORDS } from './projects/shared/goal-decision.fields';
 export { GoalListScreenDef } from './projects/shared/goal-list.screen';
 export { GoalOptionsScreenDef } from './projects/shared/goal-options.screen';
+export { GOAL_STEPS } from './projects/shared/goal-steps.const';
 export { ProjectCardScreenDef } from './projects/shared/project-card.screen';
 export { ProjectListScreenDef } from './projects/shared/project-list.screen';
 export { ProjectOptionsScreenDef } from './projects/shared/project-options.screen';

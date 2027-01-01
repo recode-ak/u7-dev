@@ -42,14 +42,15 @@ export class DaySummaryNotificationCode extends NotificationCode<Note> {
       }),
     );
     const summary = listed?.summaries.find(({ id }) => id === summaryId);
+    const words = summary?.words;
     return ok({
       day: new Calendar(place, this.source.clock()).day(day),
-      ...(summary === undefined
+      ...(summary === undefined || words === undefined
         ? {}
         : {
             words: {
-              text: summary.words.text,
-              blockers: summaryBlockers(summary),
+              text: words.text,
+              blockers: summaryBlockers(words, summary),
             },
           }),
     });

@@ -4,12 +4,15 @@ import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { facts, goalFacts } from '../shared/goal-count';
 import { blockerText } from './blocker-text';
+import { deedsText } from './deeds-text';
 
 type Data = DataOf<typeof DaySummariesScreenDef>;
 type Summary = NonNullable<Data['summary']>;
+type Words = Extract<Summary, { readonly kind: 'words' }>;
 type Empty = NonNullable<Data['empty']>;
 
 const SILENT = 'Итоги сейчас не открываются, загляни чуть позже.';
+const NO_DATA = 'Данных нет.';
 const NO_NAME = 'Без имени';
 const MADE = {
   retold: 'Пересказала модель, возможны неточности.',
@@ -17,7 +20,7 @@ const MADE = {
   asIs: undefined,
 } as const;
 
-const people = (text: TextBuilder, { people }: Summary) => {
+const people = (text: TextBuilder, { people }: Words) => {
   if (people.length === 0) return;
   text.paragraph().bold('Кто что сделал:');
   for (const { name = NO_NAME, text: did } of people) {
@@ -25,7 +28,7 @@ const people = (text: TextBuilder, { people }: Summary) => {
   }
 };
 
-const blockers = (text: TextBuilder, { blockers }: Summary) => {
+const blockers = (text: TextBuilder, { blockers }: Words) => {
   const { shown, more } = blockers;
   if (shown.length === 0 && more === 0) return;
   text.paragraph().bold('Мешает:');
@@ -33,19 +36,39 @@ const blockers = (text: TextBuilder, { blockers }: Summary) => {
   if (more > 0) fact(text.line(), 'И ещё', more);
 };
 
-const standing = (text: TextBuilder, { due, goals }: Summary) =>
+const standing = (
+  text: TextBuilder,
+  { due, goals }: Pick<Summary, 'due' | 'goals'>,
+) =>
   facts(text, [
     ...(due === undefined ? [] : ([['Срок', due]] as const)),
     ...(goals === undefined ? [] : goalFacts(goals)),
   ]);
 
 /** Чему здесь верить и чего нет. */
-const notes = (text: TextBuilder, { made, missed }: Summary) => {
+const notes = (text: TextBuilder, summary: Summary) => {
+  const { missed } = summary;
   const said = [
-    MADE[made],
+    summary.kind === 'words' ? MADE[summary.made] : undefined,
     missed > 0 ? `Не вошло записей: ${missed}.` : undefined,
   ].filter((note) => note !== undefined);
   if (said.length > 0) text.paragraph().text(said.join(' '));
+};
+
+/** Что сделано: рассказом, из дел или сказать нечего. */
+const told = (text: TextBuilder, summary: Summary) => {
+  if (summary.kind === 'deeds') {
+    const { deeds, due, goals } = summary;
+    deedsText(text, deeds, due);
+    standing(text, { goals });
+    return;
+  }
+  if (summary.kind === 'words') {
+    text.paragraph().text(summary.text);
+    people(text, summary);
+    blockers(text, summary);
+  } else text.paragraph().text(NO_DATA);
+  standing(text, summary);
 };
 
 /** Куда листать дальше некуда. */
@@ -81,10 +104,7 @@ export const DaySummariesView = ScreenPresenter.of(DaySummariesScreenDef, {
     }
     fact(text, 'Итог дня', summary.day);
     if (summary.span !== undefined) text.text(`, ${summary.span}`);
-    text.paragraph().text(summary.text);
-    people(text, summary);
-    blockers(text, summary);
-    standing(text, summary);
+    told(text, summary);
     notes(text, summary);
     if (end !== undefined) text.paragraph().text(END[end]);
     return whole(kit, text.build(), options);

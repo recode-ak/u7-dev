@@ -59,7 +59,7 @@ const standingOf = (
 
 const rowOf = (row: Row, calendar: Calendar): WeekRow => ({
   name: nameOf(row),
-  brief: row.brief,
+  ...(row.brief === undefined ? {} : { brief: row.brief }),
   blockers: blockersOf(row, nameOf(row)),
   ...standingOf(row.standing, calendar),
 });

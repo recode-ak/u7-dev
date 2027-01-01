@@ -19,7 +19,10 @@ const Standing = {
 /** Проект в итоге недели компании: начало его рассказа, помехи и счёт. */
 const WeekRow = v.object({
   name: v.pipe(v.string(), v.description('Проект или цель')),
-  brief: v.pipe(v.string(), v.description('Начало рассказа, до 200 знаков')),
+  brief: v.pipe(
+    v.optional(v.string()),
+    v.description('Начало рассказа, до 200 знаков; нет — рассказа не было'),
+  ),
   blockers: SummaryBlockers,
   ...Standing,
 });

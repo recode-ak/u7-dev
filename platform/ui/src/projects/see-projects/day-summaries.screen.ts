@@ -7,6 +7,7 @@ import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { SummaryTimesScreenDef } from '../shared/summary-times.screen';
+import { Deeds } from './deeds.fields';
 import { SummaryBlockers } from './summary-blockers.fields';
 import { WeekReportsScreenDef } from './week-reports.screen';
 
@@ -23,7 +24,8 @@ const Turn = v.object({
 const neighbour = (what: string) =>
   v.pipe(v.optional(Turn), v.description(what));
 
-const Summary = v.object({
+/** Общее у любого итога: день, срок, счёт целей. */
+const Head = {
   day: v.pipe(v.string(), v.description('За какой день, словами')),
   span: v.pipe(
     v.optional(v.string()),
@@ -31,6 +33,27 @@ const Summary = v.object({
       'Точные границы; есть, только когда за этот день итогов два: сменили час',
     ),
   ),
+  due: v.pipe(v.optional(v.string()), v.description('Срок в тот день')),
+  goals: v.pipe(
+    v.optional(
+      v.object({
+        accepted: v.pipe(v.number(), v.description('Сколько приняли люди')),
+        done: v.pipe(
+          v.number(),
+          v.description('Сколько выполнило приложение, без приёмки'),
+        ),
+        total: v.pipe(v.number(), v.description('Сколько всего')),
+      }),
+    ),
+    v.description('Счёт целей в тот день; нет — считать нечего'),
+  ),
+  missed: v.pipe(v.number(), v.description('Сколько записей не вошло')),
+};
+
+/** Рассказ: его прислало приложение или собрали, когда итоги были словами. */
+const Words = v.object({
+  kind: v.literal('words'),
+  ...Head,
   text: v.pipe(v.string(), v.description('Что сделано, а не принято')),
   made: v.pipe(
     v.picklist(['retold', 'listed', 'asIs']),
@@ -49,22 +72,14 @@ const Summary = v.object({
     v.description('По строке на человека; у компании — пусто'),
   ),
   blockers: SummaryBlockers,
-  due: v.pipe(v.optional(v.string()), v.description('Срок в тот день')),
-  goals: v.pipe(
-    v.optional(
-      v.object({
-        accepted: v.pipe(v.number(), v.description('Сколько приняли люди')),
-        done: v.pipe(
-          v.number(),
-          v.description('Сколько выполнило приложение, без приёмки'),
-        ),
-        total: v.pipe(v.number(), v.description('Сколько всего')),
-      }),
-    ),
-    v.description('Счёт целей в тот день; нет — считать нечего'),
-  ),
-  missed: v.pipe(v.number(), v.description('Сколько записей не вошло')),
 });
+
+const Summary = v.variant('kind', [
+  Words,
+  v.object({ kind: v.literal('deeds'), ...Head, deeds: Deeds }),
+  // Ни слов, ни дел: приложение о дне ничего не прислало.
+  v.object({ kind: v.literal('none'), ...Head }),
+]);
 
 const ID = 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b';
 const EARLIER = {
@@ -77,6 +92,7 @@ const LATER = {
 } as const;
 
 const SUMMARY = {
+  kind: 'words',
   day: '29 декабря',
   text: 'Корзина считает сумму, оплата ещё не выпущена.',
   made: 'retold',
@@ -186,6 +202,7 @@ export const DaySummariesScreenDef = ScreenDef.define({
       data: {
         name: 'u7-dev',
         summary: {
+          kind: 'words',
           day: '28 декабря',
           text: 'Бот показывает вложенные цели, проект перенесён и сверен.',
           made: 'retold',
@@ -232,6 +249,7 @@ export const DaySummariesScreenDef = ScreenDef.define({
       data: {
         name: 'Сайт пекарни',
         summary: {
+          kind: 'words',
           day: '30 декабря',
           span: 'с 18:00 30 декабря до 5:00 31 декабря',
           text: 'Починил корзину.',
@@ -250,6 +268,7 @@ export const DaySummariesScreenDef = ScreenDef.define({
       data: {
         name: 'Сайт пекарни',
         summary: {
+          kind: 'words',
           day: '30 декабря',
           text: 'Починил корзину.',
           made: 'asIs',
@@ -267,6 +286,7 @@ export const DaySummariesScreenDef = ScreenDef.define({
       data: {
         name: 'Сайт пекарни',
         summary: {
+          kind: 'words',
           day: '28 октября',
           text: 'Собрал корзину.',
           made: 'asIs',
@@ -307,6 +327,298 @@ export const DaySummariesScreenDef = ScreenDef.define({
       description: 'open-polis молчит.',
       params: { projectId: ID },
       data: {},
+    },
+    goalTasks: {
+      label: 'Цель с задачами',
+      description: 'Кто закрыл и кто ведёт; поместились не все.',
+      params: { projectId: ID },
+      data: {
+        name: 'Код-ревью и парное программирование',
+        summary: {
+          kind: 'deeds',
+          day: '31 декабря',
+          due: '15 января',
+          deeds: {
+            state: { step: 'started', people: [{ name: 'Данияр' }] },
+            tasks: {
+              done: [
+                {
+                  text: 'Бот читает пул-реквест',
+                  by: 'person',
+                  name: 'Данияр',
+                },
+                { text: 'Позвать на код-ревью', by: 'agent', name: 'Данияр' },
+                { text: 'Убрать старый стенд', by: 'agent' },
+                { text: 'Проверить ссылки', by: 'app' },
+                { text: 'Описать порядок', by: 'person' },
+              ],
+              moreDone: 1,
+              open: [
+                { text: 'Работа в паре', by: 'agent' },
+                { text: 'Короткая оценка', by: 'person', name: 'Данияр' },
+                { text: 'Документы', by: 'nobody' },
+                { text: 'Принять цель', by: 'app' },
+                { text: 'Репетиция', by: 'person' },
+                { text: 'Выпуск' },
+              ],
+              left: 10,
+            },
+            blockers: {
+              shown: [
+                { text: 'ждём утверждения экрана пары', said: '31 декабря' },
+              ],
+              more: 0,
+            },
+          },
+          missed: 0,
+        },
+        earlier: EARLIER,
+      },
+    },
+    agentLeft: {
+      label: 'Остальное ведёт агент',
+      description: 'Задачи не перечислены: все у одного агента.',
+      params: { projectId: ID },
+      data: {
+        name: 'Код-ревью и парное программирование',
+        summary: {
+          kind: 'deeds',
+          day: '31 декабря',
+          deeds: {
+            state: { step: 'started' },
+            tasks: {
+              open: [
+                { text: 'Работа в паре', by: 'agent' },
+                { text: 'Документы', by: 'agent' },
+              ],
+              left: 2,
+            },
+          },
+          missed: 0,
+        },
+      },
+    },
+    goalTopics: {
+      label: 'Цель без задач',
+      description: 'Темы: последняя запись и чьи они; запись опоздала.',
+      params: { projectId: ID },
+      data: {
+        name: 'Текущие работы до 3 января',
+        summary: {
+          kind: 'deeds',
+          day: '31 декабря',
+          due: '3 января',
+          deeds: {
+            state: { step: 'started' },
+            topics: [
+              {
+                topic: 'Имена на общей карте',
+                text: 'Решили, что на общей карте проект и бота переименуют.',
+                people: [{ name: 'Данияр' }, {}],
+              },
+              { text: 'Сценарий проверки готов.' },
+            ],
+            moreTopics: 2,
+            blockers: {
+              shown: [
+                {
+                  text: 'проверку цели пока не начали: ждём, когда позовут',
+                  said: '31 декабря',
+                },
+              ],
+              more: 1,
+            },
+          },
+          missed: 1,
+        },
+      },
+    },
+    yours: {
+      label: 'Сдана, принимает читатель',
+      description: 'Остальных, кто вправе принять, не называем.',
+      params: { projectId: ID },
+      data: {
+        name: 'Анкеты и отзывы',
+        summary: {
+          kind: 'deeds',
+          day: '31 декабря',
+          deeds: {
+            state: {
+              step: 'submitted',
+              yours: true,
+              people: [{ name: 'Ольга' }, { name: 'Данияр' }],
+            },
+            topics: [{ topic: 'Анкеты', text: 'Отзывы собраны.' }],
+          },
+          missed: 0,
+        },
+      },
+    },
+    submitted: {
+      label: 'Сдана, принимает другой',
+      description: 'Сказано, кто вправе принять.',
+      params: { projectId: ID },
+      data: {
+        name: 'Анкеты и отзывы',
+        summary: {
+          kind: 'deeds',
+          day: '31 декабря',
+          due: '15 января',
+          deeds: {
+            state: {
+              step: 'submitted',
+              people: [{ name: 'Ольга' }, { name: 'Данияр' }],
+            },
+          },
+          missed: 0,
+        },
+      },
+    },
+    nested: {
+      label: 'Проект — цель с вложенными',
+      description: 'Записанное на него самого — строкой; «Текущих» нет.',
+      params: { projectId: ID },
+      data: {
+        name: 'Разработка бота u7-dev',
+        summary: {
+          kind: 'deeds',
+          day: '31 декабря',
+          due: '1 февраля',
+          goals: { accepted: 5, done: 0, total: 9 },
+          deeds: {
+            groups: [
+              { step: 'submitted', goals: [{ name: 'Опора' }] },
+              {
+                step: 'accepted',
+                goals: [{ name: 'Приёмная' }, { name: 'Мои задачи' }],
+              },
+              {
+                step: 'started',
+                goals: [
+                  {
+                    name: 'Код-ревью и парное программирование',
+                    tasks: { done: 3, total: 9, today: 3 },
+                    due: '15 января',
+                  },
+                  {
+                    name: 'Текущие работы до 3 января',
+                    tasks: { done: 1, total: 1, today: 0 },
+                  },
+                  {
+                    name: 'Карта приложений',
+                    brief: 'Ложная стрелка на карте убрана.',
+                  },
+                  { name: 'Школа в браузере' },
+                ],
+              },
+              { goals: [{ name: 'Логин GitHub' }] },
+            ],
+            moreGoals: 2,
+            tasks: {
+              open: [{ text: 'Собрать отзывы', by: 'nobody' }],
+              left: 1,
+            },
+            blockers: {
+              shown: [
+                {
+                  text: 'ждут ответа, отправлять ли изменения',
+                  place: 'Текущие работы до 3 января',
+                  said: '31 декабря',
+                },
+                { text: 'нет второго сервера', said: '30 декабря' },
+              ],
+              more: 0,
+            },
+            records: {
+              count: 20,
+              topic: 'Проверки на отдельной копии проекта',
+              more: 15,
+            },
+          },
+          missed: 0,
+        },
+      },
+    },
+    ownCompany: {
+      label: 'Проект со своей компанией',
+      description:
+        '«Текущие» — отдельно; цель оттуда среди прочих не повторяется.',
+      params: { projectId: ID },
+      data: {
+        name: 'Сайт пекарни',
+        summary: {
+          kind: 'deeds',
+          day: '31 декабря',
+          due: '1 февраля',
+          deeds: {
+            groups: [
+              {
+                step: 'started',
+                goals: [{ name: 'Корзина', due: '15 января' }],
+              },
+            ],
+            current: {
+              goals: [
+                {
+                  step: 'started',
+                  name: 'Переезд на новый домен',
+                  due: '10 января',
+                },
+                { name: 'Новая вывеска' },
+              ],
+              tasks: { done: 2, left: 3 },
+              records: {
+                count: 20,
+                topic: 'Проверки на отдельной копии проекта',
+                more: 1,
+              },
+            },
+          },
+          missed: 0,
+        },
+      },
+    },
+    currentLeft: {
+      label: 'В «Текущих» только задачи',
+      description: 'Записей не было, за день ничего не закрыли.',
+      params: { projectId: ID },
+      data: {
+        name: 'Сайт пекарни',
+        summary: {
+          kind: 'deeds',
+          day: '31 декабря',
+          deeds: { current: { tasks: { done: 0, left: 3 } } },
+          missed: 0,
+        },
+      },
+    },
+    unknownStep: {
+      label: 'Состояние незнакомое',
+      description: 'Цель открывается, состояние не названо.',
+      params: { projectId: ID },
+      data: {
+        name: 'Логин GitHub',
+        summary: {
+          kind: 'deeds',
+          day: '31 декабря',
+          due: '1 февраля',
+          deeds: { topics: [{ topic: 'Логин', text: 'Отложили.' }] },
+          missed: 0,
+        },
+      },
+    },
+    noData: {
+      label: 'Данных нет',
+      description: 'Приложение о дне ничего не прислало.',
+      params: { projectId: ID },
+      data: {
+        name: 'Сайт пекарни',
+        summary: {
+          kind: 'none',
+          day: '31 декабря',
+          missed: 0,
+        },
+      },
     },
   },
 });

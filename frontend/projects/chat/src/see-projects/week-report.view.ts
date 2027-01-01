@@ -66,7 +66,7 @@ const standing = ({
 const row = (one: WeekRow, { brief, blockers: max }: Size): string =>
   [
     one.name,
-    ...(brief === 0 ? [] : [cut(one.brief, brief)]),
+    ...(brief === 0 || one.brief === undefined ? [] : [cut(one.brief, brief)]),
     ...blockers('Мешает:', few(one.blockers, max)),
     ...standing(one),
   ].join('\n');

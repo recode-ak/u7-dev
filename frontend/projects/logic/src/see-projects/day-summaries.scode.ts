@@ -3,6 +3,7 @@ import {
   GetSummaryTimeUcDef,
   ListDaySummariesUcDef,
 } from '@u7-dev/domain/reports/contract';
+import type { AppUser } from '@u7-dev/kernel';
 import {
   DaySummariesScreenDef,
   SummaryTimesScreenDef,
@@ -20,11 +21,13 @@ import {
 import { answered } from '../shared/answered';
 import { Calendar, type Days } from '../shared/calendar';
 import type { ProjectsSource } from '../shared/projects-source.types';
+import { deedsOf, isClosed } from './deeds';
 import { type DaySummary, summaryBlockers } from './summary-blockers';
 
 type Screen = typeof DaySummariesScreenDef;
 type Shown = NonNullable<DataOf<Screen>['summary']>;
-type Load = LoadContext<Screen>;
+type Words = Extract<Shown, { readonly kind: 'words' }>;
+type Load = LoadContext<Screen, AppUser>;
 type Address = Load['params'];
 type Side = NonNullable<Address['seek']>;
 
@@ -41,7 +44,7 @@ type ReadPages = (days: Days) => Promise<Pages | undefined>;
 const MONTHS_BACK = 11;
 
 /** Незнакомое — как пересказ: предупредить о неточности честнее, чем смолчать. */
-const MADE: ReadonlyMap<string, Shown['made']> = new Map([
+const MADE: ReadonlyMap<string, Words['made']> = new Map([
   ['list', 'listed'],
   ['record', 'asIs'],
   ['app', 'asIs'],
@@ -58,31 +61,44 @@ const standing = (
     : { goals: { accepted, done, total } }),
 });
 
+const story = (
+  summary: DaySummary,
+  words: NonNullable<DaySummary['words']>,
+): Pick<Words, 'text' | 'made' | 'people' | 'blockers'> => ({
+  text: words.text,
+  made: MADE.get(summary.made) ?? 'retold',
+  people: (words.people ?? []).map(({ person: { name }, text }) => ({
+    ...(name === undefined ? {} : { name }),
+    ...(text === undefined ? {} : { text }),
+  })),
+  blockers: summaryBlockers(words, summary),
+});
+
 const shown = (
   summary: DaySummary,
   all: readonly DaySummary[],
   calendar: Calendar,
-  locale: string,
+  { locale, subject }: Load['context'],
 ): Shown => {
-  const { day, from, to, timeZone, words, made, missed } = summary;
+  const { day, from, to, timeZone, words, deeds, missed } = summary;
   // Границы — по часам компании: в них её и назвали.
   const own = new Calendar({ locale, timeZone }, to);
   const twice = all.filter((one) => one.day === day).length > 1;
-  return {
+  const { due, ...goals } =
+    summary.standing === undefined ? {} : standing(summary.standing, calendar);
+  const head = {
     day: calendar.day(day),
     ...(twice ? { span: `с ${own.moment(from)} до ${own.moment(to)}` } : {}),
-    text: words.text,
-    made: MADE.get(made) ?? 'retold',
-    people: (words.people ?? []).map(({ person: { name }, text }) => ({
-      ...(name === undefined ? {} : { name }),
-      ...(text === undefined ? {} : { text }),
-    })),
-    blockers: summaryBlockers(summary),
-    ...(summary.standing === undefined
-      ? {}
-      : standing(summary.standing, calendar)),
+    ...(due === undefined || isClosed(deeds?.state) ? {} : { due }),
+    ...goals,
     missed,
   };
+  if (words !== undefined) {
+    return { kind: 'words', ...head, ...story(summary, words) };
+  }
+  if (deeds === undefined) return { kind: 'none', ...head };
+  const reading = { about: summary, calendar, reader: subject?.uuid };
+  return { kind: 'deeds', ...head, deeds: deedsOf(deeds, reading) };
 };
 
 /** По id; id чужой или не назван — итог за день, а за него пусто — ближайший раньше. */
@@ -155,12 +171,12 @@ const known =
     data[side] === undefined ? Availability.hidden() : Availability.yes();
 
 /** Код «Итоги дней». */
-export class DaySummariesScreenCode extends ScreenCode<Screen> {
+export class DaySummariesScreenCode extends ScreenCode<Screen, AppUser> {
   constructor(private readonly source: ProjectsSource) {
     super();
   }
 
-  override readonly actions: Partial<ActionSteps<Screen>> = {
+  override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
     earlier: {
       done: ({ params: { projectId }, data }) =>
         DaySummariesScreenDef.at({ projectId, ...data.earlier }),
@@ -177,7 +193,7 @@ export class DaySummariesScreenCode extends ScreenCode<Screen> {
     times: { done: () => SummaryTimesScreenDef.at({}) },
   };
 
-  override readonly availability: Partial<AvailabilityFns<Screen>> = {
+  override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {
     earlier: known('earlier'),
     later: known('later'),
     times: ({ params: { projectId } }) =>
@@ -232,7 +248,7 @@ export class DaySummariesScreenCode extends ScreenCode<Screen> {
     const end = sought === undefined ? seek : undefined;
     return ok({
       ...named(projectId === undefined ? summary.polis.name : project?.name),
-      summary: shown(summary, wide.all, calendar, context.locale),
+      summary: shown(summary, wide.all, calendar, context),
       iso: summary.day,
       ...(end === 'earlier' ? {} : turn('earlier', summary, wide, calendar)),
       ...turn('later', summary, wide, calendar),

@@ -32,7 +32,7 @@
 
 | Узел | Описание | Свойства |
 |---|---|---|
-| [Итоги дней](daySummaries.md) `daySummaries` | Итог одного дня — что сделано, кто, что мешает, срок и сколько принято; соседние дни листают. | examples: project, company, listed, twice, oldest, newest, first, quiet, unknownTime, silent |
+| [Итоги дней](daySummaries.md) `daySummaries` | Итог одного дня — что сделано, кто, что мешает, срок и сколько принято; соседние дни листают. | examples: project, company, listed, twice, oldest, newest, first, quiet, unknownTime, silent, goalTasks, agentLeft, goalTopics, yours, submitted, nested, ownCompany, currentLeft, unknownStep, noData |
 | [Что меняем?](editProject.md) `editProject` | Координатор или тот, кто ведёт проект, меняет в нём одно поле. | examples: ordered, own, lifted, closed, stranger, silent |
 | [Цель](goalCard.md) `goalCard` | Что обещали, что готово и где посмотреть; принимающий принимает или возвращает. | examples: toDecide, own, seen, byAgent, byAgentUnknown, returned, withGoals, inside, accepted, done, unfinished, none, silent |
 | [Все цели](goalList.md) `goalList` | Цели прямо внутри проекта или цели и что с каждой. | examples: several, none, silent |

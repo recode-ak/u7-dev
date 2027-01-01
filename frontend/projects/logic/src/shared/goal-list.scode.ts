@@ -1,5 +1,9 @@
 import { ListNestedGoalsUcDef } from '@u7-dev/domain/projects/contract';
-import { GoalCardScreenDef, type GoalListScreenDef } from '@u7-dev/ui';
+import {
+  GOAL_STEPS,
+  GoalCardScreenDef,
+  type GoalListScreenDef,
+} from '@u7-dev/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
@@ -14,20 +18,13 @@ import type { ProjectsSource } from './projects-source.types';
 
 type Screen = typeof GoalListScreenDef;
 
-const STEPS = {
-  next: 'впереди',
-  started: 'в работе',
-  submitted: 'ждёт приёмки',
-  accepted: 'принята',
-  done: 'сделана',
-} as const;
-
 /** Остановлена: ждать и работать уже некому. */
 const LEFT = {
-  ...STEPS,
   next: 'не начата',
   started: 'не закончена',
   submitted: 'не принята',
+  accepted: GOAL_STEPS.accepted.one,
+  done: GOAL_STEPS.done.one,
 } as const;
 
 /** Длиннее кнопка обрезает сама, а вместе с концом строки — и состояние. */
@@ -35,7 +32,7 @@ const LINE = 64;
 
 /** Номер, имя и состояние; не помещаются — короче становится имя. */
 const lineOf = (number: number, { name, state, step }: NestedGoal) => {
-  const words = (state === 'stopped' ? LEFT : STEPS)[step];
+  const words = state === 'stopped' ? LEFT[step] : GOAL_STEPS[step].one;
   const room = LINE - `${number}.  — ${words}`.length;
   const short =
     name.length <= room

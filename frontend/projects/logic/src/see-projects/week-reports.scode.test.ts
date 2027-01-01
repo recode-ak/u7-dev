@@ -367,6 +367,19 @@ describe('неделя компании', () => {
     expect(names).toEqual(['days', 'times']);
   });
 
+  it('строка без начала рассказа — неделя открывается', async () => {
+    const one = rows('app');
+    const bare = one.reports.map((told) => ({
+      ...told,
+      rows: told.rows?.map(({ polis, goal, made }) => ({ polis, goal, made })),
+    }));
+    const { data } = await open([{ ...one, reports: bare }], {});
+    expect(data).toMatchObject({
+      week: { report: { rows: [{ name: 'Сайт пекарни' }] } },
+    });
+    expect(data).not.toHaveProperty('week.report.rows.0.brief');
+  });
+
   it('приложение прислало слова о компании — строки проектов рядом', async () => {
     const both = rows('app');
     const sent = {

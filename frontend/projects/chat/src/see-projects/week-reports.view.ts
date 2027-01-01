@@ -56,7 +56,8 @@ const standing = (
 
 const rows = (text: TextBuilder, { rows, moreRows, other }: WeekReport) => {
   for (const row of rows) {
-    text.paragraph().bold(row.name).line().text(row.brief);
+    text.paragraph().bold(row.name);
+    if (row.brief !== undefined) text.line().text(row.brief);
     blockers(text, 'Мешает:', row.blockers);
     standing(text, row);
   }

@@ -5,12 +5,13 @@ import type { OutputOf } from 'dmg-core';
 export type DaySummary = OutputOf<
   typeof ListDaySummariesUcDef
 >['summaries'][number];
-type Blocker = NonNullable<DaySummary['words']['blockers']>[number];
+type Words = NonNullable<DaySummary['words']>;
+type Blocker = NonNullable<Words['blockers']>[number];
 
 /** Где мешает; там же, о чём сам итог, — не повторяем. */
-const placeOf = (
-  { polis, goal }: Blocker,
-  about: DaySummary,
+export const placeOf = (
+  { polis, goal }: Pick<Blocker, 'polis' | 'goal'>,
+  about: Pick<DaySummary, 'polis' | 'goal'>,
 ): { readonly place?: string } => {
   if (goal !== undefined) {
     return goal.projectId === about.goal?.projectId ? {} : { place: goal.name };
@@ -19,11 +20,13 @@ const placeOf = (
 };
 
 /** Помехи итога; «возможно, снятые» — после живых. */
-export const summaryBlockers = (summary: DaySummary): SummaryBlockers => {
-  const { blockers = [], moreBlockers = 0 } = summary.words;
+export const summaryBlockers = (
+  { blockers = [], moreBlockers = 0 }: Words,
+  about: DaySummary,
+): SummaryBlockers => {
   const shown = blockers.map((blocker) => ({
     text: blocker.text,
-    ...placeOf(blocker, summary),
+    ...placeOf(blocker, about),
     maybeCleared: blocker.maybeCleared !== undefined,
   }));
   return {

@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'bun:test';
+import type { Deeds } from '@u7-dev/ui';
+import { TextBuilder } from 'dmg-ui/chat-ui';
+import { deedsText } from './deeds-text';
+
+// Чего примеры экрана не показывают: когда строки нет или она другая.
+
+const said = (deeds: Deeds) => {
+  const text = new TextBuilder();
+  deedsText(text, deeds, undefined);
+  return text
+    .build()
+    .map((part) => part.text)
+    .join('')
+    .trim();
+};
+
+describe('итог из дел словами', () => {
+  it('открытых задач нет — об оставшихся ни слова', () => {
+    expect(
+      said({ tasks: { done: [{ text: 'Убрать стенд', by: 'agent' }] } }),
+    ).toBe('Сделано за день\nУбрать стенд (агент)');
+  });
+
+  it('видны не все открытые — «ведёт агент» у каждой, а не у всех разом', () => {
+    const open = [{ text: 'Работа в паре', by: 'agent' as const }];
+    expect(said({ tasks: { open, left: 5 } })).toBe(
+      'Осталось задач: 5\nРабота в паре — ведёт агент\nИ ещё: 4',
+    );
+  });
+
+  it('в «Текущих» всё сделано — без «осталось: 0»', () => {
+    expect(said({ current: { tasks: { done: 2, left: 0 } } })).toBe(
+      'Текущие\nЗадач сделано: 2',
+    );
+  });
+});
