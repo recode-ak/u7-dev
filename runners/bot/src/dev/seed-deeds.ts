@@ -23,9 +23,12 @@ export const seedDeeds = async (
   source: { app: string },
   whose: Whose,
   now: Timestamp,
+  /** Перед каждой командой: стоячие часы мира тестов двигает он сам. */
+  tick: () => void = () => {},
 ): Promise<void> => {
   const { app } = source;
   const send: GoalSender = async (command, caller, trace) => {
+    tick();
     source.app = trace.channel?.name ?? app;
     try {
       return await api.dispatch(ProjectsModuleDef, command, caller, trace);

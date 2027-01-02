@@ -66,6 +66,9 @@ const elsewhere = async (uc: string, change: object) => {
   }
 };
 
+/** Заголовок экрана, куда возвращает правка: на кнопке карточки те же слова. */
+const MORE = ' ›\nЕщё о проекте\n';
+
 /** «Изменить» — в «Ещё о проекте», не на самой карточке. */
 const change = async (who: ReturnType<BotWorld['person']>) => {
   await who.press('Ещё о проекте');
@@ -223,6 +226,7 @@ describe('«Изменить»', () => {
     await say('Проверяю.');
     await leader.press('✅ Отправить');
     expect(leader.last().text).toContain('Так уже и записано.');
+    expect(leader.last().text).toContain(MORE);
   });
 
   it('срок снимают — его больше нет', async () => {
@@ -259,6 +263,20 @@ describe('«Изменить»', () => {
     expect(leader.last().text).toContain('Не знаю, записалось ли.');
     expect(leader.last().text).not.toContain('Готово');
     expect(leader.labels()).not.toContain('✅ Отправить');
+    expect(leader.last().text).toContain(MORE);
+    expect(leader.last().text).toContain('📁 Сайт булочной ›');
+  });
+
+  it('проекта больше нет — сказано, открыты «Дела»', async () => {
+    const leader = await editing();
+    await leader.press('Имя');
+    await say('Сайт булочной');
+    await say('Так зовём.');
+    service.replace([COMPANY]);
+    await leader.press('✅ Отправить');
+    expect(leader.last().text).toStartWith(
+      'Проект теперь не у нашей компании, ничего не записано.\n\nДела u7-dev\n',
+    );
   });
 
   it('посторонний «Изменить» не видит, а в «Истории» — что, кто и почему', async () => {

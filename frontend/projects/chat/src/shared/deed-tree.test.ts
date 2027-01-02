@@ -163,6 +163,19 @@ describe('пятнадцать самых длинных строк', () => {
   const said = (message: ViewMessage) =>
     'text' in message ? message.text.map(({ text }) => text).join('') : '';
 
+  const closed = ClosedDeedsView.render(
+    {
+      data: {
+        place: { kind: 'goal', name: LONG },
+        deeds: deeds.map((deed) => ({
+          ...deed,
+          place: `Место ${deed.number} ${LONG}`,
+        })),
+      },
+    } as never,
+    kit,
+  );
+
   it.each([
     [
       '«Дела»',
@@ -172,18 +185,7 @@ describe('пятнадцать самых длинных строк', () => {
       ),
     ],
     ['«Текущие»', CurrentDeedsView.render({ data: { deeds } } as never, kit)],
-    [
-      '«Закрытые»',
-      ClosedDeedsView.render(
-        {
-          data: {
-            place: { kind: 'goal', name: LONG },
-            deeds: deeds.map((deed) => ({ ...deed, place: LONG })),
-          },
-        } as never,
-        kit,
-      ),
-    ],
+    ['«Закрытые»', closed],
     [
       'проект',
       ProjectCardView.render(
@@ -231,5 +233,17 @@ describe('пятнадцать самых длинных строк', () => {
       ...messages.slice(1).map(() => 0),
       16,
     ]);
+  });
+
+  it('«Закрытые»: место дошло у каждой строки, сразу под ней', () => {
+    const lines = [closed].flat().map(said).join('\n').split('\n');
+    for (const { number, name } of deeds) {
+      const at = lines.findIndex((line) =>
+        line.startsWith(`${number}. ${name.slice(0, 100)}`),
+      );
+      expect(lines[at + 1]).toStartWith(
+        `   🎯 Место ${number} ${LONG.slice(0, 80)}`,
+      );
+    }
   });
 });

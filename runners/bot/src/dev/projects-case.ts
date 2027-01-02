@@ -6,7 +6,7 @@ import type { ChatCase } from 'dmg-ui/tg-bot/testing';
  */
 export const projectsCase: ChatCase = {
   title: 'Дела',
-  version: 19,
+  version: 20,
   steps: [
     {
       who: 'saule',
@@ -114,13 +114,19 @@ export const projectsCase: ChatCase = {
       expect: [
         '📁 Сайт пекарни ›',
         'Закрытые',
-        '🎯 Форма заказа · принята',
+        '1. Напечатать листовки с адресом сайта для покупателей в магазине · отменена',
         '🎯 Калькулятор калорий для каждой булки · остановлена',
-        '10. ',
+        '10. 🎯 Форма заказа · принята',
       ],
       absent: ['11. ', 'Сфотографировать хлеб'],
       expectBtn: ['10', 'К проекту', 'Все дела', 'Назад'],
       absentBtn: 'Ещё дела',
+    },
+    {
+      who: 'saule',
+      press: '10',
+      expect: ['🎯 Форма заказа', 'Принята', 'Слова приёмки'],
+      expectBtn: ['К проекту', 'Все дела'],
     },
     { who: 'saule', press: 'К проекту', expect: 'Ведёт Нурлан' },
     {
@@ -315,7 +321,7 @@ export const projectsCase: ChatCase = {
     {
       who: 'nurlan',
       press: 'Закрытые · 11',
-      expect: 'Сфотографировать хлеб для сайта · сделана',
+      expect: '1. Сфотографировать хлеб для сайта · сделана',
       expectBtn: '11',
     },
   ],

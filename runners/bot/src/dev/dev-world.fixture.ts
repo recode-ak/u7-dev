@@ -46,6 +46,11 @@ export const devWorld = async (
     },
   );
   if (!app || !made) throw new Error('приложение не собрано');
-  await seedDeeds(app, made.source, whose, made.now);
+  // Как в настоящем боте: закрытое раньше и записано раньше. По миллисекунде на
+  // команду — порядок есть, а до полуночи не дойти.
+  const { core } = world;
+  await seedDeeds(app, made.source, whose, made.now, () =>
+    core.setNow(core.now() + 1),
+  );
   return { world, whose };
 };
