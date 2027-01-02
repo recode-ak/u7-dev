@@ -15,6 +15,7 @@ import {
   DaySummariesScreenDef,
   ProjectCardScreenDef,
   ProjectListScreenDef,
+  ProjectMoreScreenDef,
   ProjectWorkScreenDef,
 } from '@u7-dev/ui';
 import { CoreErrors, ErrorDef, err, type OutputOf, ok } from 'dmg-core';
@@ -73,7 +74,7 @@ describe('список', () => {
 
     expect(data).toMatchObject({
       readable: true,
-      projects: [{ name: 'б' }, { name: 'в' }, { name: 'а' }],
+      deeds: [{ name: 'б' }, { name: 'в' }, { name: 'а' }],
     });
   });
 
@@ -86,7 +87,7 @@ describe('список', () => {
       company: 'u7-dev',
       canStart: false,
       isMember: false,
-      projects: [],
+      deeds: [],
     });
     expect(quiet.logger.records).toEqual([]);
 
@@ -246,20 +247,18 @@ describe('страница проекта', () => {
       project: {
         company: 'u7-dev',
         name: 'Сайт пекарни',
-        customer: 'Пекарня',
         state: 'open',
         due: '1 июня',
-        goals: { accepted: 1, done: 0, submitted: 0, started: 1, total: 2 },
-        result: 'Заказы приходят с сайта.',
         manager: 'Нурлан',
         managerLeft: false,
-        dueMoves: 1,
       },
       deeds: [
         {
+          kind: 'goal',
           id: GOAL.projectId,
-          group: 'goals',
-          number: 1,
+          goalId: PROJECT_ID,
+          number: '1',
+          level: 1,
           name: 'Форма',
           words: 'в работе',
           line: '1. 🎯 Форма — в работе',
@@ -290,11 +289,10 @@ describe('страница проекта', () => {
 
     expect((await view(kit, card)).data).toMatchObject({
       deeds: [
-        { number: 4, words: 'ждёт приёмки' },
-        { number: 3, words: 'в работе' },
-        { number: 2, words: 'впереди' },
+        { number: '1', name: 'Сдана', words: 'ждёт приёмки' },
+        { number: '2', name: 'Идёт', words: 'в работе' },
+        { number: '3', name: 'Впереди', words: 'впереди' },
       ],
-      finished: { goals: 1 },
     });
   });
 
@@ -953,10 +951,11 @@ describe('итоги дней', () => {
     expect(logger.records).toEqual([]);
   });
 
-  it('с карточки — одной кнопкой; проект не прочитать — её нет', async () => {
+  it('с «Ещё о проекте»; проект не прочитать — её нет', async () => {
     const { kit } = projectsKit();
-    expect(names(await view(kit, card))).toContain('days');
+    const about = ProjectMoreScreenDef.at({ projectId: PROJECT_ID });
+    expect(names(await view(kit, about))).toContain('days');
     kit.ucs.answer(GetProjectUcDef, SILENT);
-    expect(names(await view(kit, card))).not.toContain('days');
+    expect(names(await view(kit, about))).not.toContain('days');
   });
 });

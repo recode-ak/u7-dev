@@ -69,6 +69,7 @@ describe('«Ещё о проекте»', () => {
 
   it.each([
     ['work', 'projectWork', { projectId, period: 'week' }],
+    ['days', 'daySummaries', { projectId }],
     ['history', 'projectHistory', { projectId }],
     [
       'goals',
@@ -93,6 +94,22 @@ describe('«Ещё о проекте»', () => {
     const { goals: _, ...bare } = PROJECT;
     kit.ucs.answer(GetProjectUcDef, ok(bare));
     expect(await names(more)).not.toContain('goals');
+  });
+
+  it('для кого, что обещали, срок и сколько раз его меняли', async () => {
+    expect((await open(more)).view().data).toMatchObject({
+      customer: 'Пекарня',
+      result: 'Заказы приходят с сайта.',
+      due: '1 июня',
+      dueMoves: 1,
+    });
+    const { customer, due, ...bare } = PROJECT;
+    expect([customer, due]).toEqual(['Пекарня', '2026-06-01']);
+    kit.ucs.answer(GetProjectUcDef, ok({ ...bare, dueMoves: 0 }));
+    const { data } = (await open(more)).view();
+    expect(data).toMatchObject({ customer: 'u7-dev' });
+    expect(data).not.toHaveProperty('due');
+    expect(data).not.toHaveProperty('dueMoves');
   });
 
   it('цель из «Текущих» — сказано, что цель', async () => {

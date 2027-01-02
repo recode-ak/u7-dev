@@ -6,20 +6,16 @@ import {
 import { CurrentDeedsScreenDef, type WaitingDeedsScreenDef } from '@u7-dev/ui';
 import type { DataOf, ReadPort } from 'dmg-ui';
 import { answered } from './answered';
-import { openTasks } from './deed-rows';
 import type { NestedGoal } from './goal.types';
 import { acceptorWords, goalWords, waits, waitsFor } from './goal-words';
 import type { ProjectsSource } from './projects-source.types';
 import type { ListedTask } from './task.types';
-import { isNobodys, isOffered, taskWords } from './task-words';
+import { isNobodys, isOffered, openTasks, taskWords } from './task-words';
 
 type Reader = string | undefined;
 type Row = DataOf<typeof WaitingDeedsScreenDef>['deeds'][number];
 /** Дело, которого ждут; кнопку ставит экран. */
-export type WaitingDeed = Omit<Row, 'line'> & {
-  /** Слова без заголовка группы: в `words` — только то, чего он не сказал. */
-  readonly alone: string;
-};
+type WaitingDeed = Omit<Row, 'line'>;
 type Waiting = WaitingDeed & { readonly since: number };
 
 type Found = {
@@ -36,15 +32,12 @@ const GROUPS = ['yours', 'nobody', 'acceptance'] as const;
 const goalSaid = (
   goal: NestedGoal,
   reader: Reader,
-): Pick<Waiting, 'group' | 'words' | 'alone'> => {
-  const state = goalWords(goal, reader);
+): Pick<Waiting, 'group' | 'words'> => {
   if (waitsFor(goal, reader)) {
-    return { group: 'yours', words: state, alone: state };
+    return { group: 'yours', words: goalWords(goal, reader) };
   }
   const words = acceptorWords(goal);
-  return words === undefined
-    ? { group: 'acceptance', alone: state }
-    : { group: 'acceptance', words, alone: `${state}, ${words}` };
+  return { group: 'acceptance', ...(words === undefined ? {} : { words }) };
 };
 
 const ofGoal = (goal: NestedGoal, reader: Reader): Waiting => ({
@@ -73,20 +66,28 @@ const ofTask = (
   task: ListedTask,
   nested: Found['nested'],
   reader: Reader,
-): Waiting => {
-  const alone = taskWords(task, reader);
-  return {
-    id: task.taskId,
-    kind: 'task',
-    name: task.text,
-    // Исполнитель ушёл — взять её нельзя и тому, кому её предлагали.
-    ...(isOffered(task, reader)
-      ? { group: 'yours', words: alone }
-      : { group: 'nobody' }),
-    alone,
-    ...placeOf(task, nested),
-    since: task.since,
-  };
+): Waiting => ({
+  id: task.taskId,
+  kind: 'task',
+  name: task.text,
+  // Исполнитель ушёл — взять её нельзя и тому, кому её предлагали.
+  ...(isOffered(task, reader)
+    ? { group: 'yours', words: taskWords(task, reader) }
+    : { group: 'nobody' }),
+  ...placeOf(task, nested),
+  since: task.since,
+});
+
+/** Сданное без приёмки и задачи, которые ждут, кто возьмёт. */
+const awaited = ({ goals, tasks }: Pick<Found, 'goals' | 'tasks'>) => ({
+  goals: goals.filter(waits),
+  tasks: openTasks(tasks).filter(isNobodys),
+});
+
+/** Сколько дел ждут: столько же строк на их экране. */
+export const waitingCount = (found: Pick<Found, 'goals' | 'tasks'>): number => {
+  const { goals, tasks } = awaited(found);
+  return goals.length + tasks.length;
 };
 
 /**
@@ -95,20 +96,20 @@ const ofTask = (
  * не входят: их ход известен.
  */
 export const waitingDeeds = (
-  { goals, tasks, nested }: Found,
+  { nested, ...found }: Found,
   reader: Reader,
-): readonly WaitingDeed[] =>
-  [
-    ...goals.filter(waits).map((goal) => ofGoal(goal, reader)),
-    ...openTasks(tasks)
-      .filter(isNobodys)
-      .map((task) => ofTask(task, nested, reader)),
+): readonly WaitingDeed[] => {
+  const { goals, tasks } = awaited(found);
+  return [
+    ...goals.map((goal) => ofGoal(goal, reader)),
+    ...tasks.map((task) => ofTask(task, nested, reader)),
   ]
     .toSorted(
       (a, b) =>
         GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group) || a.since - b.since,
     )
     .map(({ since, ...deed }) => deed);
+};
 
 type Reads = ReadPort<{
   readonly reads: readonly [

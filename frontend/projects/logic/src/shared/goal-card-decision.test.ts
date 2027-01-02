@@ -6,6 +6,7 @@ import {
 } from '@u7-dev/domain/company/contract';
 import {
   ListNestedGoalsUcDef,
+  ListTasksUcDef,
   ProjectErrors,
 } from '@u7-dev/domain/projects/contract';
 import {
@@ -22,8 +23,10 @@ import {
   GOAL,
   MANAGER,
   NOW,
+  nestedGoals,
   PROJECT_ID,
   projectsKit,
+  TASK,
 } from '../projects-kit.fixture';
 import type { NestedGoal } from './goal.types';
 
@@ -57,7 +60,7 @@ const at = (params: object = {}) =>
 
 let kit: Kit;
 const plan = (goals: NestedGoal[]) =>
-  kit.ucs.answer(ListNestedGoalsUcDef, ok(goals));
+  kit.ucs.answer(ListNestedGoalsUcDef, nestedGoals(goals));
 const open = (address: Address) =>
   kit.runtime.open(address, RuntimeKit.options({}));
 const data = async (address: Address) => (await open(address)).view().data;
@@ -88,7 +91,7 @@ beforeEach(() => {
 describe('карточка цели', () => {
   it('цели в адресе нет — та, что ждёт приёмки; другая ждущая известна', async () => {
     expect(await data(at())).toMatchObject({
-      goal: { projectId: id(3), number: 3 },
+      goal: { projectId: id(3) },
       waiting: id(4),
       total: 4,
     });
@@ -316,6 +319,35 @@ describe('решение', () => {
       note: 'Готово, цель «Цель 3» принята.',
     });
   });
+
+  it.each([
+    ['acceptOrdered', { words: 'Работает', basis: 'own' }, 'принята'],
+    ['giveBack', { words: 'Нет чека' }, 'снова в работе'],
+  ])(
+    '%s на цели с деревом — следующая, что ждёт',
+    async (name, input, said) => {
+      plan([
+        ...GOALS,
+        goal(5, 'started', { goalId: id(3) }),
+        goal(6, 'submitted', { goalId: id(3) }),
+      ]);
+      kit.ucs.answer(
+        ListTasksUcDef,
+        ok([{ ...TASK, goal: { projectId: id(5), name: 'Цель 5' } }]),
+      );
+      const from = at({ projectId: id(3), page: 2 });
+      expect(await data(from)).toMatchObject({
+        deeds: [{ number: '1' }, { number: '2' }, { number: '2.1' }],
+      });
+      // Ждущая внутри неё — не соседка: следующая стоит рядом с решённой.
+      const moved = await act(from, name, input);
+      expect(moved).toHaveProperty('address.params', {
+        goalId: PROJECT_ID,
+        projectId: id(4),
+      });
+      expect(moved).toMatchObject({ note: expect.stringContaining(said) });
+    },
+  );
 
   it('следующая ждущая — в выбранном порядке', async () => {
     plan([

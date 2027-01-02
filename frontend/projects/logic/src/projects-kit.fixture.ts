@@ -17,6 +17,7 @@ import { AppCodeLoaders } from 'dmg-ui';
 import { ForeignCodes } from 'dmg-ui/testing';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { ReportsUiModuleDef, TasksUiModuleDef } from 'open-polis/tasks-ui';
+import * as v from 'valibot';
 import { projectsCodes } from './projects-codes';
 import type { NestedGoal } from './shared/goal.types';
 import type { Task } from './shared/task.types';
@@ -74,6 +75,19 @@ export const GOAL: NestedGoal = {
   within: [{ projectId: PROJECT_ID, name: 'Сайт пекарни' }],
   acceptors: [{ personId: MANAGER, name: 'Нурлан' }],
 };
+
+/** Цели, как их отдаёт open-polis: компании — все, внутри одной — её прямые. */
+export const nestedGoals =
+  (goals: readonly NestedGoal[]) =>
+  ({ input }: { readonly input: unknown }) => {
+    const { goalId } = v.parse(
+      v.object({ goalId: v.optional(v.string()) }),
+      input,
+    );
+    return ok(
+      goals.filter((goal) => goalId === undefined || goal.goalId === goalId),
+    );
+  };
 
 /** Сданная цель прямо внутри `PROJECT`; `at` — когда сдали. */
 export const submittedGoal = (

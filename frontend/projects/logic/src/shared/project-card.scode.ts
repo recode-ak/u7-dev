@@ -1,22 +1,16 @@
 import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
 import {
   GetProjectUcDef,
-  ListNestedGoalsUcDef,
   ListProjectsUcDef,
-  ListTasksUcDef,
 } from '@u7-dev/domain/projects/contract';
 import type { AppUser } from '@u7-dev/kernel';
 import {
   CurrentDeedsScreenDef,
-  DaySummariesScreenDef,
-  GoalCardScreenDef,
   HaveTaskScreenDef,
   NewProjectScreenDef,
   ProjectCardScreenDef,
   ProjectListScreenDef,
   ProjectMoreScreenDef,
-  TaskCardScreenDef,
-  WholeTreeScreenDef,
 } from '@u7-dev/ui';
 import { type DomainError, type OutputOf, ok, type Result } from 'dmg-core';
 import {
@@ -29,12 +23,12 @@ import {
 } from 'dmg-ui';
 import { answered } from './answered';
 import { Calendar } from './calendar';
+import { DeedTree } from './deed-tree';
 import { inOrder } from './in-order';
+import { openDeed } from './open-deed';
 import { ownProjects } from './own-projects';
-import { projectInside } from './project-deeds';
-import { projectFacts } from './project-facts';
 import type { ProjectsSource } from './projects-source.types';
-import { carried } from './projects-view';
+import { readInside } from './read-inside';
 import { shownIf } from './shown-if';
 
 type Screen = typeof ProjectCardScreenDef;
@@ -48,14 +42,14 @@ const card = (
   project: Project,
   calendar: Calendar,
 ): NonNullable<Data['project']> => {
-  const { polis, result, manager, managerLeft, dueMoves, closed } = project;
+  const { name, polis, state, due, manager, managerLeft, closed } = project;
   return {
-    ...projectFacts(project, calendar),
+    name,
     company: polis.name,
-    result,
+    state,
+    ...(due === undefined ? {} : { due: calendar.day(due) }),
     ...(manager.name === undefined ? {} : { manager: manager.name }),
     managerLeft,
-    dueMoves,
     ...(closed === undefined ? {} : { closed: calendar.at(closed.at) }),
     ...(closed?.reason === undefined ? {} : { reason: closed.reason.text }),
   };
@@ -64,7 +58,7 @@ const card = (
 /** Порядок списка: едет с человеком, пока он смотрит проекты. */
 const viewOf = ({ projectId, page, ...view }: Params) => view;
 
-/** Тот же проект, другая страница целей. */
+/** Тот же проект, другая страница дел. */
 const turn = ({ params, data: { projectId } }: Place, page: number) =>
   ProjectCardScreenDef.at({
     ...params,
@@ -74,7 +68,7 @@ const turn = ({ params, data: { projectId } }: Place, page: number) =>
 
 const opened = shownIf(({ projectId }: Data) => projectId !== undefined);
 
-/** Код карточки проекта: сам проект и открытые дела внутри. */
+/** Код карточки проекта: сам проект и дерево открытых дел внутри. */
 export class ProjectCardScreenCode extends ScreenCode<Screen, AppUser> {
   constructor(private readonly source: ProjectsSource) {
     super();
@@ -82,30 +76,11 @@ export class ProjectCardScreenCode extends ScreenCode<Screen, AppUser> {
 
   override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
     open: {
-      done: ({ params, data: { projectId, deeds }, input: { id } }) =>
-        projectId === undefined ||
-        deeds?.find((deed) => deed.id === id)?.group === 'tasks'
-          ? TaskCardScreenDef.at({ ...carried(params), taskId: id })
-          : GoalCardScreenDef.at({
-              ...carried(params),
-              goalId: projectId,
-              projectId: id,
-            }),
+      done: ({ params, data: { deeds }, input: { id } }) =>
+        openDeed(deeds, id, viewOf(params)),
     },
     first: { done: (place) => turn(place, 1) },
     more: { done: (place) => turn(place, (place.data.page ?? 1) + 1) },
-    days: {
-      done: ({ params, data: { projectId } }) =>
-        projectId === undefined
-          ? ProjectListScreenDef.at(viewOf(params))
-          : DaySummariesScreenDef.at({ projectId }),
-    },
-    wholeTree: {
-      done: ({ params, data: { projectId } }) =>
-        projectId === undefined
-          ? ProjectListScreenDef.at(viewOf(params))
-          : WholeTreeScreenDef.at({ ...viewOf(params), projectId }),
-    },
     about: {
       done: ({ params, data: { projectId } }) =>
         projectId === undefined
@@ -123,8 +98,6 @@ export class ProjectCardScreenCode extends ScreenCode<Screen, AppUser> {
   override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {
     first: shownIf(({ page = 1 }) => page > 1),
     more: shownIf(({ more }) => more === true),
-    days: shownIf(({ project }) => project !== undefined),
-    wholeTree: shownIf(({ beyond }) => beyond === true),
     about: opened,
     current: shownIf(({ current }) => current === true),
     list: opened,
@@ -148,30 +121,27 @@ export class ProjectCardScreenCode extends ScreenCode<Screen, AppUser> {
         ? await this.firstOf(read, params)
         : { projectId: params.projectId, empty: false };
     const { projectId, empty } = first;
-    const [found, may] = await Promise.all([
+    const [found, may, inside] = await Promise.all([
       projectId === undefined
         ? undefined
         : read(GetProjectUcDef, { projectId }),
       read(GetProjectRightsUcDef, { companyId: polisId }),
+      projectId === undefined ? undefined : readInside(this.source, read),
     ]);
     const { canStart = false, isMember = false } =
       answered(this.source, 'права на проекты', may) ?? {};
     const seen = { empty, canStart, isMember };
-    if (projectId === undefined || found === undefined) return ok(seen);
+    if (!projectId || !found || !inside) return ok(seen);
     const project = answered(this.source, 'проект', found);
     if (project === undefined) return ok({ ...seen, projectId });
+    const tree = new DeedTree(inside, context.subject?.uuid);
     return ok({
       ...seen,
       projectId,
       project: card(project, new Calendar(context, clock())),
       ...(project.current ? { current: true as const } : {}),
-      ...(project.state === 'open'
-        ? await this.inside(read, project, {
-            projectId,
-            page: params.page,
-            reader: context.subject?.uuid,
-          })
-        : {}),
+      ...tree.page(tree.inside(projectId), params.page),
+      ...tree.missing,
     });
   }
 
@@ -189,24 +159,5 @@ export class ProjectCardScreenCode extends ScreenCode<Screen, AppUser> {
     return first === undefined
       ? { empty: found !== undefined }
       : { projectId: first.projectId, empty: false };
-  }
-
-  private async inside(
-    read: Read,
-    { goals: count }: Project,
-    place: Parameters<typeof projectInside>[2],
-  ) {
-    const [goals, tasks] = await Promise.all([
-      // Целей не заводили — спрашивать не о чем.
-      count === undefined
-        ? ok([])
-        : read(ListNestedGoalsUcDef, { goalId: place.projectId }),
-      read(ListTasksUcDef, { polisId: this.source.polisId }),
-    ]);
-    return projectInside(
-      answered(this.source, 'цели проекта', goals),
-      answered(this.source, 'задачи проекта', tasks),
-      place,
-    );
   }
 }

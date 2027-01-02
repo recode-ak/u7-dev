@@ -12,7 +12,7 @@
 
 - → Читает UC: [Полис](../../u7-dev/polis/getPolis.md) (внешний модуль), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль), [Час итога дня](../../u7-dev/reports/getSummaryTime.md) (внешний модуль), [Итоги дней](../../u7-dev/reports/listDaySummaries.md) (внешний модуль)
 - ← Включает: [Дела компании](seeProjects.md)
-- ← Ведёт на экран: [Итог компании](daySummaries.md#company), [Итог подразделения](daySummaries.md#department), [« Раньше](daySummaries.md#earlier), [Позже »](daySummaries.md#later), [Итог проекта](daySummaries.md#project), [На уровень выше](daySummaries.md#upper), [Итоги дней](projectCard.md#days), [Открыть итог](reportParts.md#open), [По дням](weekReports.md#days)
+- ← Ведёт на экран: [Итог компании](daySummaries.md#company), [Итог подразделения](daySummaries.md#department), [« Раньше](daySummaries.md#earlier), [Позже »](daySummaries.md#later), [Итог проекта](daySummaries.md#project), [На уровень выше](daySummaries.md#upper), [Итоги дней](projectMore.md#days), [Открыть итог](reportParts.md#open), [По дням](weekReports.md#days)
 - ← Ведёт на экран: [Итог дня](daySummary.md), [Итог недели](weekReport.md)
 
 ## Состав

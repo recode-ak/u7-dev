@@ -22,6 +22,7 @@ import {
   GOAL,
   MANAGER,
   NOW,
+  nestedGoals,
   POLIS_ID,
   PROJECT,
   PROJECT_ID,
@@ -30,8 +31,9 @@ import {
   submittedGoal,
   TASK,
 } from '../projects-kit.fixture';
+import type { NestedGoal } from './goal.types';
 
-// «Дела»: проекты компании со счётом целей и порядок, который едет с человеком.
+// «Дела»: «Текущие» и проекты одним деревом и порядок, который едет с человеком.
 
 type Kit = ReturnType<typeof projectsKit>['kit'];
 type Project = OutputOf<typeof ListProjectsUcDef>[number];
@@ -74,8 +76,13 @@ const data = async (address = at()) =>
   v.parse(ProjectListScreenDef.data, (await open(address)).view().data);
 const names = async (address = at()) =>
   (await open(address)).view().actions.map(({ name }) => name);
+/** Имена первой ступени: проекты и «Текущие». */
 const shown = async (address = at()) =>
-  (await data(address)).projects.map(({ name }) => name);
+  (await data(address)).deeds
+    ?.filter(({ level }) => level === 1)
+    .map(({ name }) => name);
+const lines = async (address = at()) =>
+  (await data(address)).deeds?.map(({ line }) => line);
 const Moved = v.object({
   address: v.object({ screen: v.string(), params: v.looseObject({}) }),
 });
@@ -97,56 +104,63 @@ beforeEach(() => {
 });
 
 describe('строки «Дел»', () => {
-  it('счёт целей: сперва, где есть что принять; нулей нет; целей нет — нет и строки', async () => {
-    projects(
-      project('Тихий'),
-      project('Всякое', {
-        goals: {
-          accepted: 2,
-          done: 1,
-          submitted: 1,
-          started: 3,
-          total: 9,
-          stopped: 4,
-        },
-      }),
-      project('Ждёт', { goals: { ...NONE, submitted: 2, total: 2 } }),
+  const inSite = (
+    name: string,
+    more: Partial<NestedGoal> = {},
+  ): NestedGoal => ({
+    ...GOAL,
+    projectId: testUuid(name),
+    goalId: testUuid('Сайт'),
+    name,
+    ...more,
+  });
+
+  it('проекты и открытое в них — одним деревом', async () => {
+    projects(project('Тихий'), project('Сайт'));
+    kit.ucs.answer(
+      ListNestedGoalsUcDef,
+      nestedGoals([inSite('Оплата'), inSite('Форма', { step: 'submitted' })]),
     );
-    expect((await data()).projects).toEqual([
-      {
-        projectId: testUuid('Всякое'),
-        number: 1,
-        name: 'Всякое',
-        line: '1. Всякое',
-        words: 'ждут приёмки: 1, в работе: 3, впереди: 2',
-      },
-      {
-        projectId: testUuid('Ждёт'),
-        number: 2,
-        name: 'Ждёт',
-        line: '2. Ждёт',
-        words: 'ждут приёмки: 2',
-      },
-      {
-        projectId: testUuid('Тихий'),
-        number: 3,
-        name: 'Тихий',
-        line: '3. Тихий',
-      },
+    kit.ucs.answer(
+      ListTasksUcDef,
+      ok([
+        { ...TASK, goal: { projectId: testUuid('Оплата'), name: 'Оплата' } },
+      ]),
+    );
+    expect(await lines(at({ order: 'since' }))).toEqual([
+      '1. 📁 Тихий',
+      '2. 📁 Сайт',
+      '2.1 🎯 Форма — ждёт приёмки',
+      '2.2 🎯 Оплата — в работе',
+      '2.2.1 Проверить заказ с телефона — никто не взял',
     ]);
   });
 
-  it('всё принято — открытого нет, строки тоже', async () => {
-    projects(project('Готов', { goals: { ...NONE, accepted: 2, total: 2 } }));
-    expect((await data()).projects[0]).not.toHaveProperty('words');
+  it('не влезло — проекты свёрнуты: сколько внутри и сколько ждёт читателя', async () => {
+    projects(project('Сайт'));
+    kit.ucs.answer(
+      ListNestedGoalsUcDef,
+      nestedGoals([
+        ...Array.from({ length: 15 }, (_, i) => inSite(`Цель ${i}`)),
+        inSite('Форма', { step: 'submitted' }),
+      ]),
+    );
+    expect(await lines()).toEqual(['1. 📁 Сайт — внутри 16']);
+    const seen = v.parse(
+      ProjectListScreenDef.data,
+      await roadOf(kit, MANAGER).data(at()),
+    );
+    expect(seen.deeds).toMatchObject([
+      { name: 'Сайт', inside: 'внутри 16, ждёт тебя 1' },
+    ]);
   });
 
-  it('длинное имя на кнопке короче, в тексте целиком', async () => {
+  it('длинное имя в подписи короче, в тексте целиком', async () => {
     const name = 'я'.repeat(100);
     projects(project(name));
-    const [row] = (await data()).projects;
+    const [row] = (await data()).deeds ?? [];
     expect(row?.name).toBe(name);
-    expect(row?.line).toHaveLength(64);
+    expect(row?.line.length).toBeLessThanOrEqual(64);
   });
 
   it('«Текущих» не просим и не показываем', async () => {
@@ -197,7 +211,7 @@ describe('порядок показа', () => {
       const open = await shown(at({ order }));
       expect(open).toHaveLength(3);
       expect(await shown(at({ order, closed: true }))).toEqual([
-        ...open,
+        ...(open ?? []),
         'Выполнен',
         'Остановлен',
       ]);
@@ -215,10 +229,10 @@ describe('закрытые', () => {
     projects(...closed, project('Идёт'));
     expect(await shown()).toEqual(['Идёт']);
     expect(await shown(at({ closed: false }))).toEqual(['Идёт']);
-    expect((await data(at({ closed: true }))).projects).toMatchObject([
-      { name: 'Идёт', number: 1 },
-      { name: 'Выполнен', number: 2, words: 'выполнен' },
-      { name: 'Остановлен', number: 3, words: 'остановлен' },
+    expect(await lines(at({ closed: true }))).toEqual([
+      '1. 📁 Идёт',
+      '2. 📁 Выполнен — выполнен',
+      '3. 📁 Остановлен — остановлен',
     ]);
   });
 
@@ -231,16 +245,16 @@ describe('закрытые', () => {
 describe('страницы', () => {
   const view = { order: 'since', closed: true } as const;
 
-  it('девятый — на второй, номер сквозной; порядок цел', async () => {
-    projects(...many(9));
+  it('шестнадцатый — на второй, номер сквозной; порядок цел', async () => {
+    projects(...many(16));
     expect(await data()).toMatchObject({ page: 1, more: true });
-    expect(await shown()).toHaveLength(8);
+    expect(await shown()).toHaveLength(15);
     expect(await names()).not.toContain('first');
 
     const second = await go(at(view), 'more');
     expect(second.params).toEqual({ ...view, page: 2 });
     const seen = await data(at({ ...view, page: 2 }));
-    expect(seen).toMatchObject({ page: 2, projects: [{ number: 9 }] });
+    expect(seen).toMatchObject({ page: 2, deeds: [{ number: '16' }] });
     expect(seen).not.toHaveProperty('more');
     expect(await names(at({ page: 2 }))).not.toContain('more');
     expect((await go(at({ ...view, page: 2 }), 'first')).params).toEqual({
@@ -250,18 +264,18 @@ describe('страницы', () => {
   });
 
   it('страницы из адреса уже нет — последняя', async () => {
-    projects(...many(9));
+    projects(...many(16));
     expect(await data(at({ page: 7 }))).toMatchObject({
       page: 2,
-      projects: [{ number: 9 }],
+      deeds: [{ number: '16' }],
     });
   });
 
   it('страница — только этого списка: в проект и «Опции» не едет', async () => {
-    projects(...many(9));
-    const projectId = testUuid('Проект 9');
+    projects(...many(16));
+    const projectId = testUuid('Проект 16');
     const second = at({ ...view, page: 2 });
-    expect((await go(second, 'open', { projectId })).params).toEqual({
+    expect((await go(second, 'open', { id: projectId })).params).toEqual({
       ...view,
       projectId,
     });
@@ -285,7 +299,7 @@ describe('показывать нечего', () => {
     async (_who, start, member, seen) => {
       projects();
       may(start, member);
-      expect(await data()).toMatchObject({ readable: true, projects: [] });
+      expect(await data()).toMatchObject({ readable: true, deeds: [] });
       expect(await names()).toEqual(seen);
     },
   );
@@ -302,14 +316,14 @@ describe('показывать нечего', () => {
     kit.ucs.answer(GetProjectRightsUcDef, SILENT);
     expect(await data()).toMatchObject({
       readable: true,
-      projects: [{ projectId: PROJECT_ID }],
+      deeds: [{ id: PROJECT_ID }, { id: GOAL.projectId }],
     });
     expect(await names()).toEqual(['open', 'wantOrder', 'options']);
   });
 
   it('проекты не прочитать — так и сказано', async () => {
     kit.ucs.answer(ListProjectsUcDef, SILENT);
-    expect(await data()).toMatchObject({ readable: false, projects: [] });
+    expect(await data()).toMatchObject({ readable: false, deeds: [] });
     expect(await names()).toEqual(['open', 'wantOrder']);
   });
 });
@@ -354,7 +368,7 @@ describe('«Опции» проектов', () => {
 describe('порядок «Дел» держится вниз и обратно', () => {
   const view = { order: 'due', closed: true } as const;
   const list = at(view);
-  const card = { projectId: PROJECT_ID };
+  const card = { id: PROJECT_ID };
   const back = { screen: 'u7DevUi/projects/projectList', params: view };
   const toProject = {
     screen: 'u7DevUi/projects/projectCard',
@@ -377,7 +391,6 @@ describe('порядок «Дел» держится вниз и обратно'
     expect(goal.params).toMatchObject({ order: 'plan' });
     expect(await go(goal, 'toProject')).toEqual(toProject);
     expect(await go(goal, 'all')).toEqual(back);
-    expect(await go(await go(goal, 'list'), 'all')).toEqual(back);
   });
 
   it('через цель и задачу внутри неё', async () => {
@@ -436,7 +449,6 @@ describe('порядок «Дел» держится вниз и обратно'
       goalId: PROJECT_ID,
       projectId: GOAL.projectId,
     });
-    kit.ucs.answer(ListNestedGoalsUcDef, ok([GOAL]));
     expect((await go(goal, 'all')).params).toEqual({});
   });
 });
@@ -445,88 +457,107 @@ describe('кого ждут и «Текущие»', () => {
   const road = () => roadOf(kit, MANAGER);
   const seen = async () =>
     v.parse(ProjectListScreenDef.data, await road().data(at()));
-  const tasks = (count: number) =>
-    Array.from({ length: count }, (_, index) => ({
-      ...currentTask(`Дело ${index + 1}`),
-      since: index,
-    }));
   const WINDOW = { ...project('Витрина'), current: true as const };
+  const CHAIRS = currentTask('Заказать стулья');
   const accept = currentTask('Принять цель', {
     app: { name: 'u7-dev', kind: 'accept', key: 'k-1', refs: {}, since: NOW },
   });
+  const view = { order: 'due', closed: true };
 
-  it('первые три и верное число; своё — впереди', async () => {
+  it('сколько ждут — числом: сданные цели и ничьи задачи', async () => {
     kit.ucs.answer(ListAwaitingGoalsUcDef, ok([submittedGoal('Форма', 9)]));
-    kit.ucs.answer(ListTasksUcDef, ok(tasks(4)));
-    expect((await seen()).waiting).toEqual({
-      total: 5,
-      first: [
-        {
-          kind: 'goal',
-          name: 'Форма',
-          words: 'ждёт твоей приёмки',
-          place: ['Сайт пекарни'],
-        },
-        {
-          kind: 'task',
-          name: 'Дело 1',
-          words: 'никто не взял',
-          place: ['Текущие'],
-        },
-        {
-          kind: 'task',
-          name: 'Дело 2',
-          words: 'никто не взял',
-          place: ['Текущие'],
-        },
-      ],
-    });
-  });
-
-  it('одно дело — одно и показано', async () => {
-    kit.ucs.answer(ListTasksUcDef, ok(tasks(1)));
-    expect((await seen()).waiting).toMatchObject({
-      total: 1,
-      first: [{ name: 'Дело 1' }],
-    });
-    expect(await road().names(at())).toContain('waiting');
-  });
-
-  it('ни одного — ни строки, ни кнопки; служебные задачи «Текущими» не считаем', async () => {
-    kit.ucs.answer(GetCurrentUcDef, ok({ goals: [], tasks: [accept] }));
-    const data = await seen();
-    expect(data).not.toHaveProperty('waiting');
-    expect(data).not.toHaveProperty('current');
-    expect(data).not.toHaveProperty('unread');
-    const actions = await road().names(at());
-    expect(actions).not.toContain('waiting');
-    expect(actions).not.toContain('current');
-  });
-
-  it('«Текущие» — числом; обе кнопки ведут с прежним порядком', async () => {
-    kit.ucs.answer(ListTasksUcDef, ok(tasks(1)));
     kit.ucs.answer(
-      GetCurrentUcDef,
-      ok({ goals: [WINDOW], tasks: [...tasks(1), accept] }),
+      ListTasksUcDef,
+      ok([CHAIRS, { ...currentTask('Вход'), agent: true as const }]),
     );
-    expect((await seen()).current).toBe(2);
-    const view = { order: 'due', closed: true };
-    const from = at({ ...view, page: 2 });
-    expect(await road().names(from)).toEqual([
-      'waiting',
-      'current',
-      'open',
-      'wantOrder',
-      'options',
-    ]);
-    expect(await road().go(from, 'waiting')).toEqual({
+    expect((await seen()).waiting).toBe(2);
+    expect(await road().go(at({ ...view, page: 2 }), 'waiting')).toEqual({
       screen: 'u7DevUi/projects/waitingDeeds',
       params: view,
     });
-    expect(await road().go(from, 'current')).toEqual({
-      screen: 'u7DevUi/projects/currentDeeds',
-      params: view,
-    });
+  });
+
+  it('ни одного и «Текущие» пусты — ни числа, ни строки; служебные не в счёт', async () => {
+    kit.ucs.answer(GetCurrentUcDef, ok({ goals: [], tasks: [accept] }));
+    const data = await seen();
+    expect(data).not.toHaveProperty('waiting');
+    expect(data).not.toHaveProperty('unread');
+    expect(data.deeds?.map(({ kind }) => kind)).not.toContain('current');
+    expect(await road().names(at())).toEqual(['open', 'wantOrder', 'options']);
+  });
+
+  it('«Текущие» — первой строкой, с вложенным; каждая строка открывает своё', async () => {
+    const PRICES = {
+      ...GOAL,
+      projectId: testUuid('Ценники'),
+      goalId: WINDOW.projectId,
+      name: 'Ценники',
+    };
+    kit.ucs.answer(
+      GetCurrentUcDef,
+      ok({ goals: [WINDOW], tasks: [CHAIRS, accept] }),
+    );
+    kit.ucs.answer(ListNestedGoalsUcDef, nestedGoals([GOAL, PRICES]));
+    expect((await seen()).deeds?.map(({ line }) => line)).toEqual([
+      '1. Текущие',
+      '1.1 🎯 Витрина',
+      '1.1.1 🎯 Ценники — в работе',
+      '1.2 Заказать стулья — никто не взял',
+      '2. 📁 Сайт пекарни',
+      '2.1 🎯 Форма — в работе',
+    ]);
+    const carried = { projectsOrder: 'due', projectsClosed: true };
+    const ids = (await seen()).deeds?.map(({ id }) => id) ?? [];
+    const opened = [];
+    for (const id of ids) {
+      opened.push(await road().go(at({ ...view, page: 1 }), 'open', { id }));
+    }
+    const screen = (name: string) => `u7DevUi/projects/${name}`;
+    expect(opened).toEqual([
+      { screen: screen('currentDeeds'), params: view },
+      {
+        screen: screen('projectCard'),
+        params: { ...view, projectId: WINDOW.projectId },
+      },
+      {
+        screen: screen('goalCard'),
+        params: {
+          ...carried,
+          goalId: WINDOW.projectId,
+          projectId: PRICES.projectId,
+        },
+      },
+      {
+        screen: screen('taskCard'),
+        params: { ...carried, taskId: CHAIRS.taskId },
+      },
+      {
+        screen: screen('projectCard'),
+        params: { ...view, projectId: PROJECT_ID },
+      },
+      {
+        screen: screen('goalCard'),
+        params: {
+          ...carried,
+          goalId: PROJECT_ID,
+          projectId: GOAL.projectId,
+        },
+      },
+    ]);
+  });
+
+  it('чтений столько же, сколько ни заводи проектов и целей', async () => {
+    projects(...many(9));
+    await open(at());
+    expect(kit.ucs.names().toSorted()).toEqual([
+      'getCurrent',
+      'getPolis',
+      'getProjectRights',
+      'listAwaitingGoals',
+      'listNestedGoals',
+      'listProjects',
+      'listTasks',
+    ]);
   });
 
   describe('чтение молчит — остальное на месте', () => {
@@ -535,65 +566,65 @@ describe('кого ждут и «Текущие»', () => {
       kit.ucs.answer(ListTasksUcDef, ok([TASK]));
       kit.ucs.answer(GetCurrentUcDef, ok({ goals: [WINDOW], tasks: [] }));
     });
+    const top = async () =>
+      (await seen()).deeds
+        ?.filter(({ level }) => level === 1)
+        .map(({ name }) => name);
 
-    it.each([
-      ['сданные цели', ListAwaitingGoalsUcDef],
-      ['задачи', ListTasksUcDef],
-    ])('%s: неполного числа не называем', async (_what, uc) => {
-      kit.ucs.answer(uc, SILENT);
+    it('сданные цели: неполного числа не называем', async () => {
+      kit.ucs.answer(ListAwaitingGoalsUcDef, SILENT);
       const data = await seen();
-      expect(data).toMatchObject({ unread: ['waiting'], current: 1 });
+      expect(data.unread).toEqual(['waiting']);
       expect(data).not.toHaveProperty('waiting');
-      expect(data.projects).toHaveLength(1);
-      const actions = await road().names(at());
-      expect(actions).not.toContain('waiting');
-      expect(actions).toContain('current');
+      expect(await top()).toEqual(['Текущие', 'Сайт пекарни']);
+      expect(await road().names(at())).not.toContain('waiting');
     });
 
-    it('места: дела видны без них', async () => {
-      kit.ucs.answer(ListNestedGoalsUcDef, SILENT);
+    it('задачи: нет ни числа ждущих, ни счёта внутри', async () => {
+      kit.ucs.answer(ListTasksUcDef, SILENT);
       const data = await seen();
-      expect(data).toMatchObject({
-        unread: ['places'],
-        waiting: { total: 2 },
-      });
-      expect(data.waiting?.first[1]).not.toHaveProperty('place');
-      expect(await road().names(at())).toContain('waiting');
+      expect(data.unread).toEqual(['waiting', 'tasks']);
+      expect(data).not.toHaveProperty('waiting');
+      expect(await top()).toEqual(['Текущие', 'Сайт пекарни']);
     });
 
-    it('места нет только у четвёртого — его не видно, и говорить не о чем', async () => {
-      const unplaced = { ...TASK, people: [], since: NOW };
-      kit.ucs.answer(ListAwaitingGoalsUcDef, ok([]));
-      kit.ucs.answer(ListTasksUcDef, ok([...tasks(3), unplaced]));
+    it('цели внутри: проекты и «Текущие» на месте, число ждущих верно', async () => {
       kit.ucs.answer(ListNestedGoalsUcDef, SILENT);
-      const data = await seen();
-      expect(data.waiting?.total).toBe(4);
-      expect(data.waiting?.first.map(({ place }) => place)).toEqual([
-        ['Текущие'],
-        ['Текущие'],
-        ['Текущие'],
-      ]);
-      expect(data).not.toHaveProperty('unread');
+      expect(await seen()).toMatchObject({ unread: ['goals'], waiting: 2 });
+      expect(await top()).toEqual(['Текущие', 'Сайт пекарни']);
     });
 
     it('«Текущие»', async () => {
       kit.ucs.answer(GetCurrentUcDef, SILENT);
-      const data = await seen();
-      expect(data).toMatchObject({
-        unread: ['current'],
-        waiting: { total: 2 },
-      });
-      expect(data).not.toHaveProperty('current');
-      expect(await road().names(at())).not.toContain('current');
+      expect(await seen()).toMatchObject({ unread: ['current'], waiting: 2 });
+      expect(await top()).toEqual(['Сайт пекарни']);
     });
 
-    it('проекты: что ждёт людей, видно', async () => {
+    it('проекты: «Текущие» и что ждёт людей видны, настраивать нечего', async () => {
       kit.ucs.answer(ListProjectsUcDef, SILENT);
-      expect(await seen()).toMatchObject({
+      expect(await seen()).toMatchObject({ readable: false, waiting: 2 });
+      expect(await top()).toEqual(['Текущие']);
+      expect(await road().names(at())).not.toContain('options');
+    });
+
+    it('все сразу — экран открывается, и сказано, чего нет', async () => {
+      for (const uc of [
+        ListProjectsUcDef,
+        ListAwaitingGoalsUcDef,
+        ListNestedGoalsUcDef,
+        ListTasksUcDef,
+        GetCurrentUcDef,
+        GetPolisUcDef,
+        GetProjectRightsUcDef,
+      ]) {
+        kit.ucs.answer(uc, SILENT);
+      }
+      expect(await seen()).toEqual({
+        canStart: false,
+        isMember: false,
         readable: false,
-        projects: [],
-        waiting: { total: 2 },
-        current: 1,
+        deeds: [],
+        unread: ['waiting', 'current', 'goals', 'tasks'],
       });
     });
   });

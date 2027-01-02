@@ -28,7 +28,6 @@ export type {
 } from './projects/see-projects/week-report.fields';
 export { WeekReportNotificationDef } from './projects/see-projects/week-report.notification';
 export { WeekReportsScreenDef } from './projects/see-projects/week-reports.screen';
-export { WholeTreeScreenDef } from './projects/see-projects/whole-tree.screen';
 export { type DayPoint, parseDays } from './projects/shared/days-text';
 export { GoalCardScreenDef } from './projects/shared/goal-card.screen';
 export { USUAL_WORDS } from './projects/shared/goal-decision.fields';

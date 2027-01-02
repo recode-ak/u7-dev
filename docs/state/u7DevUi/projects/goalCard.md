@@ -4,7 +4,7 @@
 
 Вид: Экран (`screen`) · id: `u7DevUi/projects/goalCard`
 
-Что обещали, что готово, какие цели и задачи внутри; принимающий принимает или возвращает.
+Что обещали, что готово и дерево открытых целей и задач внутри; принимающий принимает или возвращает.
 
 Код: `platform/ui/src/projects/shared/goal-card.screen.ts`, `frontend/projects/logic/src/shared/goal-card.scode.ts`, `frontend/projects/chat/src/shared/goal-card.view.ts`
 
@@ -13,13 +13,13 @@
 - → Перехватывает ошибку: `dmg-core/ACCESS_DENIED`, `dmg-core/SERVICE_UNAVAILABLE`, [Принимающий говорит сам](../../u7-dev/projects/errors.md#project/PROJECT_ACCEPTOR_DECIDES) (внешний модуль), [Проект закрыт](../../u7-dev/projects/errors.md#project/PROJECT_CLOSED) (внешний модуль), [У проекта нет заказчика](../../u7-dev/projects/errors.md#project/PROJECT_CUSTOMER_ABSENT) (внешний модуль), [Вложенная цель не в том состоянии](../../u7-dev/projects/errors.md#project/PROJECT_GOAL_WRONG_STATE) (внешний модуль), [Внутри дела ещё открыто](../../u7-dev/projects/errors.md#project/PROJECT_INSIDE_OPEN) (внешний модуль), [Проекта нет](../../u7-dev/projects/errors.md#project/PROJECT_NOT_FOUND) (внешний модуль), [Цель верхняя](../../u7-dev/projects/errors.md#project/PROJECT_NOT_NESTED) (внешний модуль)
 - → Читает UC: [Права на проекты](../../u7-dev/company/getProjectRights.md), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль), [Вложенные цели](../../u7-dev/projects/listNestedGoals.md) (внешний модуль), [Задачи полиса](../../u7-dev/projects/listTasks.md) (внешний модуль)
 - ← Включает: [Ведение проектов](runProjects.md), [Дела компании](seeProjects.md)
-- ← Ведёт на экран: [Принять](goalCard.md#accept), [Принять](goalCard.md#acceptOrdered), [К началу списка](goalCard.md#first), [Вернуть](goalCard.md#giveBack), [Ещё дела](goalCard.md#more), [Открыть дело](goalCard.md#open), [К цели](goalCard.md#toGoal), [Открыть цель](goalList.md#open), [К цели](goalList.md#toGoal), [Открыть дело](projectCard.md#open), [К цели](taskCard.md#toGoal), [Открыть дело](waitingDeeds.md#open), [Открыть дело](wholeTree.md#open)
+- ← Ведёт на экран: [Открыть дело](currentDeeds.md#open), [Принять](goalCard.md#accept), [Принять](goalCard.md#acceptOrdered), [К началу списка](goalCard.md#first), [Вернуть](goalCard.md#giveBack), [Ещё дела](goalCard.md#more), [Открыть дело](goalCard.md#open), [К цели](goalCard.md#toGoal), [Открыть цель](goalList.md#open), [К цели](goalList.md#toGoal), [Открыть дело](projectCard.md#open), [Открыть дело](projectList.md#open), [К цели](taskCard.md#toGoal), [Открыть дело](waitingDeeds.md#open)
 
 ## Состав
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 11 |
+| Действие экрана | 10 |
 
 ## Действие экрана
 
@@ -31,15 +31,14 @@
 | <a id="first"></a>К началу списка `u7DevUi/projects/goalCard/first` | Первая страница дел внутри цели. |  | → Ведёт на экран: [Цель](goalCard.md) |
 | <a id="giveBack"></a>Вернуть `u7DevUi/projects/goalCard/giveBack` | Не готово: цель снова в работе. | input: { words: string } | → Вызывает UC: [Вернуть цель](../../u7-dev/company/returnGoal.md)<br>→ Ведёт на экран: [Цель](goalCard.md), [Дела](projectList.md) |
 | <a id="history"></a>История `u7DevUi/projects/goalCard/history` | Что меняли в цели, когда сдавали и возвращали. |  | → Ведёт на экран: [История изменений](projectHistory.md) |
-| <a id="list"></a>Все цели `u7DevUi/projects/goalCard/list` | Список, и закрытые тоже. |  | → Ведёт на экран: [Все цели](goalList.md) |
 | <a id="more"></a>Ещё дела `u7DevUi/projects/goalCard/more` | Следующая страница дел внутри цели. |  | → Ведёт на экран: [Цель](goalCard.md) |
-| <a id="open"></a>Открыть дело `u7DevUi/projects/goalCard/open` | Карточка цели или задачи из строки списка. | input: { id: string (uuid) } | → Ведёт на экран: [Цель](goalCard.md), [Задача](taskCard.md) |
+| <a id="open"></a>Открыть дело `u7DevUi/projects/goalCard/open` | Карточка цели или задачи из строки дерева. | input: { id: string (uuid) } | → Ведёт на экран: [Цель](goalCard.md), [Задача](taskCard.md) |
 | <a id="toGoal"></a>К цели `u7DevUi/projects/goalCard/toGoal` | Карточка цели, внутри которой стоит эта; цель из «Текущих» открывает карточка проекта. |  | → Ведёт на экран: [Цель](goalCard.md), [Проект](projectCard.md) |
 | <a id="toProject"></a>К проекту `u7DevUi/projects/goalCard/toProject` | Карточка проекта, в котором стоит цель. |  | → Ведёт на экран: [Проект](projectCard.md) |
 
 ## Свойства
 
-- `examples`: toDecide, own, seen, byAgent, byAgentUnknown, returned, withGoals, decideMany, lastPage, unread, inside, inCurrent, accepted, done, unfinished, none, silent
+- `examples`: toDecide, own, seen, byAgent, byAgentUnknown, returned, withGoals, decideFolded, lastPage, unread, inside, inCurrent, accepted, done, unfinished, none, silent
 
 ### `params`
 
@@ -62,13 +61,12 @@
 | `canAccept` | boolean | да | Может ли человек решать об этой цели |
 | `ordered` | boolean | да | Спрашивать ли, кто проверил: есть заказчик и не назван принимающий |
 | `total` | number | нет | Сколько целей рядом с этой; нет — не прочитать |
-| `goal` | object (поля — в Def, отпечаток c8d2) | нет | Цель; нет — показывать нечего |
+| `goal` | object (поля — в Def, отпечаток 4942) | нет | Цель; нет — показывать нечего |
 | `path` | object[] (поля — в Def, отпечаток ba26) | нет | Где стоит; нет — показывать нечего |
 | `above` | object (поля — в Def, отпечаток 2f61) | нет | Куда вверх; нет — показывать нечего |
-| `deeds` | object[] (поля — в Def, отпечаток 5b6f) | нет | Страница целей и открытых задач внутри; нет — их нет |
-| `page` | number | нет | Какая это страница, с единицы; нет — первая |
+| `deeds` | object[] (поля — в Def, отпечаток 63b2) | нет | Открытое сверху вниз, цели раньше задач; пусто — его нет; нет поля — не прочитать |
+| `page` | number | нет | Какая это страница, с единицы; нет — она одна |
 | `more` | true | нет | Есть и следующая страница |
-| `tasks` | object (поля — в Def, отпечаток 488c) | нет | Сколько задач сделано и сколько их с открытыми; нет — их не было или не прочитать |
 | `unread` | "goals" \| "tasks"[] | нет | Что внутри сейчас не прочитать; нет — прочитано всё |
 | `waiting` | string (uuid) | нет | Другая цель рядом, которая ждёт приёмки; нет — таких нет |
 

@@ -27,6 +27,7 @@ import {
   LEADER,
   PERSONS,
   POLIS_ID,
+  pressDeed,
   sayAs,
 } from './bot-world.fixture';
 import type { DevGoal } from './dev/dev-goals.types';
@@ -229,7 +230,7 @@ describe('«На мне»', () => {
 
     await leader.press('К проекту');
     expect(leader.last().text).not.toContain('агент');
-    await leader.press('3. 🎯 Форма — ждёт твоей приёмки');
+    await pressDeed(leader, 'Форма · ждёт твоей приёмки');
     expect(leader.last().text).toContain(mark);
     await leader.press('История');
     expect(leader.last().text.match(/Нурболат — записал агент/g)).toHaveLength(

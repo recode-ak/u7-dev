@@ -14,8 +14,7 @@ import {
   type ParamsOf,
   ScreenCode,
 } from 'dmg-ui';
-import { GOAL_MARK } from '../shared/deed-rows';
-import { namedLine, shortName } from '../shared/named-line';
+import { GOAL_MARK, namedLine, shortName } from '../shared/named-line';
 import { pageOf } from '../shared/page-of';
 import type { ProjectsSource } from '../shared/projects-source.types';
 import { carried } from '../shared/projects-view';
@@ -95,10 +94,7 @@ export class WaitingDeedsScreenCode extends ScreenCode<Screen, AppUser> {
     const { items, place } = pageOf(deeds, { page });
     const lineOf = labelsOf(items);
     return ok({
-      deeds: items.map((found) => {
-        const { alone, ...deed } = found;
-        return { ...deed, line: lineOf(found) };
-      }),
+      deeds: items.map((found) => ({ ...found, line: lineOf(found) })),
       ...place,
       ...(unread.length === 0 ? {} : { unread: [...unread] }),
     });

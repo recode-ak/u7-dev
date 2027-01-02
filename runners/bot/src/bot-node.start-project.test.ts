@@ -7,6 +7,7 @@ import {
   COMPANY,
   LEADER,
   POLIS_ID,
+  pressDeed,
   sayAs,
 } from './bot-world.fixture';
 import { PolisService } from './polis-service.fixture';
@@ -69,21 +70,17 @@ describe('«Завести проект»', () => {
     const { text } = leader.last();
     expect(text).toContain('Готово, проект уже видят все. Ведёшь его ты.');
     expect(text).toContain('Сайт пекарни');
-    expect(text).toContain('Заказчик: Пекарня');
-    expect(text).toContain('Ведёт: Нурболат');
+    expect(text).toContain('Ведёт Нурболат · срок 15 июля 2027');
+    await leader.press('Ещё о проекте');
+    expect(leader.last().text).toContain('Заказчик: Пекарня');
 
     await sayAs(world, 'saule', { first_name: 'Сауле' });
     const saule = world.person('saule');
     await saule.press('Дела');
-    await saule.press('1. Сайт пекарни');
+    await pressDeed(saule, 'Сайт пекарни');
     expect(saule.last().text).toContain('Сайт пекарни');
     // На странице — только о проекте, заказ обсуждают из списка.
-    expect(saule.labels()).toEqual([
-      'Итоги дней',
-      'Ещё о проекте',
-      'Все дела',
-      'Назад',
-    ]);
+    expect(saule.labels()).toEqual(['Ещё о проекте', 'Все дела', 'Назад']);
     await saule.press('Все дела');
     expect(saule.labels()).toContain('Хочу заказать');
     expect(saule.labels()).not.toContain('Завести проект');
@@ -113,9 +110,10 @@ describe('«Завести проект»', () => {
     await leader.press('✅ Отправить');
     const { text } = leader.last();
     expect(text).toContain('Сайт кофейни');
-    expect(text).toContain('Заявки с сайта.');
-    expect(text).toContain('Заказчик: Кофейня');
-    expect(text).toContain('Срок: 15 июля 2027');
+    await leader.press('Ещё о проекте');
+    expect(leader.last().text).toContain('Заявки с сайта.');
+    expect(leader.last().text).toContain('Заказчик: Кофейня');
+    expect(leader.last().text).toContain('Срок: 15 июля 2027');
   });
 });
 

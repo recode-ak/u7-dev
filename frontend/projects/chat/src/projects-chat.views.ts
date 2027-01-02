@@ -12,7 +12,6 @@ import { TaskCardView } from './see-projects/task-card.view';
 import { WaitingDeedsView } from './see-projects/waiting-deeds.view';
 import { WeekReportView } from './see-projects/week-report.view';
 import { WeekReportsView } from './see-projects/week-reports.view';
-import { WholeTreeView } from './see-projects/whole-tree.view';
 import { GoalCardView } from './shared/goal-card.view';
 import { GoalListView } from './shared/goal-list.view';
 import { GoalOptionsView } from './shared/goal-options.view';
@@ -45,6 +44,5 @@ export const projectsChatViews = ChatViews.of(ProjectsUiModuleDef, [
   ProjectMoreView,
   WaitingDeedsView,
   CurrentDeedsView,
-  WholeTreeView,
   // gen:views
 ]);

@@ -1,13 +1,9 @@
-import type { ProjectListScreenDef } from '@u7-dev/ui';
+import type { WaitingDeedsScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
 import { pointLine } from './deed-line';
 
-type Waiting = NonNullable<DataOf<typeof ProjectListScreenDef>['waiting']>;
-/** Слов нет — их сказал заголовок группы. */
-type Deed = Omit<Waiting['first'][number], 'words'> & {
-  readonly words?: string | undefined;
-};
+type Deed = DataOf<typeof WaitingDeedsScreenDef>['deeds'][number];
 
 const DEEPER = '   ';
 export const PLACES_UNREAD = 'Где стоят эти дела, сейчас не открывается.';

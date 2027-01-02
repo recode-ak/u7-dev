@@ -2,36 +2,32 @@ import { NOTE_ROOM, whole } from '@u7-dev/chat-kit';
 import { CurrentDeedsScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
-import { pointLine } from '../shared/deed-line';
+import { deedKeys, deedLines } from '../shared/deed-tree';
 
-type Deeds = DataOf<typeof CurrentDeedsScreenDef>['deeds'];
+type Data = DataOf<typeof CurrentDeedsScreenDef>;
 
 const ABOUT = 'Мелкое вне проектов.';
 const NONE = 'Вне проектов ничего не открыто.';
 const SILENT = '«Текущие» сейчас не открываются, загляни чуть позже.';
-const GROUPS = { goals: 'Цели', tasks: 'Задачи' } as const;
 
-const about = (deeds: Deeds) => {
+const about = (data: Data) => {
   const text = new TextBuilder().bold(CurrentDeedsScreenDef.label);
+  const { deeds } = data;
   if (deeds === undefined) return text.paragraph().text(SILENT).build();
+  // Список свой: не прочиталось нутро целей — что он пуст, всё равно верно.
   if (deeds.length === 0) return text.paragraph().text(NONE).build();
   text.line().text(ABOUT);
-  for (const [index, deed] of deeds.entries()) {
-    if (deed.group !== deeds[index - 1]?.group) {
-      text.paragraph().bold(GROUPS[deed.group]);
-    }
-    text.line().text(pointLine(deed, deed.group === 'goals'));
-  }
+  deedLines(text, data);
   return text.build();
 };
 
 /** «Текущие» в беседе. */
 export const CurrentDeedsView = ScreenPresenter.of(CurrentDeedsScreenDef, {
-  render: ({ data }, kit) => {
+  render: ({ data = {} }, kit) => {
     const { options } = ViewRows.of(kit.options).join('pages', [
       'first',
       'more',
     ]);
-    return whole(kit, about(data?.deeds), options, NOTE_ROOM);
+    return whole(kit, about(data), deedKeys(options, data.deeds), NOTE_ROOM);
   },
 });

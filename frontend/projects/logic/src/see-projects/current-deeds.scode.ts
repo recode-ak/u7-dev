@@ -1,11 +1,6 @@
 import { GetCurrentUcDef } from '@u7-dev/domain/projects/contract';
 import type { AppUser } from '@u7-dev/kernel';
-import {
-  CurrentDeedsScreenDef,
-  ProjectCardScreenDef,
-  ProjectListScreenDef,
-  TaskCardScreenDef,
-} from '@u7-dev/ui';
+import { CurrentDeedsScreenDef, ProjectListScreenDef } from '@u7-dev/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
@@ -16,17 +11,14 @@ import {
   ScreenCode,
 } from 'dmg-ui';
 import { answered } from '../shared/answered';
-import { currentDeeds } from '../shared/current-deeds';
-import { GOAL_MARK, taskRow } from '../shared/deed-rows';
-import { namedLine } from '../shared/named-line';
-import { pageOf } from '../shared/page-of';
+import { DeedTree } from '../shared/deed-tree';
+import { openDeed } from '../shared/open-deed';
 import type { ProjectsSource } from '../shared/projects-source.types';
-import { carried } from '../shared/projects-view';
+import { readInside } from '../shared/read-inside';
 import { shownIf } from '../shared/shown-if';
 
 type Screen = typeof CurrentDeedsScreenDef;
 type Data = DataOf<Screen>;
-type Deed = NonNullable<Data['deeds']>[number];
 type Params = ParamsOf<Screen>;
 type Place = { readonly params: Params; readonly data: Data };
 
@@ -44,11 +36,8 @@ export class CurrentDeedsScreenCode extends ScreenCode<Screen, AppUser> {
 
   override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
     open: {
-      // Цель отсюда ни во что не вложена: её, как и проект, открывает его карточка.
       done: ({ params, data: { deeds }, input: { id } }) =>
-        deeds?.find((deed) => deed.id === id)?.group === 'goals'
-          ? ProjectCardScreenDef.at({ ...viewOf(params), projectId: id })
-          : TaskCardScreenDef.at({ ...carried(params), taskId: id }),
+        openDeed(deeds, id, viewOf(params)),
     },
     first: { done: (place) => turn(place, 1) },
     more: { done: (place) => turn(place, (place.data.page ?? 1) + 1) },
@@ -66,30 +55,16 @@ export class CurrentDeedsScreenCode extends ScreenCode<Screen, AppUser> {
     context: { subject },
   }: LoadContext<Screen, AppUser>): Promise<Result<Data, DomainError>> {
     const { polisId } = this.source;
-    const found = answered(
-      this.source,
-      '«Текущие»',
-      await read(GetCurrentUcDef, { polisId }),
-    );
+    const [outside, inside] = await Promise.all([
+      read(GetCurrentUcDef, { polisId }),
+      readInside(this.source, read),
+    ]);
+    const found = answered(this.source, '«Текущие»', outside);
     if (found === undefined) return ok({});
-    const { goals, tasks } = currentDeeds(found);
-    const all = [
-      ...goals.map(
-        ({ projectId: id, name }): Deed => ({
-          id,
-          group: 'goals',
-          name,
-          line: namedLine(name, undefined, GOAL_MARK),
-        }),
-      ),
-      ...tasks.map(
-        (task): Deed => ({
-          ...taskRow(task, subject?.uuid, ''),
-          group: 'tasks',
-        }),
-      ),
-    ];
-    const { items, place } = pageOf(all, { page });
-    return ok({ deeds: [...items], ...place });
+    const tree = new DeedTree(inside, subject?.uuid);
+    return ok({
+      ...tree.page(tree.outside(found), page),
+      ...tree.missing,
+    });
   }
 }

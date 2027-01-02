@@ -1,13 +1,11 @@
 import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
 import {
   ListNestedGoalsUcDef,
-  ListTasksUcDef,
   ProjectErrors,
 } from '@u7-dev/domain/projects/contract';
 import type { AppUser } from '@u7-dev/kernel';
 import {
   GoalCardScreenDef,
-  GoalListScreenDef,
   ProjectCardScreenDef,
   ProjectHistoryScreenDef,
   ProjectListScreenDef,
@@ -30,13 +28,13 @@ import { byAgent } from './by-agent';
 import { Calendar } from './calendar';
 import { aboveIsGoal, aboveIsProject, aboveOf, readTop } from './deed-above';
 import { deedPath } from './deed-path';
+import { DeedTree } from './deed-tree';
 import type { NestedGoal } from './goal.types';
-import { goalCount } from './goal-count';
-import { goalInside } from './goal-deeds';
 import { waits, waitsFor } from './goal-words';
 import { goalsInOrder } from './goals-in-order';
 import type { ProjectsSource } from './projects-source.types';
 import { carried, projectsView } from './projects-view';
+import { readInside } from './read-inside';
 import { shownIf } from './shown-if';
 import { asksWhoChecked, WHO_CHECKED } from './who-checked.const';
 
@@ -107,13 +105,12 @@ const acceptDone = (place: Place) => ({
 
 const decidable = ({ canAccept, goal }: Data) => canAccept && waits(goal);
 
-const card = (goal: NestedGoal, number: number, calendar: Calendar) => {
+const card = (goal: NestedGoal, calendar: Calendar) => {
   const { projectId, name, state, step, result, managerLeft } = goal;
   const { check, due, manager, submission, returned: back } = goal;
-  const { acceptance, closed, goals } = goal;
+  const { acceptance, closed } = goal;
   return {
     projectId,
-    number,
     name,
     state,
     step,
@@ -141,11 +138,10 @@ const card = (goal: NestedGoal, number: number, calendar: Calendar) => {
     ...(state !== 'stopped' || closed?.reason === undefined
       ? {}
       : { reason: closed.reason.text }),
-    ...goalCount(goals),
   };
 };
 
-/** Код карточки цели: сама цель, дела внутри и решение о ней. */
+/** Код карточки цели: сама цель, дерево дел внутри и решение о ней. */
 export class GoalCardScreenCode extends ScreenCode<Screen, AppUser> {
   constructor(private readonly source: ProjectsSource) {
     super();
@@ -182,18 +178,19 @@ export class GoalCardScreenCode extends ScreenCode<Screen, AppUser> {
       caught,
     },
     open: {
-      done: ({ params, data: { goal, deeds }, input: { id } }) =>
-        goal === undefined ||
-        deeds?.find((deed) => deed.id === id)?.group === 'tasks'
+      done: ({ params, data: { deeds }, input: { id } }) => {
+        const goalId = deeds?.find((deed) => deed.id === id)?.goalId;
+        // Вложенная — с теми же «Опциями» целей, задаче они ни к чему.
+        return goalId === undefined
           ? TaskCardScreenDef.at({
               ...carried(projectsView(params)),
               taskId: id,
             })
-          : to({ ...params, goalId: goal.projectId }, id),
+          : to({ ...params, goalId }, id);
+      },
     },
     first: { done: (place) => this.turn(place, 1) },
     more: { done: (place) => this.turn(place, (place.data.page ?? 1) + 1) },
-    list: { done: ({ params }) => GoalListScreenDef.at(listOf(params)) },
     toGoal: {
       done: (place) => {
         const { params, data } = place;
@@ -219,7 +216,6 @@ export class GoalCardScreenCode extends ScreenCode<Screen, AppUser> {
     giveBack: shownIf(decidable),
     first: shownIf(({ page = 1 }) => page > 1),
     more: shownIf(({ more }) => more === true),
-    list: shownIf(({ total = 0 }) => total > 0),
     toGoal: shownIf(aboveIsGoal),
     toProject: shownIf(aboveIsProject),
     history: shownIf(({ goal }) => goal !== undefined),
@@ -262,17 +258,15 @@ export class GoalCardScreenCode extends ScreenCode<Screen, AppUser> {
       return ok({ canAccept: false, ordered: false, total: 0 });
     }
     const { projectId } = shown;
-    const [rights, tasks, nested, top] = await Promise.all([
+    const [rights, inside, top] = await Promise.all([
       // Право спрашиваем, только когда есть о чём решать.
       waits(shown)
         ? read(GetProjectRightsUcDef, { companyId, projectId })
         : undefined,
-      read(ListTasksUcDef, { polisId: companyId, goalId: projectId }),
-      shown.goals === undefined
-        ? ok([])
-        : read(ListNestedGoalsUcDef, { goalId: projectId }),
+      readInside(this.source, read),
       readTop(this.source, read, shown.within),
     ]);
+    const tree = new DeedTree(inside, reader);
     const canAccept =
       rights !== undefined &&
       answered(this.source, 'права на цель', rights)?.canAccept === true;
@@ -282,20 +276,13 @@ export class GoalCardScreenCode extends ScreenCode<Screen, AppUser> {
       ordered: asksWhoChecked(shown),
       total: goals.length,
       goal: {
-        ...card(
-          shown,
-          goals.indexOf(shown) + 1,
-          new Calendar(context, clock()),
-        ),
+        ...card(shown, new Calendar(context, clock())),
         ...(waitsFor(shown, reader) ? { yours: true as const } : {}),
       },
       path: deedPath(shown.within, top),
       ...aboveOf(shown.within, top),
-      ...goalInside(
-        answered(this.source, 'цели внутри', nested),
-        answered(this.source, 'задачи цели', tasks),
-        { page: params.page, reader },
-      ),
+      ...tree.page(tree.inside(projectId), params.page),
+      ...tree.missing,
       ...(waiting === undefined ? {} : { waiting }),
     });
   }

@@ -2,14 +2,13 @@ import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
 import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import {
   GetCurrentUcDef,
+  ListAwaitingGoalsUcDef,
   ListProjectsUcDef,
 } from '@u7-dev/domain/projects/contract';
 import type { AppUser } from '@u7-dev/kernel';
 import {
-  CurrentDeedsScreenDef,
   HaveTaskScreenDef,
   NewProjectScreenDef,
-  ProjectCardScreenDef,
   ProjectListScreenDef,
   ProjectOptionsScreenDef,
   WaitingDeedsScreenDef,
@@ -24,15 +23,14 @@ import {
   ScreenCode,
 } from 'dmg-ui';
 import { answered } from './answered';
-import { currentDeeds } from './current-deeds';
+import { DeedTree } from './deed-tree';
 import { inOrder } from './in-order';
-import { namedLine } from './named-line';
+import { openDeed } from './open-deed';
 import { ownProjects } from './own-projects';
-import { pageOf } from './page-of';
-import { projectWords } from './project-words';
 import type { ProjectsSource } from './projects-source.types';
+import { readInside } from './read-inside';
 import { shownIf } from './shown-if';
-import { readWaitingDeeds } from './waiting-deeds';
+import { waitingCount } from './waiting-deeds';
 
 type Screen = typeof ProjectListScreenDef;
 type Data = DataOf<Screen>;
@@ -52,38 +50,7 @@ const seen = (projects: readonly Project[], closed: boolean) => {
   return closed || open.length === 0 ? projects : open;
 };
 
-/** Сколько ждущих дел видно сразу; остальные — на своём экране. */
-const FIRST = 3;
-
-/**
- * Ждущие дела — началом и числом. Не ответили цели или задачи — ни того ни
- * другого: неполное число соврало бы.
- */
-const waitingOf = ({
-  deeds,
-  unread,
-}: Awaited<ReturnType<typeof readWaitingDeeds>>): {
-  waiting?: NonNullable<Data['waiting']>;
-  unread: NonNullable<Data['unread']>;
-} => {
-  if (unread.some((what) => what !== 'places')) return { unread: ['waiting'] };
-  if (deeds.length === 0) return { unread: [] };
-  const first = deeds.slice(0, FIRST).map(({ kind, name, alone, place }) => ({
-    kind,
-    name,
-    words: alone,
-    ...(place === undefined ? {} : { place }),
-  }));
-  return {
-    waiting: { total: deeds.length, first },
-    unread: first.every(({ place }) => place) ? [] : ['places'],
-  };
-};
-
-/**
- * Код «Дел»: кого ждут, сколько дел вне проектов и проекты по выбранному
- * порядку.
- */
+/** Код «Дел»: «Текущие» и проекты по выбранному порядку — одним деревом. */
 export class ProjectListScreenCode extends ScreenCode<Screen, AppUser> {
   constructor(private readonly source: ProjectsSource) {
     super();
@@ -93,12 +60,9 @@ export class ProjectListScreenCode extends ScreenCode<Screen, AppUser> {
     waiting: {
       done: ({ params }) => WaitingDeedsScreenDef.at(viewOf(params)),
     },
-    current: {
-      done: ({ params }) => CurrentDeedsScreenDef.at(viewOf(params)),
-    },
     open: {
-      done: ({ params, input }) =>
-        ProjectCardScreenDef.at({ ...viewOf(params), ...input }),
+      done: ({ params, data: { deeds }, input: { id } }) =>
+        openDeed(deeds, id, viewOf(params)),
     },
     first: { done: (place) => turn(place, 1) },
     more: { done: (place) => turn(place, (place.data.page ?? 1) + 1) },
@@ -111,12 +75,14 @@ export class ProjectListScreenCode extends ScreenCode<Screen, AppUser> {
 
   override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {
     waiting: shownIf(({ waiting }) => waiting !== undefined),
-    current: shownIf(({ current }) => current !== undefined),
     first: shownIf(({ page = 1 }) => page > 1),
     more: shownIf(({ more }) => more === true),
     start: shownIf(({ canStart }) => canStart),
     wantOrder: shownIf(({ isMember }) => !isMember),
-    options: shownIf(({ projects }: Data) => projects.length > 0),
+    options: shownIf(
+      ({ deeds }: Data) =>
+        deeds?.some(({ kind }) => kind === 'project') === true,
+    ),
   };
 
   override async load({
@@ -125,57 +91,51 @@ export class ProjectListScreenCode extends ScreenCode<Screen, AppUser> {
     context: { subject },
   }: LoadContext<Screen, AppUser>): Promise<Result<Data, DomainError>> {
     const { polisId } = this.source;
-    const [may, polis, listed, awaited, outside] = await Promise.all([
+    const [may, polis, listed, awaiting, outside, inside] = await Promise.all([
       read(GetProjectRightsUcDef, { companyId: polisId }),
       read(GetPolisUcDef, { polisId }),
       read(ListProjectsUcDef, { polisId }),
-      readWaitingDeeds(this.source, read, subject?.uuid),
+      read(ListAwaitingGoalsUcDef, { polisId }),
       read(GetCurrentUcDef, { polisId }),
+      readInside(this.source, read),
     ]);
     const { canStart = false, isMember = false } =
       answered(this.source, 'права на проекты', may) ?? {};
     const company = answered(this.source, 'компания', polis)?.name;
     const found = answered(this.source, 'проекты', listed);
-    const { waiting, unread } = waitingOf(awaited);
-    const current = this.currentCount(outside);
-    if (current === undefined) unread.push('current');
-    const common = {
+    const submitted = answered(this.source, 'сданные цели', awaiting);
+    const current = answered(this.source, '«Текущие»', outside);
+    const tree = new DeedTree(inside, subject?.uuid);
+    // Не ответили цели или задачи — числа нет: неполное соврало бы.
+    const waiting =
+      submitted === undefined || inside.tasks === undefined
+        ? undefined
+        : waitingCount({ goals: submitted, tasks: inside.tasks });
+    const errands =
+      current === undefined ? undefined : tree.current(polisId, current);
+    const unread = [
+      ...(waiting === undefined ? (['waiting'] as const) : []),
+      ...(current === undefined ? (['current'] as const) : []),
+      ...tree.unread,
+    ];
+    return ok({
       canStart,
       isMember,
+      readable: found !== undefined,
       ...(company === undefined ? {} : { company }),
-      ...(waiting === undefined ? {} : { waiting }),
-      ...(current ? { current } : {}),
+      ...(waiting ? { waiting } : {}),
       ...(unread.length === 0 ? {} : { unread }),
-    };
-    if (found === undefined)
-      return ok({ ...common, readable: false, projects: [] });
-    const all = inOrder(seen(ownProjects(found), closed), order);
-    const { items, place } = pageOf(all, { page });
-    return ok({
-      ...common,
-      readable: true,
-      projects: items.map((project) => {
-        const { projectId, name } = project;
-        const number = all.indexOf(project) + 1;
-        const words = projectWords(project);
-        return {
-          projectId,
-          number,
-          name,
-          line: namedLine(name, undefined, `${number}. `),
-          ...(words === undefined ? {} : { words }),
-        };
-      }),
-      ...place,
+      ...tree.page(
+        [
+          ...(errands === undefined || errands.inside.length === 0
+            ? []
+            : [errands]),
+          ...inOrder(seen(ownProjects(found ?? []), closed), order).map(
+            (project) => tree.project(project),
+          ),
+        ],
+        page,
+      ),
     });
-  }
-
-  private currentCount(
-    outside: Result<OutputOf<typeof GetCurrentUcDef>, DomainError>,
-  ): number | undefined {
-    const found = answered(this.source, '«Текущие»', outside);
-    if (found === undefined) return undefined;
-    const { goals, tasks } = currentDeeds(found);
-    return goals.length + tasks.length;
   }
 }

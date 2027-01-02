@@ -10,7 +10,7 @@ import {
 } from '../projects-kit.fixture';
 import type { NestedGoal } from './goal.types';
 import type { ListedTask } from './task.types';
-import { waitingDeeds } from './waiting-deeds';
+import { waitingCount, waitingDeeds } from './waiting-deeds';
 
 // Кого ждут дела: группы, порядок внутри них и где дело стоит.
 
@@ -50,7 +50,7 @@ const seen = (
   reader: string | undefined = MANAGER,
 ) =>
   waitingDeeds({ goals: [], tasks: [], nested: [], ...found }, reader).map(
-    ({ group, name, alone }) => [group, name, alone],
+    ({ group, name, words }) => [group, name, words],
   );
 const places = (found: Parameters<typeof waitingDeeds>[0]) =>
   waitingDeeds(found, MANAGER).map(({ place }) => place);
@@ -69,9 +69,9 @@ describe('группы', () => {
     ).toEqual([
       ['yours', 'Предложена тебе', 'предложена тебе'],
       ['yours', 'Тебе', 'ждёт твоей приёмки'],
-      ['nobody', 'Ничья', 'никто не взял'],
-      ['nobody', 'Предложена другому', 'никто не взял'],
-      ['acceptance', 'Другому', 'ждёт приёмки, примет Марат'],
+      ['nobody', 'Ничья', undefined],
+      ['nobody', 'Предложена другому', undefined],
+      ['acceptance', 'Другому', 'примет Марат'],
     ]);
   });
 
@@ -149,22 +149,18 @@ describe('кто примет', () => {
     );
 
   it('несколько — через «или»; безымянных не называем', () => {
-    expect(words([MARAT, SAULE])).toEqual([
-      'ждёт приёмки, примет Марат или Сауле',
-    ]);
+    expect(words([MARAT, SAULE])).toEqual(['примет Марат или Сауле']);
     expect(words([OLGA, SAULE, MARAT])).toEqual([
-      'ждёт приёмки, примет Ольга, Сауле или Марат',
+      'примет Ольга, Сауле или Марат',
     ]);
     expect(words([{ personId: testUuid('nameless') }, MARAT])).toEqual([
-      'ждёт приёмки, примет Марат',
+      'примет Марат',
     ]);
   });
 
   it('ни одного имени — без имени', () => {
-    expect(words([])).toEqual(['ждёт приёмки']);
-    expect(words([{ personId: testUuid('nameless') }])).toEqual([
-      'ждёт приёмки',
-    ]);
+    expect(words([])).toEqual([undefined]);
+    expect(words([{ personId: testUuid('nameless') }])).toEqual([undefined]);
   });
 
   it('гостю ничего не ждёт: ни приёмка, ни предложенная задача', () => {
@@ -240,4 +236,20 @@ it('строка ведёт к делу: у цели названо, внутр�
     { id: testUuid('Проверить'), goalId: undefined },
     { id: testUuid('Чек'), goalId: PROJECT_ID },
   ]);
+});
+
+it('число на «Делах» — столько же, сколько строк здесь', () => {
+  const found = {
+    goals: [
+      goal('Чек', 1),
+      goal('Остановлена', 1, [READER], { state: 'stopped' }),
+    ],
+    tasks: [
+      task('Проверить'),
+      task('Агенту', { agent: true }),
+      task('Закрыта', { state: 'done', closed: { at: NOW } }),
+    ],
+  };
+  expect(waitingCount(found)).toBe(2);
+  expect(waitingDeeds({ ...found, nested: [] }, MANAGER)).toHaveLength(2);
 });

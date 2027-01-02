@@ -1,7 +1,13 @@
-import { GetCurrentUcDef } from '@u7-dev/domain/projects/contract';
+import {
+  GetCurrentUcDef,
+  ListNestedGoalsUcDef,
+  ListTasksUcDef,
+} from '@u7-dev/domain/projects/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { DeedId, DeedRow } from '../shared/deed-row';
+import { DeedId, DeedsPage, DeedsUnread } from '../shared/deed-row';
+import { deedExample } from '../shared/deed-row.example';
+import { GoalCardScreenDef } from '../shared/goal-card.screen';
 import { pageNumber } from '../shared/goal-place';
 import { ProjectCardScreenDef } from '../shared/project-card.screen';
 import { ProjectListScreenDef } from '../shared/project-list.screen';
@@ -10,57 +16,23 @@ import { TaskCardScreenDef } from './task-card.screen';
 
 const LIST = (): readonly AnyScreenDef[] => [CurrentDeedsScreenDef];
 
-const Deed = v.object({
-  id: DeedId,
-  name: DeedRow.name,
-  line: DeedRow.line,
-  group: v.pipe(
-    v.picklist(['goals', 'tasks']),
-    v.description('Цель или задача вне проектов'),
-  ),
-  words: v.pipe(
-    v.optional(v.string()),
-    v.description('Чей ход в задаче; у цели его нет'),
-  ),
-});
-
-const WINDOW = {
-  id: '5c8d0e21-6f30-4b47-9e2c-0a1f4d7b8c32',
-  group: 'goals',
-  name: 'Навести порядок в витрине',
-  line: '🎯 Навести порядок в витрине',
-} as const;
+const WINDOW = '5c8d0e21-6f30-4b47-9e2c-0a1f4d7b8c32';
 const CHAIRS = {
+  kind: 'task',
   id: 'a1f6c3d7-5e28-4b90-8c14-92d0e7b3f586',
-  group: 'tasks',
   name: 'Заказать стулья в переговорную',
   words: 'никто не взял',
-  line: 'Заказать стулья в переговорную — никто не взял',
 } as const;
 
 /** «Текущие»: открытое вне проектов — мелкое, что заводят без большой цели. */
 export const CurrentDeedsScreenDef = ScreenDef.define({
   name: 'currentDeeds',
   label: 'Текущие',
-  description: 'Открытые цели и задачи компании вне проектов, давние первыми.',
+  description:
+    'Открытые цели и задачи компании вне проектов и то, что внутри этих целей.',
   params: v.strictObject({ ...ProjectsPlace, page: pageNumber('«Текущих»') }),
-  reads: [GetCurrentUcDef],
-  data: v.object({
-    deeds: v.pipe(
-      v.optional(v.array(Deed)),
-      v.description(
-        'Страница дел: цели, за ними задачи; пусто — их нет; нет поля — не прочитать',
-      ),
-    ),
-    page: v.pipe(
-      v.optional(v.number()),
-      v.description('Какая это страница, с единицы; нет — она одна'),
-    ),
-    more: v.pipe(
-      v.optional(v.literal(true)),
-      v.description('Есть и следующая страница'),
-    ),
-  }),
+  reads: [GetCurrentUcDef, ListNestedGoalsUcDef, ListTasksUcDef],
+  data: v.object({ ...DeedsPage, unread: DeedsUnread }),
   actions: {
     open: {
       label: 'Открыть дело',
@@ -69,6 +41,7 @@ export const CurrentDeedsScreenDef = ScreenDef.define({
       row: { list: 'deeds', key: 'id', label: 'line' },
       to: (): readonly AnyScreenDef[] => [
         ProjectCardScreenDef,
+        GoalCardScreenDef,
         TaskCardScreenDef,
       ],
     },
@@ -90,17 +63,35 @@ export const CurrentDeedsScreenDef = ScreenDef.define({
   },
   examples: {
     several: {
-      label: 'Цель и задача',
-      description: 'Слово, чей ход, — только у задачи.',
+      label: 'Цель с вложенным и задача',
+      description: 'Что с целью вне проектов, open-polis не говорит.',
       params: {},
-      data: { deeds: [WINDOW, CHAIRS] },
+      data: {
+        deeds: [
+          deedExample({
+            kind: 'goal',
+            id: WINDOW,
+            number: '1',
+            name: 'Навести порядок в витрине',
+          }),
+          deedExample({
+            kind: 'goal',
+            id: '9e4f1b76-2a8d-4c6e-b135-7d0c2f8e5a32',
+            goalId: WINDOW,
+            number: '1.1',
+            name: 'Новые ценники',
+            words: 'в работе',
+          }),
+          deedExample({ ...CHAIRS, number: '2' }),
+        ],
+      },
     },
     nextPage: {
       label: 'Вторая страница из трёх',
       description: 'Сверху — к началу списка.',
       params: { page: 2 },
       data: {
-        deeds: [CHAIRS],
+        deeds: [deedExample({ ...CHAIRS, number: '16' })],
         page: 2,
         more: true,
       },
@@ -110,6 +101,15 @@ export const CurrentDeedsScreenDef = ScreenDef.define({
       description: 'Открыли из старого сообщения: всё закрыли.',
       params: {},
       data: { deeds: [] },
+    },
+    insideSilent: {
+      label: 'Внутрь целей не заглянуть',
+      description: 'Сами «Текущие» на месте.',
+      params: {},
+      data: {
+        deeds: [deedExample({ ...CHAIRS, number: '1' })],
+        unread: ['goals', 'tasks'],
+      },
     },
     silent: {
       label: 'Не прочитать',

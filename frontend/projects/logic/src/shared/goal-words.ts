@@ -30,9 +30,7 @@ export const acceptorWords = ({
 
 /** Кнопка цели: номер по плану, имя и состояние. */
 export const goalLine = (
-  number: number | string,
+  number: number,
   goal: NestedGoal,
   reader: Reader,
-  mark = '',
-): string =>
-  namedLine(goal.name, goalWords(goal, reader), `${number}. ${mark}`);
+): string => namedLine(goal.name, goalWords(goal, reader), `${number}. `);

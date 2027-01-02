@@ -111,6 +111,19 @@ export const sayAs = (
   });
 };
 
+/** Открывает дело из дерева: на кнопке его номер, имя — в тексте рядом. */
+export const pressDeed = async (
+  who: ReturnType<BotWorld['person']>,
+  name: string,
+): Promise<void> => {
+  const row = who
+    .lines()
+    .flatMap(({ text }) => text.split('\n'))
+    .map((line) => /^ *([\d.]*\d)\.? (?:📁 |🎯 )?(.*)$/u.exec(line))
+    .findLast((found) => found?.[2]?.startsWith(name));
+  await who.press(row?.[1] ?? name);
+};
+
 /** Руководитель мира в open-users: узнают по номеру Telegram. */
 export const LEADER = person({
   uuid: testUuid('nurbolat'),

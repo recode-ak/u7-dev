@@ -2,7 +2,8 @@ import { fact, NOTE_ROOM, whole } from '@u7-dev/chat-kit';
 import { GoalCardScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
-import { goalInside } from './goal-inside';
+import { deedKeys, deedLines } from './deed-tree';
+import { managerWords } from './manager-words';
 import { GOAL_SIGN, pathLines } from './path-lines';
 
 type Data = DataOf<typeof GoalCardScreenDef>;
@@ -30,29 +31,35 @@ const LEFT = {
 /** Ждёт решения читателя — так и сказано. */
 const YOURS = 'Сдана, ждёт твоей приёмки';
 
+const headWords = (goal: Goal): string => {
+  const { state, step, due, yours } = goal;
+  return [
+    yours ? YOURS : (state === 'stopped' ? LEFT : STEPS)[step],
+    managerWords(goal),
+    due === undefined || state !== 'open' ? undefined : `срок ${due}`,
+  ]
+    .filter((part) => part !== undefined)
+    .join(' · ');
+};
+
 const about = (goal: Goal, data: Data) => {
-  const { state, step, due, manager, managerLeft, yours } = goal;
+  const { state, step } = goal;
   const agentFor =
     goal.agentFor ?? (goal.agentForUnknown && 'имя не открывается');
   const text = pathLines(new TextBuilder(), data.path)
-    .bold(`${GOAL_SIGN} ${goal.number}. ${goal.name}`)
+    .bold(`${GOAL_SIGN} ${goal.name}`)
     .line()
-    .text(yours ? YOURS : (state === 'stopped' ? LEFT : STEPS)[step]);
-  if (due !== undefined && state === 'open') fact(text.line(), 'Срок', due);
-  if (manager !== undefined) {
-    const left = managerLeft ? ', уже не в компании' : '';
-    fact(text.line(), 'Ведёт', `${manager}${left}`);
-  }
-  if (agentFor !== undefined) {
-    fact(text.line(), 'Сдал', `агент по поручению — ${agentFor}`);
-  }
-  goalInside(text, data);
+    .text(headWords(goal));
+  deedLines(text, data);
   const said = (label: string, what: string | undefined) => {
     if (what !== undefined) text.paragraph().bold(label).line().text(what);
   };
   said('Обещали', goal.result);
   said('Как проверить', goal.check);
   said('Готово', goal.ready);
+  if (agentFor !== undefined) {
+    fact(text.line(), 'Сдал', `агент по поручению — ${agentFor}`);
+  }
   said('Где посмотреть', goal.where);
   const again = state === 'open' && step === 'started';
   said(again ? 'Что доделать' : 'Просили доделать', goal.remark);
@@ -71,10 +78,14 @@ export const GoalCardView = ScreenPresenter.of(GoalCardScreenDef, {
     const { options } = ViewRows.of(kit.options)
       .join('decide', ['accept', 'acceptOrdered', 'giveBack'])
       .join('pages', ['first', 'more'])
-      .join('about', ['list', 'history'])
       .join('up', ['toGoal', 'toProject', 'all']);
     if (data?.total === undefined) return kit.message(SILENT, options);
     if (data.goal === undefined) return kit.message(NONE, options);
-    return whole(kit, about(data.goal, data), options, NOTE_ROOM);
+    return whole(
+      kit,
+      about(data.goal, data),
+      deedKeys(options, data.deeds),
+      NOTE_ROOM,
+    );
   },
 });

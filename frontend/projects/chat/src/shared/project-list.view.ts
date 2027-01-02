@@ -7,69 +7,54 @@ import {
   type ViewOption,
   ViewRows,
 } from 'dmg-ui/chat-ui';
+import { deedKeys, deedLines } from './deed-tree';
 import { noProjects } from './no-projects';
-import { rest } from './project-inside';
-import { projectLines } from './project-lines';
-import { PLACES_UNREAD, waitingLines } from './waiting-lines';
 
 type Data = DataOf<typeof ProjectListScreenDef>;
 
 const SILENT = 'Проекты сейчас не открываются, загляни чуть позже.';
-/** Не прочиталось ничего: одной строкой, а не тремя о том же. */
+/** Не прочиталось ничего: одной строкой, а не пятью о том же. */
 const ALL_SILENT = 'Дела сейчас не открываются, загляни чуть позже.';
-const WAITING = 'Ждут приёмки или исполнителя';
-const CURRENT = 'Текущие — мелкое вне проектов';
 const UNREAD = {
-  waiting: 'Кого ждут дела, сейчас не открывается, загляни чуть позже.',
-  places: PLACES_UNREAD,
   current: '«Текущие» сейчас не открываются, загляни чуть позже.',
+  waiting: 'Кого ждут дела, сейчас не открывается, загляни чуть позже.',
 } as const;
 
-/** Сколько там дел — на самой кнопке: видно, стоит ли открывать. */
+/** Сколько ждут — на самой кнопке: видно, стоит ли открывать. */
 const counted = (
   options: readonly ViewOption[],
-  { waiting, current }: Data,
-): readonly ViewOption[] => {
-  const counts = new Map([
-    ['waiting', waiting?.total],
-    ['current', current],
-  ]);
-  return options.map((option) => {
-    const count =
-      option.kind === 'action' ? counts.get(option.name) : undefined;
-    return count === undefined
-      ? option
-      : { ...option, label: `${option.label} · ${count}` };
-  });
-};
+  waiting: number | undefined,
+): readonly ViewOption[] =>
+  options.map((option) =>
+    option.kind === 'action' &&
+    option.name === 'waiting' &&
+    waiting !== undefined
+      ? { ...option, label: `${option.label} · ${waiting}` }
+      : option,
+  );
 
 const about = (data: Data) => {
-  const { company, waiting, current, unread = [], readable, projects } = data;
+  const { company, deeds = [], unread = [], readable } = data;
   const { label } = ProjectListScreenDef;
   const text = new TextBuilder().bold(
     company === undefined ? label : `${label} ${company}`,
   );
+  const hasProjects = deeds.some(({ kind }) => kind === 'project');
   if (!readable && unread.includes('waiting') && unread.includes('current')) {
     return text.paragraph().text(ALL_SILENT).build();
   }
-  const missing = (what: keyof typeof UNREAD) => {
-    if (unread.includes(what)) text.paragraph().text(UNREAD[what]);
-  };
-  if (waiting !== undefined) {
-    text.paragraph().bold(`${WAITING}: ${waiting.total}`);
-    for (const deed of waiting.first) waitingLines(text, deed);
-    const more = waiting.total - waiting.first.length;
-    if (more > 0) rest(text, more);
-  }
-  missing('waiting');
-  missing('places');
-  if (current !== undefined) text.paragraph().text(`${CURRENT}: ${current}`);
-  missing('current');
+  deedLines(text, {
+    deeds,
+    // Проектов и «Текущих» не видно — и внутрь заглядывать некуда.
+    unread:
+      deeds.length === 0
+        ? []
+        : unread.filter((what) => what === 'goals' || what === 'tasks'),
+  });
   if (!readable) text.paragraph().text(SILENT);
-  else if (projects.length === 0) text.paragraph().text(noProjects(data));
-  else {
-    text.paragraph().bold('Проекты');
-    for (const project of projects) projectLines(text, project);
+  else if (!hasProjects) text.paragraph().text(noProjects(data));
+  for (const what of ['current', 'waiting'] as const) {
+    if (unread.includes(what)) text.paragraph().text(UNREAD[what]);
   }
   return text.build();
 };
@@ -84,6 +69,11 @@ export const ProjectListView = ScreenPresenter.of(ProjectListScreenDef, {
       const { label } = ProjectListScreenDef;
       return kit.message(new TextBuilder().bold(label).build(), options);
     }
-    return whole(kit, about(data), counted(options, data), NOTE_ROOM);
+    return whole(
+      kit,
+      about(data),
+      counted(deedKeys(options, data.deeds), data.waiting),
+      NOTE_ROOM,
+    );
   },
 });

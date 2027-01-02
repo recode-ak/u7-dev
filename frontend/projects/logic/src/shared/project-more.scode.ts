@@ -1,6 +1,7 @@
 import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
 import { GetProjectUcDef } from '@u7-dev/domain/projects/contract';
 import {
+  DaySummariesScreenDef,
   EditProjectScreenDef,
   GoalListScreenDef,
   ProjectCardScreenDef,
@@ -18,6 +19,7 @@ import {
   ScreenCode,
 } from 'dmg-ui';
 import { answered } from './answered';
+import { Calendar } from './calendar';
 import type { ProjectsSource } from './projects-source.types';
 import { carried } from './projects-view';
 import { shownIf } from './shown-if';
@@ -33,6 +35,10 @@ export class ProjectMoreScreenCode extends ScreenCode<Screen> {
   }
 
   override readonly actions: Partial<ActionSteps<Screen>> = {
+    days: {
+      done: ({ params: { projectId } }) =>
+        DaySummariesScreenDef.at({ projectId }),
+    },
     work: {
       done: ({ params: { projectId } }) =>
         ProjectWorkScreenDef.at({ projectId, period: 'week' }),
@@ -54,6 +60,7 @@ export class ProjectMoreScreenCode extends ScreenCode<Screen> {
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen>> = {
+    days: readable,
     work: readable,
     history: readable,
     goals: shownIf(({ hasGoals }) => hasGoals),
@@ -63,8 +70,9 @@ export class ProjectMoreScreenCode extends ScreenCode<Screen> {
   override async load({
     params: { projectId },
     read,
+    context,
   }: LoadContext<Screen>): Promise<Result<DataOf<Screen>, DomainError>> {
-    const { polisId: companyId } = this.source;
+    const { polisId: companyId, clock } = this.source;
     const [found, may] = await Promise.all([
       read(GetProjectUcDef, { projectId }),
       read(GetProjectRightsUcDef, { companyId, projectId }),
@@ -72,8 +80,15 @@ export class ProjectMoreScreenCode extends ScreenCode<Screen> {
     const project = answered(this.source, 'проект', found);
     const rights = answered(this.source, 'права на проекты', may);
     if (project === undefined) return ok({ hasGoals: false, canEdit: false });
+    const { name, polis, customer, result, due, dueMoves } = project;
     return ok({
-      name: project.name,
+      name,
+      customer: customer ?? polis.name,
+      result,
+      ...(due === undefined
+        ? {}
+        : { due: new Calendar(context, clock()).day(due) }),
+      ...(dueMoves === 0 ? {} : { dueMoves }),
       ...(project.current ? { current: true as const } : {}),
       hasGoals: project.goals !== undefined,
       canEdit: rights?.canEdit === true,

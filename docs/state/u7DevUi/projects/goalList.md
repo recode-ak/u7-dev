@@ -12,7 +12,7 @@
 
 - → Читает UC: [Проект](../../u7-dev/projects/getProject.md) (внешний модуль), [Вложенные цели](../../u7-dev/projects/listNestedGoals.md) (внешний модуль)
 - ← Включает: [Ведение проектов](runProjects.md), [Дела компании](seeProjects.md)
-- ← Ведёт на экран: [Все цели](goalCard.md#list), [К началу списка](goalList.md#first), [Ещё целей](goalList.md#more), [По сроку](goalOptions.md#due), [Скрыть закрытые](goalOptions.md#hideClosed), [По плану](goalOptions.md#plan), [По приоритету](goalOptions.md#priority), [Показать закрытые](goalOptions.md#showClosed), [Все цели](projectMore.md#goals)
+- ← Ведёт на экран: [К началу списка](goalList.md#first), [Ещё целей](goalList.md#more), [По сроку](goalOptions.md#due), [Скрыть закрытые](goalOptions.md#hideClosed), [По плану](goalOptions.md#plan), [По приоритету](goalOptions.md#priority), [Показать закрытые](goalOptions.md#showClosed), [Все цели](projectMore.md#goals)
 
 ## Состав
 

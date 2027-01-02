@@ -11,127 +11,91 @@ import * as v from 'valibot';
 import { HaveTaskScreenDef } from '../../reception/shared/have-task.screen';
 import { NewProjectScreenDef } from '../run-projects/new-project.screen';
 import { CurrentDeedsScreenDef } from '../see-projects/current-deeds.screen';
-import { DaySummariesScreenDef } from '../see-projects/day-summaries.screen';
 import { TaskCardScreenDef } from '../see-projects/task-card.screen';
-import { WholeTreeScreenDef } from '../see-projects/whole-tree.screen';
 import { CanStart } from './can-start';
-import { DeedId, DeedRow, DeedsUnread } from './deed-row';
+import { DeedId, DeedsPage, DeedsUnread } from './deed-row';
+import { deedExample } from './deed-row.example';
 import { GoalCardScreenDef } from './goal-card.screen';
 import { pageNumber } from './goal-place';
 import { IsMember } from './is-member';
-import { ProjectFacts } from './project-facts';
 import { ProjectListScreenDef } from './project-list.screen';
 import { ProjectMoreScreenDef } from './project-more.screen';
 import { ProjectsPlace } from './projects-place';
 
 const CARD = (): readonly AnyScreenDef[] => [ProjectCardScreenDef];
 
-/** Закрытые не в счёт: карточка говорит о том, что ещё идёт. */
-const GoalsInside = v.object({
-  open: v.pipe(v.number(), v.description('Сколько открыто')),
-  submitted: v.pipe(
-    v.optional(v.number()),
-    v.description('Сколько из них ждут приёмки; нет — ни одной'),
-  ),
-});
-
-const DeedRowBrief = v.object({ name: DeedRow.name, words: DeedRow.words });
-
-/** Задачи проекта и его цели — одним списком: у каждой строки своя кнопка. */
-const Deed = v.object({
-  ...DeedRow,
-  group: v.pipe(
-    v.picklist(['tasks', 'goals']),
-    v.description('Открытая задача прямо в проекте или открытая цель'),
-  ),
-  inside: v.pipe(
-    v.optional(GoalsInside),
-    v.description('Цели прямо внутри цели; нет — открытых там нет'),
-  ),
-  tasks: v.pipe(
-    v.optional(v.array(DeedRowBrief)),
-    v.description('Первые открытые задачи цели; нет — их нет или не прочитать'),
-  ),
-  moreTasks: v.pipe(
-    v.optional(v.number()),
-    v.description('Сколько ещё открытых задач у цели; нет — показаны все'),
-  ),
-});
-
 const BAKERY = 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b';
 const BOT = '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02';
 const STOPPED = '7a1c2e64-1b5d-4f0e-9c1a-2d8e6b4f3c03';
+const DELIVERY = '9e4f1b76-2a8d-4c6e-b135-7d0c2f8e5a32';
 const PROJECT = {
   name: 'Сайт пекарни',
-  result: 'Заказы приходят с сайта, а не по телефону.',
-  customer: 'Пекарня',
   manager: 'Нурлан',
   managerLeft: false,
   state: 'open',
   due: '1 июня',
-  dueMoves: 0,
-  goals: { accepted: 1, done: 0, submitted: 1, started: 1, total: 3 },
   company: 'Мастерская',
 } as const;
 const OWN = {
   name: 'Бот компании',
-  result: 'Люди приходят к нам через бота.',
   managerLeft: false,
   state: 'open',
-  dueMoves: 0,
   company: 'Мастерская',
 } as const;
 const SEEN = { empty: false, canStart: false, isMember: false } as const;
-const TASKS = [
-  {
-    id: 'a1f6c3d7-5e28-4b90-8c14-92d0e7b3f586',
-    group: 'tasks',
-    name: 'Проверить заказ с телефона на настоящих iPhone и Android',
-    words: 'никто не взял',
-    line: '– Проверить заказ с телефона на настоящих iPho… — никто не взял',
-  },
-] as const;
-const GOALS = [
-  {
-    id: '6b2d8e14-9c3f-4a7b-8d20-1e5f7a9c3b21',
-    group: 'goals',
-    number: 2,
-    name: 'Оплата',
-    words: 'ждёт твоей приёмки',
-    line: '2. 🎯 Оплата — ждёт твоей приёмки',
-  },
-  {
-    id: '9e4f1b76-2a8d-4c6e-b135-7d0c2f8e5a32',
-    group: 'goals',
-    number: 3,
-    name: 'Доставка',
-    words: 'в работе',
-    line: '3. 🎯 Доставка — в работе',
-  },
-] as const;
-/** Третья задача цели — чтобы было что не показать. */
-const DELIVERY_TASKS = {
-  tasks: [
-    { name: 'Показать курьеру адрес', words: 'делает Данияр' },
-    { name: 'Разобрать письма пекарни', words: 'ведёт агент' },
-    { name: 'Договориться с курьерами', words: 'никто не взял' },
-  ],
-  moreTasks: 2,
+const CHECK = {
+  kind: 'task',
+  id: 'a1f6c3d7-5e28-4b90-8c14-92d0e7b3f586',
+  name: 'Проверить заказ с телефона на настоящих iPhone и Android',
+  words: 'никто не взял',
 } as const;
+const PAYMENT = {
+  kind: 'goal',
+  id: '6b2d8e14-9c3f-4a7b-8d20-1e5f7a9c3b21',
+  goalId: BAKERY,
+  name: 'Оплата',
+  words: 'ждёт твоей приёмки',
+} as const;
+const COURIER = {
+  kind: 'goal',
+  id: DELIVERY,
+  goalId: BAKERY,
+  name: 'Доставка',
+  words: 'в работе',
+} as const;
+const ADDRESS = {
+  kind: 'goal',
+  id: 'c7a5d203-4e9b-4f18-a246-8b1d3e6f9c43',
+  goalId: DELIVERY,
+  name: 'Курьер видит адрес',
+  words: 'в работе',
+} as const;
+const DEEDS = [
+  deedExample({ ...PAYMENT, number: '1' }),
+  deedExample({ ...COURIER, number: '2' }),
+  deedExample({ ...ADDRESS, number: '2.1' }),
+  deedExample({
+    kind: 'task',
+    id: '4d7e2b90-61c8-4f35-a9b2-5c0e8f1d7a64',
+    number: '2.1.1',
+    name: 'Показать адрес на карте',
+    words: 'ведёт агент',
+  }),
+  deedExample({ ...CHECK, number: '3' }),
+];
 
 /**
- * Проект: что получится, для кого, кто ведёт и что внутри открыто, с чьим
- * ходом. Без `projectId` — первый: так открывают и раздел, и прежние сообщения.
+ * Проект: кто ведёт, срок и открытое внутри одним деревом. Без `projectId` — первый: так открывают и раздел, и прежние сообщения.
  */
 export const ProjectCardScreenDef = ScreenDef.define({
   name: 'projectCard',
   label: 'Проект',
   description:
-    'Результат, заказчик, кто ведёт, срок, открытые цели и задачи со словом, чей ход.',
+    'Кто ведёт, срок и дерево открытых целей и задач со словом, чей ход.',
   params: v.strictObject({
     ...ProjectsPlace,
     projectId: v.optional(F.uuid('проекта')),
-    page: pageNumber('целей проекта'),
+    page: pageNumber('дел проекта'),
   }),
   reads: [
     GetProjectUcDef,
@@ -151,12 +115,16 @@ export const ProjectCardScreenDef = ScreenDef.define({
     project: v.pipe(
       v.optional(
         v.object({
-          ...ProjectFacts,
-          company: v.pipe(
-            v.string(),
-            v.description('Чей проект: она и заказчик, если делают для себя'),
+          name: v.pipe(v.string(), v.description('Имя проекта')),
+          company: v.pipe(v.string(), v.description('Чей проект')),
+          state: v.pipe(
+            v.picklist(['open', 'completed', 'stopped']),
+            v.description('Идёт, выполнен или остановлен'),
           ),
-          result: v.pipe(v.string(), v.description('Что получится')),
+          due: v.pipe(
+            v.optional(v.string()),
+            v.description('Срок, день словами; нет — его нет'),
+          ),
           manager: v.pipe(
             v.optional(v.string()),
             v.description('Кто ведёт; нет — имени не прочитать'),
@@ -164,10 +132,6 @@ export const ProjectCardScreenDef = ScreenDef.define({
           managerLeft: v.pipe(
             v.boolean(),
             v.description('Ведущий вышел из компании'),
-          ),
-          dueMoves: v.pipe(
-            v.number(),
-            v.description('Сколько раз переносили срок проекта'),
           ),
           closed: v.pipe(
             v.optional(v.string()),
@@ -185,77 +149,31 @@ export const ProjectCardScreenDef = ScreenDef.define({
       v.optional(v.literal(true)),
       v.description('Это цель из «Текущих»; нет — проект'),
     ),
-    deeds: v.pipe(
-      v.optional(v.array(Deed)),
-      v.description(
-        'Открытые задачи прямо в проекте, за ними страница открытых целей; нет — их нет',
-      ),
-    ),
-    moreTasks: v.pipe(
-      v.optional(v.number()),
-      v.description(
-        'Сколько ещё открытых задач прямо в проекте; нет — показаны все',
-      ),
-    ),
-    page: v.pipe(
-      v.optional(v.number()),
-      v.description('Какая это страница целей, с единицы; нет — она одна'),
-    ),
-    more: v.pipe(
-      v.optional(v.literal(true)),
-      v.description('Есть и следующая страница целей'),
-    ),
-    finished: v.pipe(
-      v.optional(
-        v.object({
-          goals: v.optional(v.number()),
-          tasks: v.optional(v.number()),
-        }),
-      ),
-      v.description(
-        'Сколько целей проекта и задач в нём и в этих целях закрыто; снятые не в счёт; нуля нет',
-      ),
-    ),
-    beyond: v.pipe(
-      v.optional(v.literal(true)),
-      v.description(
-        'Открыто больше, чем помещается на одну карточку, или есть открытое глубже целей проекта; нет — видно всё или не прочитать',
-      ),
-    ),
+    ...DeedsPage,
     unread: DeedsUnread,
   }),
   actions: {
     open: {
       label: 'Открыть дело',
-      description: 'Карточка задачи или цели из строки списка.',
+      description: 'Карточка цели или задачи из строки дерева.',
       input: v.object({ id: DeedId }),
       row: { list: 'deeds', key: 'id', label: 'line' },
       to: (): readonly AnyScreenDef[] => [TaskCardScreenDef, GoalCardScreenDef],
     },
     first: {
       label: 'К началу списка',
-      description: 'Первая страница целей.',
+      description: 'Первая страница дел.',
       to: CARD,
     },
     more: {
-      label: 'Ещё целей',
-      description: 'Следующая страница целей.',
+      label: 'Ещё дела',
+      description: 'Следующая страница дел.',
       to: CARD,
-    },
-    days: {
-      label: 'Итоги дней',
-      description: 'Что сделали за последний день; прежние листают.',
-      to: (): readonly AnyScreenDef[] => [DaySummariesScreenDef],
-    },
-    wholeTree: {
-      label: 'Всё дерево',
-      description:
-        'Все открытые цели и задачи с номерами; кнопка видна, когда на карточку они не поместились.',
-      to: (): readonly AnyScreenDef[] => [WholeTreeScreenDef],
     },
     about: {
       label: 'Ещё о проекте',
-      description: 'Работы, история, все цели и правка.',
+      description:
+        'Заказчик, результат, итоги дней, работы, история, все цели и правка.',
       to: (): readonly AnyScreenDef[] => [ProjectMoreScreenDef],
     },
     current: {
@@ -283,41 +201,27 @@ export const ProjectCardScreenDef = ScreenDef.define({
   examples: {
     going: {
       label: 'Проект идёт',
-      description:
-        'Задача прямо в нём и две цели; у второй задач больше, чем видно.',
+      description: 'Три ступени: цели, цель внутри цели и задачи.',
       params: { projectId: BAKERY },
-      data: {
-        ...SEEN,
-        projectId: BAKERY,
-        project: PROJECT,
-        deeds: [
-          ...TASKS,
-          { ...GOALS[0], inside: { open: 1 } },
-          {
-            ...GOALS[1],
-            inside: { open: 2, submitted: 1 },
-            ...DELIVERY_TASKS,
-          },
-        ],
-        finished: { goals: 8, tasks: 11 },
-        beyond: true,
-      },
+      data: { ...SEEN, projectId: BAKERY, project: PROJECT, deeds: DEEDS },
     },
-    firstPage: {
-      label: 'Целей на две страницы',
-      description:
-        'Можно дальше; для краткости в примере одна строка. Задачи тоже не все.',
+    folded: {
+      label: 'Дел много',
+      description: 'Одна ступень: сколько внутри и сколько ждёт читателя.',
       params: { projectId: BAKERY },
       data: {
         ...SEEN,
         projectId: BAKERY,
-        project: PROJECT,
-        deeds: [...TASKS, GOALS[0]],
-        moreTasks: 3,
-        page: 1,
-        more: true,
-        finished: { tasks: 1 },
-        beyond: true,
+        project: { ...PROJECT, managerLeft: true },
+        deeds: [
+          deedExample({ ...PAYMENT, number: '1', inside: 'внутри 1' }),
+          deedExample({
+            ...COURIER,
+            number: '2',
+            inside: 'внутри 14, ждут тебя 2',
+          }),
+          deedExample({ ...CHECK, number: '3' }),
+        ],
       },
     },
     nextPage: {
@@ -329,36 +233,10 @@ export const ProjectCardScreenDef = ScreenDef.define({
         ...SEEN,
         projectId: BAKERY,
         project: PROJECT,
-        deeds: [{ ...GOALS[1], number: 9, line: '9. 🎯 Доставка — в работе' }],
+        deeds: [deedExample({ ...CHECK, number: '16' })],
         page: 2,
         more: true,
-        finished: { goals: 1 },
-        beyond: true,
       },
-    },
-    moved: {
-      label: 'Срок переносили, ведущий ушёл',
-      description: 'Цель сдана и ждёт приёмки.',
-      params: { projectId: BAKERY },
-      data: {
-        ...SEEN,
-        projectId: BAKERY,
-        project: { ...PROJECT, managerLeft: true, dueMoves: 2 },
-        deeds: [
-          {
-            ...GOALS[0],
-            words: 'ждёт приёмки',
-            line: '2. 🎯 Оплата — ждёт приёмки',
-          },
-        ],
-      },
-    },
-    fresh: {
-      label: 'Только завели',
-      description:
-        'Проект для себя: ни целей, ни задач, ни срока, имени не прочитать.',
-      params: { projectId: BOT },
-      data: { ...SEEN, projectId: BOT, project: OWN },
     },
     outside: {
       label: 'Цель из «Текущих»',
@@ -369,7 +247,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
         projectId: BOT,
         project: { ...OWN, name: 'Навести порядок в витрине' },
         current: true,
-        deeds: [...TASKS],
+        deeds: [deedExample({ ...CHECK, number: '1' })],
       },
     },
     outsideDone: {
@@ -386,57 +264,29 @@ export const ProjectCardScreenDef = ScreenDef.define({
           closed: '20 мая',
         },
         current: true,
+        deeds: [],
       },
     },
-    outsideStopped: {
-      label: 'Цель из «Текущих» остановлена',
-      description: 'Причина названа.',
-      params: { projectId: BOT },
-      data: {
-        ...SEEN,
-        projectId: BOT,
-        project: {
-          ...OWN,
-          name: 'Навести порядок в витрине',
-          state: 'stopped',
-          closed: '20 мая',
-          reason: 'Витрину убрали.',
-        },
-        current: true,
-      },
-    },
-    allDone: {
+    nothingOpen: {
       label: 'Открытых дел нет',
-      description: 'Всё внутри закрыто, сам проект ещё идёт.',
+      description: 'Проект ещё идёт; ни срока, ни имени ведущего.',
       params: { projectId: BOT },
-      data: {
-        ...SEEN,
-        projectId: BOT,
-        project: {
-          ...OWN,
-          goals: { accepted: 2, done: 0, submitted: 0, started: 0, total: 2 },
-        },
-        finished: { goals: 2 },
-      },
+      data: { ...SEEN, projectId: BOT, project: OWN, deeds: [] },
     },
     completed: {
       label: 'Проект выполнен',
-      description: 'Одну цель приняли, другую закрыло приложение.',
+      description: 'Внутри всё закрыто.',
       params: { projectId: BOT },
       data: {
         ...SEEN,
         projectId: BOT,
-        project: {
-          ...PROJECT,
-          state: 'completed',
-          closed: '20 мая',
-          goals: { accepted: 1, done: 1, submitted: 0, started: 0, total: 2 },
-        },
+        project: { ...PROJECT, state: 'completed', closed: '20 мая' },
+        deeds: [],
       },
     },
     stopped: {
       label: 'Проект остановлен',
-      description: 'Причина названа, две цели не закончены.',
+      description: 'Причина названа, одна задача осталась открытой.',
       params: { projectId: STOPPED },
       data: {
         ...SEEN,
@@ -446,15 +296,9 @@ export const ProjectCardScreenDef = ScreenDef.define({
           state: 'stopped',
           closed: '20 мая',
           reason: 'Заказчик передумал.',
-          dueMoves: 1,
         },
+        deeds: [deedExample({ ...CHECK, number: '1' })],
       },
-    },
-    dueDropped: {
-      label: 'Срок сняли',
-      description: 'Срок был, теперь его нет.',
-      params: { projectId: BOT },
-      data: { ...SEEN, projectId: BOT, project: { ...OWN, dueMoves: 1 } },
     },
     goalsSilent: {
       label: 'Цели не прочитать',
@@ -464,21 +308,20 @@ export const ProjectCardScreenDef = ScreenDef.define({
         ...SEEN,
         projectId: BAKERY,
         project: PROJECT,
-        deeds: [...TASKS],
+        deeds: [deedExample({ ...CHECK, number: '1' })],
         unread: ['goals'],
       },
     },
-    tasksSilent: {
-      label: 'Задачи не прочитать',
-      description: 'Проект и цели на месте.',
+    insideSilent: {
+      label: 'Внутрь не заглянуть',
+      description: 'Сам проект на месте.',
       params: { projectId: BAKERY },
       data: {
         ...SEEN,
         projectId: BAKERY,
         project: PROJECT,
-        deeds: [...GOALS],
-        finished: { goals: 1 },
-        unread: ['tasks'],
+        deeds: [],
+        unread: ['goals', 'tasks'],
       },
     },
     projectSilent: {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { testUuid } from 'dmg-core/testing';
 import { NOW, TASK } from '../projects-kit.fixture';
-import { taskCount, taskWords } from './task-words';
+import { taskWords } from './task-words';
 
 const READER = testUuid('olga');
 const BARE = { ...TASK, people: [] };
@@ -89,31 +89,5 @@ describe('слово задачи', () => {
     expect(
       taskWords({ ...BARE, ...open, assignee: by(person) }, undefined),
     ).toBe('делает Данияр');
-  });
-});
-
-describe('счёт задач', () => {
-  it('отменённая, отказанная и ставшая целью не входят', () => {
-    expect(
-      taskCount([
-        open,
-        open,
-        closed('done'),
-        closed('cancelled'),
-        closed('declined'),
-        closed('became'),
-      ]),
-    ).toEqual({ done: 1, total: 3 });
-  });
-
-  it('все сделаны — видно, что все', () => {
-    expect(taskCount([closed('done'), closed('done'), closed('done')])).toEqual(
-      { done: 3, total: 3 },
-    );
-  });
-
-  it('считать нечего — счёта нет', () => {
-    expect(taskCount([])).toBeUndefined();
-    expect(taskCount([closed('cancelled')])).toBeUndefined();
   });
 });

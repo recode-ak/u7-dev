@@ -11,13 +11,22 @@ import { GoalCardScreenDef } from '../shared/goal-card.screen';
 import { pageNumber } from '../shared/goal-place';
 import { ProjectListScreenDef } from '../shared/project-list.screen';
 import { ProjectsPlace } from '../shared/projects-place';
-import { WaitingDeed } from '../shared/waiting-deed';
 import { TaskCardScreenDef } from './task-card.screen';
 
 const LIST = (): readonly AnyScreenDef[] => [WaitingDeedsScreenDef];
 
 const Deed = v.object({
-  ...WaitingDeed,
+  kind: v.pipe(
+    v.picklist(['goal', 'task']),
+    v.description('Сданная цель или задача без исполнителя'),
+  ),
+  name: v.pipe(v.string(), v.description('Имя цели или что сделать')),
+  place: v.pipe(
+    v.optional(v.array(v.string())),
+    v.description(
+      'Имена ступеней над делом сверху вниз; вне проектов — «Текущие»; нет — не прочитать',
+    ),
+  ),
   id: DeedId,
   words: v.pipe(
     v.optional(v.string()),

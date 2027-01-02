@@ -1,10 +1,8 @@
-import { describe, expect, it } from 'bun:test';
+import { expect, it } from 'bun:test';
 import { NOTE_ROOM } from '@u7-dev/chat-kit';
 import type { ViewMessage, ViewOption } from 'dmg-ui/chat-ui';
 import { TELEGRAM_CAPABILITIES } from 'dmg-ui/tg-bot';
-import { CurrentDeedsView } from '../see-projects/current-deeds.view';
 import { WaitingDeedsView } from '../see-projects/waiting-deeds.view';
-import { ProjectListView } from './project-list.view';
 
 // Имени дела в списке хватает 120 знаков, а места мы не режем: в open-polis имя
 // ступени — до 500 знаков, ступеней — сколько угодно.
@@ -47,23 +45,6 @@ it.each([
     ),
     8,
   ],
-  [
-    '«Дела»',
-    ProjectListView.render(
-      view({
-        readable: true,
-        canStart: false,
-        isMember: true,
-        waiting: { total: 9, first: [deed(1), deed(2), deed(3)] },
-        projects: Array.from({ length: 8 }, (_, i) => ({
-          number: i + 1,
-          name: LONG,
-        })),
-      }),
-      kit,
-    ),
-    3,
-  ],
 ])(
   '%s: длинное — несколькими сообщениями, места и слова целы, кнопки у последнего',
   (_title, output, deeds) => {
@@ -83,13 +64,13 @@ it.each([
   },
 );
 
-it('имя дела в строке — до 120 знаков, слово цело; у цели из «Текущих» слова нет', () => {
+it('имя дела в строке — до 120 знаков, слово цело; слов нет — нет и точки', () => {
   const [message] = [
-    CurrentDeedsView.render(
+    WaitingDeedsView.render(
       view({
         deeds: [
-          { group: 'goals', name: LONG },
-          { group: 'tasks', name: LONG, words: 'делаешь ты' },
+          { kind: 'goal', group: 'yours', name: LONG },
+          { kind: 'task', group: 'yours', name: LONG, words: 'делаешь ты' },
         ],
       }),
       kit,
@@ -101,32 +82,4 @@ it('имя дела в строке — до 120 знаков, слово цел
   expect(goal.length).toBeLessThanOrEqual('• 🎯 '.length + 120);
   expect(task).toEndWith('… · делаешь ты');
   expect(task.length).toBeLessThanOrEqual('•  · делаешь ты'.length + 120);
-});
-
-describe('на «Делах» видно первые три', () => {
-  const textFor = (total: number) =>
-    [
-      ProjectListView.render(
-        view({
-          readable: true,
-          canStart: false,
-          isMember: true,
-          waiting: { total, first: [deed(1), deed(2), deed(3)] },
-          projects: [],
-        }),
-        kit,
-      ),
-    ]
-      .flat()
-      .map(textOf)
-      .join('\n');
-
-  it('ждут пятеро — после третьего «и ещё 2»', () => {
-    const text = textFor(5);
-    expect(text).toMatch(/№3\nи ещё 2\n/);
-  });
-
-  it('ждут трое — хвоста нет', () => {
-    expect(textFor(3)).not.toContain('и ещё');
-  });
 });

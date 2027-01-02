@@ -12,7 +12,7 @@
 
 - → Читает UC: [Список полисов](../../u7-dev/polis/listPolises.md) (внешний модуль), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль), [Задача](../../u7-dev/projects/getTask.md) (внешний модуль)
 - ← Включает: [Дела компании](seeProjects.md)
-- ← Ведёт на экран: [Открыть дело](currentDeeds.md#open), [Открыть дело](goalCard.md#open), [Открыть дело](projectCard.md#open), [Открыть дело](waitingDeeds.md#open), [Открыть дело](wholeTree.md#open)
+- ← Ведёт на экран: [Открыть дело](currentDeeds.md#open), [Открыть дело](goalCard.md#open), [Открыть дело](projectCard.md#open), [Открыть дело](projectList.md#open), [Открыть дело](waitingDeeds.md#open)
 
 ## Состав
 

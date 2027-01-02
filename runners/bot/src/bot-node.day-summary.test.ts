@@ -12,6 +12,7 @@ import {
   LEADER,
   PERSONS,
   POLIS_ID,
+  pressDeed,
   sayAs,
 } from './bot-world.fixture';
 import { PolisService } from './polis-service.fixture';
@@ -213,13 +214,13 @@ describe('«Итоги дней» проекта', () => {
     await sayAs(world, 'saule', { first_name: 'Сауле' });
     const saule = world.person('saule');
     await saule.press('Дела');
-    const row = saule.labels().find((one) => one.endsWith('Сайт пекарни'));
-    await saule.press(row ?? 'Сайт пекарни');
+    await pressDeed(saule, 'Сайт пекарни');
+    await saule.press('Ещё о проекте');
     await saule.press('Итоги дней');
     return saule;
   };
 
-  it('последний день, подписи — жирным; назад — на карточку', async () => {
+  it('последний день, подписи — жирным; назад — на «Ещё о проекте»', async () => {
     const goal = { projectId: BAKERY, name: 'Сайт пекарни' };
     service.answers.set('listDaySummaries', {
       summaries: [

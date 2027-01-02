@@ -1,10 +1,11 @@
 import { fact } from '@u7-dev/chat-kit';
-import type { ProjectCardScreenDef } from '@u7-dev/ui';
-import type { DataOf } from 'dmg-ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
 
-type Project = NonNullable<DataOf<typeof ProjectCardScreenDef>['project']>;
-type Count = Pick<NonNullable<Project['goals']>, 'accepted' | 'done' | 'total'>;
+type Count = {
+  readonly accepted: number;
+  readonly done: number;
+  readonly total: number;
+};
 
 /** Рядом с принятым за день или неделю: чтобы не читалось как оно. */
 export const EVER = 'Принято целей всего';
@@ -30,7 +31,3 @@ export const facts = (
     fact(index === 0 ? text.paragraph() : text.line(), label, value);
   }
 };
-
-/** Счёт целей внутри — своим абзацем. */
-export const countGoals = (text: TextBuilder, count: Count) =>
-  facts(text, goalFacts(count));

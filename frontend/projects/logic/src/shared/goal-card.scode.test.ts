@@ -13,6 +13,7 @@ import * as v from 'valibot';
 import {
   GOAL,
   MANAGER,
+  nestedGoals,
   POLIS_ID,
   PROJECT,
   PROJECT_ID,
@@ -22,22 +23,14 @@ import {
 import type { NestedGoal } from './goal.types';
 import type { Task } from './task.types';
 
-// Что внутри цели: цели и задачи одним списком, страницами.
+// Что внутри цели: дерево её открытых целей и задач, дороги вниз и вверх.
 
 type Kit = ReturnType<typeof projectsKit>['kit'];
 
 const SILENT = err(
   ErrorDef.serialize(CoreErrors.SERVICE_UNAVAILABLE.make({ service: 'polis' })),
 );
-const COUNT = {
-  accepted: 0,
-  done: 0,
-  submitted: 0,
-  started: 1,
-  total: 1,
-  stopped: 0,
-};
-const OUTER: NestedGoal = { ...GOAL, goals: COUNT };
+const OUTER = GOAL;
 const inner = (name: string, more: Partial<NestedGoal> = {}): NestedGoal => ({
   ...GOAL,
   projectId: testUuid(name),
@@ -49,23 +42,25 @@ const inner = (name: string, more: Partial<NestedGoal> = {}): NestedGoal => ({
 const task = (text: string, more: Partial<Task> = {}): Task => ({
   ...TASK,
   taskId: testUuid(text),
+  goal: { projectId: OUTER.projectId, name: OUTER.name },
   text,
   ...more,
 });
-const closed = (text: string, state: string) =>
-  task(text, { state, closed: { at: TASK.since } });
+/** Задача цели с этим именем. */
+const under = (of: string, text: string, more: Partial<Task> = {}) =>
+  task(text, { goal: { projectId: testUuid(of), name: of }, ...more });
 
 let kit: Kit;
-/** Цель проекта и то, что внутри неё: чтение одно, разница — чья цель. */
-const inside = (
-  goals: readonly NestedGoal[] | typeof SILENT,
-  outer: NestedGoal = OUTER,
-) =>
-  kit.ucs.answer(ListNestedGoalsUcDef, ({ input }) => {
-    const { goalId } = v.parse(v.object({ goalId: v.string() }), input);
-    if (goalId !== OUTER.projectId) return ok([outer]);
-    return 'ok' in goals ? goals : ok([...goals]);
-  });
+/** Цель проекта и то, что под ней на любой глубине. */
+const inside = (goals: readonly NestedGoal[]) =>
+  kit.ucs.answer(ListNestedGoalsUcDef, nestedGoals([OUTER, ...goals]));
+/** Сама цель открывается, а все цели компании — нет. */
+const insideSilent = () =>
+  kit.ucs.answer(ListNestedGoalsUcDef, (call) =>
+    v.is(v.object({ goalId: v.string() }), call.input)
+      ? nestedGoals([OUTER])(call)
+      : SILENT,
+  );
 const tasks = (...list: Task[]) => kit.ucs.answer(ListTasksUcDef, ok(list));
 
 const at = (params: object = {}) =>
@@ -98,46 +93,64 @@ beforeEach(() => {
   ({ kit } = projectsKit());
 });
 
-describe('задачи цели', () => {
-  it('никто не взял и ведёт агент — обе со словами, обе открываются', async () => {
-    tasks(task('Проверить вход'), task('Сервер ждёт', { agent: true }));
+const lines = async (address = at(), reader?: string) =>
+  (await data(address, reader)).deeds?.map(({ line }) => line);
+const ACCEPTED = { state: 'completed', step: 'accepted' } as const;
 
-    const seen = await data();
-
-    expect(seen.deeds).toEqual([
-      {
-        id: testUuid('Проверить вход'),
-        group: 'tasks',
-        name: 'Проверить вход',
-        words: 'никто не взял',
-        line: '– Проверить вход — никто не взял',
-      },
-      {
-        id: testUuid('Сервер ждёт'),
-        group: 'tasks',
-        name: 'Сервер ждёт',
-        words: 'ведёт агент',
-        line: '– Сервер ждёт — ведёт агент',
-      },
+describe('дерево под целью', () => {
+  it('три ступени: цели раньше задач, чьи задачи — видно; сама цель не строка', async () => {
+    inside([
+      inner('Чек'),
+      inner('Копия', { goalId: testUuid('Чек') }),
+      inner('Касса', { step: 'submitted' }),
     ]);
-    for (const { id } of seen.deeds ?? []) {
-      expect(await act('open', { id })).toMatchObject({
-        address: {
-          screen: 'u7DevUi/projects/taskCard',
-          params: { taskId: id },
-        },
-      });
-    }
+    tasks(
+      task('Проверить вход'),
+      under('Копия', 'Послать письмо', { agent: true }),
+      under('Другая цель', 'Чужая'),
+    );
+    expect(await lines()).toEqual([
+      '1. 🎯 Касса — ждёт приёмки',
+      '2. 🎯 Чек — в работе',
+      '2.1 🎯 Копия — в работе',
+      '2.1.1 Послать письмо — ведёт агент',
+      '3. Проверить вход — никто не взял',
+    ]);
   });
 
-  it('спрашиваем полис компании и эту цель', async () => {
+  it('закрытой цели с открытым внутри — строка; закрытой пустой нет', async () => {
+    inside([
+      inner('Чек', ACCEPTED),
+      inner('Пустая', ACCEPTED),
+      inner('Копия', { goalId: testUuid('Чек') }),
+    ]);
+    expect(await lines()).toEqual([
+      '1. 🎯 Чек — принята',
+      '1.1 🎯 Копия — в работе',
+    ]);
+  });
+
+  it('задача любой ступени открывает свою карточку', async () => {
+    inside([inner('Чек')]);
+    tasks(under('Чек', 'Послать письмо'));
+    const id = testUuid('Послать письмо');
+    expect(
+      await act('open', { id }, at({ projectsOrder: 'due' })),
+    ).toHaveProperty('address', {
+      screen: 'u7DevUi/projects/taskCard',
+      params: { taskId: id, projectsOrder: 'due' },
+    });
+  });
+
+  it('сама цель — чтением её внешней, дерево — двумя по полису', async () => {
     await open();
-    expect(kit.ucs.calls).toContainEqual(
-      expect.objectContaining({
-        uc: 'listTasks',
-        input: { polisId: POLIS_ID, goalId: GOAL.projectId },
-      }),
-    );
+    const asked = (name: string) =>
+      kit.ucs.calls.filter(({ uc }) => uc === name).map(({ input }) => input);
+    expect(asked('listNestedGoals')).toEqual([
+      { goalId: PROJECT_ID },
+      { polisId: POLIS_ID },
+    ]);
+    expect(asked('listTasks')).toEqual([{ polisId: POLIS_ID }]);
   });
 
   it('длинный текст — в кнопке короче, слово целиком', async () => {
@@ -149,7 +162,7 @@ describe('задачи цели', () => {
   });
 
   it.each([20, 50, 128])(
-    'имя в %i знаков — в кнопке видны и задача, и слово; в тексте имя целиком',
+    'имя в %i знаков — в подписи видны и задача, и слово; в тексте имя целиком',
     async (length) => {
       const name = 'Константин-'.repeat(12).slice(0, length);
       tasks(
@@ -165,7 +178,7 @@ describe('задачи цели', () => {
       const [deed] = (await data()).deeds ?? [];
       expect(deed?.words).toBe(`делает ${name}`);
       expect(deed?.line.length).toBeLessThanOrEqual(64);
-      expect(deed?.line).toStartWith('– Проверить вход');
+      expect(deed?.line).toStartWith('1. Проверить вход');
       expect(deed?.line).toContain(' — делает Константин');
     },
   );
@@ -187,48 +200,14 @@ describe('задачи цели', () => {
     expect((await data()).deeds).toMatchObject([{ words: 'делает Нурлан' }]);
   });
 
-  it('счёт — сделанные из открытых и сделанных; закрытые строками не стоят', async () => {
-    tasks(
-      task('Вход'),
-      closed('Сайт', 'done'),
-      closed('Чек', 'cancelled'),
-      closed('Чат', 'became'),
-    );
+  it('открытого внутри нет — строк нет, и это прочитано', async () => {
     const seen = await data();
-    expect(seen.tasks).toEqual({ done: 1, total: 2 });
-    expect(seen.deeds).toHaveLength(1);
-  });
-
-  it('все сделаны — счёт есть, строк нет; задач не было — и счёта нет', async () => {
-    tasks(...['а', 'б', 'в'].map((text) => closed(text, 'done')));
-    const all = await data();
-    expect(all.tasks).toEqual({ done: 3, total: 3 });
-    expect(all).not.toHaveProperty('deeds');
-
-    tasks();
-    expect(await data()).not.toHaveProperty('tasks');
+    expect(seen.deeds).toEqual([]);
+    expect(seen).not.toHaveProperty('unread');
   });
 });
 
 describe('цели внутри', () => {
-  it('открытые — перед задачами, закрытые — после; номер по плану', async () => {
-    inside([
-      inner('Корзина', { state: 'completed', step: 'accepted' }),
-      inner('Форма', { step: 'next' }),
-      inner('Чек', { step: 'submitted' }),
-      inner('Чат', { state: 'stopped' }),
-    ]);
-    tasks(task('Вход'));
-
-    expect((await data()).deeds).toMatchObject([
-      { group: 'goals', line: '3. 🎯 Чек — ждёт приёмки' },
-      { group: 'goals', line: '2. 🎯 Форма — впереди' },
-      { group: 'tasks', line: '– Вход — никто не взял' },
-      { group: 'closedGoals', line: '4. 🎯 Чат — остановлена' },
-      { group: 'closedGoals', line: '1. 🎯 Корзина — принята' },
-    ]);
-  });
-
   it('самому принимающему — «ждёт твоей приёмки», и на её карточке', async () => {
     inside([inner('Чек', { step: 'submitted' })]);
     const [deed] = (await data(at(), MANAGER)).deeds ?? [];
@@ -345,25 +324,18 @@ describe('цели внутри', () => {
       ).toMatchObject(card);
     });
   });
-
-  it('счёта целей нет — внутрь не ходим', async () => {
-    await open();
-    expect(
-      kit.ucs.names().filter((name) => name === 'listNestedGoals'),
-    ).toHaveLength(1);
-  });
 });
 
 describe('страницы', () => {
-  const nine = () =>
+  const sixteen = () =>
     tasks(
-      ...Array.from({ length: 9 }, (_, index) => task(`Дело ${index + 1}`)),
+      ...Array.from({ length: 16 }, (_, index) => task(`Дело ${index + 1}`)),
     );
 
-  it('девять дел — восемь и ещё одно, нумерация сквозная', async () => {
-    nine();
+  it('шестнадцать дел — пятнадцать и одно, нумерация сквозная', async () => {
+    sixteen();
     const first = await data();
-    expect(first.deeds).toHaveLength(8);
+    expect(first.deeds).toHaveLength(15);
     expect(first).toMatchObject({ more: true });
     expect(await names()).toContain('more');
     expect(await names()).not.toContain('first');
@@ -373,26 +345,18 @@ describe('страницы', () => {
 
     const second = at({ page: 2 });
     const rest = await data(second);
-    expect(rest.deeds).toMatchObject([{ name: 'Дело 9' }]);
+    expect(rest.deeds).toMatchObject([{ number: '16', name: 'Дело 16' }]);
     expect(rest).not.toHaveProperty('more');
     expect(await act('first', {}, second)).toMatchObject({
       address: { params: { projectId: GOAL.projectId, page: 1 } },
     });
   });
 
-  it('восемь дел — страница одна', async () => {
-    tasks(...Array.from({ length: 8 }, (_, index) => task(`Дело ${index}`)));
-    const seen = await data();
-    expect(seen.deeds).toHaveLength(8);
-    expect(seen).not.toHaveProperty('more');
-    expect(seen).not.toHaveProperty('page');
-  });
-
   it('страницы из адреса уже нет — последняя', async () => {
-    nine();
+    sixteen();
     expect(await data(at({ page: 7 }))).toMatchObject({
       page: 2,
-      deeds: [{ name: 'Дело 9' }],
+      deeds: [{ name: 'Дело 16' }],
     });
     tasks(task('Вход'));
     expect(await data(at({ page: 7 }))).toMatchObject({
@@ -400,10 +364,16 @@ describe('страницы', () => {
     });
   });
 
-  it('с другой страницы — на карточку другой цели без номера страницы', async () => {
-    nine();
-    expect(await act('list', {}, at({ page: 2, order: 'due' }))).toMatchObject({
-      address: { params: { goalId: PROJECT_ID, order: 'due' } },
+  it('с другой страницы — в цель внутри без номера страницы', async () => {
+    const all = Array.from({ length: 16 }, (_, i) => inner(`Цель ${i + 1}`));
+    inside(all);
+    const id = testUuid('Цель 16');
+    expect(
+      await act('open', { id }, at({ page: 2, order: 'due' })),
+    ).toHaveProperty('address.params', {
+      goalId: OUTER.projectId,
+      projectId: id,
+      order: 'due',
     });
   });
 });
@@ -412,23 +382,30 @@ describe('прочиталось не всё', () => {
   it('задачи молчат — цель и вложенные на месте', async () => {
     inside([inner('Чек')]);
     kit.ucs.answer(ListTasksUcDef, SILENT);
-    const seen = await data();
-    expect(seen).toMatchObject({
+    expect(await data()).toMatchObject({
       goal: { name: 'Форма' },
       deeds: [{ name: 'Чек' }],
       unread: ['tasks'],
     });
-    expect(seen).not.toHaveProperty('tasks');
   });
 
-  it('вложенные молчат — цель и задачи на месте', async () => {
-    inside(SILENT);
+  it('все цели молчат — сама цель и её задачи на месте', async () => {
+    insideSilent();
     tasks(task('Вход'));
     expect(await data()).toMatchObject({
       goal: { name: 'Форма' },
       deeds: [{ name: 'Вход' }],
-      tasks: { done: 0, total: 1 },
       unread: ['goals'],
+    });
+  });
+
+  it('молчат оба — цель на месте', async () => {
+    insideSilent();
+    kit.ucs.answer(ListTasksUcDef, SILENT);
+    expect(await data()).toMatchObject({
+      goal: { name: 'Форма' },
+      deeds: [],
+      unread: ['goals', 'tasks'],
     });
   });
 });

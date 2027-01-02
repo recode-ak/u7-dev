@@ -16,6 +16,7 @@ import {
   COMPANY,
   LEADER,
   POLIS_ID,
+  pressDeed,
   sayAs,
 } from './bot-world.fixture';
 import { PolisService } from './polis-service.fixture';
@@ -104,8 +105,9 @@ describe('«Изменить»', () => {
 
     const { text } = leader.last();
     expect(text).toContain('Готово, изменил.');
-    expect(text).toContain('Срок: 20 августа 2027');
-    expect(text).toContain('Заказчик: Пекарня');
+    expect(text).toContain('срок 20 августа 2027');
+    await leader.press('Ещё о проекте');
+    expect(leader.last().text).toContain('Заказчик: Пекарня');
   });
 
   it('заказчика убирают: предупреждение до ввода, строки больше нет', async () => {
@@ -117,6 +119,7 @@ describe('«Изменить»', () => {
     await say('Делаем для себя.');
     await leader.press('✅ Отправить');
     expect(leader.last().text).toContain('Готово, изменил.');
+    await leader.press('Ещё о проекте');
     expect(leader.last().text).not.toContain('Пекарня');
   });
 
@@ -140,7 +143,7 @@ describe('«Изменить»', () => {
     await leader.press('Все дела');
     await leader.press('Опции');
     await leader.press('По сроку');
-    await leader.press('1. Сайт пекарни');
+    await pressDeed(leader, 'Сайт пекарни');
     await change(leader);
     await leader.press('Имя');
     await say('Сайт булочной');
@@ -160,7 +163,7 @@ describe('«Изменить»', () => {
     expect(leader.labels()).not.toContain('Без срока');
     await say('20.08.2027');
     expect(leader.last().text).toContain('Готово, изменил.');
-    expect(leader.last().text).toContain('Срок: 20 августа 2027');
+    expect(leader.last().text).toContain('срок 20 августа 2027');
   });
 
   it('срок сняли — назвать снова: «Без срока» нет, а причина нужна', async () => {
@@ -172,7 +175,9 @@ describe('«Изменить»', () => {
     expect(leader.labels()).not.toContain('Без причины');
     await say('Клиент не торопит.');
     await leader.press('✅ Отправить');
+    await leader.press('Ещё о проекте');
     expect(leader.last().text).toContain('Срок сняли');
+    await leader.press('К проекту');
 
     await change(leader);
     await leader.press('Срок');
@@ -184,7 +189,7 @@ describe('«Изменить»', () => {
     await say('Клиент назвал день.');
     await leader.press('✅ Отправить');
     expect(leader.last().text).toContain('Готово, изменил.');
-    expect(leader.last().text).toContain('Срок: 1 сентября 2027');
+    expect(leader.last().text).toContain('срок 1 сентября 2027');
   });
 
   it('срок назвали, пока человек писал, — его не перебили, так и сказано', async () => {
@@ -195,7 +200,7 @@ describe('«Изменить»', () => {
     expect(leader.last().text).toContain(
       'Пока ты писал, срок поменял кто-то другой.',
     );
-    expect(leader.last().text).toContain('Срок: 1 июля 2027');
+    expect(leader.last().text).toContain('срок 1 июля 2027');
     await leader.press('Ещё о проекте');
     expect(leader.labels()).toContain('Изменить');
   });
@@ -234,6 +239,7 @@ describe('«Изменить»', () => {
     await say('Клиент не торопит.');
     await leader.press('✅ Отправить');
     expect(leader.last().text).toContain('Готово, изменил.');
+    await leader.press('Ещё о проекте');
     expect(leader.last().text).toContain('Срок сняли');
   });
 
@@ -272,7 +278,7 @@ describe('«Изменить»', () => {
     await sayAs(world, 'saule', { first_name: 'Сауле' });
     const saule = world.person('saule');
     await saule.press('Дела');
-    await saule.press('1. Сайт пекарни');
+    await pressDeed(saule, 'Сайт пекарни');
     expect(saule.last().text).toContain('Сайт пекарни');
     await saule.press('Ещё о проекте');
     expect(saule.labels()).not.toContain('Изменить');
@@ -285,7 +291,7 @@ describe('«Изменить»', () => {
     expect(text.indexOf('Срок:')).toBeLessThan(text.indexOf('Проект заведён'));
     await saule.press('Назад');
     await saule.press('К проекту');
-    expect(saule.last().text).toContain('Ведёт: Нурболат');
+    expect(saule.last().text).toContain('Ведёт Нурболат');
   });
 });
 
@@ -320,7 +326,7 @@ describe('«Изменить», проект заведён мимо бота', 
     await sayAs(made, 'nurbolat', FROM, '/start');
     const manager = made.person('nurbolat');
     await manager.press('Дела');
-    await manager.press(manager.labels()[0] ?? '');
+    await manager.press('1');
     return manager;
   };
 
@@ -330,7 +336,7 @@ describe('«Изменить», проект заведён мимо бота', 
     expect(manager.labels()).toContain('Изменить');
     await manager.press('Все дела');
     expect(manager.labels()).not.toContain('Завести проект');
-    await manager.press('1. Сайт пекарни');
+    await pressDeed(manager, 'Сайт пекарни');
     await change(manager);
     await manager.press('Имя');
     await sayAs(made, 'nurbolat', FROM, 'Сайт булочной');
@@ -350,6 +356,6 @@ describe('«Изменить», проект заведён мимо бота', 
     await manager.press('Срок');
     await sayAs(made, 'nurbolat', FROM, '20.08.2027');
     expect(manager.last().text).toContain('Готово, изменил.');
-    expect(manager.last().text).toContain('Срок: 20 августа 2027');
+    expect(manager.last().text).toContain('срок 20 августа 2027');
   });
 });

@@ -1,9 +1,12 @@
 import { TASK_CLOSED, TASK_ENDS, TASK_TURN } from '@u7-dev/ui';
 import { taskActions } from 'open-polis/tasks-ui';
-import type { Task } from './task.types';
+import type { ListedTask, Task } from './task.types';
 
 type Worded = Omit<Task, 'goal'>;
-type Counted = Pick<Task, 'state'> & { readonly closed?: unknown };
+
+export const openTasks = (
+  tasks: readonly ListedTask[],
+): readonly ListedTask[] => tasks.filter(({ closed }) => closed === undefined);
 
 /** Ждёт, кто возьмёт; у агента и приложения ход свой. */
 export const isNobodys = ({ agent, app, vacant, assignee }: Worded): boolean =>
@@ -29,18 +32,4 @@ export const taskWords = (
   return personId === reader
     ? TASK_TURN.reader
     : TASK_TURN.person(name === undefined ? name : short(name));
-};
-
-/**
- * Сделанные из открытых и сделанных: отменённые, отказанные и ставшие целью
- * никто уже не сделает. Считать нечего — `undefined`.
- */
-export const taskCount = (
-  tasks: readonly Counted[],
-): { done: number; total: number } | undefined => {
-  const open = tasks.filter(({ closed }) => closed === undefined).length;
-  const done = tasks.filter(
-    ({ closed, state }) => closed !== undefined && state === 'done',
-  ).length;
-  return open + done === 0 ? undefined : { done, total: open + done };
 };
