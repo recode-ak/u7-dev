@@ -119,7 +119,7 @@ export const pressDeed = async (
   const row = who
     .lines()
     .flatMap(({ text }) => text.split('\n'))
-    .map((line) => /^ *([\d.]*\d)\.? (?:📁 |🎯 )?(.*)$/u.exec(line))
+    .map((line) => /^ *([\d.]*\d)\.? (?:📁 |🎯 |📌 )?(.*)$/u.exec(line))
     .findLast((found) => found?.[2]?.startsWith(name));
   await who.press(row?.[1] ?? name);
 };

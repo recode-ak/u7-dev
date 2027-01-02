@@ -73,7 +73,7 @@ it('строки по порядку групп, без номеров; на к�
         kind: 'task',
         group: 'nobody',
         name: 'Заказать стулья',
-        line: 'Заказать стулья',
+        line: '📌 Заказать стулья',
         place: ['Текущие'],
       },
     ],
@@ -179,8 +179,8 @@ describe('одинаковые кнопки', () => {
       ]),
     );
     expect((await data()).deeds.map(({ line }) => line)).toEqual([
-      'Заказать стулья — Текущие',
-      'Заказать стулья',
+      '📌 Заказать стулья — Текущие',
+      '📌 Заказать стулья',
     ]);
   });
 });
@@ -200,7 +200,7 @@ describe('страницы', () => {
     const next = await roadOf(kit, MANAGER).go(at(view), 'more');
     expect(next).toEqual(at({ ...view, page: 2 }));
     const second = await data({ page: 2 });
-    expect(second.deeds.map(({ line }) => line)).toEqual(['Дело 9']);
+    expect(second.deeds.map(({ line }) => line)).toEqual(['📌 Дело 9']);
     expect(await names({ page: 2 })).toEqual(['open', 'first', 'all']);
     expect(await roadOf(kit, MANAGER).go(next, 'first')).toEqual(
       at({ ...view, page: 1 }),

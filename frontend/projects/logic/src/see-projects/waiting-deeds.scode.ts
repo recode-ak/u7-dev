@@ -14,7 +14,12 @@ import {
   type ParamsOf,
   ScreenCode,
 } from 'dmg-ui';
-import { GOAL_MARK, namedLine, shortName } from '../shared/named-line';
+import {
+  GOAL_MARK,
+  namedLine,
+  shortName,
+  TASK_MARK,
+} from '../shared/named-line';
 import { pageOf } from '../shared/page-of';
 import type { ProjectsSource } from '../shared/projects-source.types';
 import { carried } from '../shared/projects-view';
@@ -35,7 +40,7 @@ const turn = ({ params }: Place, page: number) =>
 type Found = Awaited<ReturnType<typeof readWaitingDeeds>>['deeds'][number];
 
 const label = ({ kind, name }: Found, place?: string) =>
-  namedLine(name, place, kind === 'goal' ? GOAL_MARK : '');
+  namedLine(name, place, kind === 'goal' ? GOAL_MARK : TASK_MARK);
 
 /** Прямо внутри чего стоит — коротко, для кнопки. */
 const placeOf = ({ place }: Found) => {

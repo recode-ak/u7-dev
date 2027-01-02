@@ -121,7 +121,7 @@ describe('порядок и номера', () => {
         level: 3,
         name: 'Макет',
         words: 'ведёт агент',
-        line: '1.1.1 Макет — ведёт агент',
+        line: '1.1.1 📌 Макет — ведёт агент',
       },
     ]);
   });
@@ -139,7 +139,7 @@ describe('порядок и номера', () => {
       tasks: [task(text, undefined, { assignee })],
     }).deeds;
     expect(deed).toMatchObject({ name: text, words: `делает ${name}` });
-    expect(deed?.line).toStartWith('1. Проверить вход');
+    expect(deed?.line).toStartWith('1. 📌 Проверить вход');
     expect(deed?.line).toEndWith('… — делает Константин Констант…');
     expect(deed?.line.length).toBeLessThanOrEqual(64);
   });
@@ -350,7 +350,7 @@ describe('«Дела»: проекты и «Текущие»', () => {
       ]).map(({ line }) => line),
     ).toEqual([
       '1. 📁 Сайт пекарни',
-      '1.1 Домен — никто не взял',
+      '1.1 📌 Домен — никто не взял',
       '2. 📁 Меню — выполнен',
       '3. 📁 Афиша — остановлен',
     ]);
@@ -373,7 +373,7 @@ describe('«Дела»: проекты и «Текущие»', () => {
     expect(page(nodes, tree)).toMatchObject([
       { kind: 'goal', number: '1', line: '1. 🎯 Витрина' },
       { kind: 'goal', number: '1.1', line: '1.1 🎯 Полки — в работе' },
-      { kind: 'task', number: '2', line: '2. Стулья — никто не взял' },
+      { kind: 'task', number: '2', line: '2. 📌 Стулья — никто не взял' },
     ]);
     // Ни во что не вложена: открывает её карточка проекта.
     expect(page(nodes, tree)[0]).not.toHaveProperty('goalId');

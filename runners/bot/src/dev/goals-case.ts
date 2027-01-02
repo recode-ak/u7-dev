@@ -3,7 +3,7 @@ import type { ChatCase } from 'dmg-ui/tg-bot/testing';
 /** Кейс «Целей»: Сауле смотрит, Нурлан ведёт проект, он и принимает. */
 export const goalsCase: ChatCase = {
   title: 'Цели',
-  version: 6,
+  version: 7,
   steps: [
     {
       who: 'saule',

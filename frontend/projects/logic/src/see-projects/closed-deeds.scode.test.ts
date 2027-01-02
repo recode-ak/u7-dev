@@ -97,7 +97,7 @@ describe('строки', () => {
           level: 1,
           name: 'Купить домен',
           words: 'сделана 24 декабря',
-          line: '2. Купить домен — сделана 24 декабря',
+          line: '2. 📌 Купить домен — сделана 24 декабря',
         },
       ],
     });
@@ -136,7 +136,7 @@ describe('строки', () => {
       'цели',
       ListNestedGoalsUcDef,
       'goals',
-      ['1. Купить домен — сделана 24 декабря'],
+      ['1. 📌 Купить домен — сделана 24 декабря'],
     ],
     ['задачи', ListTasksUcDef, 'tasks', ['1. 🎯 Чек — принята 24 декабря']],
   ] as const)(
@@ -164,7 +164,7 @@ describe('страницы', () => {
     expect(await names()).toEqual(['open', 'more', 'toProject', 'all']);
     const next = await go(at(carried), 'more');
     expect(next).toEqual(at({ ...carried, page: 2 }));
-    expect(await lines(next)).toEqual(['16. Дело 16 — сделана 24 декабря']);
+    expect(await lines(next)).toEqual(['16. 📌 Дело 16 — сделана 24 декабря']);
     expect(await names(next)).toEqual(['open', 'first', 'toProject', 'all']);
     expect(await go(next, 'first')).toEqual(at({ ...carried, page: 1 }));
   });

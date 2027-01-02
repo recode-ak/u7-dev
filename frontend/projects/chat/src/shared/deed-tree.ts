@@ -2,7 +2,7 @@ import type { ProjectCardScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import type { TextBuilder, ViewOption } from 'dmg-ui/chat-ui';
 import { briefLine } from './deed-line';
-import { GOAL_SIGN, PROJECT_SIGN } from './path-lines';
+import { GOAL_SIGN, PROJECT_SIGN, TASK_SIGN } from './path-lines';
 
 type Deeds = NonNullable<DataOf<typeof ProjectCardScreenDef>['deeds']>;
 type Deed = Deeds[number];
@@ -11,7 +11,7 @@ const SIGNS = {
   current: '',
   project: `${PROJECT_SIGN} `,
   goal: `${GOAL_SIGN} `,
-  task: '',
+  task: `${TASK_SIGN} `,
 } as const;
 const UNREAD = {
   goals: 'Цели внутри сейчас не открываются, загляни чуть позже.',

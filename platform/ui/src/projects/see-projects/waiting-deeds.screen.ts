@@ -60,7 +60,7 @@ const CHECK = {
   id: '4d7e2b90-61c8-4f35-a9b2-5c0e8f1d7a64',
   kind: 'task',
   name: 'Проверить заказ с телефона на настоящих iPhone и Android',
-  line: 'Проверить заказ с телефона на настоящих iPhone и Android',
+  line: '📌 Проверить заказ с телефона на настоящих iPhone и Android',
   group: 'yours',
   words: 'предложена тебе',
   place: ['Сайт пекарни', 'Форма заказа'],
@@ -69,7 +69,7 @@ const CHAIRS = {
   id: 'a1f6c3d7-5e28-4b90-8c14-92d0e7b3f586',
   kind: 'task',
   name: 'Заказать стулья в переговорную',
-  line: 'Заказать стулья в переговорную',
+  line: '📌 Заказать стулья в переговорную',
   group: 'nobody',
   place: ['Текущие'],
 } as const;

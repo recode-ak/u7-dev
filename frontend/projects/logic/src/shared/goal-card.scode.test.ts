@@ -113,8 +113,8 @@ describe('дерево под целью', () => {
       '1. 🎯 Касса — ждёт приёмки',
       '2. 🎯 Чек — в работе',
       '2.1 🎯 Копия — в работе',
-      '2.1.1 Послать письмо — ведёт агент',
-      '3. Проверить вход — никто не взял',
+      '2.1.1 📌 Послать письмо — ведёт агент',
+      '3. 📌 Проверить вход — никто не взял',
     ]);
   });
 
@@ -178,7 +178,7 @@ describe('дерево под целью', () => {
       const [deed] = (await data()).deeds ?? [];
       expect(deed?.words).toBe(`делает ${name}`);
       expect(deed?.line.length).toBeLessThanOrEqual(64);
-      expect(deed?.line).toStartWith('1. Проверить вход');
+      expect(deed?.line).toStartWith('1. 📌 Проверить вход');
       expect(deed?.line).toContain(' — делает Константин');
     },
   );

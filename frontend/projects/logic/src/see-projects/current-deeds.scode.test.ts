@@ -74,8 +74,8 @@ it('цели с вложенным, за ними задачи; у самой ц
   expect(await lines()).toEqual([
     '1. 🎯 Навести порядок в витрине',
     '1.1 🎯 Ценники — в работе',
-    '1.2 Проверить заказ с телефона — предложена тебе',
-    '2. Заказать стулья — никто не взял',
+    '1.2 📌 Проверить заказ с телефона — предложена тебе',
+    '2. 📌 Заказать стулья — никто не взял',
   ]);
   expect(await data()).not.toHaveProperty('unread');
   for (const { input } of kit.ucs.calls) {
@@ -92,7 +92,7 @@ it('служебных задач нашего приложения нет, чу
     ],
   );
   expect((await data()).deeds?.map(({ line }) => line)).toEqual([
-    '1. Проверить группу — ведёт приложение',
+    '1. 📌 Проверить группу — ведёт приложение',
   ]);
 });
 
@@ -105,8 +105,8 @@ it('шестнадцать дел — две страницы; порядок «
   expect(await names()).toEqual(['open', 'more', 'all']);
   const next = await go('more');
   expect(next).toEqual(at({ ...view, page: 2 }));
-  expect(await lines({ page: 2 })).toEqual(['16. Дело 15 — никто не взял']);
-  expect(await lines({ page: 9 })).toEqual(['16. Дело 15 — никто не взял']);
+  expect(await lines({ page: 2 })).toEqual(['16. 📌 Дело 15 — никто не взял']);
+  expect(await lines({ page: 9 })).toEqual(['16. 📌 Дело 15 — никто не взял']);
   expect(await names({ page: 2 })).toEqual(['open', 'first', 'all']);
   expect(await roadOf(kit, MANAGER).go(next, 'first')).toEqual(
     at({ ...view, page: 1 }),

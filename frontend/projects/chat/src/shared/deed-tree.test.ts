@@ -57,7 +57,7 @@ describe('строки дерева', () => {
         '1. Текущие · внутри 2',
         '2. 📁 Сайт',
         '  2.1 🎯 Оплата · в работе',
-        '    2.1.1 Касса · ведёт агент · внутри 4, ждёт тебя 1',
+        '    2.1.1 📌 Касса · ведёт агент · внутри 4, ждёт тебя 1',
       ].join('\n'),
     );
   });
@@ -66,10 +66,10 @@ describe('строки дерева', () => {
     const inside = 'внутри 2';
     const deeds = [row('1.1', { name: LONG, words: 'делаешь ты', inside })];
     const line = textOf({ deeds }).split('\n').at(-1) ?? '';
-    expect(line).toStartWith('  1.1 Проверить');
+    expect(line).toStartWith('  1.1 📌 Проверить');
     expect(line).toEndWith('… · делаешь ты · внутри 2');
     expect(line.length).toBeLessThanOrEqual(
-      '  1.1  · делаешь ты · внутри 2'.length + 120,
+      '  1.1 📌  · делаешь ты · внутри 2'.length + 120,
     );
   });
 
@@ -80,9 +80,9 @@ describe('строки дерева', () => {
     ];
     const lines = textOf({ deeds }).split('\n').slice(2);
     expect(lines.slice(0, 3)).toEqual([
-      '1. Дело 1 · сделана 20 мая',
+      '1. 📌 Дело 1 · сделана 20 мая',
       '   🎯 Касса',
-      '2. Дело 2',
+      '2. 📌 Дело 2',
     ]);
     expect(lines[3]).toEndWith('…');
     expect(lines[3]?.length).toBeLessThanOrEqual('   🎯 '.length + 120);
@@ -92,7 +92,7 @@ describe('строки дерева', () => {
     const text = textOf({ deeds: [row('1')], unread: ['goals', 'tasks'] });
     expect(text).toBe(
       [
-        'Дела\n\n1. Дело 1\n',
+        'Дела\n\n1. 📌 Дело 1\n',
         'Цели внутри сейчас не открываются, загляни чуть позже.\n',
         'Задачи внутри сейчас не открываются, загляни чуть позже.',
       ].join('\n'),
@@ -226,7 +226,7 @@ describe('пятнадцать самых длинных строк', () => {
     );
     const all = texts.join(' ').split(/\s+/).join(' ');
     for (const { number, name } of deeds) {
-      expect(all).toContain(`${number}. ${name.slice(0, 100)}`);
+      expect(all).toContain(`${number}. 📌 ${name.slice(0, 100)}`);
     }
     expect(all.split(`· ${words} · ${inside}`)).toHaveLength(16);
     expect(messages.map(({ options }) => options.length)).toEqual([
@@ -239,7 +239,7 @@ describe('пятнадцать самых длинных строк', () => {
     const lines = [closed].flat().map(said).join('\n').split('\n');
     for (const { number, name } of deeds) {
       const at = lines.findIndex((line) =>
-        line.startsWith(`${number}. ${name.slice(0, 100)}`),
+        line.startsWith(`${number}. 📌 ${name.slice(0, 100)}`),
       );
       expect(lines[at + 1]).toStartWith(
         `   🎯 Место ${number} ${LONG.slice(0, 80)}`,

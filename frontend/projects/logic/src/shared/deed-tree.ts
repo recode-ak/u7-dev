@@ -9,7 +9,7 @@ import type { DataOf } from 'dmg-ui';
 import type { NestedGoal } from './goal.types';
 import { goalWords, waitsFor } from './goal-words';
 import { goalsInOrder } from './goals-in-order';
-import { GOAL_MARK, namedLine, shortName } from './named-line';
+import { GOAL_MARK, namedLine, shortName, TASK_MARK } from './named-line';
 import { pageOf } from './page-of';
 import type { ListedTask } from './task.types';
 import { isOffered, openTasks, taskWords } from './task-words';
@@ -41,7 +41,7 @@ const MARKS = {
   current: '',
   project: '📁 ',
   goal: GOAL_MARK,
-  task: '',
+  task: TASK_MARK,
 } as const;
 const CLOSED = { completed: 'выполнен', stopped: 'остановлен' } as const;
 

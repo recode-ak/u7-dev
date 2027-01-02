@@ -405,11 +405,11 @@ describe('задачи цели', () => {
     const leader = await opened();
     await leader.press('К проекту');
     await pressDeed(leader, 'Вход');
-    expect(leader.last().text).toContain('Ответить на письма · ');
+    expect(leader.last().text).toContain('📌 Ответить на письма · ');
 
     await pressDeed(leader, 'Проверить вход');
     expect(leader.last().text).toContain(
-      '📁 u7-dev ›\n🎯 Вход ›\nПроверить вход',
+      '📁 u7-dev ›\n🎯 Вход ›\n📌 Проверить вход',
     );
     expect(leader.labels()).toContain('Действия');
 
@@ -433,7 +433,7 @@ describe('задачи цели', () => {
     await pressDeed(leader, 'u7-dev');
     await pressDeed(leader, 'Вход');
     await pressDeed(leader, 'Проверить вход');
-    expect(leader.last().text).toContain('🎯 Вход ›\nПроверить вход');
+    expect(leader.last().text).toContain('🎯 Вход ›\n📌 Проверить вход');
 
     await leader.press('Все дела');
     expect(leader.last().text).toContain('1. 📁 u7-dev');
@@ -465,7 +465,7 @@ describe('задачи цели', () => {
     const leader = world.person('nurbolat');
     await leader.press('Дела');
     expect(leader.last().text).toContain(
-      '1. Текущие\n  1.1 Заказать стулья · предложена тебе\n2. 📁 u7-dev\n',
+      '1. Текущие\n  1.1 📌 Заказать стулья · предложена тебе\n2. 📁 u7-dev\n',
     );
 
     await leader.press('Кого ждут дела · 4');
@@ -473,15 +473,17 @@ describe('задачи цели', () => {
     expect(leader.last().text).toContain('u7-dev › Вход');
     const label = leader.labels().find((one) => one.includes('Проверить вход'));
     await leader.press(label ?? 'Проверить вход');
-    expect(leader.last().text).toContain('📁 u7-dev ›\n🎯 Вход ›\nПроверить');
+    expect(leader.last().text).toContain(
+      '📁 u7-dev ›\n🎯 Вход ›\n📌 Проверить',
+    );
     await leader.press('К цели');
     expect(leader.last().text).toContain('🎯 Вход\nВ работе');
 
     await leader.press('Все дела');
     await pressDeed(leader, 'Текущие');
-    expect(leader.last().text).toContain('1. Заказать стулья · ');
+    expect(leader.last().text).toContain('1. 📌 Заказать стулья · ');
     await pressDeed(leader, 'Заказать стулья');
-    expect(leader.last().text).toStartWith('Заказать стулья\n');
+    expect(leader.last().text).toStartWith('📌 Заказать стулья\n');
     await leader.press('К «Текущим»');
     expect(leader.last().text).toStartWith('Текущие\n');
   });
@@ -509,9 +511,9 @@ describe('задачи цели', () => {
     const leader = world.person('nurbolat');
     await leader.press('Дела');
     await pressDeed(leader, 'u7-dev');
-    expect(leader.last().text).toContain('\n4. Купить домен · ');
+    expect(leader.last().text).toContain('\n4. 📌 Купить домен · ');
     expect(leader.last().text).toMatch(
-      /3\. 🎯 Вход · в работе\n {2}3\.1 Проверить вход · /,
+      /3\. 🎯 Вход · в работе\n {2}3\.1 📌 Проверить вход · /,
     );
 
     await pressDeed(leader, 'Вход');
@@ -529,7 +531,7 @@ describe('задачи цели', () => {
     await leader.press('Назад');
     await leader.press('К проекту');
     await pressDeed(leader, 'Купить домен');
-    expect(leader.last().text).toContain('📁 u7-dev ›\nКупить домен');
+    expect(leader.last().text).toContain('📁 u7-dev ›\n📌 Купить домен');
   });
 
   it('«Дела» → проект → задача на третьей ступени → вверх → «Все дела»', async () => {
@@ -551,11 +553,11 @@ describe('задачи цели', () => {
     );
     await pressDeed(leader, 'u7-dev');
     expect(leader.last().text).toContain(
-      '3. 🎯 Вход · в работе\n  3.1 🎯 Экран · в работе\n    3.1.1 Проверить вход · предложена тебе',
+      '3. 🎯 Вход · в работе\n  3.1 🎯 Экран · в работе\n    3.1.1 📌 Проверить вход · предложена тебе',
     );
     await leader.press('3.1.1');
     expect(leader.last().text).toContain(
-      '📁 u7-dev ›\n🎯 Вход ›\n🎯 Экран ›\nПроверить вход',
+      '📁 u7-dev ›\n🎯 Вход ›\n🎯 Экран ›\n📌 Проверить вход',
     );
 
     await leader.press('К цели');
@@ -581,7 +583,7 @@ describe('задачи цели', () => {
     await leader.press('Ещё дела');
     expect(leader.labels().slice(0, 2)).toEqual(['16', 'К началу списка']);
     await leader.press('16');
-    expect(leader.last().text).toStartWith('📁 u7-dev ›\nДело ');
+    expect(leader.last().text).toStartWith('📁 u7-dev ›\n📌 Дело ');
     await leader.press('Назад');
     expect(leader.labels()[0]).toBe('16');
   });
@@ -622,12 +624,12 @@ describe('«Закрытые»', () => {
     // Часы сервиса стоят: закрытое в один миг — цели раньше задач.
     expect(text).toStartWith('📁 u7-dev ›\nЗакрытые\n\n');
     expect(text).toMatch(
-      /1\. 🎯 Карта · остановлена .+\n2\. Проверить вход · отменена .+\n {3}🎯 Вход$/,
+      /1\. 🎯 Карта · остановлена .+\n2\. 📌 Проверить вход · отменена .+\n {3}🎯 Вход$/,
     );
 
     await leader.press('2');
     expect(leader.last().text).toStartWith(
-      '📁 u7-dev ›\n🎯 Вход ›\nПроверить вход\n\nОтменена',
+      '📁 u7-dev ›\n🎯 Вход ›\n📌 Проверить вход\n\nОтменена',
     );
     expect(leader.labels()).not.toContain('Действия');
     await leader.press('К цели');
@@ -655,8 +657,8 @@ describe('«Закрытые»', () => {
     await pressDeed(leader, 'u7-dev');
     await cancel(second);
     await leader.press('Закрытые · 1');
-    expect(leader.last().text).toContain('Купить домен · отменена');
-    expect(leader.last().text).toContain('Купить сервер · отменена');
+    expect(leader.last().text).toContain('📌 Купить домен · отменена');
+    expect(leader.last().text).toContain('📌 Купить сервер · отменена');
   });
 
   it('цель из «Текущих»: «Закрытые» → «К цели» → «К «Текущим»»', async () => {
@@ -680,7 +682,7 @@ describe('«Закрытые»', () => {
     expect(leader.last().text).toStartWith('🎯 Переезд ›\nЗакрытые\n');
     expect(leader.labels()).not.toContain('К проекту');
     await leader.press('1');
-    expect(leader.last().text).toContain('🎯 Переезд ›\nКупить стулья');
+    expect(leader.last().text).toContain('🎯 Переезд ›\n📌 Купить стулья');
     await leader.press('К цели');
     expect(leader.labels()).toContain('К «Текущим»');
   });

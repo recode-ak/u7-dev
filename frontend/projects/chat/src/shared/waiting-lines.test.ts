@@ -81,5 +81,5 @@ it('имя дела в строке — до 120 знаков, слово цел
   expect(goal).toEndWith('…');
   expect(goal.length).toBeLessThanOrEqual('• 🎯 '.length + 120);
   expect(task).toEndWith('… · делаешь ты');
-  expect(task.length).toBeLessThanOrEqual('•  · делаешь ты'.length + 120);
+  expect(task.length).toBeLessThanOrEqual('• 📌  · делаешь ты'.length + 120);
 });

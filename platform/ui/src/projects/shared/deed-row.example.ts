@@ -1,6 +1,11 @@
 import type { DeedRow } from './deed-row';
 
-const MARKS = { current: '', project: '📁 ', goal: '🎯 ', task: '' } as const;
+const MARKS = {
+  current: '',
+  project: '📁 ',
+  goal: '🎯 ',
+  task: '📌 ',
+} as const;
 
 /** Строка дерева для примеров экранов: ступень и подпись — из остального. */
 export const deedExample = (deed: Omit<DeedRow, 'level' | 'line'>): DeedRow => {
