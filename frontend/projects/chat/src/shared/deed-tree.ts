@@ -54,12 +54,12 @@ export const deedLines = (
 export const deedKeys = (
   options: readonly ViewOption[],
   deeds: Deeds = [],
-): readonly ViewOption[] => {
-  const places = new Map(deeds.map(({ id }, index) => [id, index]));
-  return options.map((option) => {
-    const index = option.kind === 'row' ? places.get(option.value) : undefined;
-    const deed = index === undefined ? undefined : deeds[index];
-    return index === undefined || deed === undefined
+): readonly ViewOption[] =>
+  options.map((option) => {
+    if (option.kind !== 'row') return option;
+    const index = deeds.findIndex(({ id }) => id === option.value);
+    const deed = deeds[index];
+    return deed === undefined
       ? option
       : {
           ...option,
@@ -67,4 +67,3 @@ export const deedKeys = (
           row: `deeds-${Math.floor(index / KEYS_IN_ROW)}`,
         };
   });
-};
