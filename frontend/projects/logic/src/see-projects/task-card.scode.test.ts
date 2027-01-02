@@ -52,17 +52,17 @@ const inGoal = (steps = within) => {
     }),
   );
 };
-const open = (reader = STRANGER) =>
+const open = (reader = STRANGER, address = ADDRESS) =>
   kit.runtime.open(
-    ADDRESS,
+    address,
     RuntimeKit.options({ subject: { uuid: reader, hasRole: () => false } }),
   );
 const data = async (reader?: string) =>
   v.parse(TaskCardScreenDef.data, (await open(reader)).view().data);
 const names = async (reader?: string) =>
   (await open(reader)).view().actions.map(({ name: action }) => action);
-const act = async (action: string, reader?: string) => {
-  const screen = await open(reader);
+const act = async (action: string, reader?: string, address = ADDRESS) => {
+  const screen = await open(reader, address);
   return screen.act({
     action,
     input: {},
@@ -225,6 +225,26 @@ describe('«Действия»', () => {
       task: { text: TASK.text },
     });
     expect(await names(MANAGER)).not.toContain('act');
+  });
+});
+
+describe('порядок «Дел»', () => {
+  const view = { projectsOrder: 'due', projectsClosed: true } as const;
+  const from = TaskCardScreenDef.at({ taskId: TASK.taskId, ...view });
+
+  it('вверх к цели едет с человеком', async () => {
+    inGoal();
+    expect(await act('toGoal', STRANGER, from)).toHaveProperty('address', {
+      screen: 'u7DevUi/projects/goalCard',
+      params: { goalId, projectId, ...view },
+    });
+  });
+
+  it('в экран open-polis уходит только задача', async () => {
+    expect(await act('act', MANAGER, from)).toHaveProperty('address', {
+      screen: 'u7DevUi/polisTasks/task',
+      params: { taskId: TASK.taskId },
+    });
   });
 });
 

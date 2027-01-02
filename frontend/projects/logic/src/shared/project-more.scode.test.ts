@@ -70,9 +70,12 @@ describe('«Ещё о проекте»', () => {
   it.each([
     ['work', 'projectWork', { projectId, period: 'week' }],
     ['history', 'projectHistory', { projectId }],
-    ['goals', 'goalList', { goalId: projectId }],
+    [
+      'goals',
+      'goalList',
+      { goalId: projectId, projectsOrder: 'due', projectsClosed: true },
+    ],
     ['edit', 'editProject', { projectId, ...VIEW }],
-    ['options', 'projectOptions', { projectId, ...VIEW }],
     ['toProject', 'projectCard', { projectId, ...VIEW }],
     ['all', 'projectList', VIEW],
   ])('%s ведёт на %s', async (action, screen, params) => {
@@ -92,9 +95,9 @@ describe('«Ещё о проекте»', () => {
     expect(await names(more)).not.toContain('goals');
   });
 
-  it('проект не прочитать — остаётся путь к нему, ко всем и «Опции»', async () => {
+  it('проект не прочитать — остаётся путь к нему и ко всем', async () => {
     kit.ucs.answer(GetProjectUcDef, SILENT);
-    expect(await names(more)).toEqual(['options', 'toProject', 'all']);
+    expect(await names(more)).toEqual(['toProject', 'all']);
   });
 });
 

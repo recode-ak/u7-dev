@@ -12,7 +12,7 @@
 
 - → Перехватывает ошибку: `dmg-core/ACCESS_DENIED`, `dmg-core/SERVICE_UNAVAILABLE`, [Принимающий говорит сам](../../u7-dev/projects/errors.md#project/PROJECT_ACCEPTOR_DECIDES) (внешний модуль), [Проект закрыт](../../u7-dev/projects/errors.md#project/PROJECT_CLOSED) (внешний модуль), [У проекта нет заказчика](../../u7-dev/projects/errors.md#project/PROJECT_CUSTOMER_ABSENT) (внешний модуль), [Вложенная цель не в том состоянии](../../u7-dev/projects/errors.md#project/PROJECT_GOAL_WRONG_STATE) (внешний модуль), [Внутри дела ещё открыто](../../u7-dev/projects/errors.md#project/PROJECT_INSIDE_OPEN) (внешний модуль), [Проекта нет](../../u7-dev/projects/errors.md#project/PROJECT_NOT_FOUND) (внешний модуль), [Цель верхняя](../../u7-dev/projects/errors.md#project/PROJECT_NOT_NESTED) (внешний модуль)
 - → Читает UC: [Права на проекты](../../u7-dev/company/getProjectRights.md), [Вложенные цели](../../u7-dev/projects/listNestedGoals.md) (внешний модуль), [Задачи полиса](../../u7-dev/projects/listTasks.md) (внешний модуль)
-- ← Включает: [Ведение проектов](runProjects.md), [Проекты компании](seeProjects.md)
+- ← Включает: [Ведение проектов](runProjects.md), [Дела компании](seeProjects.md)
 - ← Ведёт на экран: [Принять](goalCard.md#accept), [Принять](goalCard.md#acceptOrdered), [К началу списка](goalCard.md#first), [Вернуть](goalCard.md#giveBack), [Ещё дела](goalCard.md#more), [Открыть дело](goalCard.md#open), [К цели](goalCard.md#toGoal), [Открыть цель](goalList.md#open), [К цели](goalList.md#toGoal), [Открыть дело](projectCard.md#open), [К цели](taskCard.md#toGoal)
 
 ## Состав
@@ -25,11 +25,11 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="accept"></a>Принять `u7DevUi/projects/goalCard/accept` | Кто проверил, не спрашиваем: заказчика нет или назван принимающий. | input: { words: string }; confirm: Принять цель?; confirmDescription: Отменить приёмку нельзя: доделка будет новой целью. | → Вызывает UC: [Принять цель](../../u7-dev/company/acceptGoal.md)<br>→ Ведёт на экран: [Цель](goalCard.md), [Проекты](projectList.md) |
-| <a id="acceptOrdered"></a>Принять `u7DevUi/projects/goalCard/acceptOrdered` | Проект на заказ: ещё и кто проверил. | input: { basis: "customer" \| "own", words: string }; confirm: Принять цель?; confirmDescription: Отменить приёмку нельзя: доделка будет новой целью. | → Вызывает UC: [Принять цель](../../u7-dev/company/acceptGoal.md)<br>→ Ведёт на экран: [Цель](goalCard.md), [Проекты](projectList.md) |
-| <a id="all"></a>Все дела `u7DevUi/projects/goalCard/all` | К списку того, чем занята компания. |  | → Ведёт на экран: [Проекты](projectList.md) |
+| <a id="accept"></a>Принять `u7DevUi/projects/goalCard/accept` | Кто проверил, не спрашиваем: заказчика нет или назван принимающий. | input: { words: string }; confirm: Принять цель?; confirmDescription: Отменить приёмку нельзя: доделка будет новой целью. | → Вызывает UC: [Принять цель](../../u7-dev/company/acceptGoal.md)<br>→ Ведёт на экран: [Цель](goalCard.md), [Дела](projectList.md) |
+| <a id="acceptOrdered"></a>Принять `u7DevUi/projects/goalCard/acceptOrdered` | Проект на заказ: ещё и кто проверил. | input: { basis: "customer" \| "own", words: string }; confirm: Принять цель?; confirmDescription: Отменить приёмку нельзя: доделка будет новой целью. | → Вызывает UC: [Принять цель](../../u7-dev/company/acceptGoal.md)<br>→ Ведёт на экран: [Цель](goalCard.md), [Дела](projectList.md) |
+| <a id="all"></a>Все дела `u7DevUi/projects/goalCard/all` | К списку того, чем занята компания. |  | → Ведёт на экран: [Дела](projectList.md) |
 | <a id="first"></a>К началу списка `u7DevUi/projects/goalCard/first` | Первая страница дел внутри цели. |  | → Ведёт на экран: [Цель](goalCard.md) |
-| <a id="giveBack"></a>Вернуть `u7DevUi/projects/goalCard/giveBack` | Не готово: цель снова в работе. | input: { words: string } | → Вызывает UC: [Вернуть цель](../../u7-dev/company/returnGoal.md)<br>→ Ведёт на экран: [Цель](goalCard.md), [Проекты](projectList.md) |
+| <a id="giveBack"></a>Вернуть `u7DevUi/projects/goalCard/giveBack` | Не готово: цель снова в работе. | input: { words: string } | → Вызывает UC: [Вернуть цель](../../u7-dev/company/returnGoal.md)<br>→ Ведёт на экран: [Цель](goalCard.md), [Дела](projectList.md) |
 | <a id="history"></a>История `u7DevUi/projects/goalCard/history` | Что меняли в цели, когда сдавали и возвращали. |  | → Ведёт на экран: [История изменений](projectHistory.md) |
 | <a id="list"></a>Все цели `u7DevUi/projects/goalCard/list` | Список, и закрытые тоже. |  | → Ведёт на экран: [Все цели](goalList.md) |
 | <a id="more"></a>Ещё дела `u7DevUi/projects/goalCard/more` | Следующая страница дел внутри цели. |  | → Ведёт на экран: [Цель](goalCard.md) |
@@ -45,6 +45,8 @@
 
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
+| `projectsOrder` | "priority" \| "since" \| "due" | нет | Порядок проектов в «Делах»; нет — по приоритету |
+| `projectsClosed` | boolean | нет | Видны ли в «Делах» закрытые проекты; нет — только открытые |
 | `goalId` | string (uuid) | да | Идентификатор проекта или цели, внутри которой смотрят |
 | `order` | "priority" \| "plan" \| "due" | нет | Порядок целей; нет — по приоритету |
 | `closed` | boolean | нет | Показывать ли закрытые цели; нет — список показывает, а карточка без цели в адресе открывает открытую |

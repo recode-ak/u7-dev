@@ -36,6 +36,7 @@ import { goalInside } from './goal-deeds';
 import { waits, waitsFor } from './goal-words';
 import { goalsInOrder } from './goals-in-order';
 import type { ProjectsSource } from './projects-source.types';
+import { carried, projectsView } from './projects-view';
 import { shownIf } from './shown-if';
 import { asksWhoChecked, WHO_CHECKED } from './who-checked.const';
 
@@ -79,7 +80,10 @@ const REFUSED: Record<string, () => ReturnType<typeof decided.with>> = {
 /** Не вышло — та же цель: видно, что с ней сейчас; проекта у нас нет — список. */
 const caught = ({ params, data }: Place, { code }: DomainError) =>
   code === ProjectErrors.NOT_FOUND.code
-    ? { to: ProjectListScreenDef.at({}), note: projectGone.with() }
+    ? {
+        to: ProjectListScreenDef.at(projectsView(params)),
+        note: projectGone.with(),
+      }
     : {
         to: to(params, data.goal?.projectId),
         note: (REFUSED[code] ?? (() => decisionUnknown.with()))(),
@@ -174,7 +178,10 @@ export class GoalCardScreenCode extends ScreenCode<Screen, AppUser> {
       done: ({ params, data: { goal, deeds }, input: { id } }) =>
         goal === undefined ||
         deeds?.find((deed) => deed.id === id)?.group === 'tasks'
-          ? TaskCardScreenDef.at({ taskId: id })
+          ? TaskCardScreenDef.at({
+              ...carried(projectsView(params)),
+              taskId: id,
+            })
           : to({ ...params, goalId: goal.projectId }, id),
     },
     first: { done: (place) => this.turn(place, 1) },
@@ -188,10 +195,15 @@ export class GoalCardScreenCode extends ScreenCode<Screen, AppUser> {
         ),
     },
     toProject: {
-      done: ({ params: { goalId }, data: { above } }) =>
-        ProjectCardScreenDef.at({ projectId: above?.projectId ?? goalId }),
+      done: ({ params, data: { above } }) =>
+        ProjectCardScreenDef.at({
+          ...projectsView(params),
+          projectId: above?.projectId ?? params.goalId,
+        }),
     },
-    all: { done: () => ProjectListScreenDef.at({}) },
+    all: {
+      done: ({ params }) => ProjectListScreenDef.at(projectsView(params)),
+    },
     history: {
       done: ({ params: { goalId }, data: { goal } }) =>
         ProjectHistoryScreenDef.at({ projectId: goal?.projectId ?? goalId }),

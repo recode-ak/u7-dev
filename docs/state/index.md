@@ -57,7 +57,7 @@
 ### Связи
 
 - → Вход: [Сделано мной](u7DevUi/polisReports/myReports.md), [Я поручил](u7DevUi/polisTasks/authoredTasks.md), [На мне](u7DevUi/polisTasks/myTasks.md), [Старт](u7DevUi/reception/welcome.md)
-- → Включает: [Записать сделанное](u7DevUi/polisReports/recordDone.md), [Поставить задачу](u7DevUi/polisTasks/giveTask.md), [Поручение](u7DevUi/polisTasks/handleTask.md), [Новая задача](u7DevUi/polisTasks/taskOpened.md), [Отказ от поручения](u7DevUi/polisTasks/taskRefused.md), [Поручение закрыто](u7DevUi/polisTasks/taskSettled.md), [Я поручил](u7DevUi/polisTasks/viewAuthoredTasks.md), [На мне](u7DevUi/polisTasks/viewMyTasks.md), [Итог дня](u7DevUi/projects/daySummary.md), [Ведение проектов](u7DevUi/projects/runProjects.md), [Проекты компании](u7DevUi/projects/seeProjects.md), [Итог недели](u7DevUi/projects/weekReport.md), [Правка текстов](u7DevUi/reception/editTexts.md), [Знакомство с компанией](u7DevUi/reception/meetCompany.md)
+- → Включает: [Записать сделанное](u7DevUi/polisReports/recordDone.md), [Поставить задачу](u7DevUi/polisTasks/giveTask.md), [Поручение](u7DevUi/polisTasks/handleTask.md), [Новая задача](u7DevUi/polisTasks/taskOpened.md), [Отказ от поручения](u7DevUi/polisTasks/taskRefused.md), [Поручение закрыто](u7DevUi/polisTasks/taskSettled.md), [Я поручил](u7DevUi/polisTasks/viewAuthoredTasks.md), [На мне](u7DevUi/polisTasks/viewMyTasks.md), [Итог дня](u7DevUi/projects/daySummary.md), [Проект из задачи](u7DevUi/projects/openProject.md), [Ведение проектов](u7DevUi/projects/runProjects.md), [Дела компании](u7DevUi/projects/seeProjects.md), [Итог недели](u7DevUi/projects/weekReport.md), [Правка текстов](u7DevUi/reception/editTexts.md), [Знакомство с компанией](u7DevUi/reception/meetCompany.md)
 - → Не включает сторис: [Обсудить заказ](u7DevUi/reception/discussOrder.md)
 
 ### Состав
@@ -80,7 +80,7 @@
 |---|---|---|---|
 | <a id="u7DevBot/enter-authored"></a>Я поручил `u7DevBot/enter-authored` | Задачи, которые я поставил другим | entry: authored | → Открывает экран: [Я поручил](u7DevUi/polisTasks/authoredTasks.md)<br>← Открывает вход: [Точка входа authored 1](index.md#u7DevBot/point-authored-1) |
 | <a id="u7DevBot/enter-done"></a>Сделано мной `u7DevBot/enter-done` | Что я сделал без поручения | entry: done | → Открывает экран: [Сделано мной](u7DevUi/polisReports/myReports.md)<br>← Открывает вход: [Точка входа done 1](index.md#u7DevBot/point-done-1) |
-| <a id="u7DevBot/enter-start"></a>В начало `u7DevBot/enter-start` | Приёмная, проекты и помощь | entry: start | → Открывает экран: [Старт](u7DevUi/reception/welcome.md)<br>← Открывает вход: [Точка входа start 1](index.md#u7DevBot/point-start-1) |
+| <a id="u7DevBot/enter-start"></a>В начало `u7DevBot/enter-start` | Приёмная, дела и помощь | entry: start | → Открывает экран: [Старт](u7DevUi/reception/welcome.md)<br>← Открывает вход: [Точка входа start 1](index.md#u7DevBot/point-start-1) |
 | <a id="u7DevBot/enter-tasks"></a>На мне `u7DevBot/enter-tasks` | Задачи, которые делать мне | entry: tasks | → Открывает экран: [На мне](u7DevUi/polisTasks/myTasks.md)<br>← Открывает вход: [Точка входа tasks 1](index.md#u7DevBot/point-tasks-1) |
 
 ### Точка входа
@@ -96,12 +96,12 @@
 
 - `set`: u7DevUi
 - `channel`: dmg-ui-dialog
-- `roots`: u7DevUi/reception/meetCompany
+- `roots`: u7DevUi/reception/meetCompany, u7DevUi/projects/openProject
 
 #### `entries`
 
 ```json
-[{"name":"start","label":"В начало","description":"Приёмная, проекты и помощь","screen":"u7DevUi/reception/welcome","params":{}},{"name":"tasks","label":"На мне","description":"Задачи, которые делать мне","screen":"u7DevUi/polisTasks/myTasks","params":{}},{"name":"authored","label":"Я поручил","description":"Задачи, которые я поставил другим","screen":"u7DevUi/polisTasks/authoredTasks","params":{}},{"name":"done","label":"Сделано мной","description":"Что я сделал без поручения","screen":"u7DevUi/polisReports/myReports","params":{}}]
+[{"name":"start","label":"В начало","description":"Приёмная, дела и помощь","screen":"u7DevUi/reception/welcome","params":{}},{"name":"tasks","label":"На мне","description":"Задачи, которые делать мне","screen":"u7DevUi/polisTasks/myTasks","params":{}},{"name":"authored","label":"Я поручил","description":"Задачи, которые я поставил другим","screen":"u7DevUi/polisTasks/authoredTasks","params":{}},{"name":"done","label":"Сделано мной","description":"Что я сделал без поручения","screen":"u7DevUi/polisReports/myReports","params":{}}]
 ```
 
 <a id="u7DevUi"></a>
@@ -115,10 +115,10 @@
 
 | Вид | Узлов |
 |---|---|
-| Сторис | 10 |
+| Сторис | 11 |
 | Экран | 36 |
 | Уведомление | 5 |
-| Действие экрана | 177 |
+| Действие экрана | 179 |
 | Место | 1 |
 | Вклад | 2 |
 | Вариант вклада | 5 |
@@ -130,7 +130,7 @@
 |---|---|---|
 | [Сделанное](u7DevUi/polisReports/index.md) `polisReports` | Что человек сделал без поручения: записать, увидеть, исправить. | section: true; suppliedBy: open-polis |
 | [Задачи](u7DevUi/polisTasks/index.md) `polisTasks` | Что ждёт человека, что он поручил и уведомления о том и другом. | section: true; suppliedBy: open-polis |
-| [Проекты](u7DevUi/projects/index.md) `projects` | Показывает, чем компания занята и что уже сделано; координатор заводит и меняет здесь проекты. |  |
+| [Дела](u7DevUi/projects/index.md) `projects` | Показывает, чем компания занята и что уже сделано; координатор заводит и меняет здесь проекты. |  |
 | [Приёмная](u7DevUi/reception/index.md) `reception` | Встречает человека: рассказывает о компании и даёт контакты. | section: true |
 
 ### Свойства

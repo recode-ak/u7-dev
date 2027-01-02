@@ -4,7 +4,7 @@ import {
   HowWeWorkScreenDef,
   LeaderScreenDef,
   OrderContactScreenDef,
-  ProjectCardScreenDef,
+  ProjectListScreenDef,
   WorkContactScreenDef,
 } from '@u7-dev/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
@@ -30,7 +30,7 @@ export class AboutCompanyScreenCode extends ScreenCode<Screen, AppUser> {
     talkOrder: { done: () => OrderContactScreenDef.at({}) },
     talkWork: { done: () => WorkContactScreenDef.at({}) },
     howWeWork: { done: () => HowWeWorkScreenDef.at({}) },
-    projects: { done: () => ProjectCardScreenDef.at({}) },
+    projects: { done: () => ProjectListScreenDef.at({}) },
     leader: { done: () => LeaderScreenDef.at({}) },
   };
 

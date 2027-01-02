@@ -3,7 +3,7 @@ import type { AppUser } from '@u7-dev/kernel';
 import {
   AboutCompanyScreenDef,
   HowWeWorkScreenDef,
-  ProjectCardScreenDef,
+  ProjectListScreenDef,
   WorkContactScreenDef,
   type WorkWithUsScreenDef,
 } from '@u7-dev/ui';
@@ -28,7 +28,7 @@ export class WorkWithUsScreenCode extends ScreenCode<Screen, AppUser> {
     talkWork: { done: () => WorkContactScreenDef.at({}) },
     about: { done: () => AboutCompanyScreenDef.at({}) },
     howWeWork: { done: () => HowWeWorkScreenDef.at({}) },
-    projects: { done: () => ProjectCardScreenDef.at({}) },
+    projects: { done: () => ProjectListScreenDef.at({}) },
   };
 
   override async load({

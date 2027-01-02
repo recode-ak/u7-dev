@@ -11,8 +11,8 @@
 ## Связи
 
 - → Читает UC: [Права на проекты](../../u7-dev/company/getProjectRights.md), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль), [Вложенные цели](../../u7-dev/projects/listNestedGoals.md) (внешний модуль), [Проекты компании](../../u7-dev/projects/listProjects.md) (внешний модуль), [Задачи полиса](../../u7-dev/projects/listTasks.md) (внешний модуль)
-- ← Включает: [Ведение проектов](runProjects.md), [Проекты компании](seeProjects.md)
-- ← Ведёт на экран: [К проекту](index.md#acceptGoalTask/project), [Заказчик](editProject.md#customer), [Срок](editProject.md#due), [Срок](editProject.md#dueAgain), [Срок](editProject.md#firstDue), [Имя](editProject.md#name), [Результат](editProject.md#result), [К проекту](editProject.md#toProject), [К проекту](goalCard.md#toProject), [К проекту](goalList.md#toProject), [Начать](newProject.md#start), [К началу списка](projectCard.md#first), [Ещё целей](projectCard.md#more), [Открыть проект](projectList.md#open), [К проекту](projectMore.md#toProject), [По сроку](projectOptions.md#due), [Скрыть закрытые](projectOptions.md#hideClosed), [По приоритету](projectOptions.md#priority), [Показать закрытые](projectOptions.md#showClosed), [Как заводили](projectOptions.md#since), [К проекту](index.md#reworkGoalTask/project), [К цели](taskCard.md#toGoal), [К проекту](taskCard.md#toProject), [Проекты](../reception/aboutCompany.md#projects), [Проекты](../reception/haveTask.md#projects), [Проекты](../reception/lobby.md#projects), [Проекты](../reception/welcome.md#projects), [Проекты](../reception/workWithUs.md#projects)
+- ← Включает: [Проект из задачи](openProject.md), [Ведение проектов](runProjects.md), [Дела компании](seeProjects.md)
+- ← Ведёт на экран: [К проекту](index.md#acceptGoalTask/project), [Заказчик](editProject.md#customer), [Срок](editProject.md#due), [Срок](editProject.md#dueAgain), [Срок](editProject.md#firstDue), [Имя](editProject.md#name), [Результат](editProject.md#result), [К проекту](editProject.md#toProject), [К проекту](goalCard.md#toProject), [К проекту](goalList.md#toProject), [Начать](newProject.md#start), [К началу списка](projectCard.md#first), [Ещё целей](projectCard.md#more), [Открыть проект](projectList.md#open), [К проекту](projectMore.md#toProject), [К проекту](index.md#reworkGoalTask/project), [К цели](taskCard.md#toGoal), [К проекту](taskCard.md#toProject)
 
 ## Состав
 
@@ -27,7 +27,7 @@
 | <a id="about"></a>Ещё о проекте `u7DevUi/projects/projectCard/about` | Работы, история, все цели и правка. |  | → Ведёт на экран: [Ещё о проекте](projectMore.md) |
 | <a id="days"></a>Итоги дней `u7DevUi/projects/projectCard/days` | Что сделали за последний день; прежние листают. |  | → Ведёт на экран: [Итоги дней](daySummaries.md) |
 | <a id="first"></a>К началу списка `u7DevUi/projects/projectCard/first` | Первая страница целей. |  | → Ведёт на экран: [Проект](projectCard.md) |
-| <a id="list"></a>Все дела `u7DevUi/projects/projectCard/list` | К списку того, чем занята компания; там же заводят новый. |  | → Ведёт на экран: [Проекты](projectList.md) |
+| <a id="list"></a>Все дела `u7DevUi/projects/projectCard/list` | К списку того, чем занята компания; там же заводят новый. |  | → Ведёт на экран: [Дела](projectList.md) |
 | <a id="more"></a>Ещё целей `u7DevUi/projects/projectCard/more` | Следующая страница целей. |  | → Ведёт на экран: [Проект](projectCard.md) |
 | <a id="open"></a>Открыть дело `u7DevUi/projects/projectCard/open` | Карточка задачи или цели из строки списка. | input: { id: string (uuid) } | → Ведёт на экран: [Цель](goalCard.md), [Задача](taskCard.md) |
 | <a id="start"></a>Завести проект `u7DevUi/projects/projectCard/start` | Первый проект компании; кнопку видит координатор. |  | → Ведёт на экран: [Новый проект](newProject.md) |
@@ -42,7 +42,7 @@
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `order` | "priority" \| "since" \| "due" | нет | Порядок проектов; нет — по приоритету |
-| `closed` | boolean | нет | Листать ли и закрытые проекты; нет — только открытые |
+| `closed` | boolean | нет | Показывать ли и закрытые проекты; нет — только открытые |
 | `projectId` | string (uuid) | нет | Идентификатор проекта |
 | `page` | integer | нет | Страница целей проекта, с единицы; нет — первая |
 

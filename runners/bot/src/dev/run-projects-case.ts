@@ -6,20 +6,13 @@ import type { ChatCase } from 'dmg-ui/tg-bot/testing';
  */
 export const runProjectsCase: ChatCase = {
   title: 'Завести и изменить проект',
-  version: 6,
+  version: 7,
   steps: [
     {
       who: 'nurbolat',
-      path: ['/start', 'Проекты'],
-      expect: 'Сайт пекарни',
-      expectBtn: ['Ещё о проекте', 'Все дела'],
-      absentBtn: 'Завести проект',
-    },
-    {
-      who: 'nurbolat',
-      press: 'Все дела',
-      expect: 'Вот чем мы заняты.',
-      expectBtn: 'Завести проект',
+      path: ['/start', 'Дела'],
+      expect: '1. 📁 Сайт пекарни',
+      expectBtn: ['Завести проект', 'Опции'],
       absentBtn: 'Хочу заказать',
     },
     {
@@ -120,18 +113,12 @@ export const runProjectsCase: ChatCase = {
     },
     {
       who: 'nurlan',
-      path: ['/start', 'Проекты'],
-      expect: ['Сайт пекарни', 'Ведёт: Нурлан'],
-      absentBtn: 'Завести проект',
-    },
-    {
-      who: 'nurlan',
-      press: 'Все дела',
-      expect: 'Вот чем мы заняты.',
-      expectBtn: 'Сайт пекарни',
+      path: ['/start', 'Дела'],
+      expect: '1. 📁 Сайт пекарни',
+      expectBtn: '1. Сайт пекарни',
       absentBtn: ['Завести проект', 'Хочу заказать'],
     },
-    { who: 'nurlan', press: 'Сайт пекарни', expect: 'Ведёт: Нурлан' },
+    { who: 'nurlan', press: '1. Сайт пекарни', expect: 'Ведёт: Нурлан' },
     { who: 'nurlan', press: 'Ещё о проекте', expect: 'Ещё о проекте' },
     { who: 'nurlan', press: 'Изменить', expect: 'Что меняем?' },
     { who: 'nurlan', press: 'Срок', expect: 'Шаг 1/2: Срок' },
@@ -144,7 +131,7 @@ export const runProjectsCase: ChatCase = {
     },
     {
       who: 'nurlan',
-      path: ['/start', 'Проекты', 'Все дела', 'Бот компании'],
+      path: ['/start', 'Дела', '2. Бот компании'],
       expect: 'Ведёт: Нурболат',
     },
     {
@@ -155,7 +142,7 @@ export const runProjectsCase: ChatCase = {
     },
     {
       who: 'saule',
-      path: ['/start', 'Проекты', 'Все дела', 'Запись в клинику'],
+      path: ['/start', 'Дела', '3. Запись в клинику'],
       expect: 'Ведёт: Нурболат',
     },
     {

@@ -26,7 +26,7 @@
 |---|---|---|---|
 | <a id="about"></a>О компании `u7DevUi/reception/haveTask/about` | Чем занимается компания и кто в ней. |  | → Ведёт на экран: [О компании](aboutCompany.md) |
 | <a id="howWeWork"></a>Как мы работаем `u7DevUi/reception/haveTask/howWeWork` | Работа частями и оплата. |  | → Ведёт на экран: [Как мы работаем](howWeWork.md) |
-| <a id="projects"></a>Проекты `u7DevUi/reception/haveTask/projects` | Чем компания занята сейчас. |  | → Ведёт на экран: [Проект](../projects/projectCard.md) |
+| <a id="projects"></a>Дела `u7DevUi/reception/haveTask/projects` | Чем компания занята сейчас. |  | → Ведёт на экран: [Дела](../projects/projectList.md) |
 | <a id="talkOrder"></a>Обсудить заказ `u7DevUi/reception/haveTask/talkOrder` | Контакты того, кто отвечает за заказы. |  | → Ведёт на экран: [Обсудить заказ](orderContact.md) |
 
 ## Свойства

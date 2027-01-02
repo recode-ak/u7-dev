@@ -9,7 +9,6 @@ import { ProjectWorkScreenDef } from '../see-projects/project-work.screen';
 import { GoalListScreenDef } from './goal-list.screen';
 import { ProjectCardScreenDef } from './project-card.screen';
 import { ProjectListScreenDef } from './project-list.screen';
-import { ProjectOptionsScreenDef } from './project-options.screen';
 import { ProjectsPlace } from './projects-place';
 
 const ID = 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b';
@@ -56,11 +55,6 @@ export const ProjectMoreScreenDef = ScreenDef.define({
       description:
         'Имя, результат, заказчик или срок; кнопку видит тот, кому можно.',
       to: (): readonly AnyScreenDef[] => [EditProjectScreenDef],
-    },
-    options: {
-      label: 'Опции',
-      description: 'Порядок проектов и показ закрытых.',
-      to: (): readonly AnyScreenDef[] => [ProjectOptionsScreenDef],
     },
     toProject: {
       label: 'К проекту',

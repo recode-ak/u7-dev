@@ -25,12 +25,12 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="customer"></a>Заказчик `u7DevUi/projects/editProject/customer` | Другой заказчик или проект для себя. | input: { customer: string, reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Проекты](projectList.md) |
-| <a id="due"></a>Срок `u7DevUi/projects/editProject/due` | Перенести или снять. | input: { due: string (date), reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Проекты](projectList.md) |
-| <a id="dueAgain"></a>Срок `u7DevUi/projects/editProject/dueAgain` | Назвать срок снова, когда его сняли. | input: { due: string (date), reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Проекты](projectList.md) |
-| <a id="firstDue"></a>Срок `u7DevUi/projects/editProject/firstDue` | Назвать срок впервые. | input: { due: string (date) } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Проекты](projectList.md) |
-| <a id="name"></a>Имя `u7DevUi/projects/editProject/name` | Новое имя; прежнее останется занятым. | input: { name: string, reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Проекты](projectList.md) |
-| <a id="result"></a>Результат `u7DevUi/projects/editProject/result` | Что получится в итоге. | input: { result: string, reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Проекты](projectList.md) |
+| <a id="customer"></a>Заказчик `u7DevUi/projects/editProject/customer` | Другой заказчик или проект для себя. | input: { customer: string, reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Дела](projectList.md) |
+| <a id="due"></a>Срок `u7DevUi/projects/editProject/due` | Перенести или снять. | input: { due: string (date), reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Дела](projectList.md) |
+| <a id="dueAgain"></a>Срок `u7DevUi/projects/editProject/dueAgain` | Назвать срок снова, когда его сняли. | input: { due: string (date), reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Дела](projectList.md) |
+| <a id="firstDue"></a>Срок `u7DevUi/projects/editProject/firstDue` | Назвать срок впервые. | input: { due: string (date) } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Дела](projectList.md) |
+| <a id="name"></a>Имя `u7DevUi/projects/editProject/name` | Новое имя; прежнее останется занятым. | input: { name: string, reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Дела](projectList.md) |
+| <a id="result"></a>Результат `u7DevUi/projects/editProject/result` | Что получится в итоге. | input: { result: string, reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Дела](projectList.md) |
 | <a id="toProject"></a>К проекту `u7DevUi/projects/editProject/toProject` | Ничего не менять и вернуться на карточку проекта. |  | → Ведёт на экран: [Проект](projectCard.md) |
 
 ## Свойства
@@ -42,7 +42,7 @@
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `order` | "priority" \| "since" \| "due" | нет | Порядок проектов; нет — по приоритету |
-| `closed` | boolean | нет | Листать ли и закрытые проекты; нет — только открытые |
+| `closed` | boolean | нет | Показывать ли и закрытые проекты; нет — только открытые |
 | `projectId` | string (uuid) | да | Идентификатор проекта |
 
 Незнакомые поля — отказ.

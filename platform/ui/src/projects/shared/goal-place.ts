@@ -1,5 +1,6 @@
 import { F } from 'dmg-core';
 import * as v from 'valibot';
+import { ProjectsView } from './projects-place';
 
 /** В каком порядке цели стоят в списке. */
 export const GoalOrder = v.pipe(
@@ -9,6 +10,7 @@ export const GoalOrder = v.pipe(
 
 /** Чьи цели и настройки списка: едут в адресе, пока смотрят цели. */
 export const GoalsPlace = {
+  ...ProjectsView,
   goalId: F.uuid('проекта или цели, внутри которой смотрят'),
   order: v.pipe(
     v.optional(GoalOrder),

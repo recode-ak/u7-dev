@@ -11,6 +11,7 @@ import { DeedAbove, DeedPath } from '../shared/deed-path';
 import { GoalCardScreenDef } from '../shared/goal-card.screen';
 import { ProjectCardScreenDef } from '../shared/project-card.screen';
 import { ProjectListScreenDef } from '../shared/project-list.screen';
+import { ProjectsView } from '../shared/projects-place';
 
 const TaskId = F.uuid('задачи');
 
@@ -55,7 +56,7 @@ export const TaskCardScreenDef = ScreenDef.define({
   name: 'taskCard',
   label: 'Задача',
   description: 'Где стоит задача, кто её делает, кто и когда поставил.',
-  params: v.strictObject({ taskId: TaskId }),
+  params: v.strictObject({ ...ProjectsView, taskId: TaskId }),
   reads: [GetTaskUcDef, GetProjectUcDef, ListPolisesUcDef],
   data: v.object({
     gone: v.pipe(

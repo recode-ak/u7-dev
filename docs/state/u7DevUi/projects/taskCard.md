@@ -11,7 +11,7 @@
 ## Связи
 
 - → Читает UC: [Список полисов](../../u7-dev/polis/listPolises.md) (внешний модуль), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль), [Задача](../../u7-dev/projects/getTask.md) (внешний модуль)
-- ← Включает: [Проекты компании](seeProjects.md)
+- ← Включает: [Дела компании](seeProjects.md)
 - ← Ведёт на экран: [Открыть дело](goalCard.md#open), [Открыть дело](projectCard.md#open)
 
 ## Состав
@@ -25,7 +25,7 @@
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
 | <a id="act"></a>Действия `u7DevUi/projects/taskCard/act` | Взять, сделать, отказаться или отменить — что можно тебе. |  | → Ведёт на экран: [Поручение](../polisTasks/task.md) |
-| <a id="all"></a>Все дела `u7DevUi/projects/taskCard/all` | К списку того, чем занята компания. |  | → Ведёт на экран: [Проекты](projectList.md) |
+| <a id="all"></a>Все дела `u7DevUi/projects/taskCard/all` | К списку того, чем занята компания. |  | → Ведёт на экран: [Дела](projectList.md) |
 | <a id="toGoal"></a>К цели `u7DevUi/projects/taskCard/toGoal` | Карточка цели, в которой стоит задача. |  | → Ведёт на экран: [Цель](goalCard.md), [Проект](projectCard.md) |
 | <a id="toProject"></a>К проекту `u7DevUi/projects/taskCard/toProject` | Карточка проекта, в котором стоит задача. |  | → Ведёт на экран: [Проект](projectCard.md) |
 
@@ -37,6 +37,8 @@
 
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
+| `projectsOrder` | "priority" \| "since" \| "due" | нет | Порядок проектов в «Делах»; нет — по приоритету |
+| `projectsClosed` | boolean | нет | Видны ли в «Делах» закрытые проекты; нет — только открытые |
 | `taskId` | string (uuid) | да | Идентификатор задачи |
 
 Незнакомые поля — отказ.

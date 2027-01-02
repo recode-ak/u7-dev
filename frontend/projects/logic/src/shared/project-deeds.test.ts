@@ -481,16 +481,17 @@ describe('прежние адреса', () => {
     expect((await restored(screen, params)).data).toMatchObject(data);
   });
 
-  it('«Опции» и список — с теми же настройками и тем же проектом', async () => {
+  it('«Опции» и список — с теми же настройками; проект на список не едет', async () => {
     const options = await back('projectOptions', {
       projectId,
       order: 'due',
       closed: true,
     });
     expect(options.view().data).toEqual({ order: 'due', closed: true });
-    expect(await press(options, 'hideClosed')).toMatchObject({
-      address: { params: { projectId, order: 'due', closed: false } },
-    });
+    expect(await press(options, 'hideClosed')).toHaveProperty(
+      'address.params',
+      { order: 'due', closed: false },
+    );
 
     kit.ucs.answer(ListProjectsUcDef, ok([{ ...SUMMARY, projectId }]));
     const list = await back('projectList', { order: 'due', closed: true });

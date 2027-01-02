@@ -6,7 +6,7 @@ import {
   MyTasksScreenDef,
 } from 'open-polis/tasks-ui';
 import * as v from 'valibot';
-import { ProjectCardScreenDef } from '../../projects/shared/project-card.screen';
+import { ProjectListScreenDef } from '../../projects/shared/project-list.screen';
 import { CompanyCard } from '../shared/company-card';
 import { HelpScreenDef } from './help.screen';
 import { LobbyScreenDef } from './lobby.screen';
@@ -52,9 +52,9 @@ export const WelcomeScreenDef = ScreenDef.define({
       to: (): readonly AnyScreenDef[] => [LobbyScreenDef],
     },
     projects: {
-      label: 'Проекты',
+      label: 'Дела',
       description: 'Чем компания занята и что уже сделано.',
-      to: (): readonly AnyScreenDef[] => [ProjectCardScreenDef],
+      to: (): readonly AnyScreenDef[] => [ProjectListScreenDef],
     },
     tasks: {
       label: 'На мне',

@@ -94,7 +94,7 @@ export class PolisService {
     const { app } = testAppContext({ at: Date.now() });
     // Своё имя источник берёт отсюда: заголовок запроса до него не доходит.
     const own = { ...source, app: 'u7-dev' };
-    // Источник один на все модули: «Проекты» и «История» видят ту же компанию.
+    // Источник один на все модули: «Дела» и «История» видят ту же компанию.
     const api = new ApiApp<Identified>(app, [
       polis(own),
       projects(own),

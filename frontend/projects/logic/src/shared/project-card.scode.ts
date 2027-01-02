@@ -28,9 +28,11 @@ import {
 import { answered } from './answered';
 import { Calendar } from './calendar';
 import { inOrder } from './in-order';
+import { ownProjects } from './own-projects';
 import { projectInside } from './project-deeds';
 import { projectFacts } from './project-facts';
 import type { ProjectsSource } from './projects-source.types';
+import { carried } from './projects-view';
 import { shownIf } from './shown-if';
 
 type Screen = typeof ProjectCardScreenDef;
@@ -78,24 +80,28 @@ export class ProjectCardScreenCode extends ScreenCode<Screen, AppUser> {
 
   override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
     open: {
-      done: ({ data: { projectId, deeds }, input: { id } }) =>
+      done: ({ params, data: { projectId, deeds }, input: { id } }) =>
         projectId === undefined ||
         deeds?.find((deed) => deed.id === id)?.group === 'tasks'
-          ? TaskCardScreenDef.at({ taskId: id })
-          : GoalCardScreenDef.at({ goalId: projectId, projectId: id }),
+          ? TaskCardScreenDef.at({ ...carried(params), taskId: id })
+          : GoalCardScreenDef.at({
+              ...carried(params),
+              goalId: projectId,
+              projectId: id,
+            }),
     },
     first: { done: (place) => turn(place, 1) },
     more: { done: (place) => turn(place, (place.data.page ?? 1) + 1) },
     days: {
-      done: ({ data: { projectId } }) =>
+      done: ({ params, data: { projectId } }) =>
         projectId === undefined
-          ? ProjectListScreenDef.at({})
+          ? ProjectListScreenDef.at(viewOf(params))
           : DaySummariesScreenDef.at({ projectId }),
     },
     about: {
       done: ({ params, data: { projectId } }) =>
         projectId === undefined
-          ? ProjectListScreenDef.at({})
+          ? ProjectListScreenDef.at(viewOf(params))
           : ProjectMoreScreenDef.at({ ...viewOf(params), projectId }),
     },
     list: { done: ({ params }) => ProjectListScreenDef.at(viewOf(params)) },
@@ -155,19 +161,17 @@ export class ProjectCardScreenCode extends ScreenCode<Screen, AppUser> {
     });
   }
 
-  /** Проект не назван — первый по порядку; открытых нет — первый из закрытых. */
+  /** Проект не назван — первый на «Делах»: закрытый, только когда открытых нет. */
   private async firstOf(
     read: Read,
-    { order, closed }: Params,
+    { order }: Params,
   ): Promise<{ projectId?: string; empty: boolean }> {
     const found = answered(
       this.source,
       'проекты',
       await read(ListProjectsUcDef, { polisId: this.source.polisId }),
     );
-    const all = inOrder(found ?? [], order);
-    const going = all.find(({ state }) => state === 'open');
-    const first = closed ? all[0] : (going ?? all[0]);
+    const [first] = inOrder(ownProjects(found ?? []), order);
     return first === undefined
       ? { empty: found !== undefined }
       : { projectId: first.projectId, empty: false };

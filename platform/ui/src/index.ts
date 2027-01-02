@@ -3,6 +3,7 @@
 export { AcceptGoalPlugDef } from './projects/goal-tasks/accept-goal.plug';
 export { GoalTaskRefs } from './projects/goal-tasks/goal-task.refs';
 export { ReworkGoalPlugDef } from './projects/goal-tasks/rework-goal.plug';
+export { OpenProjectStoryDef } from './projects/open-project/open-project.story';
 export { ProjectsUiModuleDef } from './projects/projects.ui-module';
 export { EditProjectScreenDef } from './projects/run-projects/edit-project.screen';
 export { NewProjectScreenDef } from './projects/run-projects/new-project.screen';

@@ -4,7 +4,7 @@ import {
 } from '@u7-dev/domain/company/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { ProjectCardScreenDef } from '../../projects/shared/project-card.screen';
+import { ProjectListScreenDef } from '../../projects/shared/project-list.screen';
 import { AboutCompanyScreenDef } from './about-company.screen';
 import { HowWeWorkScreenDef } from './how-we-work.screen';
 import { WorkContactScreenDef } from './work-contact.screen';
@@ -36,9 +36,9 @@ export const WorkWithUsScreenDef = ScreenDef.define({
       to: (): readonly AnyScreenDef[] => [HowWeWorkScreenDef],
     },
     projects: {
-      label: 'Проекты',
+      label: 'Дела',
       description: 'Чем компания занята сейчас.',
-      to: (): readonly AnyScreenDef[] => [ProjectCardScreenDef],
+      to: (): readonly AnyScreenDef[] => [ProjectListScreenDef],
     },
   },
   examples: {

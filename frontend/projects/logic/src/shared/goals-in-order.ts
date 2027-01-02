@@ -1,6 +1,7 @@
 import type { GoalCardScreenDef } from '@u7-dev/ui';
 import type { ParamsOf } from 'dmg-ui';
 import { byDue } from './by-due';
+import { closedLast } from './closed-last';
 import type { NestedGoal } from './goal.types';
 
 type Order = NonNullable<ParamsOf<typeof GoalCardScreenDef>['order']>;
@@ -19,7 +20,7 @@ const OPEN: Record<NestedGoal['step'], number> = {
 const priority = ({ state, step }: Sortable) =>
   state === 'open' ? OPEN[step] : state === 'stopped' ? 4 : 5;
 
-/** Равные остаются в порядке плана: сортировка устойчива. */
+/** Закрытые внизу, кроме порядка плана; равные — как в плане. */
 export const goalsInOrder = <G extends Sortable>(
   goals: readonly G[],
   order: Order = 'priority',
@@ -28,5 +29,5 @@ export const goalsInOrder = <G extends Sortable>(
   if (order === 'priority') {
     return goals.toSorted((a, b) => priority(a) - priority(b));
   }
-  return goals.toSorted(byDue);
+  return closedLast(goals.toSorted(byDue));
 };

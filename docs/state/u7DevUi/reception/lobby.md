@@ -28,7 +28,7 @@
 | <a id="editTexts"></a>Править тексты `u7DevUi/reception/lobby/editTexts` | Только руководителю: поменять слова бота о компании. |  | → Ведёт на экран: [Править тексты](textList.md) |
 | <a id="howWeWork"></a>Как мы работаем `u7DevUi/reception/lobby/howWeWork` | Работа частями и оплата. |  | → Ведёт на экран: [Как мы работаем](howWeWork.md) |
 | <a id="leader"></a>Руководитель `u7DevUi/reception/lobby/leader` | Приглашение руководителя и как ему написать. |  | → Ведёт на экран: [Руководитель](leader.md) |
-| <a id="projects"></a>Проекты `u7DevUi/reception/lobby/projects` | Чем компания занята сейчас. |  | → Ведёт на экран: [Проект](../projects/projectCard.md) |
+| <a id="projects"></a>Дела `u7DevUi/reception/lobby/projects` | Чем компания занята сейчас. |  | → Ведёт на экран: [Дела](../projects/projectList.md) |
 | <a id="task"></a>Хочу заказать `u7DevUi/reception/lobby/task` | Тому, кому нужна работа компании. |  | → Ведёт на экран: [Хочу заказать](haveTask.md) |
 | <a id="work"></a>Работать у нас `u7DevUi/reception/lobby/work` | Тому, кто хочет работать в компании. |  | → Ведёт на экран: [Работать у нас](workWithUs.md) |
 

@@ -25,7 +25,7 @@ import { CodeLoader, CodeLoaders } from 'dmg-ui';
 import type { ProjectsSource } from './shared/projects-source.types';
 // gen:imports
 
-/** Реестр кода раздела «Проекты»; чего платформа коду не передаёт, даёт раннер. */
+/** Реестр кода раздела «Дела»; чего платформа коду не передаёт, даёт раннер. */
 export const projectsCodes = (source: ProjectsSource): CodeLoaders =>
   CodeLoaders.of(ProjectsUiModuleDef, [
     CodeLoader.screen(

@@ -3,6 +3,7 @@ import type { ProjectCardScreenDef } from '@u7-dev/ui';
 import type { OutputOf } from 'dmg-core';
 import type { ParamsOf } from 'dmg-ui';
 import { byDue } from './by-due';
+import { closedLast } from './closed-last';
 
 type Order = NonNullable<ParamsOf<typeof ProjectCardScreenDef>['order']>;
 type Sortable = Pick<
@@ -10,16 +11,15 @@ type Sortable = Pick<
   'state' | 'due' | 'goals'
 >;
 
-/** Чем меньше, тем раньше: сперва те, где есть что принять, закрытые внизу. */
-const priority = ({ state, goals }: Sortable) =>
-  state !== 'open' ? 2 : (goals?.submitted ?? 0) > 0 ? 0 : 1;
+/** Чем меньше, тем раньше: сперва те, где есть что принять. */
+const priority = ({ goals }: Sortable) => ((goals?.submitted ?? 0) > 0 ? 0 : 1);
 
-/** Равные остаются в порядке заведения: так и список, и листание. */
+/** Закрытые внизу при любом порядке; равные остаются в порядке заведения. */
 export const inOrder = <P extends Sortable>(
   projects: readonly P[],
   order: Order = 'priority',
 ): readonly P[] => {
-  if (order === 'since') return projects;
-  if (order === 'due') return projects.toSorted(byDue);
-  return projects.toSorted((a, b) => priority(a) - priority(b));
+  if (order === 'since') return closedLast(projects);
+  if (order === 'due') return closedLast(projects.toSorted(byDue));
+  return closedLast(projects.toSorted((a, b) => priority(a) - priority(b)));
 };

@@ -1,5 +1,5 @@
 import {
-  ProjectCardScreenDef,
+  ProjectListScreenDef,
   type ProjectOptionsScreenDef,
   SummaryTimesScreenDef,
 } from '@u7-dev/ui';
@@ -17,16 +17,18 @@ import {
 type Screen = typeof ProjectOptionsScreenDef;
 type Place = { readonly params: ParamsOf<Screen> };
 
-/** Порядок сменили — листаем заново, с первого. */
+/** Проект из прежнего адреса списку не нужен. */
+const listOf = ({ projectId, ...view }: Place['params']) => view;
+
 const inOrder =
   (order: DataOf<Screen>['order']) =>
-  ({ params: { projectId: _, ...place } }: Place) =>
-    ProjectCardScreenDef.at({ ...place, order });
+  ({ params }: Place) =>
+    ProjectListScreenDef.at({ ...listOf(params), order });
 
 const withClosed =
   (closed: boolean) =>
   ({ params }: Place) =>
-    ProjectCardScreenDef.at({ ...params, closed });
+    ProjectListScreenDef.at({ ...listOf(params), closed });
 
 /** Выбранное сейчас названо в тексте, кнопка ему не нужна. */
 const unless =
@@ -34,7 +36,7 @@ const unless =
   ({ data }: { readonly data: DataOf<Screen> }) =>
     chosen(data) ? Availability.hidden() : Availability.yes();
 
-/** Код «Опций» проектов: настройки живут в адресе, отдельно не хранятся. */
+/** Код «Опций» проектов: настройки живут в адресе списка, отдельно не хранятся. */
 export class ProjectOptionsScreenCode extends ScreenCode<Screen> {
   override readonly actions: Partial<ActionSteps<Screen>> = {
     priority: { done: inOrder('priority') },

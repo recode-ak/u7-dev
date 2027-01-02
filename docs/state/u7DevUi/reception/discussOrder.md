@@ -12,7 +12,7 @@
 
 - Старт: [Хочу заказать](haveTask.md)
 - Действие [Хочу заказать](../projects/projectCard.md#wantOrder) на экране [Проект](../projects/projectCard.md) → [Хочу заказать](haveTask.md)
-- Действие [Хочу заказать](../projects/projectList.md#wantOrder) на экране [Проекты](../projects/projectList.md) → [Хочу заказать](haveTask.md)
+- Действие [Хочу заказать](../projects/projectList.md#wantOrder) на экране [Дела](../projects/projectList.md) → [Хочу заказать](haveTask.md)
 - Действие [Обсудить заказ](aboutCompany.md#talkOrder) на экране [О компании](aboutCompany.md) → [Обсудить заказ](orderContact.md)
 - Действие [Обсудить заказ](help.md#talkOrder) на экране [Помощь](help.md) → [Обсудить заказ](orderContact.md)
 - Действие [Обсудить заказ](howWeWork.md#talkOrder) на экране [Как мы работаем](howWeWork.md) → [Обсудить заказ](orderContact.md)
@@ -21,13 +21,13 @@
 
 ## Переходы
 
-- [Хочу заказать](haveTask.md) → [Проект](../projects/projectCard.md) (Проекты), [О компании](aboutCompany.md) (О компании), [Как мы работаем](howWeWork.md) (Как мы работаем), [Обсудить заказ](orderContact.md) (Обсудить заказ)
+- [Хочу заказать](haveTask.md) → [Дела](../projects/projectList.md) (Дела), [О компании](aboutCompany.md) (О компании), [Как мы работаем](howWeWork.md) (Как мы работаем), [Обсудить заказ](orderContact.md) (Обсудить заказ)
 - [Обсудить заказ](orderContact.md) → [Как мы работаем](howWeWork.md) (Как мы работаем)
 
 ## Связи
 
 - → Включает: [Хочу заказать](haveTask.md), [Обсудить заказ](orderContact.md)
-- ← Ведёт в сторис: [Проекты компании](../projects/seeProjects.md)
+- ← Ведёт в сторис: [Дела компании](../projects/seeProjects.md)
 - ← Не включает сторис: [Бот компании u7-dev](../../index.md#u7DevBot)
 
 ## Свойства

@@ -25,7 +25,7 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="start"></a>Начать `u7DevUi/projects/newProject/start` | Имя, результат, заказчик и срок по шагам. | input: { name: string, result: string, customer: string, due: string (date) } | → Вызывает UC: [Завести проект](../../u7-dev/company/startProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Проекты](projectList.md) |
+| <a id="start"></a>Начать `u7DevUi/projects/newProject/start` | Имя, результат, заказчик и срок по шагам. | input: { name: string, result: string, customer: string, due: string (date) } | → Вызывает UC: [Завести проект](../../u7-dev/company/startProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Дела](projectList.md) |
 
 ## Свойства
 
@@ -47,5 +47,5 @@ _Полей нет._
 ### `notes`
 
 ```json
-[{"name":"started","label":"Готово, проект уже видят все. Ведёшь его ты.","description":"Проект записан."},{"name":"startUnknown","label":"Не знаю, записалось ли. Подожди полминуты и открой «Все проекты»: если нового там нет, заведи ещё раз.","description":"open-polis не ответил: записан ли проект, неизвестно."}]
+[{"name":"started","label":"Готово, проект уже видят все. Ведёшь его ты.","description":"Проект записан."},{"name":"startUnknown","label":"Не знаю, записалось ли. Подожди полминуты и открой «Дела»: если нового там нет, заведи ещё раз.","description":"open-polis не ответил: записан ли проект, неизвестно."}]
 ```

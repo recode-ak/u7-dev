@@ -212,10 +212,9 @@ describe('«Итоги дней» проекта', () => {
   const open = async () => {
     await sayAs(world, 'saule', { first_name: 'Сауле' });
     const saule = world.person('saule');
-    await saule.press('Проекты');
-    if (saule.labels().includes('Сайт пекарни')) {
-      await saule.press('Сайт пекарни');
-    }
+    await saule.press('Дела');
+    const row = saule.labels().find((one) => one.endsWith('Сайт пекарни'));
+    await saule.press(row ?? 'Сайт пекарни');
     await saule.press('Итоги дней');
     return saule;
   };

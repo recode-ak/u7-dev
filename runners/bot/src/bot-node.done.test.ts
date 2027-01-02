@@ -104,7 +104,7 @@ describe('«Сделано мной»', () => {
 
   it('посторонний кнопки на «Старте» не видит', async () => {
     await sayAs(world, 'saule', { first_name: 'Сауле' });
-    expect(world.person('saule').labels()).toContain('Проекты');
+    expect(world.person('saule').labels()).toContain('Дела');
     expect(world.person('saule').labels()).not.toContain('Сделано мной');
   });
 });

@@ -11,7 +11,7 @@ export const ProjectMoreView = ScreenPresenter.of(ProjectMoreScreenDef, {
   render: ({ data }, kit) => {
     const { options } = ViewRows.of(kit.options)
       .join('past', ['work', 'history'])
-      .join('manage', ['goals', 'edit', 'options'])
+      .join('manage', ['goals', 'edit'])
       .join('up', ['toProject', 'all']);
     if (data?.name === undefined) return kit.message(SILENT, options);
     const text = pathLines(new TextBuilder(), [

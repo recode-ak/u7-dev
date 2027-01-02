@@ -25,12 +25,12 @@ import { WeekReportsScreenDef } from './week-reports.screen';
  */
 export const SeeProjectsStoryDef = StoryDef.define({
   name: 'seeProjects',
-  label: 'Проекты компании',
+  label: 'Дела компании',
   description:
     'Человек смотрит проекты компании, цели и задачи внутри них, что сделано за неделю и за день и что меняли.',
   callers: ['user'],
   goal: 'чтобы видеть, где проект, и никого об этом не расспрашивать',
-  start: ProjectCardScreenDef,
+  start: ProjectListScreenDef,
   screens: [
     ProjectListScreenDef,
     ProjectCardScreenDef,

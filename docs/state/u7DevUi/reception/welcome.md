@@ -29,7 +29,7 @@
 | <a id="done"></a>Сделано мной `u7DevUi/reception/welcome/done` | Что я сделал без поручения, и новая запись. |  | → Ведёт на экран: [Сделано мной](../polisReports/myReports.md) |
 | <a id="help"></a>Помощь `u7DevUi/reception/welcome/help` | Как пользоваться ботом и что он хранит о человеке. |  | → Ведёт на экран: [Помощь](help.md) |
 | <a id="lobby"></a>Приёмная `u7DevUi/reception/welcome/lobby` | Всё о компании: страницы для заказчика и для специалиста. |  | → Ведёт на экран: [Приёмная](lobby.md) |
-| <a id="projects"></a>Проекты `u7DevUi/reception/welcome/projects` | Чем компания занята и что уже сделано. |  | → Ведёт на экран: [Проект](../projects/projectCard.md) |
+| <a id="projects"></a>Дела `u7DevUi/reception/welcome/projects` | Чем компания занята и что уже сделано. |  | → Ведёт на экран: [Дела](../projects/projectList.md) |
 | <a id="tasks"></a>На мне `u7DevUi/reception/welcome/tasks` | Задачи, которые делать мне или можно взять. |  | → Ведёт на экран: [На мне](../polisTasks/myTasks.md) |
 
 ## Свойства

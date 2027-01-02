@@ -5,7 +5,7 @@ import {
   HowWeWorkScreenDef,
   LeaderScreenDef,
   type LobbyScreenDef,
-  ProjectCardScreenDef,
+  ProjectListScreenDef,
   TextListScreenDef,
   WorkWithUsScreenDef,
 } from '@u7-dev/ui';
@@ -35,7 +35,7 @@ export class LobbyScreenCode extends ScreenCode<Screen, AppUser> {
     work: { done: () => WorkWithUsScreenDef.at({}) },
     howWeWork: { done: () => HowWeWorkScreenDef.at({}) },
     leader: { done: () => LeaderScreenDef.at({}) },
-    projects: { done: () => ProjectCardScreenDef.at({}) },
+    projects: { done: () => ProjectListScreenDef.at({}) },
     editTexts: { done: () => TextListScreenDef.at({}) },
   };
 

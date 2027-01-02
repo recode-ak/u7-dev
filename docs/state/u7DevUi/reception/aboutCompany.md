@@ -26,7 +26,7 @@
 |---|---|---|---|
 | <a id="howWeWork"></a>Как мы работаем `u7DevUi/reception/aboutCompany/howWeWork` | Работа частями и оплата. |  | → Ведёт на экран: [Как мы работаем](howWeWork.md) |
 | <a id="leader"></a>Руководитель `u7DevUi/reception/aboutCompany/leader` | Кто руководит и как с ним связаться. |  | → Ведёт на экран: [Руководитель](leader.md) |
-| <a id="projects"></a>Проекты `u7DevUi/reception/aboutCompany/projects` | Чем компания занята сейчас. |  | → Ведёт на экран: [Проект](../projects/projectCard.md) |
+| <a id="projects"></a>Дела `u7DevUi/reception/aboutCompany/projects` | Чем компания занята сейчас. |  | → Ведёт на экран: [Дела](../projects/projectList.md) |
 | <a id="talkOrder"></a>Обсудить заказ `u7DevUi/reception/aboutCompany/talkOrder` | Контакты того, кто отвечает за заказы. |  | → Ведёт на экран: [Обсудить заказ](orderContact.md) |
 | <a id="talkWork"></a>Обсудить работу `u7DevUi/reception/aboutCompany/talkWork` | Контакты того, кто отвечает за работу у нас. |  | → Ведёт на экран: [Обсудить работу](workContact.md) |
 

@@ -26,7 +26,7 @@
 |---|---|---|---|
 | <a id="about"></a>О компании `u7DevUi/reception/workWithUs/about` | Чем занимается компания и кто в ней. |  | → Ведёт на экран: [О компании](aboutCompany.md) |
 | <a id="howWeWork"></a>Как мы работаем `u7DevUi/reception/workWithUs/howWeWork` | Работа частями и оплата. |  | → Ведёт на экран: [Как мы работаем](howWeWork.md) |
-| <a id="projects"></a>Проекты `u7DevUi/reception/workWithUs/projects` | Чем компания занята сейчас. |  | → Ведёт на экран: [Проект](../projects/projectCard.md) |
+| <a id="projects"></a>Дела `u7DevUi/reception/workWithUs/projects` | Чем компания занята сейчас. |  | → Ведёт на экран: [Дела](../projects/projectList.md) |
 | <a id="talkWork"></a>Обсудить работу `u7DevUi/reception/workWithUs/talkWork` | Контакты того, кто отвечает за работу у нас. |  | → Ведёт на экран: [Обсудить работу](workContact.md) |
 
 ## Свойства

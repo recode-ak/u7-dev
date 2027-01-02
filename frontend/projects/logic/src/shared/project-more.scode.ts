@@ -7,7 +7,6 @@ import {
   ProjectHistoryScreenDef,
   ProjectListScreenDef,
   type ProjectMoreScreenDef,
-  ProjectOptionsScreenDef,
   ProjectWorkScreenDef,
 } from '@u7-dev/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
@@ -20,6 +19,7 @@ import {
 } from 'dmg-ui';
 import { answered } from './answered';
 import type { ProjectsSource } from './projects-source.types';
+import { carried } from './projects-view';
 import { shownIf } from './shown-if';
 
 type Screen = typeof ProjectMoreScreenDef;
@@ -42,11 +42,10 @@ export class ProjectMoreScreenCode extends ScreenCode<Screen> {
         ProjectHistoryScreenDef.at({ projectId }),
     },
     goals: {
-      done: ({ params: { projectId } }) =>
-        GoalListScreenDef.at({ goalId: projectId }),
+      done: ({ params: { projectId, ...view } }) =>
+        GoalListScreenDef.at({ goalId: projectId, ...carried(view) }),
     },
     edit: { done: ({ params }) => EditProjectScreenDef.at(params) },
-    options: { done: ({ params }) => ProjectOptionsScreenDef.at(params) },
     toProject: { done: ({ params }) => ProjectCardScreenDef.at(params) },
     all: {
       done: ({ params: { projectId: _, ...view } }) =>

@@ -366,6 +366,43 @@ describe('решение', () => {
       note: expect.stringContaining(note),
     });
   });
+
+  it.each([
+    [
+      'цель закрыли — на ней же',
+      ProjectErrors.CLOSED.make({ state: 'stopped' }),
+      {
+        screen: 'u7DevUi/projects/goalCard',
+        params: {
+          goalId: PROJECT_ID,
+          projectId: id(3),
+          order: 'priority',
+          projectsOrder: 'due',
+          projectsClosed: true,
+        },
+      },
+    ],
+    [
+      'проекта у нас нет — на «Делах»',
+      ProjectErrors.NOT_FOUND.make({ projectId: PROJECT_ID }),
+      {
+        screen: 'u7DevUi/projects/projectList',
+        params: { order: 'due', closed: true },
+      },
+    ],
+  ])('отказ, %s, порядок цел', async (_what, error, address) => {
+    kit.ucs.answer(AcceptGoalUcDef, err(ErrorDef.serialize(error)));
+    const from = at({
+      order: 'priority',
+      projectsOrder: 'due',
+      projectsClosed: true,
+    });
+    const moved = await act(from, 'acceptOrdered', {
+      words: 'Да',
+      basis: 'customer',
+    });
+    expect(moved).toHaveProperty('address', address);
+  });
 });
 
 describe('«Все цели» и «Опции»', () => {

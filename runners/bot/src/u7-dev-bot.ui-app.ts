@@ -2,6 +2,7 @@ import {
   DaySummaryNotificationDef,
   EditTextsStoryDef,
   MeetCompanyStoryDef,
+  OpenProjectStoryDef,
   RunProjectsStoryDef,
   SeeProjectsStoryDef,
   U7DevUiSetDef,
@@ -24,7 +25,7 @@ import {
   ViewMyTasksStoryDef,
 } from 'open-polis/tasks-ui';
 
-/** Бот компании: знакомство, проекты, правка текстов руководителем и вход «в начало». */
+/** Бот компании: знакомство, дела, правка текстов руководителем и вход «в начало». */
 export const U7DevBotUiAppDef = UiAppDef.define({
   name: 'u7DevBot',
   label: 'Бот компании u7-dev',
@@ -36,6 +37,7 @@ export const U7DevBotUiAppDef = UiAppDef.define({
     MeetCompanyStoryDef,
     EditTextsStoryDef,
     SeeProjectsStoryDef,
+    OpenProjectStoryDef,
     RunProjectsStoryDef,
     ViewMyTasksStoryDef,
     HandleTaskStoryDef,
@@ -53,7 +55,7 @@ export const U7DevBotUiAppDef = UiAppDef.define({
   entries: {
     start: {
       label: 'В начало',
-      description: 'Приёмная, проекты и помощь',
+      description: 'Приёмная, дела и помощь',
       address: WelcomeScreenDef.at({}),
     },
     tasks: {

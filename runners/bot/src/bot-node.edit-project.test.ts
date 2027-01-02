@@ -75,11 +75,7 @@ const change = async (who: ReturnType<BotWorld['person']>) => {
 const editing = async (name = 'Сайт пекарни', due = '15.07.2027') => {
   await say('/start');
   const leader = world.person('nurbolat');
-  await leader.press('Проекты');
-  // Первый заводят прямо отсюда, следующие — из списка.
-  if (leader.labels().includes('Все дела')) {
-    await leader.press('Все дела');
-  }
+  await leader.press('Дела');
   await leader.press('Завести проект');
   for (const text of [name, 'Заказы с сайта.', 'Пекарня']) {
     await say(text);
@@ -140,15 +136,17 @@ describe('«Изменить»', () => {
 
   it('порядок из «Опций» правку переживает', async () => {
     const leader = await editing();
-    await leader.press('Назад');
+    await leader.press('К проекту');
+    await leader.press('Все дела');
     await leader.press('Опции');
     await leader.press('По сроку');
+    await leader.press('1. Сайт пекарни');
     await change(leader);
     await leader.press('Имя');
     await say('Сайт булочной');
     await leader.press('Без причины');
     await leader.press('✅ Отправить');
-    await leader.press('Ещё о проекте');
+    await leader.press('Все дела');
     await leader.press('Опции');
     expect(leader.last().text).toContain('Порядок: по сроку');
   });
@@ -273,7 +271,8 @@ describe('«Изменить»', () => {
 
     await sayAs(world, 'saule', { first_name: 'Сауле' });
     const saule = world.person('saule');
-    await saule.press('Проекты');
+    await saule.press('Дела');
+    await saule.press('1. Сайт пекарни');
     expect(saule.last().text).toContain('Сайт пекарни');
     await saule.press('Ещё о проекте');
     expect(saule.labels()).not.toContain('Изменить');
@@ -320,7 +319,8 @@ describe('«Изменить», проект заведён мимо бота', 
     });
     await sayAs(made, 'nurbolat', FROM, '/start');
     const manager = made.person('nurbolat');
-    await manager.press('Проекты');
+    await manager.press('Дела');
+    await manager.press(manager.labels()[0] ?? '');
     return manager;
   };
 
@@ -330,7 +330,7 @@ describe('«Изменить», проект заведён мимо бота', 
     expect(manager.labels()).toContain('Изменить');
     await manager.press('Все дела');
     expect(manager.labels()).not.toContain('Завести проект');
-    await manager.press('Сайт пекарни');
+    await manager.press('1. Сайт пекарни');
     await change(manager);
     await manager.press('Имя');
     await sayAs(made, 'nurbolat', FROM, 'Сайт булочной');

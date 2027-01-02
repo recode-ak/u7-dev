@@ -17,7 +17,7 @@ const CASES = new Map<string, ChatCase>([
   [
     'all',
     {
-      title: 'Приёмная и Проекты',
+      title: 'Приёмная и Дела',
       version: receptionCase.version * 100 + projectsCase.version,
       steps: [...receptionCase.steps, ...projectsCase.steps],
     },

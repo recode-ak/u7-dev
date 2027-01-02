@@ -12,7 +12,7 @@
 
 - → Перехватывает ошибку: `dmg-core/SERVICE_UNAVAILABLE`, [Час уже такой](../../u7-dev/reports/errors.md#companyDay/COMPANY_DAY_TIME_SAME) (внешний модуль), [День и час уже такие](../../u7-dev/reports/errors.md#companyWeek/COMPANY_WEEK_TIME_SAME) (внешний модуль)
 - → Читает UC: [Полис](../../u7-dev/polis/getPolis.md) (внешний модуль), [Час итога дня](../../u7-dev/reports/getSummaryTime.md) (внешний модуль), [Расписание недели](../../u7-dev/reports/getWeekTime.md) (внешний модуль)
-- ← Включает: [Ведение проектов](runProjects.md), [Проекты компании](seeProjects.md)
+- ← Включает: [Ведение проектов](runProjects.md), [Дела компании](seeProjects.md)
 - ← Ведёт на экран: [Когда собирают](daySummaries.md#times), [Когда собирают итоги](projectOptions.md#times), [Час итога дня](summaryTimes.md#changeDay), [День и час недели](summaryTimes.md#changeWeek), [Когда собирают](weekReports.md#times)
 
 ## Состав

@@ -11,7 +11,7 @@
 ## Связи
 
 - → Читает UC: [Полис](../../u7-dev/polis/getPolis.md) (внешний модуль), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль), [Недели дела](../../u7-dev/reports/listWeeks.md) (внешний модуль)
-- ← Включает: [Проекты компании](seeProjects.md)
+- ← Включает: [Дела компании](seeProjects.md)
 - ← Ведёт на экран: [По неделям](daySummaries.md#weeks), [Открыть итог](reportParts.md#open), [Итог компании](weekReports.md#company), [Итог подразделения](weekReports.md#department), [« Раньше](weekReports.md#earlier), [Позже »](weekReports.md#later), [Итог проекта](weekReports.md#project), [На уровень выше](weekReports.md#upper)
 - ← Ведёт на экран: [Итог недели](weekReport.md)
 

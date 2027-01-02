@@ -1,7 +1,7 @@
 import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { ProjectCardScreenDef } from '../../projects/shared/project-card.screen';
+import { ProjectListScreenDef } from '../../projects/shared/project-list.screen';
 import { CompanyCard } from '../shared/company-card';
 import { OrderContactScreenDef } from '../shared/order-contact.screen';
 import { HowWeWorkScreenDef } from './how-we-work.screen';
@@ -41,9 +41,9 @@ export const AboutCompanyScreenDef = ScreenDef.define({
       to: (): readonly AnyScreenDef[] => [HowWeWorkScreenDef],
     },
     projects: {
-      label: 'Проекты',
+      label: 'Дела',
       description: 'Чем компания занята сейчас.',
-      to: (): readonly AnyScreenDef[] => [ProjectCardScreenDef],
+      to: (): readonly AnyScreenDef[] => [ProjectListScreenDef],
     },
     leader: {
       label: 'Руководитель',

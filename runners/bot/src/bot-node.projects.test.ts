@@ -9,11 +9,11 @@ afterEach(() => world.cleanup());
 const openProjects = async () => {
   await sayAs(world, 'saule', { first_name: 'Сауле' });
   const saule = world.person('saule');
-  await saule.press('Проекты');
+  await saule.press('Дела');
   return saule;
 };
 
-describe('«Проекты»', () => {
+describe('«Дела»', () => {
   it('проектов нет — бот так и говорит и даёт контакты', async () => {
     world = await botWorld(() => ({ people: [] }));
 
@@ -34,7 +34,7 @@ describe('«Проекты»', () => {
 
     const saule = await openProjects();
     expect(saule.last().text).toBe(
-      'Проекты сейчас не открываются, загляни чуть позже.',
+      'Дела\n\nПроекты сейчас не открываются, загляни чуть позже.',
     );
 
     source.down = false;

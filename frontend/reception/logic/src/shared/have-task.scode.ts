@@ -5,7 +5,7 @@ import {
   type HaveTaskScreenDef,
   HowWeWorkScreenDef,
   OrderContactScreenDef,
-  ProjectCardScreenDef,
+  ProjectListScreenDef,
 } from '@u7-dev/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -27,7 +27,7 @@ export class HaveTaskScreenCode extends ScreenCode<Screen, AppUser> {
   override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
     talkOrder: { done: () => OrderContactScreenDef.at({}) },
     howWeWork: { done: () => HowWeWorkScreenDef.at({}) },
-    projects: { done: () => ProjectCardScreenDef.at({}) },
+    projects: { done: () => ProjectListScreenDef.at({}) },
     about: { done: () => AboutCompanyScreenDef.at({}) },
   };
 

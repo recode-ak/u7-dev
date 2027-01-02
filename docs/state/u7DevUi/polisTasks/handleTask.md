@@ -21,7 +21,7 @@
 
 - → Включает: [Поручение](task.md)
 - ← Включает: [Бот компании u7-dev](../../index.md#u7DevBot)
-- ← Ведёт в сторис: [Поставить задачу](giveTask.md), [Я поручил](viewAuthoredTasks.md), [На мне](viewMyTasks.md), [Проекты компании](../projects/seeProjects.md)
+- ← Ведёт в сторис: [Поставить задачу](giveTask.md), [Я поручил](viewAuthoredTasks.md), [На мне](viewMyTasks.md), [Дела компании](../projects/seeProjects.md)
 
 ## Свойства
 

@@ -31,7 +31,7 @@ const say = (text: string) => sayAs(world, 'nurbolat', FROM, text);
 const opened = async () => {
   await say('/start');
   const leader = world.person('nurbolat');
-  await leader.press('Проекты');
+  await leader.press('Дела');
   return leader;
 };
 
@@ -74,7 +74,8 @@ describe('«Завести проект»', () => {
 
     await sayAs(world, 'saule', { first_name: 'Сауле' });
     const saule = world.person('saule');
-    await saule.press('Проекты');
+    await saule.press('Дела');
+    await saule.press('1. Сайт пекарни');
     expect(saule.last().text).toContain('Сайт пекарни');
     // На странице — только о проекте, заказ обсуждают из списка.
     expect(saule.labels()).toEqual([
@@ -93,7 +94,6 @@ describe('«Завести проект»', () => {
     await (await filled('Сайт пекарни')).press('✅ Отправить');
 
     const leader = await opened();
-    await leader.press('Все дела');
     await leader.press('Завести проект');
     for (const text of ['сайт пекарни', 'Заявки с сайта.', 'Кофейня']) {
       await say(text);

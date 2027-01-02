@@ -54,7 +54,7 @@ describe('первый вход', () => {
 
     const saule = world.person('saule');
     expect(saule.last().text).toBe(HELLO('Привет, Сауле!'));
-    expect(saule.labels()).toEqual(['Приёмная', 'Проекты', 'Помощь']);
+    expect(saule.labels()).toEqual(['Приёмная', 'Дела', 'Помощь']);
     expect(await recorded(SAULE)).toMatchObject({
       name: 'Сауле',
       nick: 'saule',

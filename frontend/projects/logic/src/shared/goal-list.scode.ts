@@ -22,6 +22,7 @@ import { goalLine } from './goal-words';
 import { goalsInOrder } from './goals-in-order';
 import { pageOf } from './page-of';
 import type { ProjectsSource } from './projects-source.types';
+import { projectsView } from './projects-view';
 import { shownIf } from './shown-if';
 
 type Screen = typeof GoalListScreenDef;
@@ -60,10 +61,15 @@ export class GoalListScreenCode extends ScreenCode<Screen, AppUser> {
         GoalCardScreenDef.at({ ...settingsOf(params), ...above }),
     },
     toProject: {
-      done: ({ params: { goalId } }) =>
-        ProjectCardScreenDef.at({ projectId: goalId }),
+      done: ({ params }) =>
+        ProjectCardScreenDef.at({
+          ...projectsView(params),
+          projectId: params.goalId,
+        }),
     },
-    all: { done: () => ProjectListScreenDef.at({}) },
+    all: {
+      done: ({ params }) => ProjectListScreenDef.at(projectsView(params)),
+    },
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {

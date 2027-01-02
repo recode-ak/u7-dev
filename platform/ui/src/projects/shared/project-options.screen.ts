@@ -1,22 +1,24 @@
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { ProjectCardScreenDef } from './project-card.screen';
+import { ProjectListScreenDef } from './project-list.screen';
 import { ProjectOrder, ProjectsPlace } from './projects-place';
 import { SummaryTimesScreenDef } from './summary-times.screen';
 
-const CARD = (): readonly AnyScreenDef[] => [ProjectCardScreenDef];
+const LIST = (): readonly AnyScreenDef[] => [ProjectListScreenDef];
 
-/** «Опции» проектов: порядок и видимость; нажатие применяет и возвращает. */
+/** «Опции» проектов: порядок и видимость; нажатие применяет и возвращает к списку. */
 export const ProjectOptionsScreenDef = ScreenDef.define({
   name: 'projectOptions',
   label: 'Опции',
-  description: 'В каком порядке листать проекты и показывать ли закрытые.',
+  description: 'В каком порядке показывать проекты и видны ли закрытые.',
   params: v.strictObject({
     ...ProjectsPlace,
     projectId: v.pipe(
       v.optional(F.uuid('проекта')),
-      v.description('С какого проекта пришли'),
+      v.description(
+        'Из прежних сообщений, где «Опции» открывали с проекта; на список не едет',
+      ),
     ),
   }),
   reads: [],
@@ -28,27 +30,27 @@ export const ProjectOptionsScreenDef = ScreenDef.define({
     priority: {
       label: 'По приоритету',
       description: 'Сначала те, где есть что принять.',
-      to: CARD,
+      to: LIST,
     },
     since: {
       label: 'Как заводили',
       description: 'В том порядке, в котором проекты завели.',
-      to: CARD,
+      to: LIST,
     },
     due: {
       label: 'По сроку',
       description: 'Ближайший срок первым, без срока — в конце.',
-      to: CARD,
+      to: LIST,
     },
     showClosed: {
       label: 'Показать закрытые',
-      description: 'Листать и закрытые проекты.',
-      to: CARD,
+      description: 'Видны и выполненные, и остановленные.',
+      to: LIST,
     },
     hideClosed: {
       label: 'Скрыть закрытые',
-      description: 'Листать только открытые проекты.',
-      to: CARD,
+      description: 'Видны только открытые проекты.',
+      to: LIST,
     },
     times: {
       label: 'Когда собирают итоги',

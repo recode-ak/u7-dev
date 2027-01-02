@@ -69,7 +69,7 @@ describe('список', () => {
       ok([one('а', 'completed'), one('б', 'open'), one('в', 'open')]),
     );
 
-    const { data } = await view(kit, ProjectListScreenDef.at({}));
+    const { data } = await view(kit, ProjectListScreenDef.at({ closed: true }));
 
     expect(data).toMatchObject({
       readable: true,
@@ -83,6 +83,7 @@ describe('список', () => {
     const { data } = await view(quiet.kit, ProjectListScreenDef.at({}));
     expect(data).toEqual({
       readable: false,
+      company: 'u7-dev',
       canStart: false,
       isMember: false,
       projects: [],
@@ -146,7 +147,7 @@ describe('какой проект открыт', () => {
     return kit;
   };
 
-  it('закрытый первым не открывается, пока его не включат', async () => {
+  it('закрытый первым не открывается, и когда закрытые видны', async () => {
     const [closed = '', first] = ids;
     const kit = three();
     const at = async (params: Parameters<typeof ProjectCardScreenDef.at>[0]) =>
@@ -156,9 +157,27 @@ describe('какой проект открыт', () => {
     expect(await at({ projectId: closed })).toMatchObject({
       projectId: closed,
     });
-    expect(await at({ order: 'since', closed: true })).toMatchObject({
-      projectId: closed,
-    });
+    for (const order of ['priority', 'since', 'due'] as const) {
+      expect(await at({ order, closed: true })).toMatchObject({
+        projectId: first,
+      });
+    }
+  });
+
+  it('«Текущие» — не проект: открывается тот же, что первый на «Делах»', async () => {
+    const [current = '', own = ''] = ids;
+    const { kit } = projectsKit();
+    const errands = { ...SUMMARY, projectId: current, current: true as const };
+    kit.ucs.answer(
+      ListProjectsUcDef,
+      ok([errands, { ...SUMMARY, projectId: own }]),
+    );
+    const card = ProjectCardScreenDef.at({ order: 'since' });
+    expect((await view(kit, card)).data).toMatchObject({ projectId: own });
+
+    kit.ucs.answer(ListProjectsUcDef, ok([errands]));
+    expect((await view(kit, card)).data).toMatchObject({ empty: true });
+    expect((await view(kit, card)).data).not.toHaveProperty('projectId');
   });
 
   it('первым — где есть что принять; открытых нет — из закрытых', async () => {

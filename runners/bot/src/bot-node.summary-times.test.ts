@@ -84,8 +84,7 @@ const say = (who: keyof typeof NAMES, text?: string) =>
 const open = async (who: keyof typeof NAMES) => {
   await say(who);
   const human = world.person(who);
-  await human.press('Проекты');
-  await human.press('Ещё о проекте');
+  await human.press('Дела');
   await human.press('Опции');
   await human.press('Когда собирают итоги');
   return human;

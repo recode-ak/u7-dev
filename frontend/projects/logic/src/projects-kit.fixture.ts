@@ -1,6 +1,6 @@
 import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
 import { GetProjectWorkUcDef } from '@u7-dev/domain/labor/contract';
-import { ListPolisesUcDef } from '@u7-dev/domain/polis/contract';
+import { GetPolisUcDef, ListPolisesUcDef } from '@u7-dev/domain/polis/contract';
 import {
   GetProjectUcDef,
   GetTaskUcDef,
@@ -130,6 +130,7 @@ export const projectsKit = () => {
   kit.ucs.answer(ListNestedGoalsUcDef, ok([GOAL]));
   kit.ucs.answer(ListTasksUcDef, ok([]));
   kit.ucs.answer(GetTaskUcDef, ok(TASK));
+  kit.ucs.answer(GetPolisUcDef, ok({ ...POLIS, members: [], inside: [] }));
   kit.ucs.answer(ListPolisesUcDef, ok([POLIS]));
   kit.ucs.answer(GetProjectWorkUcDef, ok(WORK));
   return { kit, logger };

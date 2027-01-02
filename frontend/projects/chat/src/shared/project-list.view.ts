@@ -1,21 +1,28 @@
 import { ProjectListScreenDef } from '@u7-dev/ui';
-import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { noProjects } from './no-projects';
+import { projectLines } from './project-lines';
 
 const SILENT = 'Проекты сейчас не открываются, загляни чуть позже.';
-const COME_IN = 'Вот чем мы заняты. Открой проект — увидишь, что уже сделано.';
-
-/** «Проекты» в беседе. */
+/** «Дела» в беседе. */
 export const ProjectListView = ScreenPresenter.of(ProjectListScreenDef, {
   render: ({ data }, kit) => {
-    const text = new TextBuilder().bold(ProjectListScreenDef.label);
-    if (data === undefined) return kit.message(text.build());
+    const { options } = ViewRows.of(kit.options)
+      .join('pages', ['first', 'more'])
+      .join('manage', ['start', 'wantOrder', 'options']);
+    const { label } = ProjectListScreenDef;
+    const company = data?.company;
+    const text = new TextBuilder().bold(
+      company === undefined ? label : `${label} ${company}`,
+    );
+    if (data === undefined) return kit.message(text.build(), options);
     const { readable, projects } = data;
-    text.paragraph();
-    if (!readable) return kit.message(text.text(SILENT).build());
-    if (projects.length === 0) {
-      return kit.message(text.text(noProjects(data)).build());
+    if (!readable) text.paragraph().text(SILENT);
+    else if (projects.length === 0) text.paragraph().text(noProjects(data));
+    else {
+      text.paragraph().bold('Проекты');
+      for (const project of projects) projectLines(text, project);
     }
-    return kit.message(text.text(COME_IN).build());
+    return kit.message(text.build(), options);
   },
 });

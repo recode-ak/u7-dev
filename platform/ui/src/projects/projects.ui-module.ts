@@ -1,6 +1,7 @@
 import { UiModuleDef } from 'dmg-ui';
 import { AcceptGoalPlugDef } from './goal-tasks/accept-goal.plug';
 import { ReworkGoalPlugDef } from './goal-tasks/rework-goal.plug';
+import { OpenProjectStoryDef } from './open-project/open-project.story';
 import { EditProjectScreenDef } from './run-projects/edit-project.screen';
 import { NewProjectScreenDef } from './run-projects/new-project.screen';
 import { RunProjectsStoryDef } from './run-projects/run-projects.story';
@@ -23,10 +24,10 @@ import { ProjectOptionsScreenDef } from './shared/project-options.screen';
 import { SummaryTimesScreenDef } from './shared/summary-times.screen';
 // gen:imports
 
-/** Раздел «Проекты»: смотреть и вести; сами проекты и работу хранит open-polis. */
+/** Раздел «Дела»: смотреть и вести; сами проекты и работу хранит open-polis. */
 export const ProjectsUiModuleDef = UiModuleDef.define({
   name: 'projects',
-  label: 'Проекты',
+  label: 'Дела',
   description:
     'Показывает, чем компания занята и что уже сделано; координатор заводит и меняет здесь проекты.',
   screens: [
@@ -51,6 +52,7 @@ export const ProjectsUiModuleDef = UiModuleDef.define({
   stories: [
     SeeProjectsStoryDef,
     RunProjectsStoryDef,
+    OpenProjectStoryDef,
     // gen:stories
   ],
   notifications: [

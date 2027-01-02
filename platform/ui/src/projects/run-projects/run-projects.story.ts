@@ -11,7 +11,7 @@ import { EditProjectScreenDef } from './edit-project.screen';
 import { NewProjectScreenDef } from './new-project.screen';
 // gen:imports
 
-/** Координатор заводит проекты компании, меняет он же или тот, кто проект ведёт. Дверь — в «Проектах». */
+/** Координатор заводит проекты компании, меняет он же или тот, кто проект ведёт. Дверь — в «Делах». */
 export const RunProjectsStoryDef = StoryDef.define({
   name: 'runProjects',
   label: 'Ведение проектов',

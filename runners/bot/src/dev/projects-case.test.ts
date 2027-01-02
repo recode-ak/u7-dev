@@ -33,7 +33,7 @@ const whose = {
   member: testUuid('nurlan'),
 };
 
-describe('кейс «Проекты»', () => {
+describe('кейс «Дела»', () => {
   it('проходит в мире тестов; uuid людей на экран не идут', async () => {
     world = await botWorld(
       () => ({ people }),

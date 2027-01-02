@@ -18,6 +18,7 @@ import {
   type AvailabilityFns,
   type DataOf,
   type LoadContext,
+  type ParamsOf,
   ScreenCode,
 } from 'dmg-ui';
 import { OwnTasks, TaskScreenDef, taskActions } from 'open-polis/tasks-ui';
@@ -25,12 +26,14 @@ import { answered } from '../shared/answered';
 import { Calendar } from '../shared/calendar';
 import { deedPath } from '../shared/deed-path';
 import type { ProjectsSource } from '../shared/projects-source.types';
+import { carried, projectsView } from '../shared/projects-view';
 import { shownIf } from '../shared/shown-if';
 import type { Task } from '../shared/task.types';
 import { taskWords } from '../shared/task-words';
 
 type Screen = typeof TaskCardScreenDef;
 type Data = DataOf<Screen>;
+type Place = { readonly params: ParamsOf<Screen>; readonly data: Data };
 type Read = LoadContext<Screen, AppUser>['read'];
 type Project = OutputOf<typeof GetProjectUcDef>;
 
@@ -52,10 +55,13 @@ const placeOf = ({
     nested === undefined ? { projectId } : { goalId: nested.goalId, projectId },
 });
 
-const projectOf = (above: Data['above']) =>
+const projectOf = ({ params, data: { above } }: Place) =>
   above === undefined
-    ? ProjectListScreenDef.at({})
-    : ProjectCardScreenDef.at({ projectId: above.projectId });
+    ? ProjectListScreenDef.at(projectsView(params))
+    : ProjectCardScreenDef.at({
+        ...projectsView(params),
+        projectId: above.projectId,
+      });
 
 const standsIn = ({ path }: Data) => path?.at(-1)?.kind;
 
@@ -66,18 +72,23 @@ export class TaskCardScreenCode extends ScreenCode<Screen, AppUser> {
   }
 
   override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
-    act: { done: ({ params }) => TaskScreenDef.at(params) },
+    act: { done: ({ params: { taskId } }) => TaskScreenDef.at({ taskId }) },
     toGoal: {
-      done: ({ data: { above } }) =>
-        above?.goalId === undefined
-          ? projectOf(above)
+      done: ({ params, data }) => {
+        const { above } = data;
+        return above?.goalId === undefined
+          ? projectOf({ params, data })
           : GoalCardScreenDef.at({
+              ...carried(projectsView(params)),
               goalId: above.goalId,
               projectId: above.projectId,
-            }),
+            });
+      },
     },
-    toProject: { done: ({ data: { above } }) => projectOf(above) },
-    all: { done: () => ProjectListScreenDef.at({}) },
+    toProject: { done: projectOf },
+    all: {
+      done: ({ params }) => ProjectListScreenDef.at(projectsView(params)),
+    },
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {
@@ -87,11 +98,11 @@ export class TaskCardScreenCode extends ScreenCode<Screen, AppUser> {
   };
 
   override async load({
-    params,
+    params: { taskId },
     read,
     context,
   }: LoadContext<Screen, AppUser>): Promise<Result<Data, DomainError>> {
-    const found = await read(GetTaskUcDef, params);
+    const found = await read(GetTaskUcDef, { taskId });
     if (!found.ok && found.error.code === TaskErrors.NOT_FOUND.code) {
       return ok({ gone: true, actions: 'none' });
     }

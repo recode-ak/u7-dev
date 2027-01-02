@@ -11,7 +11,7 @@
 ## Связи
 
 - → Читает UC: [Полис](../../u7-dev/polis/getPolis.md) (внешний модуль), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль), [Итоги дней](../../u7-dev/reports/listDaySummaries.md) (внешний модуль), [Недели дела](../../u7-dev/reports/listWeeks.md) (внешний модуль)
-- ← Включает: [Проекты компании](seeProjects.md)
+- ← Включает: [Дела компании](seeProjects.md)
 - ← Ведёт на экран: [Выбрать цель](daySummaries.md#goals), [Выбрать проект](daySummaries.md#projects), [Выбрать цель](weekReports.md#goals), [Выбрать проект](weekReports.md#projects)
 
 ## Состав
