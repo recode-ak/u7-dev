@@ -13,10 +13,15 @@ import * as v from 'valibot';
 import { ProjectCardScreenDef } from '../shared/project-card.screen';
 import { DUE_DAY, PROJECT_FIELDS } from '../shared/project-fields';
 import { ProjectListScreenDef } from '../shared/project-list.screen';
+import { ProjectMoreScreenDef } from '../shared/project-more.screen';
 import { ProjectsPlace } from '../shared/projects-place';
 
-/** Проект могли передать другой компании, пока человек писал: тогда — к списку. */
-const CARD = (): readonly AnyScreenDef[] => [
+/**
+ * Изменённое видно за «Ещё о проекте». Пока человек писал, проект могли закрыть —
+ * это сказано на его карточке — или передать другой компании: тогда к списку.
+ */
+const CHANGED = (): readonly AnyScreenDef[] => [
+  ProjectMoreScreenDef,
   ProjectCardScreenDef,
   ProjectListScreenDef,
 ];
@@ -105,42 +110,42 @@ export const EditProjectScreenDef = ScreenDef.define({
       description: 'Новое имя; прежнее останется занятым.',
       uc: EditProjectUcDef,
       fields: [PROJECT_FIELDS.name, REASON],
-      to: CARD,
+      to: CHANGED,
     },
     result: {
       label: 'Результат',
       description: 'Что получится в итоге.',
       uc: EditProjectUcDef,
       fields: [PROJECT_FIELDS.result, REASON],
-      to: CARD,
+      to: CHANGED,
     },
     customer: {
       label: 'Заказчик',
       description: 'Другой заказчик или проект для себя.',
       uc: EditProjectUcDef,
       fields: [PROJECT_FIELDS.customer, REASON],
-      to: CARD,
+      to: CHANGED,
     },
     firstDue: {
       label: 'Срок',
       description: 'Назвать срок впервые.',
       uc: EditProjectUcDef,
       fields: [FIRST_DAY],
-      to: CARD,
+      to: CHANGED,
     },
     dueAgain: {
       label: 'Срок',
       description: 'Назвать срок снова, когда его сняли.',
       uc: EditProjectUcDef,
       fields: [DUE_DAY, AGAIN_REASON],
-      to: CARD,
+      to: CHANGED,
     },
     due: {
       label: 'Срок',
       description: 'Перенести или снять.',
       uc: EditProjectUcDef,
       fields: [PROJECT_FIELDS.due, DUE_REASON],
-      to: CARD,
+      to: CHANGED,
     },
     toProject: {
       label: 'К проекту',
@@ -148,7 +153,7 @@ export const EditProjectScreenDef = ScreenDef.define({
       to: (): readonly AnyScreenDef[] => [ProjectCardScreenDef],
     },
   },
-  // Занятое имя и нехватка причины возвращают к полю (у срока впервые поля причины нет — к проекту), проекта у нас нет — к списку, остальное — к странице проекта.
+  // Занятое имя и нехватка причины возвращают к полю (у срока впервые поля причины нет — к «Ещё о проекте»), проекта у нас нет — к списку, проект закрыт — к его карточке, остальное — к «Ещё о проекте».
   catches: [
     { error: ProjectErrors.NAME_TAKEN, field: 'name' },
     { error: ProjectErrors.REASON_REQUIRED, field: 'reason' },

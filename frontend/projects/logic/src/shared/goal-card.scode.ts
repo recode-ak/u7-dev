@@ -5,6 +5,7 @@ import {
 } from '@u7-dev/domain/projects/contract';
 import type { AppUser } from '@u7-dev/kernel';
 import {
+  ClosedDeedsScreenDef,
   GoalCardScreenDef,
   ProjectCardScreenDef,
   ProjectHistoryScreenDef,
@@ -26,6 +27,7 @@ import {
 import { answered } from './answered';
 import { byAgent } from './by-agent';
 import { Calendar } from './calendar';
+import { closedButton } from './closed-deeds';
 import { aboveIsGoal, aboveIsProject, aboveOf, readTop } from './deed-above';
 import { deedPath } from './deed-path';
 import { DeedTree } from './deed-tree';
@@ -204,6 +206,14 @@ export class GoalCardScreenCode extends ScreenCode<Screen, AppUser> {
     all: {
       done: ({ params }) => ProjectListScreenDef.at(projectsView(params)),
     },
+    closed: {
+      done: ({ params, data: { goal } }) =>
+        ClosedDeedsScreenDef.at({
+          ...carried(projectsView(params)),
+          goalId: params.goalId,
+          projectId: goal?.projectId ?? params.goalId,
+        }),
+    },
     history: {
       done: ({ params: { goalId }, data: { goal } }) =>
         ProjectHistoryScreenDef.at({ projectId: goal?.projectId ?? goalId }),
@@ -218,6 +228,7 @@ export class GoalCardScreenCode extends ScreenCode<Screen, AppUser> {
     more: shownIf(({ more }) => more === true),
     toGoal: shownIf(aboveIsGoal),
     toProject: shownIf(aboveIsProject),
+    closed: shownIf(({ hasClosed }) => hasClosed === true),
     history: shownIf(({ goal }) => goal !== undefined),
   };
 
@@ -271,18 +282,20 @@ export class GoalCardScreenCode extends ScreenCode<Screen, AppUser> {
       rights !== undefined &&
       answered(this.source, 'права на цель', rights)?.canAccept === true;
     const waiting = all.find((one) => waits(one) && one !== shown)?.projectId;
+    const calendar = new Calendar(context, clock());
     return ok({
       canAccept,
       ordered: asksWhoChecked(shown),
       total: goals.length,
       goal: {
-        ...card(shown, new Calendar(context, clock())),
+        ...card(shown, calendar),
         ...(waitsFor(shown, reader) ? { yours: true as const } : {}),
       },
       path: deedPath(shown.within, top),
       ...aboveOf(shown.within, top),
       ...tree.page(tree.inside(projectId), params.page),
       ...tree.missing,
+      ...closedButton(inside, projectId, calendar, tree),
       ...(waiting === undefined ? {} : { waiting }),
     });
   }

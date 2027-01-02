@@ -1,5 +1,6 @@
 import {
   AcceptGoalPlugDef,
+  ClosedDeedsScreenDef,
   CurrentDeedsScreenDef,
   DaySummariesScreenDef,
   DaySummaryNotificationDef,
@@ -169,6 +170,13 @@ export const projectsCodes = (source: ProjectsSource): CodeLoaders =>
         new (
           await import('./see-projects/current-deeds.scode')
         ).CurrentDeedsScreenCode(source),
+    ),
+    CodeLoader.screen(
+      ClosedDeedsScreenDef,
+      async () =>
+        new (
+          await import('./see-projects/closed-deeds.scode')
+        ).ClosedDeedsScreenCode(source),
     ),
     CodeLoader.plug(
       AcceptGoalPlugDef,

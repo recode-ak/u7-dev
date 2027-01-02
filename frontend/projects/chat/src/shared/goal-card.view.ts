@@ -2,6 +2,7 @@ import { fact, NOTE_ROOM, whole } from '@u7-dev/chat-kit';
 import { GoalCardScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
+import { counted } from './counted';
 import { deedKeys, deedLines } from './deed-tree';
 import { managerWords } from './manager-words';
 import { GOAL_SIGN, pathLines } from './path-lines';
@@ -78,13 +79,14 @@ export const GoalCardView = ScreenPresenter.of(GoalCardScreenDef, {
     const { options } = ViewRows.of(kit.options)
       .join('decide', ['accept', 'acceptOrdered', 'giveBack'])
       .join('pages', ['first', 'more'])
+      .join('about', ['closed', 'history'])
       .join('up', ['toGoal', 'toProject', 'all']);
     if (data?.total === undefined) return kit.message(SILENT, options);
     if (data.goal === undefined) return kit.message(NONE, options);
     return whole(
       kit,
       about(data.goal, data),
-      deedKeys(options, data.deeds),
+      counted(deedKeys(options, data.deeds), 'closed', data.closedCount),
       NOTE_ROOM,
     );
   },

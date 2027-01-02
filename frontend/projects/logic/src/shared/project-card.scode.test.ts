@@ -8,7 +8,7 @@ import {
   ListTasksUcDef,
 } from '@u7-dev/domain/projects/contract';
 import { ListDaySummariesUcDef } from '@u7-dev/domain/reports/contract';
-import { ProjectCardScreenDef } from '@u7-dev/ui';
+import { ClosedDeedsScreenDef, ProjectCardScreenDef } from '@u7-dev/ui';
 import { CoreErrors, ErrorDef, err, ok } from 'dmg-core';
 import { Trace } from 'dmg-core/app';
 import { testUuid } from 'dmg-core/testing';
@@ -58,7 +58,8 @@ const tasks = (...list: Task[]) => kit.ucs.answer(ListTasksUcDef, ok(list));
 
 const at = (params: object = {}) =>
   ProjectCardScreenDef.at({ projectId: PROJECT_ID, ...params });
-const open = (address = at(), reader?: string) =>
+type Address = Parameters<Kit['runtime']['open']>[0];
+const open = (address: Address = at(), reader?: string) =>
   kit.runtime.open(
     address,
     RuntimeKit.options(
@@ -304,6 +305,77 @@ describe('прочиталось не всё', () => {
     expect(seen).toMatchObject({ projectId: PROJECT_ID, empty: false });
     expect(seen).not.toHaveProperty('project');
     expect(seen).not.toHaveProperty('deeds');
+  });
+});
+
+describe('«Закрытые»', () => {
+  const closed = { by: { personId: MANAGER }, at: TASK.since };
+  const done = { state: 'done', closed } as const;
+  const CLOSED = [
+    goal('Форма', { ...ACCEPTED, closed }),
+    inner('Чек', 'Форма', { state: 'stopped', closed }),
+  ];
+  const address = (params: object = {}) => ({
+    screen: 'u7DevUi/projects/closedDeeds',
+    params: { projectId: PROJECT_ID, ...params },
+  });
+
+  it('число на кнопке — сколько строк на экране, на любой глубине', async () => {
+    goals(...CLOSED, goal('Оплата'));
+    tasks(
+      task('Вход', 'Чек', { state: 'cancelled', closed }),
+      task('Стала целью', undefined, { state: 'became', closed }),
+      ...many(15, 'Дело').map((text) => task(text, 'Оплата', done)),
+    );
+    expect(await data()).toMatchObject({ hasClosed: true, closedCount: 18 });
+    expect(await names()).toEqual(['open', 'closed', 'about', 'list']);
+
+    const view = { order: 'due', closed: true } as const;
+    const carried = { projectsOrder: 'due', projectsClosed: true };
+    const moved = await act('closed', {}, at({ ...view, page: 1 }));
+    expect(moved).toHaveProperty('address', address(carried));
+    const first = await open(
+      ClosedDeedsScreenDef.at({ projectId: PROJECT_ID }),
+    );
+    const last = await open(
+      ClosedDeedsScreenDef.at({ projectId: PROJECT_ID, page: 2 }),
+    );
+    const rows = [first, last].flatMap(
+      (screen) => v.parse(ClosedDeedsScreenDef.data, screen.view().data).deeds,
+    );
+    expect(rows).toHaveLength(18);
+  });
+
+  it('закрытого нет — кнопки нет; ставшая целью задача не в счёт', async () => {
+    goals(goal('Форма'));
+    tasks(task('Стала целью', undefined, { state: 'became', closed }));
+    const seen = await data();
+    expect(seen).not.toHaveProperty('hasClosed');
+    expect(seen).not.toHaveProperty('closedCount');
+    expect(await names()).not.toContain('closed');
+  });
+
+  it('прочиталось не всё — кнопка без числа; не прочиталось ничего — её нет', async () => {
+    goals(...CLOSED);
+    kit.ucs.answer(ListTasksUcDef, SILENT);
+    expect(await data()).toMatchObject({ hasClosed: true });
+    expect(await data()).not.toHaveProperty('closedCount');
+
+    kit.ucs.answer(ListNestedGoalsUcDef, SILENT);
+    expect(await names()).not.toContain('closed');
+
+    tasks(task('Вход', undefined, done));
+    expect(await data()).toMatchObject({ hasClosed: true });
+    expect(await data()).not.toHaveProperty('closedCount');
+  });
+
+  it('у цели из «Текущих» экран знает, что это цель', async () => {
+    goals(...CLOSED);
+    kit.ucs.answer(GetProjectUcDef, ok({ ...PROJECT, current: true }));
+    expect(await act('closed')).toHaveProperty(
+      'address',
+      address({ current: true }),
+    );
   });
 });
 

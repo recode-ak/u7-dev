@@ -11,6 +11,11 @@
 ## Вход
 
 - Старт: [Новый проект](newProject.md)
+- Действие [Все дела](closedDeeds.md#all) на экране [Закрытые](closedDeeds.md) → [Дела](projectList.md)
+- Действие [Открыть дело](closedDeeds.md#open) на экране [Закрытые](closedDeeds.md) → [Цель](goalCard.md)
+- Действие [К цели](closedDeeds.md#toGoal) на экране [Закрытые](closedDeeds.md) → [Цель](goalCard.md)
+- Действие [К цели](closedDeeds.md#toGoal) на экране [Закрытые](closedDeeds.md) → [Проект](projectCard.md)
+- Действие [К проекту](closedDeeds.md#toProject) на экране [Закрытые](closedDeeds.md) → [Проект](projectCard.md)
 - Действие [Все дела](currentDeeds.md#all) на экране [Текущие](currentDeeds.md) → [Дела](projectList.md)
 - Действие [Открыть дело](currentDeeds.md#open) на экране [Текущие](currentDeeds.md) → [Цель](goalCard.md)
 - Действие [Открыть дело](currentDeeds.md#open) на экране [Текущие](currentDeeds.md) → [Проект](projectCard.md)
@@ -32,12 +37,12 @@
 
 ## Переходы
 
-- [Что меняем?](editProject.md) → [Проект](projectCard.md) (Заказчик, Срок, Имя, Результат, К проекту), [Дела](projectList.md) (Заказчик, Срок, Имя, Результат)
-- [Цель](goalCard.md) → [Цель](goalCard.md) (Принять, К началу списка, Вернуть, Ещё дела, Открыть дело, К цели), [Проект](projectCard.md) (К цели, К проекту), [История изменений](projectHistory.md) (История), [Дела](projectList.md) (Принять, Все дела, Вернуть), [Задача](taskCard.md) (Открыть дело)
+- [Что меняем?](editProject.md) → [Проект](projectCard.md) (Заказчик, Срок, Имя, Результат, К проекту), [Дела](projectList.md) (Заказчик, Срок, Имя, Результат), [Ещё о проекте](projectMore.md) (Заказчик, Срок, Имя, Результат)
+- [Цель](goalCard.md) → [Закрытые](closedDeeds.md) (Закрытые), [Цель](goalCard.md) (Принять, К началу списка, Вернуть, Ещё дела, Открыть дело, К цели), [Проект](projectCard.md) (К цели, К проекту), [История изменений](projectHistory.md) (История), [Дела](projectList.md) (Принять, Все дела, Вернуть), [Задача](taskCard.md) (Открыть дело)
 - [Все цели](goalList.md) → [Цель](goalCard.md) (Открыть цель, К цели), [Все цели](goalList.md) (К началу списка, Ещё целей), [Опции](goalOptions.md) (Опции), [Проект](projectCard.md) (К цели, К проекту), [Дела](projectList.md) (Все дела)
 - [Опции](goalOptions.md) → [Все цели](goalList.md) (По сроку, Скрыть закрытые, По плану, По приоритету, Показать закрытые)
 - [Новый проект](newProject.md) → [Проект](projectCard.md) (Начать), [Дела](projectList.md) (Начать)
-- [Проект](projectCard.md) → [Текущие](currentDeeds.md) (К «Текущим»), [Цель](goalCard.md) (Открыть дело), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (К началу списка, Ещё дела), [Дела](projectList.md) (Все дела), [Ещё о проекте](projectMore.md) (Ещё о проекте), [Задача](taskCard.md) (Открыть дело), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
+- [Проект](projectCard.md) → [Закрытые](closedDeeds.md) (Закрытые), [Текущие](currentDeeds.md) (К «Текущим»), [Цель](goalCard.md) (Открыть дело), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (К началу списка, Ещё дела), [Дела](projectList.md) (Все дела), [Ещё о проекте](projectMore.md) (Ещё о проекте), [Задача](taskCard.md) (Открыть дело), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
 - [Дела](projectList.md) → [Текущие](currentDeeds.md) (Открыть дело), [Цель](goalCard.md) (Открыть дело), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (Открыть дело), [Дела](projectList.md) (К началу списка, Ещё дела), [Опции](projectOptions.md) (Опции), [Задача](taskCard.md) (Открыть дело), [Кого ждут дела](waitingDeeds.md) (Кого ждут дела), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
 - [Ещё о проекте](projectMore.md) → [Итоги дней](daySummaries.md) (Итоги дней), [Что меняем?](editProject.md) (Изменить), [Все цели](goalList.md) (Все цели), [Проект](projectCard.md) (К проекту), [История изменений](projectHistory.md) (История), [Дела](projectList.md) (Все дела), [Работы по датам](projectWork.md) (Работы)
 - [Опции](projectOptions.md) → [Дела](projectList.md) (По сроку, Скрыть закрытые, По приоритету, Показать закрытые, Как заводили), [Когда собирают итоги](summaryTimes.md) (Когда собирают итоги)

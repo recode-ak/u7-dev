@@ -5,6 +5,7 @@ import { OpenProjectStoryDef } from './open-project/open-project.story';
 import { EditProjectScreenDef } from './run-projects/edit-project.screen';
 import { NewProjectScreenDef } from './run-projects/new-project.screen';
 import { RunProjectsStoryDef } from './run-projects/run-projects.story';
+import { ClosedDeedsScreenDef } from './see-projects/closed-deeds.screen';
 import { CurrentDeedsScreenDef } from './see-projects/current-deeds.screen';
 import { DaySummariesScreenDef } from './see-projects/day-summaries.screen';
 import { DaySummaryNotificationDef } from './see-projects/day-summary.notification';
@@ -51,6 +52,7 @@ export const ProjectsUiModuleDef = UiModuleDef.define({
     ProjectMoreScreenDef,
     WaitingDeedsScreenDef,
     CurrentDeedsScreenDef,
+    ClosedDeedsScreenDef,
     // gen:screens
   ],
   stories: [

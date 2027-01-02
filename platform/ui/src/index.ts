@@ -8,6 +8,7 @@ export { ProjectsUiModuleDef } from './projects/projects.ui-module';
 export { EditProjectScreenDef } from './projects/run-projects/edit-project.screen';
 export { NewProjectScreenDef } from './projects/run-projects/new-project.screen';
 export { RunProjectsStoryDef } from './projects/run-projects/run-projects.story';
+export { ClosedDeedsScreenDef } from './projects/see-projects/closed-deeds.screen';
 export { CurrentDeedsScreenDef } from './projects/see-projects/current-deeds.screen';
 export { DaySummariesScreenDef } from './projects/see-projects/day-summaries.screen';
 export { DaySummaryNotificationDef } from './projects/see-projects/day-summary.notification';

@@ -9,7 +9,7 @@ export const BAKERY = 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b';
 export const OWN = '0d3f8f52-93a7-4c0b-8a53-5a3f0f6c1b02';
 
 const MINUTE = 60_000;
-const DAY = 24 * 60 * MINUTE;
+export const DAY = 24 * 60 * MINUTE;
 
 /** Полдень вчерашнего дня в Уральске: запись целиком внутри «вчера». */
 const yesterdayNoon = (now: Timestamp): Timestamp =>
@@ -18,7 +18,8 @@ const yesterdayNoon = (now: Timestamp): Timestamp =>
     .subtract({ days: 1 })
     .withPlainTime('12:00').epochMilliseconds;
 
-const isoDay = (at: Timestamp) => new Date(at).toISOString().slice(0, 10);
+export const isoDay = (at: Timestamp) =>
+  new Date(at).toISOString().slice(0, 10);
 
 /** Компания и двое в ней: руководит и состоит. */
 export type Whose = {
@@ -74,48 +75,6 @@ export const devProjects = (
   },
 ];
 
-/** Задачи «Оплаты»: ничья, у исполнителя, у агента и сделанная. */
-const paymentTasks = (
-  { polisId, leader, member }: Whose,
-  now: Timestamp,
-): readonly DevTask[] => [
-  {
-    polisId,
-    authorId: leader,
-    text: 'Выбрать кассу для чеков',
-    personIds: [leader],
-  },
-  {
-    polisId,
-    authorId: leader,
-    text: 'Подключить оплату картой',
-    due: isoDay(now + 7 * DAY),
-    assigneeId: member,
-  },
-  { polisId, authorId: leader, text: 'Сравнить комиссии банков' },
-  {
-    polisId,
-    authorId: leader,
-    text: 'Нарисовать кнопку «Оплатить»',
-    assigneeId: member,
-    done: 'Кнопка на странице заказа.',
-  },
-];
-
-/** Прямо в «Сайте пекарни»: предложена Нурлану. */
-export const devProjectTasks = ({
-  polisId,
-  leader,
-  member,
-}: Whose): readonly DevTask[] => [
-  {
-    polisId,
-    authorId: leader,
-    text: 'Сфотографировать хлеб для сайта',
-    personIds: [member],
-  },
-];
-
 /** Мелкое вне проектов: цель с задачей внутри. */
 export const devCurrent = ({ polisId, leader, member }: Whose): DevCurrent => ({
   projectId: '7d1e5a20-3b64-4f8c-9a17-2c0b6e4d8f31',
@@ -142,67 +101,24 @@ export const devCurrentTasks = ({
   { polisId, authorId: leader, text: 'Заказать визитки', assigneeId: leader },
 ];
 
-/** Цели «Сайта пекарни»: принята, идёт со своими внутри, впереди и две сданы. */
-export const devGoals = (whose: Whose, now: Timestamp): readonly DevGoal[] => [
+/** «Бот компании» маленький: всё его дерево видно сразу. */
+export const devOwnGoals = ({
+  polisId,
+  leader,
+  member,
+}: Whose): readonly DevGoal[] => [
   {
-    projectId: '7d1e5a20-3b64-4f8c-9a17-2c0b6e4d8f01',
-    name: 'Форма заказа',
-    result: 'Покупатель заказывает хлеб с телефона.',
-    check: 'Заказать булку и увидеть заказ у продавца.',
-    step: 'accepted',
-  },
-  {
-    projectId: '7d1e5a20-3b64-4f8c-9a17-2c0b6e4d8f02',
-    name: 'Оплата',
-    result: 'Заказ оплачивают сразу.',
-    check: 'Оплатить заказ картой.',
-    due: isoDay(now + 14 * DAY),
+    projectId: '7d1e5a20-3b64-4f8c-9a17-2c0b6e4d8f41',
+    name: 'Приветствие',
+    result: 'Новый человек понимает, куда попал.',
     step: 'started',
-    tasks: paymentTasks(whose, now),
-    goals: [
+    tasks: [
       {
-        projectId: '7d1e5a20-3b64-4f8c-9a17-2c0b6e4d8f21',
-        name: 'Договор с банком',
-        result: 'Банк принимает оплату.',
-        step: 'submitted',
-        // В сданной цели — только сделанная: открытая не дала бы её сдать.
-        tasks: [
-          {
-            polisId: whose.polisId,
-            authorId: whose.leader,
-            text: 'Отправить банку документы',
-            assigneeId: whose.member,
-            done: 'Отправили, банк ответил.',
-          },
-        ],
-      },
-      {
-        projectId: '7d1e5a20-3b64-4f8c-9a17-2c0b6e4d8f22',
-        name: 'Возврат денег',
-        result: 'Деньги за отменённый заказ возвращаются.',
-        step: 'next',
+        polisId,
+        authorId: leader,
+        text: 'Написать первое сообщение',
+        assigneeId: member,
       },
     ],
-  },
-  {
-    projectId: '7d1e5a20-3b64-4f8c-9a17-2c0b6e4d8f03',
-    name: 'Доставка',
-    result: 'Курьер видит адрес.',
-    check: 'Открыть заказ у курьера.',
-    step: 'next',
-  },
-  {
-    projectId: '7d1e5a20-3b64-4f8c-9a17-2c0b6e4d8f04',
-    name: 'Чек',
-    result: 'Покупателю приходит чек.',
-    check: 'Оплатить булку и найти чек в почте.',
-    step: 'submitted',
-  },
-  {
-    projectId: '7d1e5a20-3b64-4f8c-9a17-2c0b6e4d8f05',
-    name: 'Отзывы',
-    result: 'Покупатель оставляет отзыв.',
-    check: 'Оставить отзыв о булке.',
-    step: 'submitted',
   },
 ];

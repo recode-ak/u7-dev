@@ -1,12 +1,8 @@
 import { NOTE_ROOM, whole } from '@u7-dev/chat-kit';
 import { ProjectListScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
-import {
-  ScreenPresenter,
-  TextBuilder,
-  type ViewOption,
-  ViewRows,
-} from 'dmg-ui/chat-ui';
+import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
+import { counted } from './counted';
 import { deedKeys, deedLines } from './deed-tree';
 import { noProjects } from './no-projects';
 
@@ -19,19 +15,6 @@ const UNREAD = {
   current: '«Текущие» сейчас не открываются, загляни чуть позже.',
   waiting: 'Кого ждут дела, сейчас не открывается, загляни чуть позже.',
 } as const;
-
-/** Сколько ждут — на самой кнопке: видно, стоит ли открывать. */
-const counted = (
-  options: readonly ViewOption[],
-  waiting: number | undefined,
-): readonly ViewOption[] =>
-  options.map((option) =>
-    option.kind === 'action' &&
-    option.name === 'waiting' &&
-    waiting !== undefined
-      ? { ...option, label: `${option.label} · ${waiting}` }
-      : option,
-  );
 
 const about = (data: Data) => {
   const { company, deeds = [], unread = [], readable } = data;
@@ -72,7 +55,7 @@ export const ProjectListView = ScreenPresenter.of(ProjectListScreenDef, {
     return whole(
       kit,
       about(data),
-      counted(deedKeys(options, data.deeds), data.waiting),
+      counted(deedKeys(options, data.deeds), 'waiting', data.waiting),
       NOTE_ROOM,
     );
   },

@@ -18,6 +18,8 @@ const UNREAD = {
   tasks: 'Задачи внутри сейчас не открываются, загляни чуть позже.',
 } as const;
 const STEP = '  ';
+/** Под именем первой ступени: «1. ». */
+const UNDER = '   ';
 const KEYS_IN_ROW = 5;
 
 const deedLine = ({ kind, number, level, name, words, inside }: Deed) => {
@@ -25,6 +27,10 @@ const deedLine = ({ kind, number, level, name, words, inside }: Deed) => {
   const line = `${start} ${SIGNS[kind]}${briefLine({ name, words })}`;
   return inside === undefined ? line : `${line} · ${inside}`;
 };
+
+/** Где лежит, когда по ступеням не видно: строкой ниже. */
+const placeLine = (place: string) =>
+  `${UNDER}${SIGNS.goal}${briefLine({ name: place })}`;
 
 /** Дерево своим абзацем, строка на дело; ниже — что внутри не прочиталось. */
 export const deedLines = (
@@ -39,6 +45,7 @@ export const deedLines = (
 ) => {
   for (const [index, deed] of deeds.entries()) {
     (index === 0 ? text.paragraph() : text.line()).text(deedLine(deed));
+    if (deed.place !== undefined) text.line().text(placeLine(deed.place));
   }
   for (const what of unread) text.paragraph().text(UNREAD[what]);
 };

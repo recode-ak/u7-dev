@@ -378,6 +378,47 @@ describe('страницы', () => {
   });
 });
 
+describe('«Закрытые»', () => {
+  const closed = { by: { personId: MANAGER }, at: TASK.since };
+
+  it('сколько закрыто под целью; экран — о ней, в порядке «Дел»', async () => {
+    inside([
+      inner('Чек', { ...ACCEPTED, closed }),
+      inner('Копия', { goalId: testUuid('Чек'), state: 'stopped', closed }),
+      { ...OUTER, projectId: testUuid('Рядом'), ...ACCEPTED, closed },
+    ]);
+    tasks(
+      under('Копия', 'Послать письмо', { state: 'done', closed }),
+      task('Стала целью', { state: 'became', closed }),
+    );
+    expect(await data()).toMatchObject({ hasClosed: true, closedCount: 3 });
+    expect(await names()).toContain('closed');
+    const from = at({ projectsOrder: 'due', projectsClosed: true, page: 1 });
+    expect(await act('closed', {}, from)).toHaveProperty('address', {
+      screen: 'u7DevUi/projects/closedDeeds',
+      params: {
+        projectsOrder: 'due',
+        projectsClosed: true,
+        goalId: PROJECT_ID,
+        projectId: OUTER.projectId,
+      },
+    });
+  });
+
+  it('закрытого нет — кнопки нет', async () => {
+    inside([inner('Чек')]);
+    expect(await names()).not.toContain('closed');
+    expect(await data()).not.toHaveProperty('closedCount');
+  });
+
+  it('задачи молчат — числа на кнопке нет', async () => {
+    inside([inner('Чек', { ...ACCEPTED, closed })]);
+    kit.ucs.answer(ListTasksUcDef, SILENT);
+    expect(await data()).toMatchObject({ hasClosed: true });
+    expect(await data()).not.toHaveProperty('closedCount');
+  });
+});
+
 describe('прочиталось не всё', () => {
   it('задачи молчат — цель и вложенные на месте', async () => {
     inside([inner('Чек')]);

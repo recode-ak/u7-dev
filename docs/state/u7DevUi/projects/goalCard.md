@@ -13,13 +13,13 @@
 - → Перехватывает ошибку: `dmg-core/ACCESS_DENIED`, `dmg-core/SERVICE_UNAVAILABLE`, [Принимающий говорит сам](../../u7-dev/projects/errors.md#project/PROJECT_ACCEPTOR_DECIDES) (внешний модуль), [Проект закрыт](../../u7-dev/projects/errors.md#project/PROJECT_CLOSED) (внешний модуль), [У проекта нет заказчика](../../u7-dev/projects/errors.md#project/PROJECT_CUSTOMER_ABSENT) (внешний модуль), [Вложенная цель не в том состоянии](../../u7-dev/projects/errors.md#project/PROJECT_GOAL_WRONG_STATE) (внешний модуль), [Внутри дела ещё открыто](../../u7-dev/projects/errors.md#project/PROJECT_INSIDE_OPEN) (внешний модуль), [Проекта нет](../../u7-dev/projects/errors.md#project/PROJECT_NOT_FOUND) (внешний модуль), [Цель верхняя](../../u7-dev/projects/errors.md#project/PROJECT_NOT_NESTED) (внешний модуль)
 - → Читает UC: [Права на проекты](../../u7-dev/company/getProjectRights.md), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль), [Вложенные цели](../../u7-dev/projects/listNestedGoals.md) (внешний модуль), [Задачи полиса](../../u7-dev/projects/listTasks.md) (внешний модуль)
 - ← Включает: [Ведение проектов](runProjects.md), [Дела компании](seeProjects.md)
-- ← Ведёт на экран: [Открыть дело](currentDeeds.md#open), [Принять](goalCard.md#accept), [Принять](goalCard.md#acceptOrdered), [К началу списка](goalCard.md#first), [Вернуть](goalCard.md#giveBack), [Ещё дела](goalCard.md#more), [Открыть дело](goalCard.md#open), [К цели](goalCard.md#toGoal), [Открыть цель](goalList.md#open), [К цели](goalList.md#toGoal), [Открыть дело](projectCard.md#open), [Открыть дело](projectList.md#open), [К цели](taskCard.md#toGoal), [Открыть дело](waitingDeeds.md#open)
+- ← Ведёт на экран: [Открыть дело](closedDeeds.md#open), [К цели](closedDeeds.md#toGoal), [Открыть дело](currentDeeds.md#open), [Принять](goalCard.md#accept), [Принять](goalCard.md#acceptOrdered), [К началу списка](goalCard.md#first), [Вернуть](goalCard.md#giveBack), [Ещё дела](goalCard.md#more), [Открыть дело](goalCard.md#open), [К цели](goalCard.md#toGoal), [Открыть цель](goalList.md#open), [К цели](goalList.md#toGoal), [Открыть дело](projectCard.md#open), [Открыть дело](projectList.md#open), [К цели](taskCard.md#toGoal), [Открыть дело](waitingDeeds.md#open)
 
 ## Состав
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 10 |
+| Действие экрана | 11 |
 
 ## Действие экрана
 
@@ -28,6 +28,7 @@
 | <a id="accept"></a>Принять `u7DevUi/projects/goalCard/accept` | Кто проверил, не спрашиваем: заказчика нет или назван принимающий. | input: { words: string }; confirm: Принять цель?; confirmDescription: Отменить приёмку нельзя: доделка будет новой целью. | → Вызывает UC: [Принять цель](../../u7-dev/company/acceptGoal.md)<br>→ Ведёт на экран: [Цель](goalCard.md), [Дела](projectList.md) |
 | <a id="acceptOrdered"></a>Принять `u7DevUi/projects/goalCard/acceptOrdered` | Проект на заказ: ещё и кто проверил. | input: { basis: "customer" \| "own", words: string }; confirm: Принять цель?; confirmDescription: Отменить приёмку нельзя: доделка будет новой целью. | → Вызывает UC: [Принять цель](../../u7-dev/company/acceptGoal.md)<br>→ Ведёт на экран: [Цель](goalCard.md), [Дела](projectList.md) |
 | <a id="all"></a>Все дела `u7DevUi/projects/goalCard/all` | К списку того, чем занята компания. |  | → Ведёт на экран: [Дела](projectList.md) |
+| <a id="closed"></a>Закрытые `u7DevUi/projects/goalCard/closed` | Закрытые цели и задачи внутри, на любой глубине. |  | → Ведёт на экран: [Закрытые](closedDeeds.md) |
 | <a id="first"></a>К началу списка `u7DevUi/projects/goalCard/first` | Первая страница дел внутри цели. |  | → Ведёт на экран: [Цель](goalCard.md) |
 | <a id="giveBack"></a>Вернуть `u7DevUi/projects/goalCard/giveBack` | Не готово: цель снова в работе. | input: { words: string } | → Вызывает UC: [Вернуть цель](../../u7-dev/company/returnGoal.md)<br>→ Ведёт на экран: [Цель](goalCard.md), [Дела](projectList.md) |
 | <a id="history"></a>История `u7DevUi/projects/goalCard/history` | Что меняли в цели, когда сдавали и возвращали. |  | → Ведёт на экран: [История изменений](projectHistory.md) |
@@ -64,10 +65,12 @@
 | `goal` | object (поля — в Def, отпечаток 4942) | нет | Цель; нет — показывать нечего |
 | `path` | object[] (поля — в Def, отпечаток ba26) | нет | Где стоит; нет — показывать нечего |
 | `above` | object (поля — в Def, отпечаток 2f61) | нет | Куда вверх; нет — показывать нечего |
-| `deeds` | object[] (поля — в Def, отпечаток 63b2) | нет | Открытое сверху вниз, цели раньше задач; пусто — его нет; нет поля — не прочитать |
+| `deeds` | object[] (поля — в Def, отпечаток de56) | нет | Открытое сверху вниз, цели раньше задач; пусто — его нет; нет поля — не прочитать |
 | `page` | number | нет | Какая это страница, с единицы; нет — она одна |
 | `more` | true | нет | Есть и следующая страница |
 | `unread` | "goals" \| "tasks"[] | нет | Что внутри сейчас не прочитать; нет — прочитано всё |
+| `hasClosed` | true | нет | Внутри есть закрытое; нет — его нет или не прочитать |
+| `closedCount` | number | нет | Сколько закрытого внутри; нет — ничего или прочиталось не всё |
 | `waiting` | string (uuid) | нет | Другая цель рядом, которая ждёт приёмки; нет — таких нет |
 
 ### `notes`

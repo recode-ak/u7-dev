@@ -12,19 +12,20 @@
 
 - → Читает UC: [Права на проекты](../../u7-dev/company/getProjectRights.md), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль), [Вложенные цели](../../u7-dev/projects/listNestedGoals.md) (внешний модуль), [Проекты компании](../../u7-dev/projects/listProjects.md) (внешний модуль), [Задачи полиса](../../u7-dev/projects/listTasks.md) (внешний модуль)
 - ← Включает: [Проект из задачи](openProject.md), [Ведение проектов](runProjects.md), [Дела компании](seeProjects.md)
-- ← Ведёт на экран: [К проекту](index.md#acceptGoalTask/project), [Открыть дело](currentDeeds.md#open), [Заказчик](editProject.md#customer), [Срок](editProject.md#due), [Срок](editProject.md#dueAgain), [Срок](editProject.md#firstDue), [Имя](editProject.md#name), [Результат](editProject.md#result), [К проекту](editProject.md#toProject), [К цели](goalCard.md#toGoal), [К проекту](goalCard.md#toProject), [К цели](goalList.md#toGoal), [К проекту](goalList.md#toProject), [Начать](newProject.md#start), [К началу списка](projectCard.md#first), [Ещё дела](projectCard.md#more), [Открыть дело](projectList.md#open), [К проекту](projectMore.md#toProject), [К проекту](index.md#reworkGoalTask/project), [К цели](taskCard.md#toGoal), [К проекту](taskCard.md#toProject)
+- ← Ведёт на экран: [К проекту](index.md#acceptGoalTask/project), [К цели](closedDeeds.md#toGoal), [К проекту](closedDeeds.md#toProject), [Открыть дело](currentDeeds.md#open), [Заказчик](editProject.md#customer), [Срок](editProject.md#due), [Срок](editProject.md#dueAgain), [Срок](editProject.md#firstDue), [Имя](editProject.md#name), [Результат](editProject.md#result), [К проекту](editProject.md#toProject), [К цели](goalCard.md#toGoal), [К проекту](goalCard.md#toProject), [К цели](goalList.md#toGoal), [К проекту](goalList.md#toProject), [Начать](newProject.md#start), [К началу списка](projectCard.md#first), [Ещё дела](projectCard.md#more), [Открыть дело](projectList.md#open), [К проекту](projectMore.md#toProject), [К проекту](index.md#reworkGoalTask/project), [К цели](taskCard.md#toGoal), [К проекту](taskCard.md#toProject)
 
 ## Состав
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 8 |
+| Действие экрана | 9 |
 
 ## Действие экрана
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
 | <a id="about"></a>Ещё о проекте `u7DevUi/projects/projectCard/about` | Заказчик, результат, итоги дней, работы, история, все цели и правка. |  | → Ведёт на экран: [Ещё о проекте](projectMore.md) |
+| <a id="closed"></a>Закрытые `u7DevUi/projects/projectCard/closed` | Закрытые цели и задачи внутри, на любой глубине. |  | → Ведёт на экран: [Закрытые](closedDeeds.md) |
 | <a id="current"></a>К «Текущим» `u7DevUi/projects/projectCard/current` | Дела вне проектов: эта цель среди них. |  | → Ведёт на экран: [Текущие](currentDeeds.md) |
 | <a id="first"></a>К началу списка `u7DevUi/projects/projectCard/first` | Первая страница дел. |  | → Ведёт на экран: [Проект](projectCard.md) |
 | <a id="list"></a>Все дела `u7DevUi/projects/projectCard/list` | К списку того, чем занята компания; там же заводят новый. |  | → Ведёт на экран: [Дела](projectList.md) |
@@ -58,7 +59,9 @@
 | `projectId` | string (uuid) | нет | Какой проект открыт; нет — никакой |
 | `project` | object (поля — в Def, отпечаток 012d) | нет | Проект; нет — сейчас не прочитать |
 | `current` | true | нет | Это цель из «Текущих»; нет — проект |
-| `deeds` | object[] (поля — в Def, отпечаток 63b2) | нет | Открытое сверху вниз, цели раньше задач; пусто — его нет; нет поля — не прочитать |
+| `deeds` | object[] (поля — в Def, отпечаток de56) | нет | Открытое сверху вниз, цели раньше задач; пусто — его нет; нет поля — не прочитать |
 | `page` | number | нет | Какая это страница, с единицы; нет — она одна |
 | `more` | true | нет | Есть и следующая страница |
 | `unread` | "goals" \| "tasks"[] | нет | Что внутри сейчас не прочитать; нет — прочитано всё |
+| `hasClosed` | true | нет | Внутри есть закрытое; нет — его нет или не прочитать |
+| `closedCount` | number | нет | Сколько закрытого внутри; нет — ничего или прочиталось не всё |

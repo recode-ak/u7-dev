@@ -1,10 +1,12 @@
 import {
   AcceptGoalUcDef,
   AddGoalUcDef,
+  CancelTaskUcDef,
   CompleteTaskUcDef,
   CreateProjectUcDef,
   CreateTaskUcDef,
   StartGoalUcDef,
+  StopProjectUcDef,
   SubmitGoalUcDef,
 } from '@u7-dev/domain/projects/contract';
 import type { AppUser } from '@u7-dev/kernel';
@@ -28,6 +30,8 @@ export class DevGoals {
   constructor(
     private readonly send: GoalSender,
     private readonly manager: string,
+    /** Останавливает цели он: тому, кто ведёт, этого нельзя. */
+    private readonly organizer = manager,
   ) {}
 
   /** Цели по порядку плана; что внутри — раньше сдачи: открытое ей мешает. */
@@ -40,6 +44,13 @@ export class DevGoals {
       await this.act(StartGoalUcDef.command({ projectId }));
       await this.add(projectId, inner);
       if (step === 'started') continue;
+      if (step === 'stopped') {
+        await this.act(
+          StopProjectUcDef.command({ projectId, reason: 'Решили не делать.' }),
+          this.organizer,
+        );
+        continue;
+      }
       await this.act(
         SubmitGoalUcDef.command({
           projectId,
@@ -69,7 +80,7 @@ export class DevGoals {
 
   /** Задачи в цель или проект; `goalId` нет — в «Текущие». */
   async addTasks(tasks: readonly DevTask[], goalId?: string): Promise<void> {
-    for (const { authorId, done, personIds, ...task } of tasks) {
+    for (const { authorId, done, cancelled, personIds, ...task } of tasks) {
       const taskId = crypto.randomUUID();
       const isOfAgent = !task.assigneeId && !personIds;
       await this.act(
@@ -82,6 +93,12 @@ export class DevGoals {
         authorId,
         isOfAgent ? AGENT : undefined,
       );
+      if (cancelled !== undefined) {
+        await this.act(
+          CancelTaskUcDef.command({ taskId, reason: cancelled }),
+          authorId,
+        );
+      }
       if (done === undefined) continue;
       await this.act(
         CompleteTaskUcDef.command({ taskId, words: done }),

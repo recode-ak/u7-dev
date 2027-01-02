@@ -26,7 +26,7 @@ type Current = OutputOf<typeof GetCurrentUcDef>;
 /** Дело на своём месте и видимое под ним. */
 export type DeedNode = Pick<
   Row,
-  'kind' | 'id' | 'goalId' | 'name' | 'words'
+  'kind' | 'id' | 'goalId' | 'name' | 'words' | 'place'
 > & {
   /** Слова для кнопки: имя исполнителя короче. */
   readonly brief?: string;
@@ -186,11 +186,11 @@ export class DeedTree {
   }
 
   private row(
-    { kind, id, goalId, name, words, brief = words, inside }: DeedNode,
-    place: readonly number[],
+    { kind, id, goalId, name, words, brief = words, place, inside }: DeedNode,
+    numbers: readonly number[],
     isLast: boolean,
   ): Row {
-    const number = place.join('.');
+    const number = numbers.join('.');
     const hidden =
       isLast && inside.length > 0 && this.unread.length === 0
         ? insideWords(inside)
@@ -201,14 +201,15 @@ export class DeedTree {
       id,
       ...(goalId === undefined ? {} : { goalId }),
       number,
-      level: place.length,
+      level: numbers.length,
       name,
       ...(words === undefined ? {} : { words }),
       ...(hidden === undefined ? {} : { inside: hidden }),
+      ...(place === undefined ? {} : { place }),
       line: namedLine(
         name,
         said.length === 0 ? undefined : said.join(' · '),
-        `${number}${place.length === 1 ? '.' : ''} ${MARKS[kind]}`,
+        `${number}${numbers.length === 1 ? '.' : ''} ${MARKS[kind]}`,
       ),
     };
   }

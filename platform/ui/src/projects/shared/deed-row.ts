@@ -4,7 +4,7 @@ import * as v from 'valibot';
 export const DeedId = F.uuid('дела, проекта или компании');
 
 /** Строка дерева дел: в тексте — целиком, на кнопке — номер. */
-const DeedRow = v.object({
+export const DeedRow = v.object({
   kind: v.pipe(
     v.picklist(['current', 'project', 'goal', 'task']),
     v.description('«Текущие», проект, цель или задача'),
@@ -37,6 +37,12 @@ const DeedRow = v.object({
       'Сколько открытого под строкой и сколько из него ждёт читателя; нет — внутри пусто, всё видно или не сосчитать',
     ),
   ),
+  place: v.pipe(
+    v.optional(v.string()),
+    v.description(
+      'В какой цели лежит, когда по ступеням этого не видно; нет — видно',
+    ),
+  ),
   line: v.pipe(v.string(), v.description('Вся строка коротко')),
 });
 export type DeedRow = v.InferOutput<typeof DeedRow>;
@@ -64,3 +70,17 @@ export const DeedsUnread = v.pipe(
   v.optional(v.array(v.picklist(['goals', 'tasks']))),
   v.description('Что внутри сейчас не прочитать; нет — прочитано всё'),
 );
+
+/** Что на карточке известно о закрытом внутри, на любой глубине. */
+export const ClosedInside = {
+  hasClosed: v.pipe(
+    v.optional(v.literal(true)),
+    v.description('Внутри есть закрытое; нет — его нет или не прочитать'),
+  ),
+  closedCount: v.pipe(
+    v.optional(v.number()),
+    v.description(
+      'Сколько закрытого внутри; нет — ничего или прочиталось не всё',
+    ),
+  ),
+};

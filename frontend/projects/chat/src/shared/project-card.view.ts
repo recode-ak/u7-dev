@@ -12,6 +12,7 @@ import {
   ViewRows,
 } from 'dmg-ui/chat-ui';
 import { capital } from './capital';
+import { counted } from './counted';
 import { deedKeys, deedLines } from './deed-tree';
 import { managerWords } from './manager-words';
 import { noProjects } from './no-projects';
@@ -95,6 +96,7 @@ export const ProjectCardView = ScreenPresenter.of(ProjectCardScreenDef, {
     }
     const { options } = ViewRows.of(kit.options)
       .join('pages', ['first', 'more'])
+      .join('about', ['closed', 'about'])
       .join('up', ['current', 'list']);
     if (data?.project === undefined) {
       return kit.message(
@@ -102,7 +104,11 @@ export const ProjectCardView = ScreenPresenter.of(ProjectCardScreenDef, {
         options,
       );
     }
-    const keys = deedKeys(options, data.deeds);
+    const keys = counted(
+      deedKeys(options, data.deeds),
+      'closed',
+      data.closedCount,
+    );
     return whole(
       kit,
       about(data.project, data),

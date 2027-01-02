@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import {
   AcceptGoalUcDef,
   AssignManagerUcDef,
+  CancelTaskUcDef,
   CompleteProjectUcDef,
+  CreateProjectUcDef,
   CreateTaskUcDef,
   ListNestedGoalsUcDef,
   ProjectsModuleDef,
@@ -582,6 +584,105 @@ describe('задачи цели', () => {
     expect(leader.last().text).toStartWith('📁 u7-dev ›\nДело ');
     await leader.press('Назад');
     expect(leader.labels()[0]).toBe('16');
+  });
+});
+
+describe('«Закрытые»', () => {
+  /** Задача, какую потом закроют: номер её нужен команде. */
+  const addTask = async (goalId: string, text: string) => {
+    const taskId = crypto.randomUUID();
+    await elsewhere(
+      CreateTaskUcDef.command({
+        taskId,
+        polisId: POLIS_ID,
+        goalId,
+        text,
+        personIds: [testUuid('nurbolat')],
+      }),
+    );
+    return taskId;
+  };
+  const cancel = (taskId: string) =>
+    elsewhere(CancelTaskUcDef.command({ taskId, reason: 'Не нужна.' }));
+
+  it('проект → «Закрытые» → закрытая задача → вверх → «Закрытые» цели → «Все дела»', async () => {
+    const login = testUuid('login');
+    await addGoals(PROJECT, [
+      { ...goal(login, 'Вход'), step: 'started' },
+      { ...goal(testUuid('map'), 'Карта'), step: 'stopped' },
+    ]);
+    await cancel(await addTask(login, 'Проверить вход'));
+    await say('/start');
+    const leader = world.person('nurbolat');
+    await leader.press('Дела');
+    await pressDeed(leader, 'u7-dev');
+    expect(leader.last().text).not.toContain('Проверить вход');
+    await leader.press('Закрытые · 2');
+    const { text } = leader.last();
+    // Часы сервиса стоят: закрытое в один миг — цели раньше задач.
+    expect(text).toStartWith('📁 u7-dev ›\nЗакрытые\n\n');
+    expect(text).toMatch(
+      /1\. 🎯 Карта · остановлена .+\n2\. Проверить вход · отменена .+\n {3}🎯 Вход$/,
+    );
+
+    await leader.press('2');
+    expect(leader.last().text).toStartWith(
+      '📁 u7-dev ›\n🎯 Вход ›\nПроверить вход\n\nОтменена',
+    );
+    expect(leader.labels()).not.toContain('Действия');
+    await leader.press('К цели');
+    expect(leader.last().text).toContain('📁 u7-dev ›\n🎯 Вход\nВ работе');
+    await leader.press('Закрытые · 1');
+    expect(leader.last().text).toStartWith('🎯 Вход ›\nЗакрытые\n\n');
+    await leader.press('К цели');
+    await leader.press('К проекту');
+    await leader.press('Закрытые · 2');
+    await leader.press('1');
+    expect(leader.last().text).toContain('🎯 Карта\nОстановлена');
+    await leader.press('К проекту');
+    await leader.press('Закрытые · 2');
+    await leader.press('Все дела');
+    expect(leader.last().text).toStartWith('Дела u7-dev\n');
+  });
+
+  it('закрыли ещё одно, пока смотрели карточку, — на экране оно уже есть', async () => {
+    const first = await addTask(PROJECT, 'Купить домен');
+    const second = await addTask(PROJECT, 'Купить сервер');
+    await cancel(first);
+    await say('/start');
+    const leader = world.person('nurbolat');
+    await leader.press('Дела');
+    await pressDeed(leader, 'u7-dev');
+    await cancel(second);
+    await leader.press('Закрытые · 1');
+    expect(leader.last().text).toContain('Купить домен · отменена');
+    expect(leader.last().text).toContain('Купить сервер · отменена');
+  });
+
+  it('цель из «Текущих»: «Закрытые» → «К цели» → «К «Текущим»»', async () => {
+    const move = testUuid('move');
+    await elsewhere(
+      CreateProjectUcDef.command({
+        projectId: move,
+        polisId: POLIS_ID,
+        name: 'Переезд',
+        result: 'Сидим на новом месте.',
+        managerId: testUuid('nurbolat'),
+        current: true,
+      }),
+    );
+    await cancel(await addTask(move, 'Купить стулья'));
+    await say('/start');
+    const leader = world.person('nurbolat');
+    await leader.press('Дела');
+    await pressDeed(leader, 'Переезд');
+    await leader.press('Закрытые · 1');
+    expect(leader.last().text).toStartWith('🎯 Переезд ›\nЗакрытые\n');
+    expect(leader.labels()).not.toContain('К проекту');
+    await leader.press('1');
+    expect(leader.last().text).toContain('🎯 Переезд ›\nКупить стулья');
+    await leader.press('К цели');
+    expect(leader.labels()).toContain('К «Текущим»');
   });
 });
 

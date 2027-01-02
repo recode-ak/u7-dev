@@ -10,7 +10,7 @@
 
 - → Отказывает ошибкой: [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль)
 - → Работает с агрегатом: [Задача](task.md) (внешний модуль)
-- ← Читает UC: [Текущие](../../u7DevUi/projects/currentDeeds.md), [Цель](../../u7DevUi/projects/goalCard.md), [Проект](../../u7DevUi/projects/projectCard.md), [Дела](../../u7DevUi/projects/projectList.md), [Кого ждут дела](../../u7DevUi/projects/waitingDeeds.md)
+- ← Читает UC: [Закрытые](../../u7DevUi/projects/closedDeeds.md), [Текущие](../../u7DevUi/projects/currentDeeds.md), [Цель](../../u7DevUi/projects/goalCard.md), [Проект](../../u7DevUi/projects/projectCard.md), [Дела](../../u7DevUi/projects/projectList.md), [Кого ждут дела](../../u7DevUi/projects/waitingDeeds.md)
 
 ## Свойства
 

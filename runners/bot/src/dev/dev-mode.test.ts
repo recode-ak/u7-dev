@@ -66,12 +66,16 @@ describe('DevMode', () => {
         Trace.fromRequest({ requestId: 'r-1' }),
       ),
     );
-    expect(goals.map(({ step }) => step)).toEqual([
-      'accepted',
+    expect(
+      goals.map(({ state, step }) => (state === 'open' ? step : state)),
+    ).toEqual([
+      'completed',
       'started',
       'next',
       'submitted',
       'submitted',
+      'started',
+      'stopped',
     ]);
   });
 

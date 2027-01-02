@@ -12,11 +12,12 @@ import {
 import { CoreErrors, F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { ClosedDeedsScreenDef } from '../see-projects/closed-deeds.screen';
 import { ProjectHistoryScreenDef } from '../see-projects/project-history.screen';
 import { TaskCardScreenDef } from '../see-projects/task-card.screen';
 import { ByAgent } from './by-agent';
 import { DeedAbove, DeedPath } from './deed-path';
-import { DeedId, DeedsPage, DeedsUnread } from './deed-row';
+import { ClosedInside, DeedId, DeedsPage, DeedsUnread } from './deed-row';
 import { deedExample } from './deed-row.example';
 import {
   ACCEPT_FIELDS,
@@ -191,6 +192,7 @@ export const GoalCardScreenDef = ScreenDef.define({
     ),
     ...DeedsPage,
     unread: DeedsUnread,
+    ...ClosedInside,
     waiting: v.pipe(
       v.optional(F.uuid('цели')),
       v.description('Другая цель рядом, которая ждёт приёмки; нет — таких нет'),
@@ -237,6 +239,11 @@ export const GoalCardScreenDef = ScreenDef.define({
       uc: ReturnGoalUcDef,
       fields: GIVE_BACK_FIELDS,
       to: DECIDED,
+    },
+    closed: {
+      label: 'Закрытые',
+      description: 'Закрытые цели и задачи внутри, на любой глубине.',
+      to: (): readonly AnyScreenDef[] => [ClosedDeedsScreenDef],
     },
     history: {
       label: 'История',
@@ -417,6 +424,8 @@ export const GoalCardScreenDef = ScreenDef.define({
           }),
           deedExample({ ...CHECK, number: '2' }),
         ],
+        hasClosed: true,
+        closedCount: 5,
       },
     },
     lastPage: {

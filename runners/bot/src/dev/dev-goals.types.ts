@@ -16,6 +16,8 @@ export type DevTask = {
   readonly personIds?: readonly string[];
   /** Что сказал исполнитель, закрыв её; нет — открыта. */
   readonly done?: string;
+  /** Почему отменил тот, кто поставил. */
+  readonly cancelled?: string;
 };
 
 /** Цель, какой её заводят: на чём стоит и что внутри. */
@@ -27,7 +29,7 @@ export type DevGoal = {
   readonly due?: string;
   /** Кто ведёт; нет — тот же, кто внешнюю. */
   readonly managerId?: string;
-  readonly step: 'next' | 'started' | 'submitted' | 'accepted';
+  readonly step: 'next' | 'started' | 'submitted' | 'accepted' | 'stopped';
   readonly goals?: readonly DevGoal[];
   readonly tasks?: readonly DevTask[];
 };

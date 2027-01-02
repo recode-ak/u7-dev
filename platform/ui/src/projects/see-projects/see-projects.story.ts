@@ -10,6 +10,7 @@ import { ProjectListScreenDef } from '../shared/project-list.screen';
 import { ProjectMoreScreenDef } from '../shared/project-more.screen';
 import { ProjectOptionsScreenDef } from '../shared/project-options.screen';
 import { SummaryTimesScreenDef } from '../shared/summary-times.screen';
+import { ClosedDeedsScreenDef } from './closed-deeds.screen';
 import { CurrentDeedsScreenDef } from './current-deeds.screen';
 import { DaySummariesScreenDef } from './day-summaries.screen';
 import { ProjectHistoryScreenDef } from './project-history.screen';
@@ -50,6 +51,7 @@ export const SeeProjectsStoryDef = StoryDef.define({
     TaskCardScreenDef,
     WaitingDeedsScreenDef,
     CurrentDeedsScreenDef,
+    ClosedDeedsScreenDef,
     // gen:screens
   ],
   leads: () => [DiscussOrderStoryDef, RunProjectsStoryDef, HandleTaskStoryDef],

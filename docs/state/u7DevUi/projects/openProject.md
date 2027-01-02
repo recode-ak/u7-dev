@@ -11,6 +11,8 @@
 ## Вход
 
 - Старт: [Проект](projectCard.md)
+- Действие [К цели](closedDeeds.md#toGoal) на экране [Закрытые](closedDeeds.md) → [Проект](projectCard.md)
+- Действие [К проекту](closedDeeds.md#toProject) на экране [Закрытые](closedDeeds.md) → [Проект](projectCard.md)
 - Действие [Открыть дело](currentDeeds.md#open) на экране [Текущие](currentDeeds.md) → [Проект](projectCard.md)
 - Действие [Заказчик](editProject.md#customer) на экране [Что меняем?](editProject.md) → [Проект](projectCard.md)
 - Действие [Срок](editProject.md#due) на экране [Что меняем?](editProject.md) → [Проект](projectCard.md)
@@ -33,7 +35,7 @@
 
 ## Переходы
 
-- [Проект](projectCard.md) → [Текущие](currentDeeds.md) (К «Текущим»), [Цель](goalCard.md) (Открыть дело), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (К началу списка, Ещё дела), [Дела](projectList.md) (Все дела), [Ещё о проекте](projectMore.md) (Ещё о проекте), [Задача](taskCard.md) (Открыть дело), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
+- [Проект](projectCard.md) → [Закрытые](closedDeeds.md) (Закрытые), [Текущие](currentDeeds.md) (К «Текущим»), [Цель](goalCard.md) (Открыть дело), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (К началу списка, Ещё дела), [Дела](projectList.md) (Все дела), [Ещё о проекте](projectMore.md) (Ещё о проекте), [Задача](taskCard.md) (Открыть дело), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
 
 ## Связи
 

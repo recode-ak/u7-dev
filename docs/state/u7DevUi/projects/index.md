@@ -15,9 +15,9 @@
 | Вид | Узлов |
 |---|---|
 | Сторис | 3 |
-| Экран | 18 |
+| Экран | 19 |
 | Уведомление | 2 |
-| Действие экрана | 101 |
+| Действие экрана | 109 |
 | Вклад | 2 |
 | Вариант вклада | 5 |
 
@@ -33,6 +33,7 @@
 
 | Узел | Описание | Свойства |
 |---|---|---|
+| [Закрытые](closedDeeds.md) `closedDeeds` | Закрытые цели и задачи внутри проекта или цели на любой глубине, последние — первыми. | examples: several, inGoal, nextPage, none, tasksSilent, restSilent, silent |
 | [Текущие](currentDeeds.md) `currentDeeds` | Открытые цели и задачи компании вне проектов и то, что внутри этих целей. | examples: several, nextPage, none, insideSilent, silent |
 | [Итоги дней](daySummaries.md) `daySummaries` | Итог одного дня — что сделано, кто, что мешает, срок и сколько принято; соседние дни листают. | examples: project, company, listed, twice, oldest, newest, first, quiet, unknownTime, silent, goalTasks, agentLeft, agentTopics, accepted, acceptedEarlier, goalTopics, yours, submitted, nested, ownCompany, currentLeft, unknownStep, companyDeeds, insideProject, insideGoal, insideDepartment, insideUpper, innerProjects, missing, noData |
 | [Что меняем?](editProject.md) `editProject` | Координатор или тот, кто ведёт проект, меняет в нём одно поле. | examples: ordered, own, lifted, closed, stranger, silent |

@@ -5,6 +5,7 @@ import {
 } from '@u7-dev/domain/projects/contract';
 import type { AppUser } from '@u7-dev/kernel';
 import {
+  ClosedDeedsScreenDef,
   CurrentDeedsScreenDef,
   HaveTaskScreenDef,
   NewProjectScreenDef,
@@ -23,11 +24,13 @@ import {
 } from 'dmg-ui';
 import { answered } from './answered';
 import { Calendar } from './calendar';
+import { closedButton } from './closed-deeds';
 import { DeedTree } from './deed-tree';
 import { inOrder } from './in-order';
 import { openDeed } from './open-deed';
 import { ownProjects } from './own-projects';
 import type { ProjectsSource } from './projects-source.types';
+import { carried } from './projects-view';
 import { readInside } from './read-inside';
 import { shownIf } from './shown-if';
 
@@ -81,6 +84,16 @@ export class ProjectCardScreenCode extends ScreenCode<Screen, AppUser> {
     },
     first: { done: (place) => turn(place, 1) },
     more: { done: (place) => turn(place, (place.data.page ?? 1) + 1) },
+    closed: {
+      done: ({ params, data: { projectId, current } }) =>
+        projectId === undefined
+          ? ProjectListScreenDef.at(viewOf(params))
+          : ClosedDeedsScreenDef.at({
+              ...carried(viewOf(params)),
+              projectId,
+              ...(current ? { current } : {}),
+            }),
+    },
     about: {
       done: ({ params, data: { projectId } }) =>
         projectId === undefined
@@ -98,6 +111,7 @@ export class ProjectCardScreenCode extends ScreenCode<Screen, AppUser> {
   override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {
     first: shownIf(({ page = 1 }) => page > 1),
     more: shownIf(({ more }) => more === true),
+    closed: shownIf(({ hasClosed }) => hasClosed === true),
     about: opened,
     current: shownIf(({ current }) => current === true),
     list: opened,
@@ -135,13 +149,15 @@ export class ProjectCardScreenCode extends ScreenCode<Screen, AppUser> {
     const project = answered(this.source, 'проект', found);
     if (project === undefined) return ok({ ...seen, projectId });
     const tree = new DeedTree(inside, context.subject?.uuid);
+    const calendar = new Calendar(context, clock());
     return ok({
       ...seen,
       projectId,
-      project: card(project, new Calendar(context, clock())),
+      project: card(project, calendar),
       ...(project.current ? { current: true as const } : {}),
       ...tree.page(tree.inside(projectId), params.page),
       ...tree.missing,
+      ...closedButton(inside, projectId, calendar, tree),
     });
   }
 

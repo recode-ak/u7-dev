@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { NOTE_ROOM } from '@u7-dev/chat-kit';
 import { TextBuilder, type ViewMessage, type ViewOption } from 'dmg-ui/chat-ui';
 import { TELEGRAM_CAPABILITIES } from 'dmg-ui/tg-bot';
+import { ClosedDeedsView } from '../see-projects/closed-deeds.view';
 import { CurrentDeedsView } from '../see-projects/current-deeds.view';
 import { deedKeys, deedLines } from './deed-tree';
 import { GoalCardView } from './goal-card.view';
@@ -70,6 +71,21 @@ describe('строки дерева', () => {
     expect(line.length).toBeLessThanOrEqual(
       '  1.1  · делаешь ты · внутри 2'.length + 120,
     );
+  });
+
+  it('где лежит — строкой ниже, длинное имя короче', () => {
+    const deeds = [
+      row('1', { words: 'сделана 20 мая', place: 'Касса' }),
+      row('2', { place: LONG }),
+    ];
+    const lines = textOf({ deeds }).split('\n').slice(2);
+    expect(lines.slice(0, 3)).toEqual([
+      '1. Дело 1 · сделана 20 мая',
+      '   🎯 Касса',
+      '2. Дело 2',
+    ]);
+    expect(lines[3]).toEndWith('…');
+    expect(lines[3]?.length).toBeLessThanOrEqual('   🎯 '.length + 120);
   });
 
   it('что не прочиталось — сказано после строк', () => {
@@ -156,6 +172,18 @@ describe('пятнадцать самых длинных строк', () => {
       ),
     ],
     ['«Текущие»', CurrentDeedsView.render({ data: { deeds } } as never, kit)],
+    [
+      '«Закрытые»',
+      ClosedDeedsView.render(
+        {
+          data: {
+            place: { kind: 'goal', name: LONG },
+            deeds: deeds.map((deed) => ({ ...deed, place: LONG })),
+          },
+        } as never,
+        kit,
+      ),
+    ],
     [
       'проект',
       ProjectCardView.render(

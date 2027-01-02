@@ -10,10 +10,11 @@ import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { HaveTaskScreenDef } from '../../reception/shared/have-task.screen';
 import { NewProjectScreenDef } from '../run-projects/new-project.screen';
+import { ClosedDeedsScreenDef } from '../see-projects/closed-deeds.screen';
 import { CurrentDeedsScreenDef } from '../see-projects/current-deeds.screen';
 import { TaskCardScreenDef } from '../see-projects/task-card.screen';
 import { CanStart } from './can-start';
-import { DeedId, DeedsPage, DeedsUnread } from './deed-row';
+import { ClosedInside, DeedId, DeedsPage, DeedsUnread } from './deed-row';
 import { deedExample } from './deed-row.example';
 import { GoalCardScreenDef } from './goal-card.screen';
 import { pageNumber } from './goal-place';
@@ -151,6 +152,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
     ),
     ...DeedsPage,
     unread: DeedsUnread,
+    ...ClosedInside,
   }),
   actions: {
     open: {
@@ -169,6 +171,11 @@ export const ProjectCardScreenDef = ScreenDef.define({
       label: 'Ещё дела',
       description: 'Следующая страница дел.',
       to: CARD,
+    },
+    closed: {
+      label: 'Закрытые',
+      description: 'Закрытые цели и задачи внутри, на любой глубине.',
+      to: (): readonly AnyScreenDef[] => [ClosedDeedsScreenDef],
     },
     about: {
       label: 'Ещё о проекте',
@@ -203,7 +210,14 @@ export const ProjectCardScreenDef = ScreenDef.define({
       label: 'Проект идёт',
       description: 'Три ступени: цели, цель внутри цели и задачи.',
       params: { projectId: BAKERY },
-      data: { ...SEEN, projectId: BAKERY, project: PROJECT, deeds: DEEDS },
+      data: {
+        ...SEEN,
+        projectId: BAKERY,
+        project: PROJECT,
+        deeds: DEEDS,
+        hasClosed: true,
+        closedCount: 19,
+      },
     },
     folded: {
       label: 'Дел много',
@@ -302,7 +316,8 @@ export const ProjectCardScreenDef = ScreenDef.define({
     },
     goalsSilent: {
       label: 'Цели не прочитать',
-      description: 'Проект и задачи прямо в нём на месте.',
+      description:
+        'Проект и задачи прямо в нём на месте; сколько закрытых, не сосчитать.',
       params: { projectId: BAKERY },
       data: {
         ...SEEN,
@@ -310,6 +325,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
         project: PROJECT,
         deeds: [deedExample({ ...CHECK, number: '1' })],
         unread: ['goals'],
+        hasClosed: true,
       },
     },
     insideSilent: {

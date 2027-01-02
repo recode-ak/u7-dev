@@ -10,6 +10,7 @@ import {
   EditProjectScreenDef,
   ProjectCardScreenDef,
   ProjectListScreenDef,
+  ProjectMoreScreenDef,
 } from '@u7-dev/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -40,22 +41,33 @@ const allowed = ({ data }: { readonly data: DataOf<Screen> }) =>
 const REFUSED: Readonly<Record<string, () => ReturnType<typeof same.with>>> = {
   [ProjectErrors.NOTHING_CHANGED.code]: () => same.with(),
   [ProjectErrors.REASON_REQUIRED.code]: () => dueNamed.with(),
-  [ProjectErrors.CLOSED.code]: () => closed.with(),
 };
 
-/** Любой конец правки — страница проекта с заметкой; порядок листания цел. */
+/**
+ * Конец правки — с заметкой там, где видно поле, которое меняли; порядок «Дел»
+ * цел. Закрытый проект — на карточке: там, чем он кончился.
+ */
 const finish = {
   done: ({ params }: Place) => ({
-    to: ProjectCardScreenDef.at(params),
+    to: ProjectMoreScreenDef.at(params),
     note: changed.with(),
   }),
-  caught: ({ params: { projectId, ...view } }: Place, { code }: DomainError) =>
-    code === ProjectErrors.NOT_FOUND.code
-      ? { to: ProjectListScreenDef.at(view), note: projectGone.with() }
-      : {
-          to: ProjectCardScreenDef.at({ ...view, projectId }),
-          note: (REFUSED[code] ?? (() => changeUnknown.with()))(),
-        },
+  caught: (
+    { params: { projectId, ...view } }: Place,
+    { code }: DomainError,
+  ) => {
+    const at = { ...view, projectId };
+    if (code === ProjectErrors.NOT_FOUND.code) {
+      return { to: ProjectListScreenDef.at(view), note: projectGone.with() };
+    }
+    if (code === ProjectErrors.CLOSED.code) {
+      return { to: ProjectCardScreenDef.at(at), note: closed.with() };
+    }
+    return {
+      to: ProjectMoreScreenDef.at(at),
+      note: (REFUSED[code] ?? (() => changeUnknown.with()))(),
+    };
+  },
 };
 
 /** Код «Изменить»: одно поле и причина, если её назвали. */

@@ -1,13 +1,15 @@
 import type { App } from '@u7-dev/assembly';
 import { ProjectsModuleDef } from '@u7-dev/domain/projects/contract';
 import type { Timestamp } from 'dmg-core';
+import { bakeryGoals, bakeryTasks } from './dev-bakery';
 import { DevGoals } from './dev-goals';
+import type { GoalSender } from './dev-goals.types';
 import {
   BAKERY,
   devCurrent,
   devCurrentTasks,
-  devGoals,
-  devProjectTasks,
+  devOwnGoals,
+  OWN,
   type Whose,
 } from './dev-projects';
 
@@ -23,16 +25,18 @@ export const seedDeeds = async (
   now: Timestamp,
 ): Promise<void> => {
   const { app } = source;
-  const goals = new DevGoals(async (command, caller, trace) => {
+  const send: GoalSender = async (command, caller, trace) => {
     source.app = trace.channel?.name ?? app;
     try {
       return await api.dispatch(ProjectsModuleDef, command, caller, trace);
     } finally {
       source.app = app;
     }
-  }, whose.member);
-  await goals.add(BAKERY, devGoals(whose, now));
-  await goals.addTasks(devProjectTasks(whose), BAKERY);
+  };
+  const goals = new DevGoals(send, whose.member, whose.leader);
+  await goals.add(BAKERY, bakeryGoals(whose, now));
+  await goals.addTasks(bakeryTasks(whose), BAKERY);
+  await new DevGoals(send, whose.leader).add(OWN, devOwnGoals(whose));
   await goals.addCurrent(devCurrent(whose));
   await goals.addTasks(devCurrentTasks(whose));
 };

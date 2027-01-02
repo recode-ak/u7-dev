@@ -6,12 +6,12 @@ import type { ChatCase } from 'dmg-ui/tg-bot/testing';
  */
 export const runProjectsCase: ChatCase = {
   title: 'Завести и изменить проект',
-  version: 8,
+  version: 9,
   steps: [
     {
       who: 'nurbolat',
       path: ['/start', 'Дела'],
-      expect: '1. 📁 Сайт пекарни',
+      expect: '2. 📁 Сайт пекарни',
       expectBtn: ['Завести проект', 'Опции'],
       absentBtn: 'Хочу заказать',
     },
@@ -64,12 +64,7 @@ export const runProjectsCase: ChatCase = {
     {
       who: 'nurbolat',
       press: 'Отправить',
-      expect: ['Готово, изменил.', 'срок 1 июля 2027'],
-    },
-    {
-      who: 'nurbolat',
-      press: 'Ещё о проекте',
-      expect: 'Срок меняли, раз: 1',
+      expect: ['Готово, изменил.', 'Срок: 1 июля 2027', 'Срок меняли, раз: 1'],
     },
     { who: 'nurbolat', press: 'Изменить', expect: 'Что меняем?' },
     {
@@ -87,9 +82,8 @@ export const runProjectsCase: ChatCase = {
     {
       who: 'nurbolat',
       press: 'Отправить',
-      expect: 'Готово, изменил.',
+      expect: ['Готово, изменил.', 'Заказчик: u7-dev'],
     },
-    { who: 'nurbolat', press: 'Ещё о проекте', expect: 'Заказчик: u7-dev' },
     { who: 'nurbolat', press: 'Изменить', expect: 'Что меняем?' },
     { who: 'nurbolat', press: 'Имя', expect: 'Сейчас: Запись к врачу' },
     {
@@ -104,7 +98,6 @@ export const runProjectsCase: ChatCase = {
       press: 'Отправить',
       expect: ['Готово, изменил.', 'Запись в клинику'],
     },
-    { who: 'nurbolat', press: 'Ещё о проекте', expect: 'Ещё о проекте' },
     {
       who: 'nurbolat',
       press: 'История',
@@ -118,11 +111,11 @@ export const runProjectsCase: ChatCase = {
     {
       who: 'nurlan',
       path: ['/start', 'Дела'],
-      expect: '1. 📁 Сайт пекарни',
-      expectBtn: '1',
+      expect: '2. 📁 Сайт пекарни',
+      expectBtn: '2',
       absentBtn: ['Завести проект', 'Хочу заказать'],
     },
-    { who: 'nurlan', press: '1', expect: 'Ведёт Нурлан' },
+    { who: 'nurlan', press: '2', expect: 'Ведёт Нурлан' },
     { who: 'nurlan', press: 'Ещё о проекте', expect: 'Ещё о проекте' },
     { who: 'nurlan', press: 'Изменить', expect: 'Что меняем?' },
     { who: 'nurlan', press: 'Срок', expect: 'Шаг 1/2: Срок' },
@@ -131,11 +124,11 @@ export const runProjectsCase: ChatCase = {
     {
       who: 'nurlan',
       press: 'Отправить',
-      expect: ['Готово, изменил.', 'срок 15 июня 2027'],
+      expect: ['Готово, изменил.', 'Срок: 15 июня 2027'],
     },
     {
       who: 'nurlan',
-      path: ['/start', 'Дела', '2'],
+      path: ['/start', 'Дела', '3'],
       expect: 'Ведёт Нурболат',
     },
     {
@@ -146,7 +139,7 @@ export const runProjectsCase: ChatCase = {
     },
     {
       who: 'saule',
-      path: ['/start', 'Дела', '3'],
+      path: ['/start', 'Дела', '4'],
       expect: 'Ведёт Нурболат',
     },
     {
