@@ -11,7 +11,7 @@
 ## Связи
 
 - ← Включает: [Ведение проектов](runProjects.md), [Проекты компании](seeProjects.md)
-- ← Ведёт на экран: [Опции](projectCard.md#options)
+- ← Ведёт на экран: [Опции](projectMore.md#options)
 
 ## Состав
 

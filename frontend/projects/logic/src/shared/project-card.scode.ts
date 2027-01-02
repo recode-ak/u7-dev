@@ -3,49 +3,47 @@ import {
   GetProjectUcDef,
   ListNestedGoalsUcDef,
   ListProjectsUcDef,
+  ListTasksUcDef,
 } from '@u7-dev/domain/projects/contract';
+import type { AppUser } from '@u7-dev/kernel';
 import {
   DaySummariesScreenDef,
-  EditProjectScreenDef,
   GoalCardScreenDef,
   HaveTaskScreenDef,
   NewProjectScreenDef,
   ProjectCardScreenDef,
-  ProjectHistoryScreenDef,
   ProjectListScreenDef,
-  ProjectOptionsScreenDef,
-  ProjectWorkScreenDef,
+  ProjectMoreScreenDef,
+  TaskCardScreenDef,
 } from '@u7-dev/ui';
 import { type DomainError, type OutputOf, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
-  Availability,
   type AvailabilityFns,
   type DataOf,
   type LoadContext,
+  type ParamsOf,
   ScreenCode,
 } from 'dmg-ui';
 import { answered } from './answered';
 import { Calendar } from './calendar';
-import type { NestedGoal } from './goal.types';
 import { inOrder } from './in-order';
+import { projectInside } from './project-deeds';
 import { projectFacts } from './project-facts';
 import type { ProjectsSource } from './projects-source.types';
+import { shownIf } from './shown-if';
 
 type Screen = typeof ProjectCardScreenDef;
+type Data = DataOf<Screen>;
+type Params = ParamsOf<Screen>;
+type Place = { readonly params: Params; readonly data: Data };
+type Read = LoadContext<Screen, AppUser>['read'];
+type Project = OutputOf<typeof GetProjectUcDef>;
 
-/** Имена целей по ходу; проект закрыт — ждать и работать уже некому. */
-const named = (goals: readonly NestedGoal[], wanted: NestedGoal['step']) =>
-  goals.flatMap(({ name, state, step }) =>
-    state === 'open' && step === wanted ? [name] : [],
-  );
-
-/** `goals` нет — целей не прочитать: имена остаются неизвестны, прочее видно. */
 const card = (
-  project: OutputOf<typeof GetProjectUcDef>,
-  goals: readonly NestedGoal[] | undefined,
+  project: Project,
   calendar: Calendar,
-): NonNullable<DataOf<Screen>['project']> => {
+): NonNullable<Data['project']> => {
   const { polis, result, manager, managerLeft, dueMoves, closed } = project;
   return {
     ...projectFacts(project, calendar),
@@ -56,154 +54,141 @@ const card = (
     dueMoves,
     ...(closed === undefined ? {} : { closed: calendar.at(closed.at) }),
     ...(closed?.reason === undefined ? {} : { reason: closed.reason.text }),
-    ...(goals === undefined
-      ? {}
-      : {
-          waiting: named(goals, 'submitted'),
-          started: named(goals, 'started'),
-        }),
   };
 };
 
-const place = (projectId: string | undefined) =>
-  projectId === undefined ? {} : { projectId };
+/** Порядок списка: едет с человеком, пока он смотрит проекты. */
+const viewOf = ({ projectId, page, ...view }: Params) => view;
 
-const shownIf =
-  (seen: (data: DataOf<Screen>) => boolean) =>
-  ({ data }: { readonly data: DataOf<Screen> }) =>
-    seen(data) ? Availability.yes() : Availability.hidden();
+/** Тот же проект, другая страница целей. */
+const turn = ({ params, data: { projectId } }: Place, page: number) =>
+  ProjectCardScreenDef.at({
+    ...params,
+    ...(projectId === undefined ? {} : { projectId }),
+    page,
+  });
 
-/** Код страницы проекта: сам проект и соседи по списку. */
-export class ProjectCardScreenCode extends ScreenCode<Screen> {
+const opened = shownIf(({ projectId }: Data) => projectId !== undefined);
+
+/** Код карточки проекта: сам проект и открытые дела внутри. */
+export class ProjectCardScreenCode extends ScreenCode<Screen, AppUser> {
   constructor(private readonly source: ProjectsSource) {
     super();
   }
 
-  override readonly actions: Partial<ActionSteps<Screen>> = {
-    goals: {
-      done: ({ data: { projectId } }) =>
-        projectId === undefined
-          ? ProjectListScreenDef.at({})
-          : GoalCardScreenDef.at({ goalId: projectId }),
+  override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
+    open: {
+      done: ({ data: { projectId, deeds }, input: { id } }) =>
+        projectId === undefined ||
+        deeds?.find((deed) => deed.id === id)?.group === 'tasks'
+          ? TaskCardScreenDef.at({ taskId: id })
+          : GoalCardScreenDef.at({ goalId: projectId, projectId: id }),
     },
-    work: {
-      done: ({ data: { projectId } }) =>
-        projectId === undefined
-          ? ProjectListScreenDef.at({})
-          : ProjectWorkScreenDef.at({ projectId, period: 'week' }),
-    },
+    first: { done: (place) => turn(place, 1) },
+    more: { done: (place) => turn(place, (place.data.page ?? 1) + 1) },
     days: {
       done: ({ data: { projectId } }) =>
         projectId === undefined
           ? ProjectListScreenDef.at({})
           : DaySummariesScreenDef.at({ projectId }),
     },
-    previous: {
-      done: ({ params, data }) =>
-        ProjectCardScreenDef.at({ ...params, ...place(data.previous) }),
-    },
-    next: {
-      done: ({ params, data }) =>
-        ProjectCardScreenDef.at({ ...params, ...place(data.next) }),
-    },
-    list: {
-      done: ({ params: { projectId: _, ...view } }) =>
-        ProjectListScreenDef.at(view),
-    },
-    options: {
-      done: ({ params, data }) =>
-        ProjectOptionsScreenDef.at({ ...params, ...place(data.projectId) }),
-    },
-    history: {
-      done: ({ data: { projectId } }) =>
-        projectId === undefined
-          ? ProjectListScreenDef.at({})
-          : ProjectHistoryScreenDef.at({ projectId }),
-    },
-    edit: {
+    about: {
       done: ({ params, data: { projectId } }) =>
         projectId === undefined
           ? ProjectListScreenDef.at({})
-          : EditProjectScreenDef.at({ ...params, projectId }),
+          : ProjectMoreScreenDef.at({ ...viewOf(params), projectId }),
     },
+    list: { done: ({ params }) => ProjectListScreenDef.at(viewOf(params)) },
     start: { done: () => NewProjectScreenDef.at({}) },
     wantOrder: { done: () => HaveTaskScreenDef.at({}) },
   };
 
-  override readonly availability: Partial<AvailabilityFns<Screen>> = {
-    goals: shownIf(({ project }) => project?.goals !== undefined),
-    work: shownIf(({ project }) => project !== undefined),
+  override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {
+    first: shownIf(({ page = 1 }) => page > 1),
+    more: shownIf(({ more }) => more === true),
     days: shownIf(({ project }) => project !== undefined),
-    history: shownIf(({ project }) => project !== undefined),
-    edit: shownIf(({ canEdit }) => canEdit),
-    // На странице проекта — только о нём: завести и заказать — в списке.
+    about: opened,
+    list: opened,
+    // На карточке проекта — только о нём: завести и заказать — в списке.
     start: shownIf(
       ({ projectId, canStart }) => projectId === undefined && canStart,
     ),
     wantOrder: shownIf(
       ({ projectId, isMember }) => projectId === undefined && !isMember,
     ),
-    previous: shownIf(({ previous }) => previous !== undefined),
-    next: shownIf(({ next }) => next !== undefined),
-    list: shownIf(({ projectId }) => projectId !== undefined),
-    options: shownIf(({ projectId }) => projectId !== undefined),
   };
 
   override async load({
     params,
     read,
     context,
-  }: LoadContext<Screen>): Promise<Result<DataOf<Screen>, DomainError>> {
+  }: LoadContext<Screen, AppUser>): Promise<Result<Data, DomainError>> {
     const { polisId, clock } = this.source;
-    const found = answered(
-      this.source,
-      'проекты',
-      await read(ListProjectsUcDef, { polisId }),
-    );
-    const all = inOrder(found ?? [], params.order);
-    const going = all.filter(({ state }) => state === 'open');
-    // Открытых нет — показываем закрытые: пустая страница соврала бы.
-    const turned = params.closed || going.length === 0 ? all : going;
-    const ids = turned.map(({ projectId }) => projectId);
-    const projectId = params.projectId ?? ids[0];
-    const [opened, may] = await Promise.all([
+    const first =
+      params.projectId === undefined
+        ? await this.firstOf(read, params)
+        : { projectId: params.projectId, empty: false };
+    const { projectId, empty } = first;
+    const [found, may] = await Promise.all([
       projectId === undefined
         ? undefined
         : read(GetProjectUcDef, { projectId }),
-      read(GetProjectRightsUcDef, { companyId: polisId, ...place(projectId) }),
+      read(GetProjectRightsUcDef, { companyId: polisId }),
     ]);
-    const {
-      canStart = false,
-      canEdit = false,
-      isMember = false,
-    } = answered(this.source, 'права на проекты', may) ?? {};
-    if (projectId === undefined || opened === undefined) {
-      return ok({ empty: found !== undefined, canStart, isMember, canEdit });
-    }
-    const project = answered(this.source, 'проект', opened);
-    const goals =
-      project?.goals === undefined || project.state !== 'open'
-        ? []
-        : answered(
-            this.source,
-            'цели',
-            await read(ListNestedGoalsUcDef, { goalId: projectId }),
-          );
-    const index = ids.indexOf(projectId);
-    const previous = index > 0 ? ids[index - 1] : undefined;
-    const next = ids[index + 1];
+    const { canStart = false, isMember = false } =
+      answered(this.source, 'права на проекты', may) ?? {};
+    const seen = { empty, canStart, isMember };
+    if (projectId === undefined || found === undefined) return ok(seen);
+    const project = answered(this.source, 'проект', found);
+    if (project === undefined) return ok({ ...seen, projectId });
     return ok({
-      empty: false,
-      canStart,
-      isMember,
-      canEdit: canEdit && project !== undefined,
+      ...seen,
       projectId,
-      ...(previous === undefined ? {} : { previous }),
-      ...(next === undefined ? {} : { next }),
-      ...(index < 0 ? {} : { place: { number: index + 1, of: ids.length } }),
-      ...(project === undefined
-        ? {}
-        : { project: card(project, goals, new Calendar(context, clock())) }),
+      project: card(project, new Calendar(context, clock())),
+      ...(project.state === 'open'
+        ? await this.inside(read, project, {
+            projectId,
+            page: params.page,
+            reader: context.subject?.uuid,
+          })
+        : {}),
     });
+  }
+
+  /** Проект не назван — первый по порядку; открытых нет — первый из закрытых. */
+  private async firstOf(
+    read: Read,
+    { order, closed }: Params,
+  ): Promise<{ projectId?: string; empty: boolean }> {
+    const found = answered(
+      this.source,
+      'проекты',
+      await read(ListProjectsUcDef, { polisId: this.source.polisId }),
+    );
+    const all = inOrder(found ?? [], order);
+    const going = all.find(({ state }) => state === 'open');
+    const first = closed ? all[0] : (going ?? all[0]);
+    return first === undefined
+      ? { empty: found !== undefined }
+      : { projectId: first.projectId, empty: false };
+  }
+
+  private async inside(
+    read: Read,
+    { goals: count }: Project,
+    place: Parameters<typeof projectInside>[2],
+  ) {
+    const [goals, tasks] = await Promise.all([
+      // Целей не заводили — спрашивать не о чем.
+      count === undefined
+        ? ok([])
+        : read(ListNestedGoalsUcDef, { goalId: place.projectId }),
+      read(ListTasksUcDef, { polisId: this.source.polisId }),
+    ]);
+    return projectInside(
+      answered(this.source, 'цели проекта', goals),
+      answered(this.source, 'задачи проекта', tasks),
+      place,
+    );
   }
 }

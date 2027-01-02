@@ -12,7 +12,7 @@
 
 - → Вызывает UC: [Полис](../polis/getPolis.md) (внешний модуль), [Проект](../projects/getProject.md) (внешний модуль)
 - → Работает с агрегатом: [Компания](company.md)
-- ← Читает UC: [Принять цель](../../u7DevUi/projects/index.md#acceptGoalTask), [Что меняем?](../../u7DevUi/projects/editProject.md), [Цель](../../u7DevUi/projects/goalCard.md), [Новый проект](../../u7DevUi/projects/newProject.md), [Проект](../../u7DevUi/projects/projectCard.md), [Проекты](../../u7DevUi/projects/projectList.md)
+- ← Читает UC: [Принять цель](../../u7DevUi/projects/index.md#acceptGoalTask), [Что меняем?](../../u7DevUi/projects/editProject.md), [Цель](../../u7DevUi/projects/goalCard.md), [Новый проект](../../u7DevUi/projects/newProject.md), [Проект](../../u7DevUi/projects/projectCard.md), [Проекты](../../u7DevUi/projects/projectList.md), [Ещё о проекте](../../u7DevUi/projects/projectMore.md)
 
 ## Свойства
 

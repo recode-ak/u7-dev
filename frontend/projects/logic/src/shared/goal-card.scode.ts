@@ -28,6 +28,7 @@ import {
 import { answered } from './answered';
 import { byAgent } from './by-agent';
 import { Calendar } from './calendar';
+import { aboveOf } from './deed-above';
 import { deedPath } from './deed-path';
 import type { NestedGoal } from './goal.types';
 import { goalCount } from './goal-count';
@@ -130,20 +131,6 @@ const card = (goal: NestedGoal, number: number, calendar: Calendar) => {
       ? {}
       : { reason: closed.reason.text }),
     ...goalCount(goals),
-  };
-};
-
-/** Прямая внешняя сама стоит внутри чего-то — значит, она цель, а не проект. */
-const aboveOf = (within: NestedGoal['within']): Pick<Data, 'above'> => {
-  const direct = within.at(-1);
-  if (direct === undefined) return {};
-  const { projectId } = direct;
-  const outer = within.at(-2);
-  return {
-    above:
-      outer === undefined
-        ? { projectId }
-        : { goalId: outer.projectId, projectId },
   };
 };
 

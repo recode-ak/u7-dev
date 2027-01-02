@@ -228,10 +228,8 @@ describe('«На мне»', () => {
     expect(leader.last().text).toContain(mark);
 
     await leader.press('К проекту');
-    await leader.press('Цели');
     expect(leader.last().text).not.toContain('агент');
-    await leader.press('Все цели');
-    await leader.press('3. Форма — ждёт твоей приёмки');
+    await leader.press('3. 🎯 Форма — ждёт твоей приёмки');
     expect(leader.last().text).toContain(mark);
     await leader.press('История');
     expect(leader.last().text.match(/Нурболат — записал агент/g)).toHaveLength(
@@ -310,7 +308,7 @@ describe('«На мне»', () => {
     await manager.press('К задаче');
     expect(manager.last().text).toContain('Что доделать: Нет фото.');
     await manager.press('К проекту');
-    expect(manager.last().text).toContain('Сайт');
+    expect(manager.last().text).toContain('📁 Сайт\n');
   });
 
   it('сдали цель внутри цели — задача у того, кто ведёт внешнюю', async () => {

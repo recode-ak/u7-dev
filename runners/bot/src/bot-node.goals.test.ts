@@ -83,9 +83,12 @@ const opened = async () => {
   await say('/start');
   const leader = world.person('nurbolat');
   await leader.press('Проекты');
-  await leader.press('Цели');
+  await pressRow(leader, '1. 🎯 Приёмная');
   return leader;
 };
+/** Кнопка строки: слово о том, чей ход, у неё от случая к случаю своё. */
+const pressRow = (who: ReturnType<BotWorld['person']>, start: string) =>
+  who.press(who.labels().find((one) => one.startsWith(start)) ?? start);
 /** Действие Нурболата мимо бота. */
 const elsewhere = async (command: Parameters<GoalSender>[0]) =>
   expectOk(
@@ -197,6 +200,32 @@ describe('приёмка целей', () => {
     expect(long.filter((one) => !shown.includes(one))).toEqual([]);
   });
 
+  it('длинный проект — несколькими сообщениями, ни слова не теряет', async () => {
+    const long = Array.from({ length: 300 }, (_, no) => `Получим ${no + 1}.`);
+    service.replace(
+      [OWNED],
+      [{ ...theProject(POLIS_ID), result: long.join(' ') }],
+    );
+    await addGoals(PROJECT, [
+      ...GOALS,
+      ...['a', 'b', 'c', 'd'].map((id) =>
+        goal(testUuid(id), `${id} ${'имя '.repeat(25).trim()}`),
+      ),
+    ]);
+    await say('/start');
+    const leader = world.person('nurbolat');
+    await leader.press('Проекты');
+
+    const parts = leader.lines().map(({ text }) => text);
+    const shown = parts.join(' ');
+    expect(parts.filter((text) => text.includes('Получим'))).not.toHaveLength(
+      1,
+    );
+    expect(long.filter((one) => !shown.includes(one))).toEqual([]);
+    expect(leader.last().text).toContain('2. 🎯 Проекты · ждёт твоей приёмки');
+    expect(leader.labels()).toContain('Ещё о проекте');
+  });
+
   it.each([
     ['принимает', ['Принять', 'След. ▶️', 'Да']],
     ['возвращает', ['Вернуть', 'Не готово.']],
@@ -207,6 +236,7 @@ describe('приёмка целей', () => {
       const leader = await opened();
       if (what === 'меняет имя') {
         await leader.press('Назад');
+        await leader.press('Ещё о проекте');
         await leader.press('Изменить');
       }
       const other = company({
@@ -234,8 +264,9 @@ describe('приёмка целей', () => {
     expect(leader.last().text).toContain('ничего не записано');
     await say('/start');
     await leader.press('Проекты');
-    expect(leader.last().text).toContain('Целей внутри пока нет.');
-    expect(leader.labels()).not.toContain('Цели');
+    expect(leader.last().text).toContain('Целей и задач пока нет.');
+    await leader.press('Ещё о проекте');
+    expect(leader.labels()).not.toContain('Все цели');
   });
 
   it('проект отдали другому, пока думал, — решает он', async () => {
@@ -259,7 +290,7 @@ describe('приёмка целей', () => {
     await sayAs(world, 'saule', { first_name: 'Сауле' });
     const guest = world.person('saule');
     await guest.press('Проекты');
-    await guest.press('Цели');
+    await guest.press('1. 🎯 Приёмная — ждёт приёмки');
     expect(guest.last().text).toContain('Сдана, ждёт приёмки');
     expect(guest.labels()).not.toContain('Принять');
     expect(guest.labels()).not.toContain('Вернуть');
@@ -270,9 +301,11 @@ describe('приёмка целей', () => {
     await say('/start');
     const leader = world.person('nurbolat');
     await leader.press('Проекты');
+    expect(leader.last().text).toContain('Ведёт: Нурболат');
+    expect(leader.last().text).toContain('Цели сейчас не открываются');
     expect(leader.last().text).toContain('Принято целей: 0 из 2');
-    expect(leader.last().text).toContain('[данные не получены]');
-    await leader.press('Цели');
+    await leader.press('Ещё о проекте');
+    await leader.press('Все цели');
     expect(leader.last().text).toContain('Цели сейчас не открываются');
   });
 });
@@ -295,15 +328,15 @@ describe('цель внутри цели', () => {
       },
     ]),
   );
-  /** От «Старта» до самой глубокой; у остановленной подпись в списке другая. */
+  /** От «Старта» до самой глубокой; и у остановленного проекта тоже. */
   const inside = async () => {
-    const leader = await opened();
+    await say('/start');
+    const leader = world.person('nurbolat');
+    await leader.press('Проекты');
+    await leader.press('Ещё о проекте');
     await leader.press('Все цели');
-    const label = leader.labels().find((one) => one.startsWith('3. Оплата'));
-    await leader.press(label ?? '3. Оплата');
-    for (const name of ['1. 🎯 Договор', '1. 🎯 Подпись']) {
-      const inner = leader.labels().find((one) => one.startsWith(name));
-      await leader.press(inner ?? name);
+    for (const name of ['3. Оплата', '1. 🎯 Договор', '1. 🎯 Подпись']) {
+      await pressRow(leader, name);
     }
     return leader;
   };
@@ -325,6 +358,8 @@ describe('цель внутри цели', () => {
     expect(leader.last().text).toContain('3. Оплата');
     expect(leader.labels()).not.toContain('К цели');
     await leader.press('Назад');
+    expect(leader.last().text).toContain('u7-dev. Все цели');
+    await leader.press('К проекту');
     expect(leader.last().text).toContain('Бот компании.');
   });
 
@@ -374,6 +409,37 @@ describe('задачи цели', () => {
     await leader.press('Все дела');
     expect(leader.last().text).toContain('Вот чем мы заняты.');
   });
+
+  it('проект → цель → задача и назад → «Ещё о проекте» → «История»', async () => {
+    const login = testUuid('login');
+    await addGoals(PROJECT, [{ ...goal(login, 'Вход'), step: 'started' }]);
+    await addTask(login, 'Проверить вход');
+    await addTask(PROJECT, 'Купить домен');
+    await say('/start');
+    const leader = world.person('nurbolat');
+    await leader.press('Проекты');
+    expect(leader.last().text).toContain('Задачи\n1. Купить домен · ');
+    expect(leader.last().text).toMatch(
+      /3\. 🎯 Вход · в работе\n +– Проверить вход · /,
+    );
+
+    await leader.press('3. 🎯 Вход — в работе');
+    await pressRow(leader, '1. Проверить вход');
+    expect(leader.labels()).toContain('Действия');
+    await leader.press('К цели');
+    expect(leader.last().text).toContain('🎯 3. Вход');
+    await leader.press('К проекту');
+    expect(leader.last().text).toContain('📁 u7-dev\n');
+    await leader.press('Ещё о проекте');
+    await leader.press('История');
+    expect(leader.last().text).toContain('u7-dev. История изменений');
+
+    // Задача прямо в проекте открывается со своей строки.
+    await leader.press('Назад');
+    await leader.press('К проекту');
+    await pressRow(leader, '1. Купить домен');
+    expect(leader.last().text).toContain('📁 u7-dev ›\nКупить домен');
+  });
 });
 
 it('цель закрыло приложение — «сделана», а не «принята»', async () => {
@@ -393,9 +459,9 @@ it('цель закрыло приложение — «сделана», а не
   await say('/start');
   const leader = world.person('nurbolat');
   await leader.press('Проекты');
-  expect(leader.last().text).toContain('Принято целей: 0 из 2');
-  expect(leader.last().text).toContain('Сделано без приёмки: 1');
-  await leader.press('Цели');
+  expect(leader.last().text).toContain('Закрыто: целей 1');
+  expect(leader.last().text).not.toContain('Приёмная');
+  await leader.press('Ещё о проекте');
   await leader.press('Все цели');
   await leader.press('1. Приёмная — сделана');
   expect(leader.last().text).toContain('Сделана');

@@ -2,9 +2,8 @@ import { fact } from '@u7-dev/chat-kit';
 import type { GoalCardScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
-import { cut } from './cut';
+import { deedLine } from './deed-line';
 import { countGoals } from './goal-count';
-import { GOAL_SIGN } from './path-lines';
 
 type Data = DataOf<typeof GoalCardScreenDef>;
 type Deed = NonNullable<Data['deeds']>[number];
@@ -19,12 +18,6 @@ const UNREAD = {
   tasks: 'Задачи сейчас не открываются, загляни чуть позже.',
 } as const;
 
-/** Длиннее — на своей карточке: там имя целиком. */
-const NAME = 120;
-
-const lineOf = ({ group, number, name, words }: Deed) =>
-  `${number}. ${group === 'tasks' ? '' : `${GOAL_SIGN} `}${cut(name, NAME)} · ${words}`;
-
 /** Дела внутри цели: списки этой страницы, счёт и что не прочиталось. */
 export const goalInside = (
   text: TextBuilder,
@@ -34,7 +27,7 @@ export const goalInside = (
     const shown = deeds.filter((deed) => deed.group === group);
     if (shown.length === 0) return false;
     text.paragraph().bold(TITLES[group]);
-    for (const deed of shown) text.line().text(lineOf(deed));
+    for (const deed of shown) text.line().text(deedLine(deed));
     return true;
   };
   section('goals');

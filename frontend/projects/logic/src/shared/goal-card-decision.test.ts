@@ -376,6 +376,7 @@ describe('«Все цели» и «Опции»', () => {
     plan([...GOALS, goal(5, 'done'), goal(6, 'started', { state: 'stopped' })]);
     expect(await data(list())).toEqual({
       within: 'Сайт пекарни',
+      above: { projectId: PROJECT_ID },
       goals: [
         { projectId: id(3), line: '3. Цель 3 — ждёт приёмки' },
         { projectId: id(4), line: '4. Цель 4 — ждёт приёмки' },

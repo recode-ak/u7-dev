@@ -98,6 +98,7 @@ export class EditProjectScreenCode extends ScreenCode<Screen> {
       }),
       ...finish,
     },
+    toProject: { done: ({ params }) => ProjectCardScreenDef.at(params) },
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen>> = {

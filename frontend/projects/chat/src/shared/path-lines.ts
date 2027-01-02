@@ -5,7 +5,8 @@ import type { TextBuilder } from 'dmg-ui/chat-ui';
 type Path = NonNullable<DataOf<typeof TaskCardScreenDef>['path']>;
 
 export const GOAL_SIGN = '🎯';
-const SIGNS = { project: '📁', goal: GOAL_SIGN } as const;
+export const PROJECT_SIGN = '📁';
+const SIGNS = { project: PROJECT_SIGN, goal: GOAL_SIGN } as const;
 
 /** Где стоит дело: по строке на ступень, дальше — само дело. */
 export const pathLines = (text: TextBuilder, path: Path = []) => {

@@ -78,14 +78,12 @@ describe('«Завести проект»', () => {
     expect(saule.last().text).toContain('Сайт пекарни');
     // На странице — только о проекте, заказ обсуждают из списка.
     expect(saule.labels()).toEqual([
-      'Работы',
       'Итоги дней',
-      'История',
-      'Все проекты',
-      'Опции',
+      'Ещё о проекте',
+      'Все дела',
       'Назад',
     ]);
-    await saule.press('Все проекты');
+    await saule.press('Все дела');
     expect(saule.labels()).toContain('Хочу заказать');
     expect(saule.labels()).not.toContain('Завести проект');
   });
@@ -95,7 +93,7 @@ describe('«Завести проект»', () => {
     await (await filled('Сайт пекарни')).press('✅ Отправить');
 
     const leader = await opened();
-    await leader.press('Все проекты');
+    await leader.press('Все дела');
     await leader.press('Завести проект');
     for (const text of ['сайт пекарни', 'Заявки с сайта.', 'Кофейня']) {
       await say(text);

@@ -4,41 +4,38 @@
 
 Вид: Экран (`screen`) · id: `u7DevUi/projects/projectCard`
 
-Результат, заказчик, кто ведёт, срок и сколько целей принято.
+Результат, заказчик, кто ведёт, срок, открытые цели и задачи со словом, чей ход.
 
 Код: `platform/ui/src/projects/shared/project-card.screen.ts`, `frontend/projects/logic/src/shared/project-card.scode.ts`, `frontend/projects/chat/src/shared/project-card.view.ts`
 
 ## Связи
 
-- → Читает UC: [Права на проекты](../../u7-dev/company/getProjectRights.md), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль), [Вложенные цели](../../u7-dev/projects/listNestedGoals.md) (внешний модуль), [Проекты компании](../../u7-dev/projects/listProjects.md) (внешний модуль)
+- → Читает UC: [Права на проекты](../../u7-dev/company/getProjectRights.md), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль), [Вложенные цели](../../u7-dev/projects/listNestedGoals.md) (внешний модуль), [Проекты компании](../../u7-dev/projects/listProjects.md) (внешний модуль), [Задачи полиса](../../u7-dev/projects/listTasks.md) (внешний модуль)
 - ← Включает: [Ведение проектов](runProjects.md), [Проекты компании](seeProjects.md)
-- ← Ведёт на экран: [К проекту](index.md#acceptGoalTask/project), [Заказчик](editProject.md#customer), [Срок](editProject.md#due), [Срок](editProject.md#dueAgain), [Срок](editProject.md#firstDue), [Имя](editProject.md#name), [Результат](editProject.md#result), [К проекту](goalCard.md#toProject), [Начать](newProject.md#start), [След. »](projectCard.md#next), [« Пред.](projectCard.md#previous), [Открыть проект](projectList.md#open), [По сроку](projectOptions.md#due), [Скрыть закрытые](projectOptions.md#hideClosed), [По приоритету](projectOptions.md#priority), [Показать закрытые](projectOptions.md#showClosed), [Как заводили](projectOptions.md#since), [К проекту](index.md#reworkGoalTask/project), [К цели](taskCard.md#toGoal), [К проекту](taskCard.md#toProject), [Проекты](../reception/aboutCompany.md#projects), [Проекты](../reception/haveTask.md#projects), [Проекты](../reception/lobby.md#projects), [Проекты](../reception/welcome.md#projects), [Проекты](../reception/workWithUs.md#projects)
+- ← Ведёт на экран: [К проекту](index.md#acceptGoalTask/project), [Заказчик](editProject.md#customer), [Срок](editProject.md#due), [Срок](editProject.md#dueAgain), [Срок](editProject.md#firstDue), [Имя](editProject.md#name), [Результат](editProject.md#result), [К проекту](editProject.md#toProject), [К проекту](goalCard.md#toProject), [К проекту](goalList.md#toProject), [Начать](newProject.md#start), [К началу списка](projectCard.md#first), [Ещё целей](projectCard.md#more), [Открыть проект](projectList.md#open), [К проекту](projectMore.md#toProject), [По сроку](projectOptions.md#due), [Скрыть закрытые](projectOptions.md#hideClosed), [По приоритету](projectOptions.md#priority), [Показать закрытые](projectOptions.md#showClosed), [Как заводили](projectOptions.md#since), [К проекту](index.md#reworkGoalTask/project), [К цели](taskCard.md#toGoal), [К проекту](taskCard.md#toProject), [Проекты](../reception/aboutCompany.md#projects), [Проекты](../reception/haveTask.md#projects), [Проекты](../reception/lobby.md#projects), [Проекты](../reception/welcome.md#projects), [Проекты](../reception/workWithUs.md#projects)
 
 ## Состав
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 11 |
+| Действие экрана | 8 |
 
 ## Действие экрана
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
+| <a id="about"></a>Ещё о проекте `u7DevUi/projects/projectCard/about` | Работы, история, все цели и правка. |  | → Ведёт на экран: [Ещё о проекте](projectMore.md) |
 | <a id="days"></a>Итоги дней `u7DevUi/projects/projectCard/days` | Что сделали за последний день; прежние листают. |  | → Ведёт на экран: [Итоги дней](daySummaries.md) |
-| <a id="edit"></a>Изменить `u7DevUi/projects/projectCard/edit` | Имя, результат, заказчик или срок; кнопку видит тот, кому можно. |  | → Ведёт на экран: [Что меняем?](editProject.md) |
-| <a id="goals"></a>Цели `u7DevUi/projects/projectCard/goals` | Карточка цели, первой — та, что ждёт приёмки. |  | → Ведёт на экран: [Цель](goalCard.md) |
-| <a id="history"></a>История `u7DevUi/projects/projectCard/history` | Что меняли в проекте и почему. |  | → Ведёт на экран: [История изменений](projectHistory.md) |
-| <a id="list"></a>Все проекты `u7DevUi/projects/projectCard/list` | Список; там же заводят новый и заказывают. |  | → Ведёт на экран: [Проекты](projectList.md) |
-| <a id="next"></a>След. » `u7DevUi/projects/projectCard/next` | Следующий проект. |  | → Ведёт на экран: [Проект](projectCard.md) |
-| <a id="options"></a>Опции `u7DevUi/projects/projectCard/options` | Порядок и показ закрытых. |  | → Ведёт на экран: [Опции](projectOptions.md) |
-| <a id="previous"></a>« Пред. `u7DevUi/projects/projectCard/previous` | Предыдущий проект. |  | → Ведёт на экран: [Проект](projectCard.md) |
+| <a id="first"></a>К началу списка `u7DevUi/projects/projectCard/first` | Первая страница целей. |  | → Ведёт на экран: [Проект](projectCard.md) |
+| <a id="list"></a>Все дела `u7DevUi/projects/projectCard/list` | К списку того, чем занята компания; там же заводят новый. |  | → Ведёт на экран: [Проекты](projectList.md) |
+| <a id="more"></a>Ещё целей `u7DevUi/projects/projectCard/more` | Следующая страница целей. |  | → Ведёт на экран: [Проект](projectCard.md) |
+| <a id="open"></a>Открыть дело `u7DevUi/projects/projectCard/open` | Карточка задачи или цели из строки списка. | input: { id: string (uuid) } | → Ведёт на экран: [Цель](goalCard.md), [Задача](taskCard.md) |
 | <a id="start"></a>Завести проект `u7DevUi/projects/projectCard/start` | Первый проект компании; кнопку видит координатор. |  | → Ведёт на экран: [Новый проект](newProject.md) |
 | <a id="wantOrder"></a>Хочу заказать `u7DevUi/projects/projectCard/wantOrder` | С чем приходят и с кем говорить; сотрудник кнопку не видит; только пока проекта на странице нет. |  | → Ведёт на экран: [Хочу заказать](../reception/haveTask.md) |
-| <a id="work"></a>Работы `u7DevUi/projects/projectCard/work` | Работа по проекту за неделю. |  | → Ведёт на экран: [Работы по датам](projectWork.md) |
 
 ## Свойства
 
-- `examples`: going, mine, moved, fresh, completed, stopped, dueDropped, goalsSilent, projectSilent, noProjects, noneForMember, firstToStart
+- `examples`: going, firstPage, nextPage, moved, fresh, allDone, completed, stopped, dueDropped, goalsSilent, tasksSilent, projectSilent, noProjects, noneForMember, firstToStart
 
 ### `params`
 
@@ -47,6 +44,7 @@
 | `order` | "priority" \| "since" \| "due" | нет | Порядок проектов; нет — по приоритету |
 | `closed` | boolean | нет | Листать ли и закрытые проекты; нет — только открытые |
 | `projectId` | string (uuid) | нет | Идентификатор проекта |
+| `page` | integer | нет | Страница целей проекта, с единицы; нет — первая |
 
 Незнакомые поля — отказ.
 
@@ -56,10 +54,12 @@
 |---|---|---|---|
 | `canStart` | boolean | да | Может ли человек заводить проекты |
 | `isMember` | boolean | да | Сотрудник ли это; не узнать — нет |
-| `canEdit` | boolean | да | Может ли человек менять этот проект |
 | `empty` | boolean | да | Проектов ещё не заводили |
 | `projectId` | string (uuid) | нет | Какой проект открыт; нет — никакой |
-| `previous` | string (uuid) | нет | Проект перед этим; нет — этот первый |
-| `next` | string (uuid) | нет | Проект после этого; нет — этот последний |
-| `place` | object (поля — в Def, отпечаток 9fea) | нет | Который из листаемых; нет — открыт не из них |
-| `project` | object (поля — в Def, отпечаток a379) | нет | Проект; нет — сейчас не прочитать |
+| `project` | object (поля — в Def, отпечаток 545f) | нет | Проект; нет — сейчас не прочитать |
+| `deeds` | object[] (поля — в Def, отпечаток 73ba) | нет | Открытые задачи прямо в проекте, за ними страница открытых целей; нет — их нет |
+| `moreTasks` | number | нет | Сколько ещё открытых задач прямо в проекте; нет — показаны все |
+| `page` | number | нет | Какая это страница целей, с единицы; нет — она одна |
+| `more` | true | нет | Есть и следующая страница целей |
+| `finished` | object (поля — в Def, отпечаток 482a) | нет | Сколько целей проекта и задач в нём и в этих целях закрыто; снятые не в счёт; нуля нет |
+| `unread` | "goals" \| "tasks"[] | нет | Что внутри сейчас не прочитать; нет — прочитано всё |

@@ -12,7 +12,7 @@
 
 - → Читает UC: [История](../../u7-dev/history/getHistory.md) (внешний модуль), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль)
 - ← Включает: [Проекты компании](seeProjects.md)
-- ← Ведёт на экран: [История](goalCard.md#history), [История](projectCard.md#history), [« Пред.](projectHistory.md#newer), [След. »](projectHistory.md#older)
+- ← Ведёт на экран: [История](goalCard.md#history), [« Пред.](projectHistory.md#newer), [След. »](projectHistory.md#older), [История](projectMore.md#history)
 
 ## Состав
 

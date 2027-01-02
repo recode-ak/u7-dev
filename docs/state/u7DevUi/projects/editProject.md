@@ -13,13 +13,13 @@
 - → Перехватывает ошибку: `dmg-core/SERVICE_UNAVAILABLE`, [Проект закрыт](../../u7-dev/projects/errors.md#project/PROJECT_CLOSED) (внешний модуль), [Имя занято](../../u7-dev/projects/errors.md#project/PROJECT_NAME_TAKEN) (внешний модуль) (field: name), [Ничего не меняется](../../u7-dev/projects/errors.md#project/PROJECT_NOTHING_CHANGED) (внешний модуль), [Проекта нет](../../u7-dev/projects/errors.md#project/PROJECT_NOT_FOUND) (внешний модуль), [Нужна причина](../../u7-dev/projects/errors.md#project/PROJECT_REASON_REQUIRED) (внешний модуль) (field: reason)
 - → Читает UC: [Права на проекты](../../u7-dev/company/getProjectRights.md), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль)
 - ← Включает: [Ведение проектов](runProjects.md)
-- ← Ведёт на экран: [Изменить](projectCard.md#edit)
+- ← Ведёт на экран: [Изменить](projectMore.md#edit)
 
 ## Состав
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 6 |
+| Действие экрана | 7 |
 
 ## Действие экрана
 
@@ -31,6 +31,7 @@
 | <a id="firstDue"></a>Срок `u7DevUi/projects/editProject/firstDue` | Назвать срок впервые. | input: { due: string (date) } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Проекты](projectList.md) |
 | <a id="name"></a>Имя `u7DevUi/projects/editProject/name` | Новое имя; прежнее останется занятым. | input: { name: string, reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Проекты](projectList.md) |
 | <a id="result"></a>Результат `u7DevUi/projects/editProject/result` | Что получится в итоге. | input: { result: string, reason: string } | → Вызывает UC: [Изменить проект](../../u7-dev/company/editProject.md)<br>→ Ведёт на экран: [Проект](projectCard.md), [Проекты](projectList.md) |
+| <a id="toProject"></a>К проекту `u7DevUi/projects/editProject/toProject` | Ничего не менять и вернуться на карточку проекта. |  | → Ведёт на экран: [Проект](projectCard.md) |
 
 ## Свойства
 

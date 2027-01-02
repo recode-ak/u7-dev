@@ -15,6 +15,7 @@ import { GoalListView } from './shared/goal-list.view';
 import { GoalOptionsView } from './shared/goal-options.view';
 import { ProjectCardView } from './shared/project-card.view';
 import { ProjectListView } from './shared/project-list.view';
+import { ProjectMoreView } from './shared/project-more.view';
 import { ProjectOptionsView } from './shared/project-options.view';
 import { SummaryTimesView } from './shared/summary-times.view';
 // gen:imports
@@ -38,5 +39,6 @@ export const projectsChatViews = ChatViews.of(ProjectsUiModuleDef, [
   GoalOptionsView,
   ProjectOptionsView,
   TaskCardView,
+  ProjectMoreView,
   // gen:views
 ]);

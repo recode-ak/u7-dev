@@ -12,26 +12,29 @@
 
 - → Читает UC: [Вложенные цели](../../u7-dev/projects/listNestedGoals.md) (внешний модуль)
 - ← Включает: [Ведение проектов](runProjects.md), [Проекты компании](seeProjects.md)
-- ← Ведёт на экран: [Все цели](goalCard.md#list), [К началу списка](goalList.md#first), [Ещё целей](goalList.md#more), [По сроку](goalOptions.md#due), [Скрыть закрытые](goalOptions.md#hideClosed), [По плану](goalOptions.md#plan), [По приоритету](goalOptions.md#priority), [Показать закрытые](goalOptions.md#showClosed)
+- ← Ведёт на экран: [Все цели](goalCard.md#list), [К началу списка](goalList.md#first), [Ещё целей](goalList.md#more), [По сроку](goalOptions.md#due), [Скрыть закрытые](goalOptions.md#hideClosed), [По плану](goalOptions.md#plan), [По приоритету](goalOptions.md#priority), [Показать закрытые](goalOptions.md#showClosed), [Все цели](projectMore.md#goals)
 
 ## Состав
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 4 |
+| Действие экрана | 7 |
 
 ## Действие экрана
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
+| <a id="all"></a>Все дела `u7DevUi/projects/goalList/all` | К списку того, чем занята компания. |  | → Ведёт на экран: [Проекты](projectList.md) |
 | <a id="first"></a>К началу списка `u7DevUi/projects/goalList/first` | Первая страница целей. |  | → Ведёт на экран: [Все цели](goalList.md) |
 | <a id="more"></a>Ещё целей `u7DevUi/projects/goalList/more` | Следующая страница целей. |  | → Ведёт на экран: [Все цели](goalList.md) |
 | <a id="open"></a>Открыть цель `u7DevUi/projects/goalList/open` | Карточка цели из строки списка. | input: { projectId: string (uuid) } | → Ведёт на экран: [Цель](goalCard.md) |
 | <a id="options"></a>Опции `u7DevUi/projects/goalList/options` | Порядок и показ закрытых. |  | → Ведёт на экран: [Опции](goalOptions.md) |
+| <a id="toGoal"></a>К цели `u7DevUi/projects/goalList/toGoal` | Карточка цели, внутри которой эти цели. |  | → Ведёт на экран: [Цель](goalCard.md) |
+| <a id="toProject"></a>К проекту `u7DevUi/projects/goalList/toProject` | Карточка проекта, внутри которого эти цели. |  | → Ведёт на экран: [Проект](projectCard.md) |
 
 ## Свойства
 
-- `examples`: several, nextPage, hidden, none, silent
+- `examples`: several, nextPage, inGoal, hidden, none, silent
 
 ### `params`
 
@@ -49,6 +52,7 @@
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `within` | string | нет | Имя проекта или цели, внутри которой они; нет — их нет |
+| `above` | object (поля — в Def, отпечаток bf8c) | нет | Сам проект или цель, внутри которой они; нет — их нет или не прочитать |
 | `goals` | object[] (поля — в Def, отпечаток 07c8) | нет | Страница целей по порядку; пусто — их не заводили или все скрыты; нет — сейчас не прочитать |
 | `hidden` | number | нет | Сколько закрытых целей скрыто; нет — ни одной |
 | `page` | number | нет | Какая это страница, с единицы; нет — она одна |

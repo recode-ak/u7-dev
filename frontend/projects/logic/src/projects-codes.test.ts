@@ -103,11 +103,13 @@ describe('список', () => {
       empty: false,
       canStart: false,
       isMember: false,
-      canEdit: false,
       projectId: PROJECT_ID,
-      place: { number: 1, of: 1 },
     });
-    expect(gone.actions.map(({ name }) => name)).toEqual(['list', 'options']);
+    expect(gone.actions.map(({ name }) => name)).toEqual([
+      'open',
+      'about',
+      'list',
+    ]);
     expect(broken.logger.records).toHaveLength(1);
   });
 });
@@ -128,7 +130,7 @@ describe('«Хочу заказать»', () => {
   });
 });
 
-describe('листание', () => {
+describe('какой проект открыт', () => {
   const ids = ['а', 'б', 'в'].map((name) => testUuid(name));
   const three = () => {
     const { kit } = projectsKit();
@@ -144,31 +146,22 @@ describe('листание', () => {
     return kit;
   };
 
-  it('закрытый не листается, пока его не включат', async () => {
-    const [closed, first, last] = ids;
+  it('закрытый первым не открывается, пока его не включат', async () => {
+    const [closed = '', first] = ids;
     const kit = three();
     const at = async (params: Parameters<typeof ProjectCardScreenDef.at>[0]) =>
       (await view(kit, ProjectCardScreenDef.at(params))).data;
 
-    const start = await at({});
-    expect(start).toMatchObject({
-      projectId: first,
-      next: last,
-      place: { number: 1, of: 2 },
+    expect(await at({})).toMatchObject({ projectId: first });
+    expect(await at({ projectId: closed })).toMatchObject({
+      projectId: closed,
     });
-    expect(start).not.toHaveProperty('previous');
-    expect(await at({ projectId: testUuid('в') })).not.toHaveProperty('next');
-
-    expect(await at({ projectId: closed ?? '' })).not.toHaveProperty('place');
-    const all = await at({ projectId: testUuid('в'), closed: true });
-    expect(all).toMatchObject({ previous: first, next: closed });
     expect(await at({ order: 'since', closed: true })).toMatchObject({
       projectId: closed,
-      next: first,
     });
   });
 
-  it('первым — где есть что принять; открытых нет — листаем закрытые', async () => {
+  it('первым — где есть что принять; открытых нет — из закрытых', async () => {
     const [, first, last] = ids;
     const { kit } = projectsKit();
     const [quiet, waiting] = [first, last].map((projectId = '') => ({
@@ -183,10 +176,7 @@ describe('листание', () => {
       ok([quiet, { ...waiting, goals: { ...goals, submitted: 1 } }]),
     );
     const card = ProjectCardScreenDef.at({});
-    expect((await view(kit, card)).data).toMatchObject({
-      projectId: last,
-      next: first,
-    });
+    expect((await view(kit, card)).data).toMatchObject({ projectId: last });
 
     kit.ucs.answer(ListProjectsUcDef, ok([{ ...quiet, state: 'stopped' }]));
     expect((await view(kit, card)).data).toMatchObject({ projectId: first });
@@ -213,7 +203,6 @@ describe('листание', () => {
       empty: true,
       canStart: false,
       isMember: false,
-      canEdit: false,
     });
 
     kit.ucs.answer(ListProjectsUcDef, SILENT);
@@ -222,7 +211,6 @@ describe('листание', () => {
       empty: false,
       canStart: false,
       isMember: false,
-      canEdit: false,
     });
   });
 });
@@ -235,9 +223,7 @@ describe('страница проекта', () => {
       empty: false,
       canStart: false,
       isMember: false,
-      canEdit: false,
       projectId: PROJECT_ID,
-      place: { number: 1, of: 1 },
       project: {
         company: 'u7-dev',
         name: 'Сайт пекарни',
@@ -249,55 +235,48 @@ describe('страница проекта', () => {
         manager: 'Нурлан',
         managerLeft: false,
         dueMoves: 1,
-        waiting: [],
-        started: ['Форма'],
       },
+      deeds: [
+        {
+          id: GOAL.projectId,
+          group: 'goals',
+          number: 1,
+          name: 'Форма',
+          words: 'в работе',
+          line: '1. 🎯 Форма — в работе',
+        },
+      ],
     });
   });
 
-  it('цели по именам: что ждёт приёмки и что в работе', async () => {
+  it('цели: что ждёт приёмки — первым; закрытых и снятых строками нет', async () => {
     const { kit } = projectsKit();
+    const named = (name: string, more: Partial<typeof GOAL> = {}) => ({
+      ...GOAL,
+      projectId: testUuid(name),
+      name,
+      ...more,
+    });
     kit.ucs.answer(
       ListNestedGoalsUcDef,
       ok([
-        { ...GOAL, name: 'Принята', state: 'completed', step: 'accepted' },
-        { ...GOAL, name: 'Сдана', step: 'submitted' },
-        { ...GOAL, name: 'Идёт' },
-        { ...GOAL, name: 'Впереди', step: 'next' },
+        named('Принята', { state: 'completed', step: 'accepted' }),
+        named('Впереди', { step: 'next' }),
+        named('Идёт'),
+        named('Сдана', { step: 'submitted' }),
         // Остановлена сданной: приёмки уже не ждёт.
-        { ...GOAL, name: 'Бросили', state: 'stopped', step: 'submitted' },
+        named('Бросили', { state: 'stopped', step: 'submitted' }),
       ]),
     );
 
     expect((await view(kit, card)).data).toMatchObject({
-      project: { waiting: ['Сдана'], started: ['Идёт'] },
+      deeds: [
+        { number: 4, words: 'ждёт приёмки' },
+        { number: 3, words: 'в работе' },
+        { number: 2, words: 'впереди' },
+      ],
+      finished: { goals: 1 },
     });
-  });
-
-  it('цели не прочитать — счёт и остальное на месте, имён нет', async () => {
-    const { kit } = projectsKit();
-    kit.ucs.answer(ListNestedGoalsUcDef, SILENT);
-
-    const { data } = await view(kit, card);
-
-    expect(data).toMatchObject({
-      project: { name: 'Сайт пекарни', goals: { accepted: 1, total: 2 } },
-    });
-    const { project } = data as { project: object };
-    expect(project).not.toHaveProperty('waiting');
-    expect(project).not.toHaveProperty('started');
-  });
-
-  it('целей не заводили — их и не читаем, кнопки «Цели» нет', async () => {
-    const { kit } = projectsKit();
-    const { goals: _, ...bare } = PROJECT;
-    kit.ucs.answer(GetProjectUcDef, ok(bare));
-
-    const { data, actions } = await view(kit, card);
-
-    expect(data).toMatchObject({ project: { waiting: [], started: [] } });
-    expect(actions.map(({ name }) => name)).not.toContain('goals');
-    expect(kit.ucs.calls.map(({ uc }) => uc)).not.toContain('listNestedGoals');
   });
 
   it('остановлен — когда и почему', async () => {
@@ -955,10 +934,9 @@ describe('итоги дней', () => {
     expect(logger.records).toEqual([]);
   });
 
-  it('с карточки — там же, где «Работы»', async () => {
+  it('с карточки — одной кнопкой; проект не прочитать — её нет', async () => {
     const { kit } = projectsKit();
-    const shown = names(await view(kit, card));
-    expect(shown.indexOf('days')).toBe(shown.indexOf('work') + 1);
+    expect(names(await view(kit, card))).toContain('days');
     kit.ucs.answer(GetProjectUcDef, SILENT);
     expect(names(await view(kit, card))).not.toContain('days');
   });

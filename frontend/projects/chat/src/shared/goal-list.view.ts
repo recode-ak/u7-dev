@@ -10,14 +10,13 @@ const COME_IN = 'Открой цель — увидишь, что обещали
 /** «Все цели» в беседе. */
 export const GoalListView = ScreenPresenter.of(GoalListScreenDef, {
   render: ({ data }, kit) => {
-    if (data?.goals === undefined) return kit.message(SILENT);
+    const { options } = ViewRows.of(kit.options)
+      .join('pages', ['first', 'more'])
+      .join('up', ['toGoal', 'toProject', 'all']);
+    if (data?.goals === undefined) return kit.message(SILENT, options);
     const { within, goals, hidden } = data;
     const empty = hidden === undefined ? NONE : ALL_HIDDEN;
     const { label } = GoalListScreenDef;
-    const { options } = ViewRows.of(kit.options).join('pages', [
-      'first',
-      'more',
-    ]);
     return kit.message(
       new TextBuilder()
         .bold(within === undefined ? label : `${within}. ${label}`)

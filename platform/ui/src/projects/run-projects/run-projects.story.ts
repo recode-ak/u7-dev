@@ -4,6 +4,7 @@ import { GoalListScreenDef } from '../shared/goal-list.screen';
 import { GoalOptionsScreenDef } from '../shared/goal-options.screen';
 import { ProjectCardScreenDef } from '../shared/project-card.screen';
 import { ProjectListScreenDef } from '../shared/project-list.screen';
+import { ProjectMoreScreenDef } from '../shared/project-more.screen';
 import { ProjectOptionsScreenDef } from '../shared/project-options.screen';
 import { SummaryTimesScreenDef } from '../shared/summary-times.screen';
 import { EditProjectScreenDef } from './edit-project.screen';
@@ -23,6 +24,7 @@ export const RunProjectsStoryDef = StoryDef.define({
     NewProjectScreenDef,
     EditProjectScreenDef,
     ProjectCardScreenDef,
+    ProjectMoreScreenDef,
     ProjectListScreenDef,
     GoalCardScreenDef,
     GoalListScreenDef,

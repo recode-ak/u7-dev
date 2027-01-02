@@ -4,6 +4,8 @@ import {
   GoalCardScreenDef,
   GoalListScreenDef,
   GoalOptionsScreenDef,
+  ProjectCardScreenDef,
+  ProjectListScreenDef,
 } from '@u7-dev/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -15,6 +17,7 @@ import {
   ScreenCode,
 } from 'dmg-ui';
 import { answered } from './answered';
+import { aboveOf } from './deed-above';
 import { goalLine } from './goal-words';
 import { goalsInOrder } from './goals-in-order';
 import { pageOf } from './page-of';
@@ -52,6 +55,15 @@ export class GoalListScreenCode extends ScreenCode<Screen, AppUser> {
     options: {
       done: ({ params }) => GoalOptionsScreenDef.at(settingsOf(params)),
     },
+    toGoal: {
+      done: ({ params, data: { above } }) =>
+        GoalCardScreenDef.at({ ...settingsOf(params), ...above }),
+    },
+    toProject: {
+      done: ({ params: { goalId } }) =>
+        ProjectCardScreenDef.at({ projectId: goalId }),
+    },
+    all: { done: () => ProjectListScreenDef.at({}) },
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {
@@ -59,6 +71,10 @@ export class GoalListScreenCode extends ScreenCode<Screen, AppUser> {
     more: shownIf(({ more }) => more === true),
     options: shownIf(
       ({ goals = [], hidden = 0 }: DataOf<Screen>) => goals.length + hidden > 0,
+    ),
+    toGoal: shownIf(({ above }) => above?.goalId !== undefined),
+    toProject: shownIf(
+      ({ above }) => above !== undefined && above.goalId === undefined,
     ),
   };
 
@@ -75,12 +91,14 @@ export class GoalListScreenCode extends ScreenCode<Screen, AppUser> {
       await read(ListNestedGoalsUcDef, { goalId }),
     );
     if (goals === undefined) return ok({});
-    const within = goals[0]?.within.at(-1)?.name;
+    const path = goals[0]?.within ?? [];
+    const within = path.at(-1)?.name;
     const seen = goals.filter(({ state }) => closed || state === 'open');
     const hidden = goals.length - seen.length;
-    const { items, place } = pageOf(goalsInOrder(seen, order), page);
+    const { items, place } = pageOf(goalsInOrder(seen, order), { page });
     return ok({
       ...(within === undefined ? {} : { within }),
+      ...aboveOf(path),
       goals: items.map((goal) => ({
         projectId: goal.projectId,
         line: goalLine(goals.indexOf(goal) + 1, goal, subject?.uuid),

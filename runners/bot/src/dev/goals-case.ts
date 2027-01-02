@@ -3,11 +3,11 @@ import type { ChatCase } from 'dmg-ui/tg-bot/testing';
 /** Кейс «Целей»: Сауле смотрит, Нурлан ведёт проект, он и принимает. */
 export const goalsCase: ChatCase = {
   title: 'Цели',
-  version: 1,
+  version: 2,
   steps: [
     {
       who: 'saule',
-      path: ['/start', 'Проекты', 'Цели'],
+      path: ['/start', 'Проекты', '4. 🎯 Чек — ждёт приёмки'],
       expect: ['4. Чек', 'Сдана, ждёт приёмки', 'Как проверить'],
       expectBtn: ['Все цели', 'История', 'К проекту', 'Все дела', 'Назад'],
       absentBtn: ['Принять', 'Вернуть'],
@@ -47,7 +47,7 @@ export const goalsCase: ChatCase = {
     { who: 'saule', press: 'Назад', expect: 'Ведёт: Нурлан' },
     {
       who: 'nurlan',
-      path: ['/start', 'Проекты', 'Цели'],
+      path: ['/start', 'Проекты', '4. 🎯 Чек — ждёт твоей приёмки'],
       expect: '4. Чек',
       expectBtn: ['Принять', 'Вернуть'],
     },

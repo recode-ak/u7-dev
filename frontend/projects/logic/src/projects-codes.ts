@@ -10,6 +10,7 @@ import {
   ProjectCardScreenDef,
   ProjectHistoryScreenDef,
   ProjectListScreenDef,
+  ProjectMoreScreenDef,
   ProjectOptionsScreenDef,
   ProjectsUiModuleDef,
   ProjectWorkScreenDef,
@@ -143,6 +144,13 @@ export const projectsCodes = (source: ProjectsSource): CodeLoaders =>
       TaskCardScreenDef,
       async () =>
         new (await import('./see-projects/task-card.scode')).TaskCardScreenCode(
+          source,
+        ),
+    ),
+    CodeLoader.screen(
+      ProjectMoreScreenDef,
+      async () =>
+        new (await import('./shared/project-more.scode')).ProjectMoreScreenCode(
           source,
         ),
     ),

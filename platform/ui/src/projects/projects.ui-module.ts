@@ -18,6 +18,7 @@ import { GoalListScreenDef } from './shared/goal-list.screen';
 import { GoalOptionsScreenDef } from './shared/goal-options.screen';
 import { ProjectCardScreenDef } from './shared/project-card.screen';
 import { ProjectListScreenDef } from './shared/project-list.screen';
+import { ProjectMoreScreenDef } from './shared/project-more.screen';
 import { ProjectOptionsScreenDef } from './shared/project-options.screen';
 import { SummaryTimesScreenDef } from './shared/summary-times.screen';
 // gen:imports
@@ -44,6 +45,7 @@ export const ProjectsUiModuleDef = UiModuleDef.define({
     GoalOptionsScreenDef,
     ProjectOptionsScreenDef,
     TaskCardScreenDef,
+    ProjectMoreScreenDef,
     // gen:screens
   ],
   stories: [

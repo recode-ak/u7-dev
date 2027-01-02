@@ -142,6 +142,11 @@ export const EditProjectScreenDef = ScreenDef.define({
       fields: [PROJECT_FIELDS.due, DUE_REASON],
       to: CARD,
     },
+    toProject: {
+      label: 'К проекту',
+      description: 'Ничего не менять и вернуться на карточку проекта.',
+      to: (): readonly AnyScreenDef[] => [ProjectCardScreenDef],
+    },
   },
   // Занятое имя и нехватка причины возвращают к полю (у срока впервые поля причины нет — к проекту), проекта у нас нет — к списку, остальное — к странице проекта.
   catches: [

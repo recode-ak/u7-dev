@@ -15,6 +15,7 @@ import { ProjectHistoryScreenDef } from '../see-projects/project-history.screen'
 import { TaskCardScreenDef } from '../see-projects/task-card.screen';
 import { ByAgent } from './by-agent';
 import { DeedAbove, DeedPath } from './deed-path';
+import { DeedId, DeedRow, DeedsUnread } from './deed-row';
 import { GoalCount } from './goal-count';
 import {
   ACCEPT_FIELDS,
@@ -81,21 +82,13 @@ const Goal = v.object({
   ),
 });
 
-const DeedId = F.uuid('цели или задачи');
 /** Цели внутри и задачи — одним списком: у строк общий счёт и общие страницы. */
 const Deed = v.object({
-  id: DeedId,
+  ...DeedRow,
   group: v.pipe(
     v.picklist(['goals', 'tasks', 'closedGoals']),
     v.description('Открытая цель внутри, открытая задача или закрытая цель'),
   ),
-  number: v.pipe(
-    v.number(),
-    v.description('Цель — которая по плану, задача — которая среди открытых'),
-  ),
-  name: v.pipe(v.string(), v.description('Имя цели или что сделать')),
-  words: v.pipe(v.string(), v.description('Чей ход или что с целью')),
-  line: v.pipe(v.string(), v.description('То же одной короткой строкой')),
 });
 
 const BAKERY = 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b';
@@ -227,10 +220,7 @@ export const GoalCardScreenDef = ScreenDef.define({
         'Сколько задач сделано и сколько их с открытыми; нет — их не было или не прочитать',
       ),
     ),
-    unread: v.pipe(
-      v.optional(v.array(v.picklist(['goals', 'tasks']))),
-      v.description('Что внутри сейчас не прочитать; нет — прочитано всё'),
-    ),
+    unread: DeedsUnread,
     waiting: v.pipe(
       v.optional(F.uuid('цели')),
       v.description('Другая цель рядом, которая ждёт приёмки; нет — таких нет'),

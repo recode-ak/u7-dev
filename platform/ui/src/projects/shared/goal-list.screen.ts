@@ -2,11 +2,15 @@ import { ListNestedGoalsUcDef } from '@u7-dev/domain/projects/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { DeedAbove } from './deed-path';
 import { GoalCardScreenDef } from './goal-card.screen';
 import { GoalOptionsScreenDef } from './goal-options.screen';
 import { GoalsPlace, pageNumber } from './goal-place';
+import { ProjectCardScreenDef } from './project-card.screen';
+import { ProjectListScreenDef } from './project-list.screen';
 
 const ID = 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b';
+const PAYMENT = '6b2d8e14-9c3f-4a7b-8d20-1e5f7a9c3b21';
 const GoalId = F.uuid('цели');
 const LIST = (): readonly AnyScreenDef[] => [GoalListScreenDef];
 
@@ -21,6 +25,12 @@ export const GoalListScreenDef = ScreenDef.define({
     within: v.pipe(
       v.optional(v.string()),
       v.description('Имя проекта или цели, внутри которой они; нет — их нет'),
+    ),
+    above: v.pipe(
+      v.optional(DeedAbove),
+      v.description(
+        'Сам проект или цель, внутри которой они; нет — их нет или не прочитать',
+      ),
     ),
     goals: v.pipe(
       v.optional(
@@ -71,6 +81,21 @@ export const GoalListScreenDef = ScreenDef.define({
       description: 'Порядок и показ закрытых.',
       to: (): readonly AnyScreenDef[] => [GoalOptionsScreenDef],
     },
+    toGoal: {
+      label: 'К цели',
+      description: 'Карточка цели, внутри которой эти цели.',
+      to: (): readonly AnyScreenDef[] => [GoalCardScreenDef],
+    },
+    toProject: {
+      label: 'К проекту',
+      description: 'Карточка проекта, внутри которого эти цели.',
+      to: (): readonly AnyScreenDef[] => [ProjectCardScreenDef],
+    },
+    all: {
+      label: 'Все дела',
+      description: 'К списку того, чем занята компания.',
+      to: (): readonly AnyScreenDef[] => [ProjectListScreenDef],
+    },
   },
   examples: {
     several: {
@@ -79,9 +104,10 @@ export const GoalListScreenDef = ScreenDef.define({
       params: { goalId: ID },
       data: {
         within: 'Сайт пекарни',
+        above: { projectId: ID },
         goals: [
           {
-            projectId: '6b2d8e14-9c3f-4a7b-8d20-1e5f7a9c3b21',
+            projectId: PAYMENT,
             line: '2. Оплата — ждёт приёмки',
           },
           {
@@ -102,6 +128,7 @@ export const GoalListScreenDef = ScreenDef.define({
       params: { goalId: ID, page: 2 },
       data: {
         within: 'Сайт пекарни',
+        above: { projectId: ID },
         goals: [
           {
             projectId: '9e4f1b76-2a8d-4c6e-b135-7d0c2f8e5a32',
@@ -112,11 +139,31 @@ export const GoalListScreenDef = ScreenDef.define({
         more: true,
       },
     },
+    inGoal: {
+      label: 'Цели внутри цели',
+      description: 'Вверх — к ней, а не к проекту.',
+      params: { goalId: PAYMENT },
+      data: {
+        within: 'Оплата',
+        above: { goalId: ID, projectId: PAYMENT },
+        goals: [
+          {
+            projectId: '9e4f1b76-2a8d-4c6e-b135-7d0c2f8e5a32',
+            line: '1. Договор с банком — в работе',
+          },
+        ],
+      },
+    },
     hidden: {
       label: 'Открытых нет, закрытые скрыты',
       description: 'Показать их можно в «Опциях».',
       params: { goalId: ID, closed: false },
-      data: { within: 'Сайт пекарни', goals: [], hidden: 2 },
+      data: {
+        within: 'Сайт пекарни',
+        above: { projectId: ID },
+        goals: [],
+        hidden: 2,
+      },
     },
     none: {
       label: 'Целей нет',

@@ -65,14 +65,20 @@ const elsewhere = async (uc: string, change: object) => {
   }
 };
 
+/** «Изменить» — в «Ещё о проекте», не на самой карточке. */
+const change = async (who: ReturnType<BotWorld['person']>) => {
+  await who.press('Ещё о проекте');
+  await who.press('Изменить');
+};
+
 /** Руководитель завёл проект для пекарни и открыл «Изменить». */
 const editing = async (name = 'Сайт пекарни', due = '15.07.2027') => {
   await say('/start');
   const leader = world.person('nurbolat');
   await leader.press('Проекты');
   // Первый заводят прямо отсюда, следующие — из списка.
-  if (leader.labels().includes('Все проекты')) {
-    await leader.press('Все проекты');
+  if (leader.labels().includes('Все дела')) {
+    await leader.press('Все дела');
   }
   await leader.press('Завести проект');
   for (const text of [name, 'Заказы с сайта.', 'Пекарня']) {
@@ -80,7 +86,7 @@ const editing = async (name = 'Сайт пекарни', due = '15.07.2027') => 
   }
   await (due === '' ? leader.press('Без срока') : say(due));
   await leader.press('✅ Отправить');
-  await leader.press('Изменить');
+  await change(leader);
   return leader;
 };
 
@@ -126,6 +132,7 @@ describe('«Изменить»', () => {
     await leader.press('Без причины');
     await leader.press('✅ Отправить');
     expect(leader.last().text).toContain('Готово, изменил.');
+    await leader.press('Ещё о проекте');
     await leader.press('История');
     expect(leader.last().text).toContain('Имя: Сайт булочной');
     expect(leader.last().text).not.toContain('Причина');
@@ -136,11 +143,12 @@ describe('«Изменить»', () => {
     await leader.press('Назад');
     await leader.press('Опции');
     await leader.press('По сроку');
-    await leader.press('Изменить');
+    await change(leader);
     await leader.press('Имя');
     await say('Сайт булочной');
     await leader.press('Без причины');
     await leader.press('✅ Отправить');
+    await leader.press('Ещё о проекте');
     await leader.press('Опции');
     expect(leader.last().text).toContain('Порядок: по сроку');
   });
@@ -168,7 +176,7 @@ describe('«Изменить»', () => {
     await leader.press('✅ Отправить');
     expect(leader.last().text).toContain('Срок сняли');
 
-    await leader.press('Изменить');
+    await change(leader);
     await leader.press('Срок');
     expect(leader.last().text).toContain('Шаг 1/2');
     expect(leader.labels()).not.toContain('Без срока');
@@ -190,6 +198,7 @@ describe('«Изменить»', () => {
       'Пока ты писал, срок поменял кто-то другой.',
     );
     expect(leader.last().text).toContain('Срок: 1 июля 2027');
+    await leader.press('Ещё о проекте');
     expect(leader.labels()).toContain('Изменить');
   });
 
@@ -239,6 +248,7 @@ describe('«Изменить»', () => {
     await leader.press('✅ Отправить');
     expect(leader.last().text).toContain('Проект уже закрыт');
     expect(leader.last().text).toContain('Проект остановлен');
+    await leader.press('Ещё о проекте');
     expect(leader.labels()).not.toContain('Изменить');
   });
 
@@ -265,6 +275,7 @@ describe('«Изменить»', () => {
     const saule = world.person('saule');
     await saule.press('Проекты');
     expect(saule.last().text).toContain('Сайт пекарни');
+    await saule.press('Ещё о проекте');
     expect(saule.labels()).not.toContain('Изменить');
 
     await saule.press('История');
@@ -274,6 +285,7 @@ describe('«Изменить»', () => {
     expect(text).toContain('Причина: Ждём камеру.');
     expect(text.indexOf('Срок:')).toBeLessThan(text.indexOf('Проект заведён'));
     await saule.press('Назад');
+    await saule.press('К проекту');
     expect(saule.last().text).toContain('Ведёт: Нурболат');
   });
 });
@@ -314,11 +326,12 @@ describe('«Изменить», проект заведён мимо бота', 
 
   it('ведёт, но не координатор: меняет свой, заводить не может', async () => {
     const manager = await opened('Сайт пекарни');
+    await manager.press('Ещё о проекте');
     expect(manager.labels()).toContain('Изменить');
-    await manager.press('Все проекты');
+    await manager.press('Все дела');
     expect(manager.labels()).not.toContain('Завести проект');
     await manager.press('Сайт пекарни');
-    await manager.press('Изменить');
+    await change(manager);
     await manager.press('Имя');
     await sayAs(made, 'nurbolat', FROM, 'Сайт булочной');
     await sayAs(made, 'nurbolat', FROM, 'Так зовём.');
@@ -329,7 +342,7 @@ describe('«Изменить», проект заведён мимо бота', 
 
   it('имя и результат длиннее наших пределов — срок всё равно меняется', async () => {
     const manager = await opened('я'.repeat(61));
-    await manager.press('Изменить');
+    await change(manager);
     expect(manager.last().text).toContain('Прежнее останется в истории.');
     await manager.press('Имя');
     expect(manager.last().text).toContain('Шаг 1/2: Имя');

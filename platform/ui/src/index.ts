@@ -39,6 +39,7 @@ export {
 } from './projects/shared/goal-steps.const';
 export { ProjectCardScreenDef } from './projects/shared/project-card.screen';
 export { ProjectListScreenDef } from './projects/shared/project-list.screen';
+export { ProjectMoreScreenDef } from './projects/shared/project-more.screen';
 export { ProjectOptionsScreenDef } from './projects/shared/project-options.screen';
 export { SummaryTimesScreenDef } from './projects/shared/summary-times.screen';
 export {
