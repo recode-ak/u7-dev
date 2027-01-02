@@ -1,22 +1,20 @@
 import type { ProjectListScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
-import { briefLine } from './deed-line';
-import { GOAL_SIGN } from './path-lines';
+import { pointLine } from './deed-line';
 
 type Waiting = NonNullable<DataOf<typeof ProjectListScreenDef>['waiting']>;
-type Deed = Waiting['first'][number];
+/** Слов нет — их сказал заголовок группы. */
+type Deed = Omit<Waiting['first'][number], 'words'> & {
+  readonly words?: string | undefined;
+};
 
 const DEEPER = '   ';
 export const PLACES_UNREAD = 'Где стоят эти дела, сейчас не открывается.';
 
-/**
- * Кого ждёт дело, ниже — где оно стоит: целиком, чтобы два «Договора» не
- * спутать. `mark` — номер или точка.
- */
-export const waitingLines = (text: TextBuilder, mark: string, deed: Deed) => {
-  const sign = deed.kind === 'goal' ? `${GOAL_SIGN} ` : '';
-  text.line().text(`${mark} ${sign}${briefLine(deed)}`);
+/** Кого ждёт дело, ниже — где оно стоит: целиком, чтобы два «Договора» не спутать. */
+export const waitingLines = (text: TextBuilder, deed: Deed) => {
+  text.line().text(pointLine(deed, deed.kind === 'goal'));
   if (deed.place !== undefined) {
     text.line().text(`${DEEPER}${deed.place.join(' › ')}`);
   }

@@ -10,9 +10,9 @@ const clip = (text: string, room: number): string =>
         .replace(/[\uD800-\uDBFF]$/, '')
         .trimEnd()}…`;
 
-/** Имя человека внутри состояния: длинное не оставило бы места самому делу. */
-const PERSON = 20;
-export const shortPerson = (name: string): string => clip(name, PERSON);
+/** Имя человека или места после дела: длинное не оставило бы места ему самому. */
+const AFTER = 20;
+export const shortName = (name: string): string => clip(name, AFTER);
 
 /** Имя и состояние; не помещаются — короче становится имя. */
 export const namedLine = (name: string, step?: string, before = ''): string => {

@@ -74,19 +74,17 @@ export class CurrentDeedsScreenCode extends ScreenCode<Screen, AppUser> {
     if (found === undefined) return ok({});
     const { goals, tasks } = currentDeeds(found);
     const all = [
-      ...goals.map(({ projectId: id, name }, index): Deed => {
-        const number = index + 1;
-        return {
+      ...goals.map(
+        ({ projectId: id, name }): Deed => ({
           id,
           group: 'goals',
-          number,
           name,
-          line: namedLine(name, undefined, `${number}. ${GOAL_MARK}`),
-        };
-      }),
+          line: namedLine(name, undefined, GOAL_MARK),
+        }),
+      ),
       ...tasks.map(
-        (task, index): Deed => ({
-          ...taskRow(task, goals.length + index, subject?.uuid),
+        (task): Deed => ({
+          ...taskRow(task, subject?.uuid, ''),
           group: 'tasks',
         }),
       ),

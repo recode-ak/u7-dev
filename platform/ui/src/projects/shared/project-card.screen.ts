@@ -13,6 +13,7 @@ import { NewProjectScreenDef } from '../run-projects/new-project.screen';
 import { CurrentDeedsScreenDef } from '../see-projects/current-deeds.screen';
 import { DaySummariesScreenDef } from '../see-projects/day-summaries.screen';
 import { TaskCardScreenDef } from '../see-projects/task-card.screen';
+import { WholeTreeScreenDef } from '../see-projects/whole-tree.screen';
 import { CanStart } from './can-start';
 import { DeedId, DeedRow, DeedsUnread } from './deed-row';
 import { GoalCardScreenDef } from './goal-card.screen';
@@ -25,6 +26,15 @@ import { ProjectsPlace } from './projects-place';
 
 const CARD = (): readonly AnyScreenDef[] => [ProjectCardScreenDef];
 
+/** Закрытые не в счёт: карточка говорит о том, что ещё идёт. */
+const GoalsInside = v.object({
+  open: v.pipe(v.number(), v.description('Сколько открыто')),
+  submitted: v.pipe(
+    v.optional(v.number()),
+    v.description('Сколько из них ждут приёмки; нет — ни одной'),
+  ),
+});
+
 const DeedRowBrief = v.object({ name: DeedRow.name, words: DeedRow.words });
 
 /** Задачи проекта и его цели — одним списком: у каждой строки своя кнопка. */
@@ -33,6 +43,10 @@ const Deed = v.object({
   group: v.pipe(
     v.picklist(['tasks', 'goals']),
     v.description('Открытая задача прямо в проекте или открытая цель'),
+  ),
+  inside: v.pipe(
+    v.optional(GoalsInside),
+    v.description('Цели прямо внутри цели; нет — открытых там нет'),
   ),
   tasks: v.pipe(
     v.optional(v.array(DeedRowBrief)),
@@ -72,10 +86,9 @@ const TASKS = [
   {
     id: 'a1f6c3d7-5e28-4b90-8c14-92d0e7b3f586',
     group: 'tasks',
-    number: 1,
     name: 'Проверить заказ с телефона на настоящих iPhone и Android',
     words: 'никто не взял',
-    line: '1. Проверить заказ с телефона на настоящих iPho… — никто не взял',
+    line: '– Проверить заказ с телефона на настоящих iPho… — никто не взял',
   },
 ] as const;
 const GOALS = [
@@ -203,6 +216,12 @@ export const ProjectCardScreenDef = ScreenDef.define({
         'Сколько целей проекта и задач в нём и в этих целях закрыто; снятые не в счёт; нуля нет',
       ),
     ),
+    beyond: v.pipe(
+      v.optional(v.literal(true)),
+      v.description(
+        'Открыто больше, чем помещается на одну карточку, или есть открытое глубже целей проекта; нет — видно всё или не прочитать',
+      ),
+    ),
     unread: DeedsUnread,
   }),
   actions: {
@@ -227,6 +246,12 @@ export const ProjectCardScreenDef = ScreenDef.define({
       label: 'Итоги дней',
       description: 'Что сделали за последний день; прежние листают.',
       to: (): readonly AnyScreenDef[] => [DaySummariesScreenDef],
+    },
+    wholeTree: {
+      label: 'Всё дерево',
+      description:
+        'Все открытые цели и задачи с номерами; кнопка видна, когда на карточку они не поместились.',
+      to: (): readonly AnyScreenDef[] => [WholeTreeScreenDef],
     },
     about: {
       label: 'Ещё о проекте',
@@ -265,8 +290,17 @@ export const ProjectCardScreenDef = ScreenDef.define({
         ...SEEN,
         projectId: BAKERY,
         project: PROJECT,
-        deeds: [...TASKS, GOALS[0], { ...GOALS[1], ...DELIVERY_TASKS }],
+        deeds: [
+          ...TASKS,
+          { ...GOALS[0], inside: { open: 1 } },
+          {
+            ...GOALS[1],
+            inside: { open: 2, submitted: 1 },
+            ...DELIVERY_TASKS,
+          },
+        ],
         finished: { goals: 8, tasks: 11 },
+        beyond: true,
       },
     },
     firstPage: {
@@ -283,6 +317,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
         page: 1,
         more: true,
         finished: { tasks: 1 },
+        beyond: true,
       },
     },
     nextPage: {
@@ -298,6 +333,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
         page: 2,
         more: true,
         finished: { goals: 1 },
+        beyond: true,
       },
     },
     moved: {

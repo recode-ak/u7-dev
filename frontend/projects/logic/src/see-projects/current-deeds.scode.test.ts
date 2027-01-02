@@ -60,17 +60,15 @@ it('цели, за ними задачи; слово, чей ход, — тол�
       {
         id: WINDOW.projectId,
         group: 'goals',
-        number: 1,
         name: 'Навести порядок в витрине',
-        line: '1. 🎯 Навести порядок в витрине',
+        line: '🎯 Навести порядок в витрине',
       },
       {
         id: CHAIRS.taskId,
         group: 'tasks',
-        number: 2,
         name: 'Заказать стулья',
         words: 'никто не взял',
-        line: '2. Заказать стулья — никто не взял',
+        line: 'Заказать стулья — никто не взял',
       },
     ],
   });
@@ -88,7 +86,7 @@ it('служебных задач нашего приложения нет, чу
     ],
   );
   expect((await data()).deeds?.map(({ line }) => line)).toEqual([
-    '1. Проверить группу — ведёт приложение',
+    'Проверить группу — ведёт приложение',
   ]);
 });
 
@@ -101,8 +99,8 @@ it('девять дел — две страницы; порядок «Дел» �
   expect(await names()).toEqual(['open', 'more', 'all']);
   const next = await go('more');
   expect(next).toEqual(at({ ...view, page: 2 }));
-  expect((await data({ page: 2 })).deeds?.map(({ number }) => number)).toEqual([
-    9,
+  expect((await data({ page: 2 })).deeds?.map(({ name }) => name)).toEqual([
+    'Дело 8',
   ]);
   expect(await names({ page: 2 })).toEqual(['open', 'first', 'all']);
   expect(await roadOf(kit, MANAGER).go(next, 'first')).toEqual(

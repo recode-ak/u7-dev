@@ -108,18 +108,16 @@ describe('задачи цели', () => {
       {
         id: testUuid('Проверить вход'),
         group: 'tasks',
-        number: 1,
         name: 'Проверить вход',
         words: 'никто не взял',
-        line: '1. Проверить вход — никто не взял',
+        line: '– Проверить вход — никто не взял',
       },
       {
         id: testUuid('Сервер ждёт'),
         group: 'tasks',
-        number: 2,
         name: 'Сервер ждёт',
         words: 'ведёт агент',
-        line: '2. Сервер ждёт — ведёт агент',
+        line: '– Сервер ждёт — ведёт агент',
       },
     ]);
     for (const { id } of seen.deeds ?? []) {
@@ -167,7 +165,7 @@ describe('задачи цели', () => {
       const [deed] = (await data()).deeds ?? [];
       expect(deed?.words).toBe(`делает ${name}`);
       expect(deed?.line.length).toBeLessThanOrEqual(64);
-      expect(deed?.line).toStartWith('1. Проверить вход');
+      expect(deed?.line).toStartWith('– Проверить вход');
       expect(deed?.line).toContain(' — делает Константин');
     },
   );
@@ -225,7 +223,7 @@ describe('цели внутри', () => {
     expect((await data()).deeds).toMatchObject([
       { group: 'goals', line: '3. 🎯 Чек — ждёт приёмки' },
       { group: 'goals', line: '2. 🎯 Форма — впереди' },
-      { group: 'tasks', line: '1. Вход — никто не взял' },
+      { group: 'tasks', line: '– Вход — никто не взял' },
       { group: 'closedGoals', line: '4. 🎯 Чат — остановлена' },
       { group: 'closedGoals', line: '1. 🎯 Корзина — принята' },
     ]);
@@ -375,7 +373,7 @@ describe('страницы', () => {
 
     const second = at({ page: 2 });
     const rest = await data(second);
-    expect(rest.deeds).toMatchObject([{ number: 9, name: 'Дело 9' }]);
+    expect(rest.deeds).toMatchObject([{ name: 'Дело 9' }]);
     expect(rest).not.toHaveProperty('more');
     expect(await act('first', {}, second)).toMatchObject({
       address: { params: { projectId: GOAL.projectId, page: 1 } },
@@ -394,7 +392,7 @@ describe('страницы', () => {
     nine();
     expect(await data(at({ page: 7 }))).toMatchObject({
       page: 2,
-      deeds: [{ number: 9 }],
+      deeds: [{ name: 'Дело 9' }],
     });
     tasks(task('Вход'));
     expect(await data(at({ page: 7 }))).toMatchObject({

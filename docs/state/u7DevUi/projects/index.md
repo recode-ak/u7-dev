@@ -15,9 +15,9 @@
 | Вид | Узлов |
 |---|---|
 | Сторис | 3 |
-| Экран | 18 |
+| Экран | 19 |
 | Уведомление | 2 |
-| Действие экрана | 103 |
+| Действие экрана | 110 |
 | Вклад | 2 |
 | Вариант вклада | 5 |
 
@@ -51,6 +51,7 @@
 | [Задача](taskCard.md) `taskCard` | Где стоит задача, кто её делает, кто и когда поставил. | examples: offered, mine, given, seen, deep, inProject, inCurrent, deepInCurrent, apart, closed, unread, gone, silent |
 | [Кого ждут дела](waitingDeeds.md) `waitingDeeds` | Сданные цели и ничьи задачи всей компании: что ждёт читателя, что никто не взял, что примут другие. | examples: several, nextPage, none, goalsSilent, tasksSilent, placesSilent, silent |
 | [Итоги недель](weekReports.md) `weekReports` | Итог одной недели — о компании, проекте или цели: что сделано, что стоит и что мешает; соседние недели листают. | examples: company, project, companyDeeds, projectDeeds, goalDeeds, quietDeeds, rowless, insideDepartment, insideUpper, innerProjects, missing, countOnly, waiting, gathering, quiet, noData, untold, recordsOnly, empty, silent |
+| [Всё дерево](wholeTree.md) `wholeTree` | Открытые цели и задачи проекта на любой глубине, по плану и с номерами. | examples: threeSteps, nextPage, outside, none, completed, outsideStopped, projectSilent, projectSilentEmpty, goalsSilent, tasksSilent, silent |
 
 ## Уведомление
 

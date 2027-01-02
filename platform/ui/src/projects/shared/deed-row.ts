@@ -7,8 +7,8 @@ export const DeedId = F.uuid('цели или задачи');
 export const DeedRow = {
   id: DeedId,
   number: v.pipe(
-    v.number(),
-    v.description('Цель — которая по плану, задача — которая среди открытых'),
+    v.optional(v.number()),
+    v.description('Которая цель по плану, закрытые в счёт; нет — это задача'),
   ),
   name: v.pipe(v.string(), v.description('Имя цели или что сделать')),
   words: v.pipe(v.string(), v.description('Чей ход или что с целью')),

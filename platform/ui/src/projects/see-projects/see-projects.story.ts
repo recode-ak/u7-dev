@@ -18,6 +18,7 @@ import { ReportPartsScreenDef } from './report-parts.screen';
 import { TaskCardScreenDef } from './task-card.screen';
 import { WaitingDeedsScreenDef } from './waiting-deeds.screen';
 import { WeekReportsScreenDef } from './week-reports.screen';
+import { WholeTreeScreenDef } from './whole-tree.screen';
 // gen:imports
 
 /**
@@ -50,6 +51,7 @@ export const SeeProjectsStoryDef = StoryDef.define({
     TaskCardScreenDef,
     WaitingDeedsScreenDef,
     CurrentDeedsScreenDef,
+    WholeTreeScreenDef,
     // gen:screens
   ],
   leads: () => [DiscussOrderStoryDef, RunProjectsStoryDef, HandleTaskStoryDef],

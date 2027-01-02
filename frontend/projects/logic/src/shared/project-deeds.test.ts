@@ -107,10 +107,9 @@ describe('что внутри проекта', () => {
       {
         id: testUuid('Купить домен'),
         group: 'tasks',
-        number: 1,
         name: 'Купить домен',
         words: 'никто не взял',
-        line: '1. Купить домен — никто не взял',
+        line: '– Купить домен — никто не взял',
       },
       {
         id: testUuid('Оплата'),
@@ -148,6 +147,34 @@ describe('что внутри проекта', () => {
     expect((await data(at(), MANAGER)).deeds).toMatchObject([
       { words: 'ждёт твоей приёмки', tasks: [{ words: 'делаешь ты' }] },
     ]);
+  });
+
+  it('у цели с открытыми целями внутри — сколько их и сколько ждут приёмки', async () => {
+    const count = { accepted: 1, done: 1, submitted: 0, started: 1 };
+    goals(
+      goal('Ждут', {
+        goals: { ...count, submitted: 1, total: 4, stopped: 2 },
+      }),
+      goal('Не ждут', { goals: { ...count, total: 4, stopped: 0 } }),
+      goal('Закрыты', {
+        goals: { ...count, started: 0, total: 2, stopped: 1 },
+      }),
+      goal('Пустая'),
+    );
+    const asked = async () => {
+      const { deeds = [] } = await data();
+      return deeds.map(({ name, inside }) => [name, inside]);
+    };
+    expect(await asked()).toEqual([
+      ['Ждут', { open: 2, submitted: 1 }],
+      ['Не ждут', { open: 2 }],
+      ['Закрыты', undefined],
+      ['Пустая', undefined],
+    ]);
+    // Счёт приходит с самой целью: отдельно о нём не спрашиваем.
+    expect(
+      kit.ucs.calls.filter(({ uc }) => uc === 'listNestedGoals'),
+    ).toHaveLength(1);
   });
 
   it('строка открывает: задача — свою карточку, цель — свою', async () => {
@@ -338,6 +365,91 @@ describe('кнопки карточки', () => {
     );
     expect((await data()).canStart).toBe(true);
     expect(await names()).not.toContain('start');
+  });
+});
+
+describe('«Всё дерево»', () => {
+  const inner = (more: Partial<NonNullable<NestedGoal['goals']>> = {}) => ({
+    goals: {
+      ...{ accepted: 0, done: 0, submitted: 0, started: 0, stopped: 0 },
+      total: 1,
+      ...more,
+    },
+  });
+  const accepted = { state: 'completed', step: 'accepted' } as const;
+  const seen = async (address = at()) =>
+    (await names(address)).includes('wholeTree');
+
+  it('всё открытое видно на карточке — кнопки нет', async () => {
+    expect(await seen()).toBe(false);
+    goals(...many(6, 'Цель').map((name) => goal(name)));
+    tasks(
+      ...many(8, 'Дело').map((text) => task(text)),
+      ...many(3, 'Счёт').map((text) => task(text, 'Цель 1')),
+      task('Чужая', 'Другой проект'),
+      closed('а', 'done', 'Цель 1'),
+    );
+    expect(await seen()).toBe(false);
+  });
+
+  it('седьмая цель закрыта — открытые видны все, кнопки нет', async () => {
+    goals(goal('Чек', accepted), ...many(6, 'Цель').map((name) => goal(name)));
+    expect(await seen()).toBe(false);
+  });
+
+  it.each<[string, () => unknown]>([
+    [
+      'девятая задача прямо в проекте',
+      () => tasks(...many(9, 'Дело').map((text) => task(text))),
+    ],
+    [
+      'четвёртая задача у цели',
+      () => tasks(...many(4, 'Счёт').map((text) => task(text, 'Форма'))),
+    ],
+    ['седьмая цель', () => goals(...many(7, 'Цель').map((name) => goal(name)))],
+    ['цель внутри цели', () => goals(goal('Форма', inner()))],
+    [
+      'открытая цель внутри закрытой',
+      () => goals(goal('Форма', { ...accepted, ...inner() })),
+    ],
+    [
+      'открытая задача внутри закрытой цели',
+      () => {
+        goals(goal('Форма', accepted));
+        tasks(task('Вход', 'Форма'));
+      },
+    ],
+  ])('%s — кнопка есть', async (_what, given) => {
+    goals(goal('Форма'));
+    given();
+    expect(await seen()).toBe(true);
+    expect(await seen(at({ page: 2 }))).toBe(true);
+  });
+
+  it('внутри целей всё закрыто — кнопки нет: дерево показало бы то же', async () => {
+    goals(
+      goal('Форма', inner({ accepted: 2, done: 1, total: 3 })),
+      goal('Чек', { ...accepted, ...inner({ accepted: 1 }) }),
+    );
+    expect(await seen()).toBe(false);
+  });
+
+  it('проект закрыт — кнопки нет', async () => {
+    goals(goal('Форма', inner()));
+    kit.ucs.answer(GetProjectUcDef, ok({ ...PROJECT, state: 'completed' }));
+    expect(await seen()).toBe(false);
+  });
+
+  it('ведёт к дереву этого проекта в том же порядке «Дел», без страницы', async () => {
+    goals(...many(7, 'Цель').map((name) => goal(name)));
+    const view = { order: 'due', closed: true } as const;
+    expect(await act('wholeTree', {}, at({ ...view, page: 2 }))).toHaveProperty(
+      'address',
+      {
+        screen: 'u7DevUi/projects/wholeTree',
+        params: { projectId: PROJECT_ID, ...view },
+      },
+    );
   });
 });
 

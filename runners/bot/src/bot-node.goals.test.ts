@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import {
   AcceptGoalUcDef,
+  AddGoalUcDef,
   AssignManagerUcDef,
   CompleteProjectUcDef,
   CreateTaskUcDef,
@@ -429,7 +430,7 @@ describe('задачи цели', () => {
     await leader.press('По сроку');
     await leader.press('1. u7-dev');
     await leader.press('3. 🎯 Вход — в работе');
-    await pressRow(leader, '1. Проверить вход');
+    await pressRow(leader, '– Проверить вход');
     expect(leader.last().text).toContain('🎯 Вход ›\nПроверить вход');
 
     await leader.press('Все дела');
@@ -470,7 +471,7 @@ describe('задачи цели', () => {
     ]);
 
     await leader.press('Кого ждут дела · 4');
-    expect(leader.last().text).toContain('Ждёт тебя\n1. ');
+    expect(leader.last().text).toContain('Ждёт тебя\n• 🎯 ');
     expect(leader.last().text).toContain('u7-dev › Вход');
     const label = leader.labels().find((one) => one.includes('Проверить вход'));
     await leader.press(label ?? 'Проверить вход');
@@ -480,8 +481,8 @@ describe('задачи цели', () => {
 
     await leader.press('Все дела');
     await leader.press('Текущие · 1');
-    expect(leader.last().text).toContain('Задачи\n1. Заказать стулья · ');
-    await pressRow(leader, '1. Заказать стулья');
+    expect(leader.last().text).toContain('Задачи\n• Заказать стулья · ');
+    await pressRow(leader, 'Заказать стулья');
     expect(leader.last().text).toStartWith('Заказать стулья\n');
     await leader.press('К «Текущим»');
     expect(leader.last().text).toStartWith('Текущие\n');
@@ -497,7 +498,7 @@ describe('задачи цели', () => {
     await acceptUsual();
     await leader.press('Все дела');
     await leader.press('Кого ждут дела · 1');
-    const name = first.replace(/^1\. 🎯 /, '');
+    const name = first.replace('🎯 ', '');
     expect(leader.last().text).not.toContain(name);
   });
 
@@ -510,13 +511,13 @@ describe('задачи цели', () => {
     const leader = world.person('nurbolat');
     await leader.press('Дела');
     await leader.press('1. u7-dev');
-    expect(leader.last().text).toContain('Задачи\n1. Купить домен · ');
+    expect(leader.last().text).toContain('Задачи\n– Купить домен · ');
     expect(leader.last().text).toMatch(
       /3\. 🎯 Вход · в работе\n +– Проверить вход · /,
     );
 
     await leader.press('3. 🎯 Вход — в работе');
-    await pressRow(leader, '1. Проверить вход');
+    await pressRow(leader, '– Проверить вход');
     expect(leader.labels()).toContain('Действия');
     await leader.press('К цели');
     expect(leader.last().text).toContain('🎯 3. Вход');
@@ -529,8 +530,47 @@ describe('задачи цели', () => {
     // Задача прямо в проекте открывается со своей строки.
     await leader.press('Назад');
     await leader.press('К проекту');
-    await pressRow(leader, '1. Купить домен');
+    await pressRow(leader, '– Купить домен');
     expect(leader.last().text).toContain('📁 u7-dev ›\nКупить домен');
+  });
+
+  it('проект → «Всё дерево» → вторая страница → задача → «К цели»', async () => {
+    const login = testUuid('login');
+    const first = testUuid('first');
+    await addGoals(PROJECT, [
+      {
+        ...goal(login, 'Вход'),
+        step: 'started',
+        goals: [goal(testUuid('button'), 'Кнопка')],
+      },
+    ]);
+    // Завели последней, а по плану она первая: номера обязаны сдвинуться.
+    await elsewhere(
+      AddGoalUcDef.command({
+        ...{ goalId: PROJECT, projectId: first, name: 'Макет' },
+        ...{ result: 'Видно, что делаем', before: RECEPTION },
+      }),
+    );
+    for (const no of [1, 2, 3, 4]) await addTask(PROJECT, `Дело ${no}`);
+    await addTask(login, 'Проверить вход');
+    await say('/start');
+    const leader = world.person('nurbolat');
+    await leader.press('Дела');
+    await leader.press('1. u7-dev');
+    expect(leader.last().text).toContain('4. 🎯 Вход · в работе');
+    await leader.press('Всё дерево');
+    expect(leader.last().text).toStartWith('📁 u7-dev ›\nВсё дерево\n');
+    expect(leader.last().text).toContain(
+      '1. 🎯 Макет · впереди\n2. 🎯 Приёмная · ждёт твоей приёмки\n3. 🎯 Проекты · ждёт твоей приёмки\n4. 🎯 Вход · в работе',
+    );
+
+    await leader.press('Ещё дела');
+    expect(leader.last().text).toContain('Внутри: 4. 🎯 Вход\n');
+    expect(leader.last().text).toContain('4.1. 🎯 Кнопка · ');
+    await pressRow(leader, '– Проверить вход');
+    expect(leader.last().text).toContain('🎯 Вход ›\nПроверить вход');
+    await leader.press('К цели');
+    expect(leader.last().text).toContain('🎯 4. Вход');
   });
 });
 

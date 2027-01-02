@@ -60,6 +60,35 @@ it('длинные имена — до 120 знаков и у цели, и у з
   }
 });
 
+describe('цели внутри цели', () => {
+  const goal = { id: ID, group: 'goals', number: 2, name: 'Оплата' } as const;
+  const text = (inside: object) =>
+    textOf({
+      deeds: [
+        {
+          ...goal,
+          words,
+          line: '2. …',
+          tasks: [{ name: 'Договор', words }],
+          ...inside,
+        },
+      ],
+    });
+
+  it.each([
+    [{ open: 2, submitted: 1 }, 'целей внутри: 2, ждут приёмки: 1'],
+    [{ open: 2 }, 'целей внутри: 2'],
+  ])('%o — «%s», строкой под целью', (inside, said) => {
+    expect(text({ inside })).toEndWith(
+      `2. 🎯 Оплата · ${words}\n      ${said}\n      – Договор · ${words}`,
+    );
+  });
+
+  it('открытых внутри нет — строки нет', () => {
+    expect(text({})).not.toContain('целей внутри');
+  });
+});
+
 describe('открытого нет', () => {
   const YET = 'Целей и задач пока нет.';
   const NOW = 'Открытых целей и задач сейчас нет.';

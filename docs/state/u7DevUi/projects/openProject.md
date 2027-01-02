@@ -28,12 +28,14 @@
 - Действие [К проекту](projectMore.md#toProject) на экране [Ещё о проекте](projectMore.md) → [Проект](projectCard.md)
 - Действие [К цели](taskCard.md#toGoal) на экране [Задача](taskCard.md) → [Проект](projectCard.md)
 - Действие [К проекту](taskCard.md#toProject) на экране [Задача](taskCard.md) → [Проект](projectCard.md)
+- Действие [К цели](wholeTree.md#toGoal) на экране [Всё дерево](wholeTree.md) → [Проект](projectCard.md)
+- Действие [К проекту](wholeTree.md#toProject) на экране [Всё дерево](wholeTree.md) → [Проект](projectCard.md)
 - Вариант [К проекту](index.md#acceptGoalTask/project) на экране [На мне](../polisTasks/myTasks.md) → [Проект](projectCard.md)
 - Вариант [К проекту](index.md#reworkGoalTask/project) на экране [На мне](../polisTasks/myTasks.md) → [Проект](projectCard.md)
 
 ## Переходы
 
-- [Проект](projectCard.md) → [Текущие](currentDeeds.md) (К «Текущим»), [Итоги дней](daySummaries.md) (Итоги дней), [Цель](goalCard.md) (Открыть дело), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (К началу списка, Ещё целей), [Дела](projectList.md) (Все дела), [Ещё о проекте](projectMore.md) (Ещё о проекте), [Задача](taskCard.md) (Открыть дело), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
+- [Проект](projectCard.md) → [Текущие](currentDeeds.md) (К «Текущим»), [Итоги дней](daySummaries.md) (Итоги дней), [Цель](goalCard.md) (Открыть дело), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (К началу списка, Ещё целей), [Дела](projectList.md) (Все дела), [Ещё о проекте](projectMore.md) (Ещё о проекте), [Задача](taskCard.md) (Открыть дело), [Всё дерево](wholeTree.md) (Всё дерево), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
 
 ## Связи
 

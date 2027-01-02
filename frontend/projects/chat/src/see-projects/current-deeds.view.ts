@@ -2,7 +2,7 @@ import { NOTE_ROOM, whole } from '@u7-dev/chat-kit';
 import { CurrentDeedsScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
-import { deedLine } from '../shared/deed-line';
+import { pointLine } from '../shared/deed-line';
 
 type Deeds = DataOf<typeof CurrentDeedsScreenDef>['deeds'];
 
@@ -20,7 +20,7 @@ const about = (deeds: Deeds) => {
     if (deed.group !== deeds[index - 1]?.group) {
       text.paragraph().bold(GROUPS[deed.group]);
     }
-    text.line().text(deedLine(deed));
+    text.line().text(pointLine(deed, deed.group === 'goals'));
   }
   return text.build();
 };

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 import { App } from '@u7-dev/assembly';
 import {
+  GetCurrentUcDef,
   ListNestedGoalsUcDef,
+  ListTasksUcDef,
   ProjectsModuleDef,
 } from '@u7-dev/domain/projects/contract';
 import type { AppUser } from '@u7-dev/kernel';
@@ -71,6 +73,53 @@ describe('DevMode', () => {
       'submitted',
       'submitted',
     ]);
+  });
+
+  it('учебные задачи заводит теми же командами: чья каждая — видно', async () => {
+    const mode = make();
+    const env = mode.env(new BotEnv(VARS).read());
+    const { openPolis } = env.app;
+    if ('url' in openPolis) throw new Error('open-polis — не в памяти');
+    const polisId = openPolis.companies[0]?.polisId ?? '';
+    const app = new App(env.app, { logger: new MemoryLogger() });
+
+    await mode.seed(app);
+
+    const ask = [
+      new GuestCaller<AppUser>(),
+      Trace.fromRequest({ requestId: 'r-1' }),
+    ] as const;
+    const tasks = expectOk(
+      await app.api.dispatch(
+        ProjectsModuleDef,
+        ListTasksUcDef.command({ polisId }),
+        ...ask,
+      ),
+    );
+    const standing = tasks
+      .filter(({ goal }) => goal?.name === 'Оплата')
+      .map(({ state, agent, assignee }) =>
+        agent ? 'agent' : `${state} ${assignee?.person.name ?? '—'}`,
+      );
+    expect(standing.toSorted()).toEqual([
+      'active Нурлан',
+      'agent',
+      'done Нурлан',
+      'waiting —',
+    ]);
+    const current = expectOk(
+      await app.api.dispatch(
+        ProjectsModuleDef,
+        GetCurrentUcDef.command({ polisId }),
+        ...ask,
+      ),
+    );
+    expect(current).toMatchObject({
+      goals: [{ name: 'Переезд в новый офис' }],
+      tasks: [{ text: 'Заказать визитки' }],
+    });
+    // Агентом подписана только его задача: дальше пишут люди из бота.
+    expect(openPolis.app).toBe('u7-dev');
   });
 
   it('обращение Нурболата ника на страницах не стирает', async () => {

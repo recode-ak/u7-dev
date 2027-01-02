@@ -20,17 +20,17 @@ export const goalWords = (goal: NestedGoal, reader: Reader): string => {
 
 const OR = new Intl.ListFormat('ru', { type: 'disjunction' });
 
-/** Сданная цель — ещё и кто её примет: безымянных не называем. */
-export const acceptorWords = (goal: NestedGoal, reader: Reader): string => {
-  const words = goalWords(goal, reader);
-  if (waitsFor(goal, reader)) return words;
-  const names = goal.acceptors.flatMap(({ name }) => name ?? []);
-  return names.length === 0 ? words : `${words}, примет ${OR.format(names)}`;
+/** Кто примет сданную: безымянных не называем, имён нет — сказать нечего. */
+export const acceptorWords = ({
+  acceptors,
+}: NestedGoal): string | undefined => {
+  const names = acceptors.flatMap(({ name }) => name ?? []);
+  return names.length === 0 ? undefined : `примет ${OR.format(names)}`;
 };
 
 /** Кнопка цели: номер по плану, имя и состояние. */
 export const goalLine = (
-  number: number,
+  number: number | string,
   goal: NestedGoal,
   reader: Reader,
   mark = '',

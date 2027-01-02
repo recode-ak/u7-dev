@@ -31,7 +31,7 @@ const about = ({ deeds, unread = [] }: Data) => {
     if (deed.group !== deeds[index - 1]?.group) {
       text.paragraph().bold(GROUPS[deed.group]);
     }
-    waitingLines(text, `${deed.number}.`, deed);
+    waitingLines(text, deed);
   }
   for (const what of unread) text.paragraph().text(UNREAD[what]);
   return text.build();

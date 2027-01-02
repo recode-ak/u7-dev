@@ -11,7 +11,7 @@ type Data = DataOf<typeof ProjectCardScreenDef>;
 type Deed = NonNullable<Data['deeds']>[number];
 type Inside = Pick<
   Data,
-  'deeds' | 'moreTasks' | 'page' | 'more' | 'finished' | 'unread'
+  'deeds' | 'moreTasks' | 'page' | 'more' | 'finished' | 'beyond' | 'unread'
 >;
 
 /** Целей на странице меньше, чем в списках: под каждой ещё и её задачи. */
@@ -33,8 +33,8 @@ const tasksOfGoal = (
 ): Pick<Deed, 'tasks' | 'moreTasks'> => {
   if (tasks.length === 0) return {};
   return {
-    tasks: tasks.slice(0, TASKS_OF_GOAL).map((task, index) => {
-      const { name, words } = taskRow(task, index, reader);
+    tasks: tasks.slice(0, TASKS_OF_GOAL).map((task) => {
+      const { name, words } = taskRow(task, reader);
       return { name, words };
     }),
     ...rest(tasks, TASKS_OF_GOAL),
@@ -61,6 +61,36 @@ const finishedOf = (
   };
 };
 
+/** Открытые цели прямо внутри этой; нет ни одной — поля нет. */
+const insideOf = ({ goals }: NestedGoal): Pick<Deed, 'inside'> => {
+  if (goals === undefined) return {};
+  const { total, accepted, done, submitted } = goals;
+  const open = total - accepted - done;
+  if (open === 0) return {};
+  return { inside: { open, ...(submitted === 0 ? {} : { submitted }) } };
+};
+
+/** Открыто больше, чем помещается на карточку: остальное — «Всем деревом». */
+const beyondOf = (
+  plan: readonly NestedGoal[],
+  open: readonly ListedTask[],
+  projectId: string,
+): Pick<Data, 'beyond'> => {
+  const going = plan.filter(({ state }) => state === 'open');
+  const isBeyond =
+    going.length > GOALS ||
+    inside(open, projectId).length > TASKS ||
+    plan.some((goal) => {
+      // Закрытой цели на карточке нет — не видно и ни одной её задачи.
+      const room = goal.state === 'open' ? TASKS_OF_GOAL : 0;
+      return (
+        insideOf(goal).inside !== undefined ||
+        inside(open, goal.projectId).length > room
+      );
+    });
+  return isBeyond ? { beyond: true } : {};
+};
+
 /**
  * Что внутри открытого проекта: задачи прямо в нём — на первой странице, цели
  * страницами. `undefined` — не прочиталось, а не пусто.
@@ -84,16 +114,14 @@ export const projectInside = (
   const { items, place } = pageOf(going, { page, size: GOALS });
   const own = (place.page ?? 1) === 1 ? inside(open, projectId) : [];
   const deeds: Deed[] = [
-    ...own.slice(0, TASKS).map(
-      (task, index): Deed => ({
-        ...taskRow(task, index, reader),
-        group: 'tasks',
-      }),
-    ),
+    ...own
+      .slice(0, TASKS)
+      .map((task): Deed => ({ ...taskRow(task, reader), group: 'tasks' })),
     ...items.map(
       (goal): Deed => ({
         ...goalRow(goal, plan, reader),
         group: 'goals',
+        ...insideOf(goal),
         ...tasksOfGoal(inside(open, goal.projectId), reader),
       }),
     ),
@@ -104,6 +132,7 @@ export const projectInside = (
     ...place,
     // Без целей не узнать, чьи задачи закрыты: неполное число соврало бы.
     ...(goals === undefined ? {} : finishedOf(goals, tasks ?? [], projectId)),
+    ...beyondOf(plan, open, projectId),
     ...unreadOf(goals, tasks),
   };
 };

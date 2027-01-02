@@ -7,7 +7,7 @@ import type { UpdateTarget } from '../telegram/telegram-polling.types';
 export type BotDevMode = {
   /** Окружение с людьми и компанией кейса; `production` — исключение. */
   env(env: BotEnvValue): BotEnvValue;
-  /** Учебные цели: их заводят командами, уже в собранном приложении. */
+  /** Учебные цели и задачи: их заводят командами, уже в собранном приложении. */
   seed(app: App): Promise<void>;
   /** Порт, который шлёт сообщения персонам в чат dev-аккаунта. */
   wrap(api: BotApi): BotApi;

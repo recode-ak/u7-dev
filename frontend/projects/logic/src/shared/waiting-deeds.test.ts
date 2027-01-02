@@ -50,7 +50,7 @@ const seen = (
   reader: string | undefined = MANAGER,
 ) =>
   waitingDeeds({ goals: [], tasks: [], nested: [], ...found }, reader).map(
-    ({ group, name, words }) => [group, name, words],
+    ({ group, name, alone }) => [group, name, alone],
   );
 const places = (found: Parameters<typeof waitingDeeds>[0]) =>
   waitingDeeds(found, MANAGER).map(({ place }) => place);

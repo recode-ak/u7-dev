@@ -1,33 +1,41 @@
 import {
   AcceptGoalUcDef,
   AddGoalUcDef,
+  CompleteTaskUcDef,
+  CreateProjectUcDef,
+  CreateTaskUcDef,
   StartGoalUcDef,
   SubmitGoalUcDef,
 } from '@u7-dev/domain/projects/contract';
 import type { AppUser } from '@u7-dev/kernel';
 import { UserCaller } from 'dmg-core';
 import { Trace } from 'dmg-core/app';
-import type { DevGoal, GoalSender } from './dev-goals.types';
+import type {
+  DevCurrent,
+  DevGoal,
+  DevTask,
+  GoalSender,
+} from './dev-goals.types';
+
+/** Канал агента: так open-polis узнаёт, что пишет он, а не человек сам. */
+const AGENT = 'agent';
 
 /**
  * Заводит учебные цели командами того, кто ведёт проект: он же их и
- * принимает. Примеры open-polis вложенных целей не умеют.
+ * принимает. Примеры open-polis вложенных целей и задач не умеют.
  */
 export class DevGoals {
-  private readonly caller: UserCaller<AppUser>;
-
   constructor(
     private readonly send: GoalSender,
-    manager: string,
-  ) {
-    this.caller = new UserCaller({ uuid: manager, hasRole: () => false });
-  }
+    private readonly manager: string,
+  ) {}
 
   /** Цели по порядку плана; что внутри — раньше сдачи: открытое ей мешает. */
   async add(goalId: string, goals: readonly DevGoal[]): Promise<void> {
-    for (const { step, goals: inner = [], ...goal } of goals) {
+    for (const { step, goals: inner = [], tasks = [], ...goal } of goals) {
       const { projectId } = goal;
       await this.act(AddGoalUcDef.command({ goalId, ...goal }));
+      await this.addTasks(tasks, projectId);
       if (step === 'next') continue;
       await this.act(StartGoalUcDef.command({ projectId }));
       await this.add(projectId, inner);
@@ -50,9 +58,51 @@ export class DevGoals {
     }
   }
 
-  private async act(command: Parameters<GoalSender>[0]): Promise<void> {
-    const trace = Trace.fromRequest({ requestId: crypto.randomUUID() });
-    const done = await this.send(command, this.caller, trace);
-    if (!done.ok) throw new Error(`учебная цель: ${done.error.code}`);
+  /** Цель в «Текущие» и её задачи. */
+  async addCurrent({ authorId, tasks, ...goal }: DevCurrent): Promise<void> {
+    await this.act(
+      CreateProjectUcDef.command({ ...goal, current: true }),
+      authorId,
+    );
+    await this.addTasks(tasks, goal.projectId);
+  }
+
+  /** Задачи в цель или проект; `goalId` нет — в «Текущие». */
+  async addTasks(tasks: readonly DevTask[], goalId?: string): Promise<void> {
+    for (const { authorId, done, personIds, ...task } of tasks) {
+      const taskId = crypto.randomUUID();
+      const isOfAgent = !task.assigneeId && !personIds;
+      await this.act(
+        CreateTaskUcDef.command({
+          taskId,
+          ...task,
+          ...(goalId === undefined ? {} : { goalId }),
+          ...(personIds === undefined ? {} : { personIds: [...personIds] }),
+        }),
+        authorId,
+        isOfAgent ? AGENT : undefined,
+      );
+      if (done === undefined) continue;
+      await this.act(
+        CompleteTaskUcDef.command({ taskId, words: done }),
+        task.assigneeId,
+      );
+    }
+  }
+
+  private async act(
+    command: Parameters<GoalSender>[0],
+    by = this.manager,
+    channel?: string,
+  ): Promise<void> {
+    const sent = await this.send(
+      command,
+      new UserCaller<AppUser>({ uuid: by, hasRole: () => false }),
+      Trace.fromRequest({
+        requestId: crypto.randomUUID(),
+        ...(channel === undefined ? {} : { channel: { name: channel } }),
+      }),
+    );
+    if (!sent.ok) throw new Error(`учебные дела: ${sent.error.code}`);
   }
 }

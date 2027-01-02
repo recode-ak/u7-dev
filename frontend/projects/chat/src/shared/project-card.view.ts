@@ -62,6 +62,7 @@ export const ProjectCardView = ScreenPresenter.of(ProjectCardScreenDef, {
     // У цели из «Текущих» две дороги вверх: рядом встают они.
     const { options } = ViewRows.of(kit.options)
       .join('pages', ['first', 'more'])
+      .join('whole', ['days', 'wholeTree'])
       .join('up', [data?.current ? 'current' : 'about', 'list']);
     if (data?.project === undefined) {
       return kit.message(

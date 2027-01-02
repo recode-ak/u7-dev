@@ -22,6 +22,7 @@ import {
   WaitingDeedsScreenDef,
   WeekReportNotificationDef,
   WeekReportsScreenDef,
+  WholeTreeScreenDef,
 } from '@u7-dev/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
 import type { ProjectsSource } from './shared/projects-source.types';
@@ -169,6 +170,13 @@ export const projectsCodes = (source: ProjectsSource): CodeLoaders =>
         new (
           await import('./see-projects/current-deeds.scode')
         ).CurrentDeedsScreenCode(source),
+    ),
+    CodeLoader.screen(
+      WholeTreeScreenDef,
+      async () =>
+        new (
+          await import('./see-projects/whole-tree.scode')
+        ).WholeTreeScreenCode(source),
     ),
     CodeLoader.plug(
       AcceptGoalPlugDef,

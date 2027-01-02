@@ -15,7 +15,7 @@ import {
   ScreenCode,
 } from 'dmg-ui';
 import { GOAL_MARK } from '../shared/deed-rows';
-import { namedLine } from '../shared/named-line';
+import { namedLine, shortName } from '../shared/named-line';
 import { pageOf } from '../shared/page-of';
 import type { ProjectsSource } from '../shared/projects-source.types';
 import { carried } from '../shared/projects-view';
@@ -32,6 +32,26 @@ const viewOf = ({ page, ...view }: Params) => view;
 
 const turn = ({ params }: Place, page: number) =>
   WaitingDeedsScreenDef.at({ ...params, page });
+
+type Found = Awaited<ReturnType<typeof readWaitingDeeds>>['deeds'][number];
+
+const label = ({ kind, name }: Found, place?: string) =>
+  namedLine(name, place, kind === 'goal' ? GOAL_MARK : '');
+
+/** Прямо внутри чего стоит — коротко, для кнопки. */
+const placeOf = ({ place }: Found) => {
+  const direct = place?.at(-1);
+  return direct === undefined ? undefined : shortName(direct);
+};
+
+/** Подпись — имя; совпали — ещё и место, если им дела и различаются. */
+const labelsOf = (deeds: readonly Found[]) => {
+  const alike = Map.groupBy(deeds, (deed) => label(deed));
+  return (deed: Found) => {
+    const places = new Set(alike.get(label(deed))?.map(placeOf));
+    return label(deed, places.size > 1 ? placeOf(deed) : undefined);
+  };
+};
 
 /** Код «Кого ждут дела». */
 export class WaitingDeedsScreenCode extends ScreenCode<Screen, AppUser> {
@@ -73,15 +93,11 @@ export class WaitingDeedsScreenCode extends ScreenCode<Screen, AppUser> {
       subject?.uuid,
     );
     const { items, place } = pageOf(deeds, { page });
+    const lineOf = labelsOf(items);
     return ok({
-      deeds: items.map((deed) => {
-        const number = deeds.indexOf(deed) + 1;
-        const mark = deed.kind === 'goal' ? GOAL_MARK : '';
-        return {
-          ...deed,
-          number,
-          line: namedLine(deed.name, undefined, `${number}. ${mark}`),
-        };
+      deeds: items.map((found) => {
+        const { alone, ...deed } = found;
+        return { ...deed, line: lineOf(found) };
       }),
       ...place,
       ...(unread.length === 0 ? {} : { unread: [...unread] }),

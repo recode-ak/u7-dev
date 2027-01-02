@@ -68,10 +68,10 @@ const waitingOf = ({
 } => {
   if (unread.some((what) => what !== 'places')) return { unread: ['waiting'] };
   if (deeds.length === 0) return { unread: [] };
-  const first = deeds.slice(0, FIRST).map(({ kind, name, words, place }) => ({
+  const first = deeds.slice(0, FIRST).map(({ kind, name, alone, place }) => ({
     kind,
     name,
-    words,
+    words: alone,
     ...(place === undefined ? {} : { place }),
   }));
   return {

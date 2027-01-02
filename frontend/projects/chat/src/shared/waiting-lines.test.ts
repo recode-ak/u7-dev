@@ -1,4 +1,4 @@
-import { expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 import { NOTE_ROOM } from '@u7-dev/chat-kit';
 import type { ViewMessage, ViewOption } from 'dmg-ui/chat-ui';
 import { TELEGRAM_CAPABILITIES } from 'dmg-ui/tg-bot';
@@ -27,7 +27,6 @@ const LONG = 'Проверить '.repeat(50).trim();
 const deed = (number: number) => ({
   kind: 'task',
   group: 'nobody',
-  number,
   name: `${number} ${LONG}`,
   words: 'никто не взял',
   place: PLACE,
@@ -89,17 +88,45 @@ it('имя дела в строке — до 120 знаков, слово цел
     CurrentDeedsView.render(
       view({
         deeds: [
-          { group: 'goals', number: 1, name: LONG },
-          { group: 'tasks', number: 2, name: LONG, words: 'делаешь ты' },
+          { group: 'goals', name: LONG },
+          { group: 'tasks', name: LONG, words: 'делаешь ты' },
         ],
       }),
       kit,
     ),
   ].flat();
   const lines = message === undefined ? [] : textOf(message).split('\n');
-  const [goal = '', task = ''] = lines.filter((line) => /^\d\. /.test(line));
+  const [goal = '', task = ''] = lines.filter((line) => line.startsWith('• '));
   expect(goal).toEndWith('…');
-  expect(goal.length).toBeLessThanOrEqual('1. 🎯 '.length + 120);
+  expect(goal.length).toBeLessThanOrEqual('• 🎯 '.length + 120);
   expect(task).toEndWith('… · делаешь ты');
-  expect(task.length).toBeLessThanOrEqual('2.  · делаешь ты'.length + 120);
+  expect(task.length).toBeLessThanOrEqual('•  · делаешь ты'.length + 120);
+});
+
+describe('на «Делах» видно первые три', () => {
+  const textFor = (total: number) =>
+    [
+      ProjectListView.render(
+        view({
+          readable: true,
+          canStart: false,
+          isMember: true,
+          waiting: { total, first: [deed(1), deed(2), deed(3)] },
+          projects: [],
+        }),
+        kit,
+      ),
+    ]
+      .flat()
+      .map(textOf)
+      .join('\n');
+
+  it('ждут пятеро — после третьего «и ещё 2»', () => {
+    const text = textFor(5);
+    expect(text).toMatch(/№3\nи ещё 2\n/);
+  });
+
+  it('ждут трое — хвоста нет', () => {
+    expect(textFor(3)).not.toContain('и ещё');
+  });
 });

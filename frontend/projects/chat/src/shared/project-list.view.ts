@@ -8,6 +8,7 @@ import {
   ViewRows,
 } from 'dmg-ui/chat-ui';
 import { noProjects } from './no-projects';
+import { rest } from './project-inside';
 import { projectLines } from './project-lines';
 import { PLACES_UNREAD, waitingLines } from './waiting-lines';
 
@@ -56,7 +57,9 @@ const about = (data: Data) => {
   };
   if (waiting !== undefined) {
     text.paragraph().bold(`${WAITING}: ${waiting.total}`);
-    for (const deed of waiting.first) waitingLines(text, '•', deed);
+    for (const deed of waiting.first) waitingLines(text, deed);
+    const more = waiting.total - waiting.first.length;
+    if (more > 0) rest(text, more);
   }
   missing('waiting');
   missing('places');

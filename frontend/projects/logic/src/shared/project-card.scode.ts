@@ -16,6 +16,7 @@ import {
   ProjectListScreenDef,
   ProjectMoreScreenDef,
   TaskCardScreenDef,
+  WholeTreeScreenDef,
 } from '@u7-dev/ui';
 import { type DomainError, type OutputOf, ok, type Result } from 'dmg-core';
 import {
@@ -99,6 +100,12 @@ export class ProjectCardScreenCode extends ScreenCode<Screen, AppUser> {
           ? ProjectListScreenDef.at(viewOf(params))
           : DaySummariesScreenDef.at({ projectId }),
     },
+    wholeTree: {
+      done: ({ params, data: { projectId } }) =>
+        projectId === undefined
+          ? ProjectListScreenDef.at(viewOf(params))
+          : WholeTreeScreenDef.at({ ...viewOf(params), projectId }),
+    },
     about: {
       done: ({ params, data: { projectId } }) =>
         projectId === undefined
@@ -117,6 +124,7 @@ export class ProjectCardScreenCode extends ScreenCode<Screen, AppUser> {
     first: shownIf(({ page = 1 }) => page > 1),
     more: shownIf(({ more }) => more === true),
     days: shownIf(({ project }) => project !== undefined),
+    wholeTree: shownIf(({ beyond }) => beyond === true),
     about: opened,
     current: shownIf(({ current }) => current === true),
     list: opened,

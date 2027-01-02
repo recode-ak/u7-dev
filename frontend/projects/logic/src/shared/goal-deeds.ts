@@ -36,10 +36,7 @@ export const goalInside = (
 ): Inside => {
   const { open, closed } = goalDeeds(goals ?? [], reader);
   const tasksOpen = openTasks(tasks ?? []).map(
-    (task, index): Deed => ({
-      ...taskRow(task, index, reader),
-      group: 'tasks',
-    }),
+    (task): Deed => ({ ...taskRow(task, reader), group: 'tasks' }),
   );
   const { items: deeds, place } = pageOf([...open, ...tasksOpen, ...closed], {
     page,

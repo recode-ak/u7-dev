@@ -2,7 +2,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { App, AppEnv, EnvVars } from '@u7-dev/assembly';
-import { ProjectsModuleDef } from '@u7-dev/domain/projects/contract';
+import { OUR_APP } from '@u7-dev/domain/company/contract';
 import type { Logger } from 'dmg-core/app';
 import type { BotApi } from 'dmg-ui/tg-bot';
 import { DevPersonas } from 'dmg-ui/tg-bot/dev';
@@ -10,10 +10,12 @@ import { person } from 'open-users/connect';
 import * as v from 'valibot';
 import type { BotEnvValue } from '../bot-env.types';
 import type { UpdateTarget } from '../telegram/telegram-polling.types';
-import { DevGoals } from './dev-goals';
 import type { BotDevMode } from './dev-mode.types';
 import { PERSONS } from './dev-persons.const';
-import { BAKERY, devGoals, devProjects } from './dev-projects';
+import { devProjects, type Whose } from './dev-projects';
+import { seedDeeds } from './seed-deeds';
+
+type Examples = Extract<AppEnv['openPolis'], { companies: unknown }>;
 
 /** От апдейта нужен только отправитель; остальное идёт дальше как есть. */
 const Sent = v.looseObject({ from: v.looseObject({ id: v.number() }) });
@@ -35,6 +37,10 @@ const NICK = '0_nurbolat';
  */
 export class DevMode implements BotDevMode {
   private readonly personas: DevPersonas;
+  /** Учебный мир: его собирает `env`, а дела заводит `seed`. */
+  private staged:
+    | { readonly source: Examples & { app: string }; readonly whose: Whose }
+    | undefined;
 
   constructor(
     private readonly vars: EnvVars,
@@ -53,8 +59,12 @@ export class DevMode implements BotDevMode {
       throw new Error('dev-режим — только для тестового бота без open-polis');
     }
     const { nurbolat, nurlan } = PERSONS;
-    const leader = openPolis.companies[0]?.leader.personId;
-    if (leader === undefined) throw new Error('dev-режим: компании нет');
+    const [company] = openPolis.companies;
+    if (company === undefined) throw new Error('dev-режим: компании нет');
+    const { personId: leader } = company.leader;
+    const whose = { polisId: company.polisId, leader, member: NURLAN };
+    const source = DevMode.sourceOf(openPolis, whose);
+    this.staged = { source, whose };
     const dataDir = mkdtempSync(join(tmpdir(), 'u7-bot-dev-'));
     return {
       ...env,
@@ -76,18 +86,15 @@ export class DevMode implements BotDevMode {
             }),
           ],
         },
-        openPolis: DevMode.staged(openPolis, leader),
+        openPolis: source,
       },
     };
   }
 
-  async seed({ api }: App): Promise<void> {
-    const goals = new DevGoals(
-      (command, caller, trace) =>
-        api.dispatch(ProjectsModuleDef, command, caller, trace),
-      NURLAN,
-    );
-    await goals.add(BAKERY, devGoals(Date.now()));
+  async seed(app: App): Promise<void> {
+    if (this.staged === undefined) throw new Error('dev-режим: мира нет');
+    const { source, whose } = this.staged;
+    await seedDeeds(app, source, whose, Date.now());
   }
 
   wrap(api: BotApi): BotApi {
@@ -129,21 +136,17 @@ export class DevMode implements BotDevMode {
   }
 
   /** Компания для разработки, где есть ещё и член, и учебные проекты. */
-  private static staged(
-    source: Extract<AppEnv['openPolis'], { companies: unknown }>,
-    leader: string,
-  ): AppEnv['openPolis'] {
+  private static sourceOf(source: Examples, whose: Whose) {
     const member = {
-      personId: NURLAN,
+      personId: whose.member,
       name: PERSONS.nurlan.name,
       voice: false,
     };
     return {
       ...source,
+      app: source.app ?? OUR_APP,
       companies: source.companies.map((one) => ({ ...one, members: [member] })),
-      projects: source.companies.flatMap(({ polisId }) =>
-        devProjects({ polisId, leader, member: NURLAN }, Date.now()),
-      ),
+      projects: devProjects(whose, Date.now()),
     };
   }
 }

@@ -122,10 +122,9 @@ const SEEN = {
 const TAKEN = {
   id: '4d7e2b90-61c8-4f35-a9b2-5c0e8f1d7a64',
   group: 'tasks',
-  number: 2,
   name: 'Разобрать письма пекарни',
   words: 'ведёт агент',
-  line: '2. Разобрать письма пекарни — ведёт агент',
+  line: '– Разобрать письма пекарни — ведёт агент',
 } as const;
 const DEED_IDS = [
   '6513270e-269e-4d37-b2a7-4de452e6b438',
@@ -149,10 +148,9 @@ const DEEDS = [
   {
     id: 'a1f6c3d7-5e28-4b90-8c14-92d0e7b3f586',
     group: 'tasks',
-    number: 1,
     name: 'Проверить заказ с телефона на настоящих iPhone и Android',
     words: 'никто не взял',
-    line: '1. Проверить заказ с телефона на настоящих iPho… — никто не взял',
+    line: '– Проверить заказ с телефона на настоящих iPho… — никто не взял',
   },
   TAKEN,
   {
@@ -450,11 +448,9 @@ export const GoalCardScreenDef = ScreenDef.define({
         ...SEEN,
         canAccept: true,
         goal: { ...SUBMITTED, yours: true },
-        deeds: DEED_IDS.map((id, index) => ({
+        deeds: DEED_IDS.map((id) => ({
           ...TAKEN,
           id,
-          number: index + 1,
-          line: `${index + 1}. ${TAKEN.line.slice(3)}`,
         })),
         page: 1,
         more: true,
@@ -468,7 +464,7 @@ export const GoalCardScreenDef = ScreenDef.define({
       data: {
         ...SEEN,
         goal: SUBMITTED,
-        deeds: [{ ...TAKEN, number: 9, line: `9. ${TAKEN.line.slice(3)}` }],
+        deeds: [TAKEN],
         page: 2,
         tasks: { done: 0, total: 9 },
       },

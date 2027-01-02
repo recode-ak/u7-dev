@@ -1,6 +1,6 @@
 import type { AppEnv } from '@u7-dev/assembly';
 import type { Timestamp } from 'dmg-core';
-import type { DevGoal } from './dev-goals.types';
+import type { DevCurrent, DevGoal, DevTask } from './dev-goals.types';
 
 type Examples = Extract<AppEnv['openPolis'], { companies: unknown }>;
 
@@ -20,7 +20,8 @@ const yesterdayNoon = (now: Timestamp): Timestamp =>
 
 const isoDay = (at: Timestamp) => new Date(at).toISOString().slice(0, 10);
 
-type Whose = {
+/** Компания и двое в ней: руководит и состоит. */
+export type Whose = {
   readonly polisId: string;
   readonly leader: string;
   readonly member: string;
@@ -73,8 +74,76 @@ export const devProjects = (
   },
 ];
 
+/** Задачи «Оплаты»: ничья, у исполнителя, у агента и сделанная. */
+const paymentTasks = (
+  { polisId, leader, member }: Whose,
+  now: Timestamp,
+): readonly DevTask[] => [
+  {
+    polisId,
+    authorId: leader,
+    text: 'Выбрать кассу для чеков',
+    personIds: [leader],
+  },
+  {
+    polisId,
+    authorId: leader,
+    text: 'Подключить оплату картой',
+    due: isoDay(now + 7 * DAY),
+    assigneeId: member,
+  },
+  { polisId, authorId: leader, text: 'Сравнить комиссии банков' },
+  {
+    polisId,
+    authorId: leader,
+    text: 'Нарисовать кнопку «Оплатить»',
+    assigneeId: member,
+    done: 'Кнопка на странице заказа.',
+  },
+];
+
+/** Прямо в «Сайте пекарни»: предложена Нурлану. */
+export const devProjectTasks = ({
+  polisId,
+  leader,
+  member,
+}: Whose): readonly DevTask[] => [
+  {
+    polisId,
+    authorId: leader,
+    text: 'Сфотографировать хлеб для сайта',
+    personIds: [member],
+  },
+];
+
+/** Мелкое вне проектов: цель с задачей внутри. */
+export const devCurrent = ({ polisId, leader, member }: Whose): DevCurrent => ({
+  projectId: '7d1e5a20-3b64-4f8c-9a17-2c0b6e4d8f31',
+  polisId,
+  authorId: leader,
+  managerId: leader,
+  name: 'Переезд в новый офис',
+  result: 'Работаем на новом месте.',
+  tasks: [
+    {
+      polisId,
+      authorId: leader,
+      text: 'Перевезти столы',
+      assigneeId: member,
+    },
+  ],
+});
+
+/** И задача без цели. */
+export const devCurrentTasks = ({
+  polisId,
+  leader,
+}: Whose): readonly DevTask[] => [
+  { polisId, authorId: leader, text: 'Заказать визитки', assigneeId: leader },
+];
+
 /** Цели «Сайта пекарни»: принята, идёт со своими внутри, впереди и две сданы. */
-export const devGoals = (now: Timestamp): readonly DevGoal[] => [
+export const devGoals = (whose: Whose, now: Timestamp): readonly DevGoal[] => [
   {
     projectId: '7d1e5a20-3b64-4f8c-9a17-2c0b6e4d8f01',
     name: 'Форма заказа',
@@ -89,12 +158,23 @@ export const devGoals = (now: Timestamp): readonly DevGoal[] => [
     check: 'Оплатить заказ картой.',
     due: isoDay(now + 14 * DAY),
     step: 'started',
+    tasks: paymentTasks(whose, now),
     goals: [
       {
         projectId: '7d1e5a20-3b64-4f8c-9a17-2c0b6e4d8f21',
         name: 'Договор с банком',
         result: 'Банк принимает оплату.',
         step: 'submitted',
+        // В сданной цели — только сделанная: открытая не дала бы её сдать.
+        tasks: [
+          {
+            polisId: whose.polisId,
+            authorId: whose.leader,
+            text: 'Отправить банку документы',
+            assigneeId: whose.member,
+            done: 'Отправили, банк ответил.',
+          },
+        ],
       },
       {
         projectId: '7d1e5a20-3b64-4f8c-9a17-2c0b6e4d8f22',

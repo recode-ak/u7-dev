@@ -13,7 +13,7 @@
 - → Перехватывает ошибку: `dmg-core/ACCESS_DENIED`, `dmg-core/SERVICE_UNAVAILABLE`, [Принимающий говорит сам](../../u7-dev/projects/errors.md#project/PROJECT_ACCEPTOR_DECIDES) (внешний модуль), [Проект закрыт](../../u7-dev/projects/errors.md#project/PROJECT_CLOSED) (внешний модуль), [У проекта нет заказчика](../../u7-dev/projects/errors.md#project/PROJECT_CUSTOMER_ABSENT) (внешний модуль), [Вложенная цель не в том состоянии](../../u7-dev/projects/errors.md#project/PROJECT_GOAL_WRONG_STATE) (внешний модуль), [Внутри дела ещё открыто](../../u7-dev/projects/errors.md#project/PROJECT_INSIDE_OPEN) (внешний модуль), [Проекта нет](../../u7-dev/projects/errors.md#project/PROJECT_NOT_FOUND) (внешний модуль), [Цель верхняя](../../u7-dev/projects/errors.md#project/PROJECT_NOT_NESTED) (внешний модуль)
 - → Читает UC: [Права на проекты](../../u7-dev/company/getProjectRights.md), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль), [Вложенные цели](../../u7-dev/projects/listNestedGoals.md) (внешний модуль), [Задачи полиса](../../u7-dev/projects/listTasks.md) (внешний модуль)
 - ← Включает: [Ведение проектов](runProjects.md), [Дела компании](seeProjects.md)
-- ← Ведёт на экран: [Принять](goalCard.md#accept), [Принять](goalCard.md#acceptOrdered), [К началу списка](goalCard.md#first), [Вернуть](goalCard.md#giveBack), [Ещё дела](goalCard.md#more), [Открыть дело](goalCard.md#open), [К цели](goalCard.md#toGoal), [Открыть цель](goalList.md#open), [К цели](goalList.md#toGoal), [Открыть дело](projectCard.md#open), [К цели](taskCard.md#toGoal), [Открыть дело](waitingDeeds.md#open)
+- ← Ведёт на экран: [Принять](goalCard.md#accept), [Принять](goalCard.md#acceptOrdered), [К началу списка](goalCard.md#first), [Вернуть](goalCard.md#giveBack), [Ещё дела](goalCard.md#more), [Открыть дело](goalCard.md#open), [К цели](goalCard.md#toGoal), [Открыть цель](goalList.md#open), [К цели](goalList.md#toGoal), [Открыть дело](projectCard.md#open), [К цели](taskCard.md#toGoal), [Открыть дело](waitingDeeds.md#open), [Открыть дело](wholeTree.md#open)
 
 ## Состав
 
@@ -65,7 +65,7 @@
 | `goal` | object (поля — в Def, отпечаток c8d2) | нет | Цель; нет — показывать нечего |
 | `path` | object[] (поля — в Def, отпечаток ba26) | нет | Где стоит; нет — показывать нечего |
 | `above` | object (поля — в Def, отпечаток 2f61) | нет | Куда вверх; нет — показывать нечего |
-| `deeds` | object[] (поля — в Def, отпечаток fd8e) | нет | Страница целей и открытых задач внутри; нет — их нет |
+| `deeds` | object[] (поля — в Def, отпечаток 5b6f) | нет | Страница целей и открытых задач внутри; нет — их нет |
 | `page` | number | нет | Какая это страница, с единицы; нет — первая |
 | `more` | true | нет | Есть и следующая страница |
 | `tasks` | object (поля — в Def, отпечаток 488c) | нет | Сколько задач сделано и сколько их с открытыми; нет — их не было или не прочитать |

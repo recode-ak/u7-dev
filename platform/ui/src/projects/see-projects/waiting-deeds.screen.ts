@@ -19,8 +19,13 @@ const LIST = (): readonly AnyScreenDef[] => [WaitingDeedsScreenDef];
 const Deed = v.object({
   ...WaitingDeed,
   id: DeedId,
-  number: v.pipe(v.number(), v.description('Который в списке')),
-  line: v.pipe(v.string(), v.description('Номер и имя для кнопки')),
+  words: v.pipe(
+    v.optional(v.string()),
+    v.description(
+      'Приёмка или задача у читателя, кто примет у других; нет — всё сказал заголовок группы',
+    ),
+  ),
+  line: v.pipe(v.string(), v.description('Имя для кнопки')),
   group: v.pipe(
     v.picklist(['yours', 'nobody', 'acceptance']),
     v.description('Ждёт читателя, никто не взял или примет другой'),
@@ -36,9 +41,8 @@ const PAYMENT = {
   id: '6b2d8e14-9c3f-4a7b-8d20-1e5f7a9c3b21',
   goalId: BAKERY,
   kind: 'goal',
-  number: 1,
   name: 'Оплата',
-  line: '1. 🎯 Оплата',
+  line: '🎯 Оплата',
   group: 'yours',
   words: 'ждёт твоей приёмки',
   place: ['Сайт пекарни'],
@@ -46,9 +50,8 @@ const PAYMENT = {
 const CHECK = {
   id: '4d7e2b90-61c8-4f35-a9b2-5c0e8f1d7a64',
   kind: 'task',
-  number: 2,
   name: 'Проверить заказ с телефона на настоящих iPhone и Android',
-  line: '2. Проверить заказ с телефона на настоящих iPhone и Android',
+  line: 'Проверить заказ с телефона на настоящих iPhone и Android',
   group: 'yours',
   words: 'предложена тебе',
   place: ['Сайт пекарни', 'Форма заказа'],
@@ -56,22 +59,19 @@ const CHECK = {
 const CHAIRS = {
   id: 'a1f6c3d7-5e28-4b90-8c14-92d0e7b3f586',
   kind: 'task',
-  number: 3,
   name: 'Заказать стулья в переговорную',
-  line: '3. Заказать стулья в переговорную',
+  line: 'Заказать стулья в переговорную',
   group: 'nobody',
-  words: 'никто не взял',
   place: ['Текущие'],
 } as const;
 const QUEUE = {
   id: '9e4f1b76-2a8d-4c6e-b135-7d0c2f8e5a32',
   goalId: '7a1c2e64-1b5d-4f0e-9c1a-2d8e6b4f3c03',
   kind: 'goal',
-  number: 4,
   name: 'Запись к врачу',
-  line: '4. 🎯 Запись к врачу',
+  line: '🎯 Запись к врачу',
   group: 'acceptance',
-  words: 'ждёт приёмки, примет Марат',
+  words: 'примет Марат',
   place: ['Очередь в поликлинику'],
 } as const;
 
@@ -138,16 +138,10 @@ export const WaitingDeedsScreenDef = ScreenDef.define({
     },
     nextPage: {
       label: 'Вторая страница из трёх',
-      description: 'Номера продолжаются; своего на ней нет.',
+      description: 'Своего на ней нет.',
       params: { page: 2 },
       data: {
-        deeds: [
-          {
-            ...CHAIRS,
-            number: 9,
-            line: '9. Заказать стулья в переговорную',
-          },
-        ],
+        deeds: [CHAIRS],
         page: 2,
         more: true,
       },
@@ -163,7 +157,7 @@ export const WaitingDeedsScreenDef = ScreenDef.define({
       description: 'Задачи на месте.',
       params: {},
       data: {
-        deeds: [{ ...CHAIRS, number: 1, line: `1. ${CHAIRS.name}` }],
+        deeds: [CHAIRS],
         unread: ['goals'],
       },
     },

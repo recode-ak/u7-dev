@@ -10,10 +10,15 @@ type Brief = { readonly name: string; readonly words?: string | undefined };
 export const briefLine = ({ name, words }: Brief): string =>
   words === undefined ? cut(name, NAME) : `${cut(name, NAME)} · ${words}`;
 
-/** Дело строкой под тем же номером, что на кнопке. */
+/** Дело строкой, как на кнопке: номер в плане есть только у цели. */
 export const deedLine = (
-  deed: Brief & { readonly number: number; readonly group: string },
+  deed: Brief & { readonly number?: number | undefined },
 ): string => {
-  const sign = deed.group === 'tasks' ? '' : `${GOAL_SIGN} `;
-  return `${deed.number}. ${sign}${briefLine(deed)}`;
+  const start =
+    deed.number === undefined ? '–' : `${deed.number}. ${GOAL_SIGN}`;
+  return `${start} ${briefLine(deed)}`;
 };
+
+/** Дело в списке, где плана нет: цели из разных мест, и номера спорили бы. */
+export const pointLine = (deed: Brief, isGoal: boolean): string =>
+  `• ${isGoal ? `${GOAL_SIGN} ` : ''}${briefLine(deed)}`;

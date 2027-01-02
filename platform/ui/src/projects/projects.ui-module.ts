@@ -16,6 +16,7 @@ import { TaskCardScreenDef } from './see-projects/task-card.screen';
 import { WaitingDeedsScreenDef } from './see-projects/waiting-deeds.screen';
 import { WeekReportNotificationDef } from './see-projects/week-report.notification';
 import { WeekReportsScreenDef } from './see-projects/week-reports.screen';
+import { WholeTreeScreenDef } from './see-projects/whole-tree.screen';
 import { GoalCardScreenDef } from './shared/goal-card.screen';
 import { GoalListScreenDef } from './shared/goal-list.screen';
 import { GoalOptionsScreenDef } from './shared/goal-options.screen';
@@ -51,6 +52,7 @@ export const ProjectsUiModuleDef = UiModuleDef.define({
     ProjectMoreScreenDef,
     WaitingDeedsScreenDef,
     CurrentDeedsScreenDef,
+    WholeTreeScreenDef,
     // gen:screens
   ],
   stories: [

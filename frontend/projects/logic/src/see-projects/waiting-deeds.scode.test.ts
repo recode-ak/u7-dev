@@ -55,7 +55,7 @@ beforeEach(() => {
   kit.ucs.answer(ListTasksUcDef, ok([CHAIRS]));
 });
 
-it('строки по порядку групп, номер один на всех; на кнопке — дело, а не слово', async () => {
+it('строки по порядку групп, без номеров; на кнопке — дело, а не слово', async () => {
   expect(await data()).toEqual({
     deeds: [
       {
@@ -63,24 +63,43 @@ it('строки по порядку групп, номер один на все
         goalId: PROJECT_ID,
         kind: 'goal',
         group: 'yours',
-        number: 1,
         name: 'Форма',
         words: 'ждёт твоей приёмки',
-        line: '1. 🎯 Форма',
+        line: '🎯 Форма',
         place: ['Сайт пекарни'],
       },
       {
         id: CHAIRS.taskId,
         kind: 'task',
         group: 'nobody',
-        number: 2,
         name: 'Заказать стулья',
-        words: 'никто не взял',
-        line: '2. Заказать стулья',
+        line: 'Заказать стулья',
         place: ['Текущие'],
       },
     ],
   });
+});
+
+it('что сказал заголовок группы, строка не повторяет', async () => {
+  const acceptors = [{ personId: testUuid('marat'), name: 'Марат' }];
+  kit.ucs.answer(
+    ListAwaitingGoalsUcDef,
+    ok([
+      submittedGoal('Чек', 1, { acceptors }),
+      submittedGoal('Оплата', 2, { acceptors: [] }),
+      FORM,
+    ]),
+  );
+  kit.ucs.answer(ListTasksUcDef, ok([CHAIRS, TASK]));
+  expect(
+    (await data()).deeds.map(({ group, name, words }) => [group, name, words]),
+  ).toEqual([
+    ['yours', 'Форма', 'ждёт твоей приёмки'],
+    ['yours', TASK.text, 'предложена тебе'],
+    ['nobody', 'Заказать стулья', undefined],
+    ['acceptance', 'Чек', 'примет Марат'],
+    ['acceptance', 'Оплата', undefined],
+  ]);
 });
 
 it('спрашиваем о своей компании', async () => {
@@ -95,13 +114,84 @@ it('спрашиваем о своей компании', async () => {
   }
 });
 
+describe('одинаковые кнопки', () => {
+  const within = (...names: string[]) => ({
+    within: names.map((name) => ({ projectId: testUuid(name), name })),
+  });
+  /** Цель с этим именем на своём месте: имена могут совпасть, id — нет. */
+  const goal = (at: number, name: string, ...place: string[]) =>
+    submittedGoal(name, at, {
+      projectId: testUuid(`${at}`),
+      ...within(...place),
+    });
+  const buttons = async (...goals: ReturnType<typeof goal>[]) => {
+    kit.ucs.answer(ListAwaitingGoalsUcDef, ok(goals));
+    kit.ucs.answer(ListTasksUcDef, ok([]));
+    return (await data()).deeds.map(({ line }) => line);
+  };
+
+  it('имена совпали — ещё и где стоит; у остальных только имя', async () => {
+    expect(
+      await buttons(
+        goal(1, 'Договор', 'Сайт пекарни'),
+        goal(2, 'Чек', 'Сайт пекарни'),
+        goal(3, 'Договор', 'Бот компании', 'Оплата'),
+      ),
+    ).toEqual(['🎯 Договор — Сайт пекарни', '🎯 Чек', '🎯 Договор — Оплата']);
+  });
+
+  it('длинные имена с одним началом совпадают после обрезки; место не вытесняет имя', async () => {
+    const long = 'Проверить '.repeat(10);
+    const lines = await buttons(
+      goal(1, `${long}раз`, 'Сайт пекарни'),
+      goal(2, `${long}два`, `Бот ${'компании '.repeat(50)}`),
+    );
+    expect(lines[0]).toEndWith('… — Сайт пекарни');
+    expect(lines[1]).toContain('… — Бот компании');
+    for (const line of lines) {
+      expect(line).toStartWith('🎯 Проверить Проверить');
+      expect(line.length).toBeLessThanOrEqual(64);
+    }
+  });
+
+  it('совпало и место — дописывать нечего', async () => {
+    expect(
+      await buttons(
+        goal(1, 'Договор', 'Сайт пекарни'),
+        goal(2, 'Договор', 'Сайт пекарни'),
+      ),
+    ).toEqual(['🎯 Договор', '🎯 Договор']);
+  });
+
+  it('место не прочиталось — только имя, у соседа с местом оно есть', async () => {
+    kit.ucs.answer(ListAwaitingGoalsUcDef, ok([]));
+    kit.ucs.answer(ListNestedGoalsUcDef, SILENT);
+    kit.ucs.answer(
+      ListTasksUcDef,
+      ok([
+        CHAIRS,
+        {
+          ...CHAIRS,
+          taskId: testUuid('вторая'),
+          since: 2,
+          goal: { projectId: GOAL.projectId, name: GOAL.name },
+        },
+      ]),
+    );
+    expect((await data()).deeds.map(({ line }) => line)).toEqual([
+      'Заказать стулья — Текущие',
+      'Заказать стулья',
+    ]);
+  });
+});
+
 describe('страницы', () => {
   const many = (count: number) =>
     Array.from({ length: count }, (_, index) =>
       task(`Дело ${index + 1}`, index),
     );
 
-  it('по восемь, номера продолжаются, порядок «Дел» остаётся', async () => {
+  it('по восемь, порядок «Дел» остаётся', async () => {
     kit.ucs.answer(ListAwaitingGoalsUcDef, ok([]));
     kit.ucs.answer(ListTasksUcDef, ok(many(9)));
     const first = await data();
@@ -110,7 +200,7 @@ describe('страницы', () => {
     const next = await roadOf(kit, MANAGER).go(at(view), 'more');
     expect(next).toEqual(at({ ...view, page: 2 }));
     const second = await data({ page: 2 });
-    expect(second.deeds.map(({ line }) => line)).toEqual(['9. Дело 9']);
+    expect(second.deeds.map(({ line }) => line)).toEqual(['Дело 9']);
     expect(await names({ page: 2 })).toEqual(['open', 'first', 'all']);
     expect(await roadOf(kit, MANAGER).go(next, 'first')).toEqual(
       at({ ...view, page: 1 }),

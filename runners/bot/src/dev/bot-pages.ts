@@ -2,54 +2,32 @@
  * `bun run bot:pages` — все страницы заполненного бота, до которых доходит
  * новый человек: путь, текст и кнопки. Их читают персоны до живого просмотра.
  */
-import { type App, devCompany } from '@u7-dev/assembly';
+import { devCompany } from '@u7-dev/assembly';
 import { testUuid } from 'dmg-core/testing';
 import { person } from 'open-users/connect';
-import {
-  addGoals,
-  botWorld,
-  PERSONS,
-  POLIS_ID,
-  sayAs,
-} from '../bot-world.fixture';
-import { BAKERY, devGoals, devProjects } from './dev-projects';
+import { PERSONS, POLIS_ID, sayAs } from '../bot-world.fixture';
+import { devWorld } from './dev-world.fixture';
 
 const leader = testUuid('nurbolat');
-const member = testUuid('nurlan');
 const { nurbolat, nurlan } = PERSONS;
 
-let app: App | undefined;
-const world = await botWorld(
-  () => {
-    return {
-      people: [
-        person({
-          uuid: leader,
-          name: nurbolat.name,
-          telegramId: nurbolat.telegram,
-          nick: '0_nurbolat',
-        }),
-      ],
-    };
-  },
-  (now) => ({
-    app: 'u7-dev',
-    companies: [
-      {
-        ...devCompany(POLIS_ID),
-        leader: { personId: leader, name: nurbolat.name },
-        members: [{ personId: member, name: nurlan.name, voice: false }],
-      },
+const { world } = await devWorld(
+  [
+    person({
+      uuid: leader,
+      name: nurbolat.name,
+      telegramId: nurbolat.telegram,
+      nick: '0_nurbolat',
+    }),
+  ],
+  {
+    ...devCompany(POLIS_ID),
+    leader: { personId: leader, name: nurbolat.name },
+    members: [
+      { personId: testUuid('nurlan'), name: nurlan.name, voice: false },
     ],
-    projects: devProjects({ polisId: POLIS_ID, leader, member }, now),
-  }),
-  undefined,
-  (made) => {
-    app = made;
   },
 );
-if (app === undefined) throw new Error('приложение не собрано');
-await addGoals(app, BAKERY, devGoals(Date.now()), member);
 
 /** «Назад» уже пройдено, а «Выбрать дни» ждёт ввода: его держит кейс. */
 const CLOSED = ['Назад', 'Выбрать дни'];
