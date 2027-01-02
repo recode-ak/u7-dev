@@ -33,6 +33,7 @@ export const TaskCardView = ScreenPresenter.of(TaskCardScreenDef, {
     const { options } = ViewRows.of(kit.options).join('up', [
       'toGoal',
       'toProject',
+      'current',
       'all',
     ]);
     if (data?.task === undefined) {

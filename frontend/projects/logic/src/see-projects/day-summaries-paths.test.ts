@@ -10,6 +10,7 @@ import { CoreErrors, ok } from 'dmg-core';
 import { testUuid } from 'dmg-core/testing';
 import type { Address } from 'dmg-ui';
 import * as v from 'valibot';
+import { roadOf } from '../deeds-road.fixture';
 import { GOAL, POLIS_ID, PROJECT, PROJECT_ID } from '../projects-kit.fixture';
 import {
   COMPANY,
@@ -348,19 +349,40 @@ describe('вниз', () => {
     dayAt(polisWith(summaryOf({ deeds, ...over })).kit);
 
   it.each([
-    ['проекты', { polis: OWN }],
+    ['проекты', { polis: OWN }, []],
     // Список открывает и их: без кнопки к такой цели отсюда не попасть.
     [
       'одни цели из «Текущих»',
       { polis: COMPANY, goal: FORM, state: stateOf('started'), current: true },
+      ['current'],
     ],
-  ] as const)('есть %s — «Выбрать проект»', async (_name, row) => {
+  ] as const)('есть %s — «Выбрать проект»', async (_name, row, more) => {
     expect((await day({ projects: [row] })).names).toEqual([
       'earlier',
       'projects',
+      ...more,
       'weeks',
       'times',
     ]);
+  });
+
+  it('в итоге компании есть «Текущие» — кнопка к ним; у полиса внутри её нет', async () => {
+    const deeds = { outside: { count: 1 } };
+    const { kit } = polisWith(
+      summaryOf({ deeds }),
+      summaryOf({ id: testUuid('own'), polis: OWN, deeds }),
+    );
+    const { names } = await dayAt(kit);
+    expect(names).toEqual(['earlier', 'current', 'weeks', 'times']);
+    expect(
+      await roadOf(kit).go(
+        { screen: 'u7DevUi/projects/daySummaries', params: {} },
+        'current',
+      ),
+    ).toEqual({ screen: 'u7DevUi/projects/currentDeeds', params: {} });
+    const inner = await dayAt(kit, { polisId: OWN.polisId });
+    expect(inner.data.summary).toMatchObject({ deeds: { current: {} } });
+    expect(inner.names).not.toContain('current');
   });
 
   it('внутри пусто — кнопки нет', async () => {

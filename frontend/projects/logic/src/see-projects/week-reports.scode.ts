@@ -1,6 +1,7 @@
 import { mainStory } from '@u7-dev/domain/reports/contract';
 import type { AppUser } from '@u7-dev/kernel';
 import {
+  CurrentDeedsScreenDef,
   DaySummariesScreenDef,
   ReportPartsScreenDef,
   SummaryTimesScreenDef,
@@ -137,12 +138,18 @@ export class WeekReportsScreenCode extends ScreenCode<Screen, AppUser> {
       done: ({ params, data: { week } }) =>
         DaySummariesScreenDef.at({ ...whoseOf(params), day: week?.told }),
     },
+    current: { done: () => CurrentDeedsScreenDef.at({}) },
     times: { done: () => SummaryTimesScreenDef.at({}) },
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {
     ...ways,
     days: ({ data: { week } }) => shownIf(week?.told !== undefined),
+    current: ({ params, data: { week } }) =>
+      shownIf(
+        isCompany(this.source, params) &&
+          week?.report?.deeds?.current !== undefined,
+      ),
     times: ({ params }) => shownIf(isCompany(this.source, params)),
   };
 

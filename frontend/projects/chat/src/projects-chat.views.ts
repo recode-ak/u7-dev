@@ -2,12 +2,14 @@ import { ProjectsUiModuleDef } from '@u7-dev/ui';
 import { ChatViews } from 'dmg-ui/chat-ui';
 import { EditProjectView } from './run-projects/edit-project.view';
 import { NewProjectView } from './run-projects/new-project.view';
+import { CurrentDeedsView } from './see-projects/current-deeds.view';
 import { DaySummariesView } from './see-projects/day-summaries.view';
 import { DaySummaryView } from './see-projects/day-summary.view';
 import { ProjectHistoryView } from './see-projects/project-history.view';
 import { ProjectWorkView } from './see-projects/project-work.view';
 import { ReportPartsView } from './see-projects/report-parts.view';
 import { TaskCardView } from './see-projects/task-card.view';
+import { WaitingDeedsView } from './see-projects/waiting-deeds.view';
 import { WeekReportView } from './see-projects/week-report.view';
 import { WeekReportsView } from './see-projects/week-reports.view';
 import { GoalCardView } from './shared/goal-card.view';
@@ -40,5 +42,7 @@ export const projectsChatViews = ChatViews.of(ProjectsUiModuleDef, [
   ProjectOptionsView,
   TaskCardView,
   ProjectMoreView,
+  WaitingDeedsView,
+  CurrentDeedsView,
   // gen:views
 ]);

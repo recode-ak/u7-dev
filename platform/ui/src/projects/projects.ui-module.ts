@@ -5,6 +5,7 @@ import { OpenProjectStoryDef } from './open-project/open-project.story';
 import { EditProjectScreenDef } from './run-projects/edit-project.screen';
 import { NewProjectScreenDef } from './run-projects/new-project.screen';
 import { RunProjectsStoryDef } from './run-projects/run-projects.story';
+import { CurrentDeedsScreenDef } from './see-projects/current-deeds.screen';
 import { DaySummariesScreenDef } from './see-projects/day-summaries.screen';
 import { DaySummaryNotificationDef } from './see-projects/day-summary.notification';
 import { ProjectHistoryScreenDef } from './see-projects/project-history.screen';
@@ -12,6 +13,7 @@ import { ProjectWorkScreenDef } from './see-projects/project-work.screen';
 import { ReportPartsScreenDef } from './see-projects/report-parts.screen';
 import { SeeProjectsStoryDef } from './see-projects/see-projects.story';
 import { TaskCardScreenDef } from './see-projects/task-card.screen';
+import { WaitingDeedsScreenDef } from './see-projects/waiting-deeds.screen';
 import { WeekReportNotificationDef } from './see-projects/week-report.notification';
 import { WeekReportsScreenDef } from './see-projects/week-reports.screen';
 import { GoalCardScreenDef } from './shared/goal-card.screen';
@@ -47,6 +49,8 @@ export const ProjectsUiModuleDef = UiModuleDef.define({
     ProjectOptionsScreenDef,
     TaskCardScreenDef,
     ProjectMoreScreenDef,
+    WaitingDeedsScreenDef,
+    CurrentDeedsScreenDef,
     // gen:screens
   ],
   stories: [

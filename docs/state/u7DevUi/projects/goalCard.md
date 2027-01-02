@@ -11,9 +11,9 @@
 ## Связи
 
 - → Перехватывает ошибку: `dmg-core/ACCESS_DENIED`, `dmg-core/SERVICE_UNAVAILABLE`, [Принимающий говорит сам](../../u7-dev/projects/errors.md#project/PROJECT_ACCEPTOR_DECIDES) (внешний модуль), [Проект закрыт](../../u7-dev/projects/errors.md#project/PROJECT_CLOSED) (внешний модуль), [У проекта нет заказчика](../../u7-dev/projects/errors.md#project/PROJECT_CUSTOMER_ABSENT) (внешний модуль), [Вложенная цель не в том состоянии](../../u7-dev/projects/errors.md#project/PROJECT_GOAL_WRONG_STATE) (внешний модуль), [Внутри дела ещё открыто](../../u7-dev/projects/errors.md#project/PROJECT_INSIDE_OPEN) (внешний модуль), [Проекта нет](../../u7-dev/projects/errors.md#project/PROJECT_NOT_FOUND) (внешний модуль), [Цель верхняя](../../u7-dev/projects/errors.md#project/PROJECT_NOT_NESTED) (внешний модуль)
-- → Читает UC: [Права на проекты](../../u7-dev/company/getProjectRights.md), [Вложенные цели](../../u7-dev/projects/listNestedGoals.md) (внешний модуль), [Задачи полиса](../../u7-dev/projects/listTasks.md) (внешний модуль)
+- → Читает UC: [Права на проекты](../../u7-dev/company/getProjectRights.md), [Проект](../../u7-dev/projects/getProject.md) (внешний модуль), [Вложенные цели](../../u7-dev/projects/listNestedGoals.md) (внешний модуль), [Задачи полиса](../../u7-dev/projects/listTasks.md) (внешний модуль)
 - ← Включает: [Ведение проектов](runProjects.md), [Дела компании](seeProjects.md)
-- ← Ведёт на экран: [Принять](goalCard.md#accept), [Принять](goalCard.md#acceptOrdered), [К началу списка](goalCard.md#first), [Вернуть](goalCard.md#giveBack), [Ещё дела](goalCard.md#more), [Открыть дело](goalCard.md#open), [К цели](goalCard.md#toGoal), [Открыть цель](goalList.md#open), [К цели](goalList.md#toGoal), [Открыть дело](projectCard.md#open), [К цели](taskCard.md#toGoal)
+- ← Ведёт на экран: [Принять](goalCard.md#accept), [Принять](goalCard.md#acceptOrdered), [К началу списка](goalCard.md#first), [Вернуть](goalCard.md#giveBack), [Ещё дела](goalCard.md#more), [Открыть дело](goalCard.md#open), [К цели](goalCard.md#toGoal), [Открыть цель](goalList.md#open), [К цели](goalList.md#toGoal), [Открыть дело](projectCard.md#open), [К цели](taskCard.md#toGoal), [Открыть дело](waitingDeeds.md#open)
 
 ## Состав
 
@@ -34,12 +34,12 @@
 | <a id="list"></a>Все цели `u7DevUi/projects/goalCard/list` | Список, и закрытые тоже. |  | → Ведёт на экран: [Все цели](goalList.md) |
 | <a id="more"></a>Ещё дела `u7DevUi/projects/goalCard/more` | Следующая страница дел внутри цели. |  | → Ведёт на экран: [Цель](goalCard.md) |
 | <a id="open"></a>Открыть дело `u7DevUi/projects/goalCard/open` | Карточка цели или задачи из строки списка. | input: { id: string (uuid) } | → Ведёт на экран: [Цель](goalCard.md), [Задача](taskCard.md) |
-| <a id="toGoal"></a>К цели `u7DevUi/projects/goalCard/toGoal` | Карточка цели, внутри которой стоит эта. |  | → Ведёт на экран: [Цель](goalCard.md) |
+| <a id="toGoal"></a>К цели `u7DevUi/projects/goalCard/toGoal` | Карточка цели, внутри которой стоит эта; цель из «Текущих» открывает карточка проекта. |  | → Ведёт на экран: [Цель](goalCard.md), [Проект](projectCard.md) |
 | <a id="toProject"></a>К проекту `u7DevUi/projects/goalCard/toProject` | Карточка проекта, в котором стоит цель. |  | → Ведёт на экран: [Проект](projectCard.md) |
 
 ## Свойства
 
-- `examples`: toDecide, own, seen, byAgent, byAgentUnknown, returned, withGoals, decideMany, lastPage, unread, inside, accepted, done, unfinished, none, silent
+- `examples`: toDecide, own, seen, byAgent, byAgentUnknown, returned, withGoals, decideMany, lastPage, unread, inside, inCurrent, accepted, done, unfinished, none, silent
 
 ### `params`
 
@@ -64,7 +64,7 @@
 | `total` | number | нет | Сколько целей рядом с этой; нет — не прочитать |
 | `goal` | object (поля — в Def, отпечаток c8d2) | нет | Цель; нет — показывать нечего |
 | `path` | object[] (поля — в Def, отпечаток ba26) | нет | Где стоит; нет — показывать нечего |
-| `above` | object (поля — в Def, отпечаток bf8c) | нет | Куда вверх; нет — показывать нечего |
+| `above` | object (поля — в Def, отпечаток 2f61) | нет | Куда вверх; нет — показывать нечего |
 | `deeds` | object[] (поля — в Def, отпечаток fd8e) | нет | Страница целей и открытых задач внутри; нет — их нет |
 | `page` | number | нет | Какая это страница, с единицы; нет — первая |
 | `more` | true | нет | Есть и следующая страница |

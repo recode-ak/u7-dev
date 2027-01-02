@@ -1,4 +1,7 @@
-import { ListNestedGoalsUcDef } from '@u7-dev/domain/projects/contract';
+import {
+  GetProjectUcDef,
+  ListNestedGoalsUcDef,
+} from '@u7-dev/domain/projects/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
@@ -20,7 +23,7 @@ export const GoalListScreenDef = ScreenDef.define({
   label: 'Все цели',
   description: 'Цели прямо внутри проекта или цели и что с каждой.',
   params: v.strictObject({ ...GoalsPlace, page: pageNumber('целей') }),
-  reads: [ListNestedGoalsUcDef],
+  reads: [ListNestedGoalsUcDef, GetProjectUcDef],
   data: v.object({
     within: v.pipe(
       v.optional(v.string()),
@@ -83,8 +86,12 @@ export const GoalListScreenDef = ScreenDef.define({
     },
     toGoal: {
       label: 'К цели',
-      description: 'Карточка цели, внутри которой эти цели.',
-      to: (): readonly AnyScreenDef[] => [GoalCardScreenDef],
+      description:
+        'Карточка цели, внутри которой эти цели; цель из «Текущих» открывает карточка проекта.',
+      to: (): readonly AnyScreenDef[] => [
+        GoalCardScreenDef,
+        ProjectCardScreenDef,
+      ],
     },
     toProject: {
       label: 'К проекту',
@@ -152,6 +159,16 @@ export const GoalListScreenDef = ScreenDef.define({
             line: '1. Договор с банком — в работе',
           },
         ],
+      },
+    },
+    inCurrent: {
+      label: 'Цели внутри цели из «Текущих»',
+      description: 'Проекта выше нет: вверх — к ней.',
+      params: { goalId: ID },
+      data: {
+        within: 'Навести порядок в витрине',
+        above: { projectId: ID, current: true },
+        goals: [{ projectId: PAYMENT, line: '1. Разобрать полки — в работе' }],
       },
     },
     hidden: {

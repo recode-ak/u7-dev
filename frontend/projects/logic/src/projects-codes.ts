@@ -1,5 +1,6 @@
 import {
   AcceptGoalPlugDef,
+  CurrentDeedsScreenDef,
   DaySummariesScreenDef,
   DaySummaryNotificationDef,
   EditProjectScreenDef,
@@ -18,6 +19,7 @@ import {
   ReworkGoalPlugDef,
   SummaryTimesScreenDef,
   TaskCardScreenDef,
+  WaitingDeedsScreenDef,
   WeekReportNotificationDef,
   WeekReportsScreenDef,
 } from '@u7-dev/ui';
@@ -153,6 +155,20 @@ export const projectsCodes = (source: ProjectsSource): CodeLoaders =>
         new (await import('./shared/project-more.scode')).ProjectMoreScreenCode(
           source,
         ),
+    ),
+    CodeLoader.screen(
+      WaitingDeedsScreenDef,
+      async () =>
+        new (
+          await import('./see-projects/waiting-deeds.scode')
+        ).WaitingDeedsScreenCode(source),
+    ),
+    CodeLoader.screen(
+      CurrentDeedsScreenDef,
+      async () =>
+        new (
+          await import('./see-projects/current-deeds.scode')
+        ).CurrentDeedsScreenCode(source),
     ),
     CodeLoader.plug(
       AcceptGoalPlugDef,

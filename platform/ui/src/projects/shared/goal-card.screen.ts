@@ -4,6 +4,7 @@ import {
   ReturnGoalUcDef,
 } from '@u7-dev/domain/company/contract';
 import {
+  GetProjectUcDef,
   ListNestedGoalsUcDef,
   ListTasksUcDef,
   ProjectErrors,
@@ -174,7 +175,12 @@ export const GoalCardScreenDef = ScreenDef.define({
   description:
     'Что обещали, что готово, какие цели и задачи внутри; принимающий принимает или возвращает.',
   params: v.strictObject(GoalPlace),
-  reads: [ListNestedGoalsUcDef, GetProjectRightsUcDef, ListTasksUcDef],
+  reads: [
+    ListNestedGoalsUcDef,
+    GetProjectRightsUcDef,
+    ListTasksUcDef,
+    GetProjectUcDef,
+  ],
   data: v.object({
     canAccept: v.pipe(
       v.boolean(),
@@ -280,8 +286,12 @@ export const GoalCardScreenDef = ScreenDef.define({
     },
     toGoal: {
       label: 'К цели',
-      description: 'Карточка цели, внутри которой стоит эта.',
-      to: CARD,
+      description:
+        'Карточка цели, внутри которой стоит эта; цель из «Текущих» открывает карточка проекта.',
+      to: (): readonly AnyScreenDef[] => [
+        GoalCardScreenDef,
+        ProjectCardScreenDef,
+      ],
     },
     toProject: {
       label: 'К проекту',
@@ -480,6 +490,17 @@ export const GoalCardScreenDef = ScreenDef.define({
         goal: { ...SUBMITTED, projectId: RECEIPT, number: 1, name: 'Чек' },
         path: [PROJECT, { kind: 'goal', name: 'Форма заказа' }],
         above: { goalId: BAKERY, projectId: ORDER },
+      },
+    },
+    inCurrent: {
+      label: 'В цели из «Текущих»',
+      description: 'Проекта выше нет: вверх — к ней.',
+      params: { goalId: BAKERY },
+      data: {
+        ...SEEN,
+        goal: SUBMITTED,
+        path: [{ kind: 'goal', name: 'Навести порядок в витрине' }],
+        above: { projectId: BAKERY, current: true },
       },
     },
     accepted: {

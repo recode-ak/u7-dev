@@ -74,6 +74,7 @@ export class ProjectMoreScreenCode extends ScreenCode<Screen> {
     if (project === undefined) return ok({ hasGoals: false, canEdit: false });
     return ok({
       name: project.name,
+      ...(project.current ? { current: true as const } : {}),
       hasGoals: project.goals !== undefined,
       canEdit: rights?.canEdit === true,
     });

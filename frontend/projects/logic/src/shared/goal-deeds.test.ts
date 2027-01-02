@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import {
+  GetProjectUcDef,
   ListNestedGoalsUcDef,
   ListTasksUcDef,
 } from '@u7-dev/domain/projects/contract';
-import { GoalCardScreenDef } from '@u7-dev/ui';
+import { GoalCardScreenDef, GoalListScreenDef } from '@u7-dev/ui';
 import { CoreErrors, ErrorDef, err, ok } from 'dmg-core';
 import { Trace } from 'dmg-core/app';
 import { testUuid } from 'dmg-core/testing';
@@ -13,6 +14,7 @@ import {
   GOAL,
   MANAGER,
   POLIS_ID,
+  PROJECT,
   PROJECT_ID,
   projectsKit,
   TASK,
@@ -276,6 +278,73 @@ describe('цели внутри', () => {
     });
     expect(await act('all')).toMatchObject({
       address: { screen: 'u7DevUi/projects/projectList' },
+    });
+  });
+
+  describe('цель из «Текущих» — наверху она, а не проект', () => {
+    const current = () =>
+      kit.ucs.answer(GetProjectUcDef, ok({ ...PROJECT, current: true }));
+    const card = {
+      address: {
+        screen: 'u7DevUi/projects/projectCard',
+        params: { projectId: PROJECT_ID, order: 'due' },
+      },
+    };
+    const from = { projectsOrder: 'due' } as const;
+
+    it('вложенная прямо в неё — «К цели», открывает карточка проекта', async () => {
+      current();
+      expect((await data()).path).toEqual([
+        { kind: 'goal', name: 'Сайт пекарни' },
+      ]);
+      expect(await names()).not.toContain('toProject');
+      expect(await act('toGoal', {}, at(from))).toMatchObject(card);
+    });
+
+    it('глубже — путь тоже с цели, а вверх к прямой', async () => {
+      current();
+      const check = inner('Чек');
+      inside([check]);
+      const deep = at({
+        goalId: OUTER.projectId,
+        projectId: check.projectId,
+      });
+      expect((await data(deep)).path).toEqual([
+        { kind: 'goal', name: 'Сайт пекарни' },
+        { kind: 'goal', name: 'Форма' },
+      ]);
+      expect(await act('toGoal', {}, deep)).toMatchObject({
+        address: {
+          screen: 'u7DevUi/projects/goalCard',
+          params: { goalId: PROJECT_ID, projectId: OUTER.projectId },
+        },
+      });
+    });
+
+    it('верхнюю не прочитать — считаем проектом, цель на месте', async () => {
+      kit.ucs.answer(GetProjectUcDef, SILENT);
+      expect((await data()).path).toEqual([
+        { kind: 'project', name: 'Сайт пекарни' },
+      ]);
+      expect(await names()).toContain('toProject');
+    });
+
+    it('«Все цели» в ней — вверх к ней же', async () => {
+      current();
+      const list = GoalListScreenDef.at({ goalId: PROJECT_ID, ...from });
+      const screen = await kit.runtime.open(list, RuntimeKit.options({}));
+      const actions = screen.view().actions.map(({ name }) => name);
+      expect(actions).toContain('toGoal');
+      expect(actions).not.toContain('toProject');
+      expect(
+        await screen.act({
+          action: 'toGoal',
+          input: {},
+          revision: screen.view().revision,
+          confirmed: true,
+          trace: Trace.fromRequest({ requestId: 'r-1' }),
+        }),
+      ).toMatchObject(card);
     });
   });
 

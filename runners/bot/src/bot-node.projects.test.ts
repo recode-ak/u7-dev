@@ -34,7 +34,7 @@ describe('«Дела»', () => {
 
     const saule = await openProjects();
     expect(saule.last().text).toBe(
-      'Дела\n\nПроекты сейчас не открываются, загляни чуть позже.',
+      'Дела\n\nДела сейчас не открываются, загляни чуть позже.',
     );
 
     source.down = false;

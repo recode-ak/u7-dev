@@ -2,37 +2,40 @@ import { beforeEach, describe, expect, it } from 'bun:test';
 import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
 import { GetPolisUcDef } from '@u7-dev/domain/polis/contract';
 import {
+  GetCurrentUcDef,
   GetProjectUcDef,
   GetTaskUcDef,
+  ListAwaitingGoalsUcDef,
   ListNestedGoalsUcDef,
   ListProjectsUcDef,
   ListTasksUcDef,
 } from '@u7-dev/domain/projects/contract';
 import { ProjectListScreenDef } from '@u7-dev/ui';
-import { CoreErrors, ErrorDef, err, type OutputOf, ok } from 'dmg-core';
+import { type OutputOf, ok } from 'dmg-core';
 import { Trace } from 'dmg-core/app';
 import { testUuid } from 'dmg-core/testing';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import * as v from 'valibot';
+import { type Place, roadOf, SILENT } from '../deeds-road.fixture';
 import {
+  currentTask,
   GOAL,
+  MANAGER,
+  NOW,
   POLIS_ID,
   PROJECT,
   PROJECT_ID,
   projectsKit,
   SUMMARY,
+  submittedGoal,
   TASK,
 } from '../projects-kit.fixture';
 
 // «Дела»: проекты компании со счётом целей и порядок, который едет с человеком.
 
 type Kit = ReturnType<typeof projectsKit>['kit'];
-type Address = { readonly screen: string; readonly params: object };
 type Project = OutputOf<typeof ListProjectsUcDef>[number];
 
-const SILENT = err(
-  ErrorDef.serialize(CoreErrors.SERVICE_UNAVAILABLE.make({ service: 'polis' })),
-);
 const NONE = {
   accepted: 0,
   done: 0,
@@ -55,7 +58,7 @@ let kit: Kit;
 const projects = (...list: Project[]) =>
   kit.ucs.answer(ListProjectsUcDef, ok(list));
 /** Адреса — как в сообщениях: имя экрана и параметры. */
-const open = async (address: Address) => {
+const open = async (address: Place) => {
   const found = await kit.runtime.restore(
     { address, revision: 0 },
     RuntimeKit.options({}),
@@ -63,7 +66,7 @@ const open = async (address: Address) => {
   if (!found.ok) throw new Error(JSON.stringify(found.error));
   return found.value;
 };
-const at = (params: object = {}): Address => ({
+const at = (params: Place['params'] = {}): Place => ({
   screen: 'u7DevUi/projects/projectList',
   params,
 });
@@ -77,7 +80,7 @@ const Moved = v.object({
   address: v.object({ screen: v.string(), params: v.looseObject({}) }),
 });
 /** Куда привело нажатие: следующий адрес дороги. */
-const go = async (address: Address, action: string, input: object = {}) => {
+const go = async (address: Place, action: string, input: object = {}) => {
   const screen = await open(address);
   const moved = await screen.act({
     action,
@@ -312,7 +315,7 @@ describe('показывать нечего', () => {
 });
 
 describe('«Опции» проектов', () => {
-  const options = (params: object = {}) => ({
+  const options = (params: Place['params'] = {}): Place => ({
     screen: 'u7DevUi/projects/projectOptions',
     params,
   });
@@ -435,5 +438,163 @@ describe('порядок «Дел» держится вниз и обратно'
     });
     kit.ucs.answer(ListNestedGoalsUcDef, ok([GOAL]));
     expect((await go(goal, 'all')).params).toEqual({});
+  });
+});
+
+describe('кого ждут и «Текущие»', () => {
+  const road = () => roadOf(kit, MANAGER);
+  const seen = async () =>
+    v.parse(ProjectListScreenDef.data, await road().data(at()));
+  const tasks = (count: number) =>
+    Array.from({ length: count }, (_, index) => ({
+      ...currentTask(`Дело ${index + 1}`),
+      since: index,
+    }));
+  const WINDOW = { ...project('Витрина'), current: true as const };
+  const accept = currentTask('Принять цель', {
+    app: { name: 'u7-dev', kind: 'accept', key: 'k-1', refs: {}, since: NOW },
+  });
+
+  it('первые три и верное число; своё — впереди', async () => {
+    kit.ucs.answer(ListAwaitingGoalsUcDef, ok([submittedGoal('Форма', 9)]));
+    kit.ucs.answer(ListTasksUcDef, ok(tasks(4)));
+    expect((await seen()).waiting).toEqual({
+      total: 5,
+      first: [
+        {
+          kind: 'goal',
+          name: 'Форма',
+          words: 'ждёт твоей приёмки',
+          place: ['Сайт пекарни'],
+        },
+        {
+          kind: 'task',
+          name: 'Дело 1',
+          words: 'никто не взял',
+          place: ['Текущие'],
+        },
+        {
+          kind: 'task',
+          name: 'Дело 2',
+          words: 'никто не взял',
+          place: ['Текущие'],
+        },
+      ],
+    });
+  });
+
+  it('одно дело — одно и показано', async () => {
+    kit.ucs.answer(ListTasksUcDef, ok(tasks(1)));
+    expect((await seen()).waiting).toMatchObject({
+      total: 1,
+      first: [{ name: 'Дело 1' }],
+    });
+    expect(await road().names(at())).toContain('waiting');
+  });
+
+  it('ни одного — ни строки, ни кнопки; служебные задачи «Текущими» не считаем', async () => {
+    kit.ucs.answer(GetCurrentUcDef, ok({ goals: [], tasks: [accept] }));
+    const data = await seen();
+    expect(data).not.toHaveProperty('waiting');
+    expect(data).not.toHaveProperty('current');
+    expect(data).not.toHaveProperty('unread');
+    const actions = await road().names(at());
+    expect(actions).not.toContain('waiting');
+    expect(actions).not.toContain('current');
+  });
+
+  it('«Текущие» — числом; обе кнопки ведут с прежним порядком', async () => {
+    kit.ucs.answer(ListTasksUcDef, ok(tasks(1)));
+    kit.ucs.answer(
+      GetCurrentUcDef,
+      ok({ goals: [WINDOW], tasks: [...tasks(1), accept] }),
+    );
+    expect((await seen()).current).toBe(2);
+    const view = { order: 'due', closed: true };
+    const from = at({ ...view, page: 2 });
+    expect(await road().names(from)).toEqual([
+      'waiting',
+      'current',
+      'open',
+      'wantOrder',
+      'options',
+    ]);
+    expect(await road().go(from, 'waiting')).toEqual({
+      screen: 'u7DevUi/projects/waitingDeeds',
+      params: view,
+    });
+    expect(await road().go(from, 'current')).toEqual({
+      screen: 'u7DevUi/projects/currentDeeds',
+      params: view,
+    });
+  });
+
+  describe('чтение молчит — остальное на месте', () => {
+    beforeEach(() => {
+      kit.ucs.answer(ListAwaitingGoalsUcDef, ok([submittedGoal('Форма', 9)]));
+      kit.ucs.answer(ListTasksUcDef, ok([TASK]));
+      kit.ucs.answer(GetCurrentUcDef, ok({ goals: [WINDOW], tasks: [] }));
+    });
+
+    it.each([
+      ['сданные цели', ListAwaitingGoalsUcDef],
+      ['задачи', ListTasksUcDef],
+    ])('%s: неполного числа не называем', async (_what, uc) => {
+      kit.ucs.answer(uc, SILENT);
+      const data = await seen();
+      expect(data).toMatchObject({ unread: ['waiting'], current: 1 });
+      expect(data).not.toHaveProperty('waiting');
+      expect(data.projects).toHaveLength(1);
+      const actions = await road().names(at());
+      expect(actions).not.toContain('waiting');
+      expect(actions).toContain('current');
+    });
+
+    it('места: дела видны без них', async () => {
+      kit.ucs.answer(ListNestedGoalsUcDef, SILENT);
+      const data = await seen();
+      expect(data).toMatchObject({
+        unread: ['places'],
+        waiting: { total: 2 },
+      });
+      expect(data.waiting?.first[1]).not.toHaveProperty('place');
+      expect(await road().names(at())).toContain('waiting');
+    });
+
+    it('места нет только у четвёртого — его не видно, и говорить не о чем', async () => {
+      const unplaced = { ...TASK, people: [], since: NOW };
+      kit.ucs.answer(ListAwaitingGoalsUcDef, ok([]));
+      kit.ucs.answer(ListTasksUcDef, ok([...tasks(3), unplaced]));
+      kit.ucs.answer(ListNestedGoalsUcDef, SILENT);
+      const data = await seen();
+      expect(data.waiting?.total).toBe(4);
+      expect(data.waiting?.first.map(({ place }) => place)).toEqual([
+        ['Текущие'],
+        ['Текущие'],
+        ['Текущие'],
+      ]);
+      expect(data).not.toHaveProperty('unread');
+    });
+
+    it('«Текущие»', async () => {
+      kit.ucs.answer(GetCurrentUcDef, SILENT);
+      const data = await seen();
+      expect(data).toMatchObject({
+        unread: ['current'],
+        waiting: { total: 2 },
+      });
+      expect(data).not.toHaveProperty('current');
+      expect(await road().names(at())).not.toContain('current');
+    });
+
+    it('проекты: что ждёт людей, видно', async () => {
+      kit.ucs.answer(ListProjectsUcDef, SILENT);
+      expect(await seen()).toMatchObject({
+        readable: false,
+        projects: [],
+        waiting: { total: 2 },
+        current: 1,
+      });
+    });
   });
 });

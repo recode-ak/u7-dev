@@ -21,4 +21,10 @@ export const DeedAbove = v.object({
     ),
   ),
   projectId: F.uuid('проекта или цели выше'),
+  current: v.pipe(
+    v.optional(v.literal(true)),
+    v.description(
+      'Выше — цель из «Текущих»: её, как и проект, открывает его карточка; нет — не она',
+    ),
+  ),
 });

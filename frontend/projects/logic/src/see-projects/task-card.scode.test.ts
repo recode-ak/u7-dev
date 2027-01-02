@@ -141,13 +141,48 @@ describe('где стоит задача', () => {
     });
   });
 
-  it('вне целей — ни пути, ни кнопки вверх, проект не читаем', async () => {
+  it('глубже в цели из «Текущих» — верхняя ступень цель, не проект', async () => {
+    const window = { projectId: testUuid('window'), name: 'Витрина' };
+    inGoal([window]);
+    const nested = { ...GOAL, goalId: window.projectId, within: [window] };
+    kit.ucs.answer(GetProjectUcDef, ({ input }) =>
+      ok(
+        v.parse(GetProjectUcDef.input, input).projectId === projectId
+          ? { ...PROJECT, projectId, name, nested }
+          : { ...PROJECT, ...window, current: true as const },
+      ),
+    );
+    expect(await data()).toMatchObject({
+      path: [
+        { kind: 'goal', name: 'Витрина' },
+        { kind: 'goal', name: 'Форма' },
+      ],
+      above: { goalId: window.projectId, projectId },
+    });
+    expect(await names()).toEqual(['toGoal', 'all']);
+  });
+
+  it('вне целей — пути нет, вверх к «Текущим», проект не читаем', async () => {
     task({ goal: undefined });
     const seen = await data();
     expect(seen).not.toHaveProperty('path');
     expect(seen).not.toHaveProperty('pathUnread');
-    expect(await names()).toEqual(['all']);
+    expect(await names()).toEqual(['current', 'all']);
     expect(kit.ucs.names()).not.toContain('getProject');
+    const from = TaskCardScreenDef.at({
+      taskId: TASK.taskId,
+      projectsOrder: 'due',
+      projectsClosed: true,
+    });
+    expect(await act('current', STRANGER, from)).toHaveProperty('address', {
+      screen: 'u7DevUi/projects/currentDeeds',
+      params: { order: 'due', closed: true },
+    });
+  });
+
+  it('задачу не прочитать — вверх не зовём: где стоит, неизвестно', async () => {
+    kit.ucs.answer(GetTaskUcDef, SILENT);
+    expect(await names()).toEqual(['all']);
   });
 
   it('путь не прочитан — задача видна без него', async () => {
@@ -249,6 +284,10 @@ describe('порядок «Дел»', () => {
 });
 
 describe('сама задача', () => {
+  it('предложена читателю — так и сказано', async () => {
+    expect((await data(MANAGER)).task?.words).toBe('предложена тебе');
+  });
+
   it('срок — словами; поставил не человек — имени нет', async () => {
     task({ due: '2027-01-15', author: undefined, agent: true });
     const { task: seen } = await data();

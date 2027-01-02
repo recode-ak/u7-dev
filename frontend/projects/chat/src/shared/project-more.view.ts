@@ -15,7 +15,7 @@ export const ProjectMoreView = ScreenPresenter.of(ProjectMoreScreenDef, {
       .join('up', ['toProject', 'all']);
     if (data?.name === undefined) return kit.message(SILENT, options);
     const text = pathLines(new TextBuilder(), [
-      { kind: 'project', name: data.name },
+      { kind: data.current ? 'goal' : 'project', name: data.name },
     ])
       .bold(ProjectMoreScreenDef.label)
       .paragraph()

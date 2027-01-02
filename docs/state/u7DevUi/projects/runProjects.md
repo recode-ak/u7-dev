@@ -11,11 +11,15 @@
 ## Вход
 
 - Старт: [Новый проект](newProject.md)
+- Действие [Все дела](currentDeeds.md#all) на экране [Текущие](currentDeeds.md) → [Дела](projectList.md)
+- Действие [Открыть дело](currentDeeds.md#open) на экране [Текущие](currentDeeds.md) → [Проект](projectCard.md)
 - Действие [Когда собирают](daySummaries.md#times) на экране [Итоги дней](daySummaries.md) → [Когда собирают итоги](summaryTimes.md)
 - Действие [Все дела](taskCard.md#all) на экране [Задача](taskCard.md) → [Дела](projectList.md)
 - Действие [К цели](taskCard.md#toGoal) на экране [Задача](taskCard.md) → [Цель](goalCard.md)
 - Действие [К цели](taskCard.md#toGoal) на экране [Задача](taskCard.md) → [Проект](projectCard.md)
 - Действие [К проекту](taskCard.md#toProject) на экране [Задача](taskCard.md) → [Проект](projectCard.md)
+- Действие [Все дела](waitingDeeds.md#all) на экране [Кого ждут дела](waitingDeeds.md) → [Дела](projectList.md)
+- Действие [Открыть дело](waitingDeeds.md#open) на экране [Кого ждут дела](waitingDeeds.md) → [Цель](goalCard.md)
 - Действие [Когда собирают](weekReports.md#times) на экране [Итоги недель](weekReports.md) → [Когда собирают итоги](summaryTimes.md)
 - Действие [Дела](../reception/aboutCompany.md#projects) на экране [О компании](../reception/aboutCompany.md) → [Дела](projectList.md)
 - Действие [Дела](../reception/haveTask.md#projects) на экране [Хочу заказать](../reception/haveTask.md) → [Дела](projectList.md)
@@ -28,12 +32,12 @@
 ## Переходы
 
 - [Что меняем?](editProject.md) → [Проект](projectCard.md) (Заказчик, Срок, Имя, Результат, К проекту), [Дела](projectList.md) (Заказчик, Срок, Имя, Результат)
-- [Цель](goalCard.md) → [Цель](goalCard.md) (Принять, К началу списка, Вернуть, Ещё дела, Открыть дело, К цели), [Все цели](goalList.md) (Все цели), [Проект](projectCard.md) (К проекту), [История изменений](projectHistory.md) (История), [Дела](projectList.md) (Принять, Все дела, Вернуть), [Задача](taskCard.md) (Открыть дело)
-- [Все цели](goalList.md) → [Цель](goalCard.md) (Открыть цель, К цели), [Все цели](goalList.md) (К началу списка, Ещё целей), [Опции](goalOptions.md) (Опции), [Проект](projectCard.md) (К проекту), [Дела](projectList.md) (Все дела)
+- [Цель](goalCard.md) → [Цель](goalCard.md) (Принять, К началу списка, Вернуть, Ещё дела, Открыть дело, К цели), [Все цели](goalList.md) (Все цели), [Проект](projectCard.md) (К цели, К проекту), [История изменений](projectHistory.md) (История), [Дела](projectList.md) (Принять, Все дела, Вернуть), [Задача](taskCard.md) (Открыть дело)
+- [Все цели](goalList.md) → [Цель](goalCard.md) (Открыть цель, К цели), [Все цели](goalList.md) (К началу списка, Ещё целей), [Опции](goalOptions.md) (Опции), [Проект](projectCard.md) (К цели, К проекту), [Дела](projectList.md) (Все дела)
 - [Опции](goalOptions.md) → [Все цели](goalList.md) (По сроку, Скрыть закрытые, По плану, По приоритету, Показать закрытые)
 - [Новый проект](newProject.md) → [Проект](projectCard.md) (Начать), [Дела](projectList.md) (Начать)
-- [Проект](projectCard.md) → [Итоги дней](daySummaries.md) (Итоги дней), [Цель](goalCard.md) (Открыть дело), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (К началу списка, Ещё целей), [Дела](projectList.md) (Все дела), [Ещё о проекте](projectMore.md) (Ещё о проекте), [Задача](taskCard.md) (Открыть дело), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
-- [Дела](projectList.md) → [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (Открыть проект), [Дела](projectList.md) (К началу списка, Ещё проектов), [Опции](projectOptions.md) (Опции), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
+- [Проект](projectCard.md) → [Текущие](currentDeeds.md) (К «Текущим»), [Итоги дней](daySummaries.md) (Итоги дней), [Цель](goalCard.md) (Открыть дело), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (К началу списка, Ещё целей), [Дела](projectList.md) (Все дела), [Ещё о проекте](projectMore.md) (Ещё о проекте), [Задача](taskCard.md) (Открыть дело), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
+- [Дела](projectList.md) → [Текущие](currentDeeds.md) (Текущие), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (Открыть проект), [Дела](projectList.md) (К началу списка, Ещё проектов), [Опции](projectOptions.md) (Опции), [Кого ждут дела](waitingDeeds.md) (Кого ждут дела), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
 - [Ещё о проекте](projectMore.md) → [Что меняем?](editProject.md) (Изменить), [Все цели](goalList.md) (Все цели), [Проект](projectCard.md) (К проекту), [История изменений](projectHistory.md) (История), [Дела](projectList.md) (Все дела), [Работы по датам](projectWork.md) (Работы)
 - [Опции](projectOptions.md) → [Дела](projectList.md) (По сроку, Скрыть закрытые, По приоритету, Показать закрытые, Как заводили), [Когда собирают итоги](summaryTimes.md) (Когда собирают итоги)
 - [Когда собирают итоги](summaryTimes.md) → [Когда собирают итоги](summaryTimes.md) (Час итога дня, День и час недели)

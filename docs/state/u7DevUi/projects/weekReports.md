@@ -19,13 +19,14 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 10 |
+| Действие экрана | 11 |
 
 ## Действие экрана
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
 | <a id="company"></a>Итог компании `u7DevUi/projects/weekReports/company` | Итог компании за ту же неделю. |  | → Ведёт на экран: [Итоги недель](weekReports.md) |
+| <a id="current"></a>Текущие `u7DevUi/projects/weekReports/current` | Открытые дела вне проектов; только у итога компании, где о них сказано. |  | → Ведёт на экран: [Текущие](currentDeeds.md) |
 | <a id="days"></a>По дням `u7DevUi/projects/weekReports/days` | Итоги дней, с последнего дня этой недели. |  | → Ведёт на экран: [Итоги дней](daySummaries.md) |
 | <a id="department"></a>Итог подразделения `u7DevUi/projects/weekReports/department` | Итог подразделения, где стоит цель, за ту же неделю. |  | → Ведёт на экран: [Итоги недель](weekReports.md) |
 | <a id="earlier"></a>« Раньше `u7DevUi/projects/weekReports/earlier` | Предыдущая неделя. |  | → Ведёт на экран: [Итоги недель](weekReports.md) |

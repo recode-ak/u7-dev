@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'bun:test';
 import { testUuid } from 'dmg-core/testing';
-import { NOW } from '../projects-kit.fixture';
+import { NOW, TASK } from '../projects-kit.fixture';
 import { taskCount, taskWords } from './task-words';
 
 const READER = testUuid('olga');
+const BARE = { ...TASK, people: [] };
 const person = { personId: testUuid('daniyar'), name: 'Данияр' };
 const by = (who: { personId: string; name?: string }) => ({
   person: who,
@@ -12,6 +13,9 @@ const by = (who: { personId: string; name?: string }) => ({
   left: false,
 });
 const app = { name: 'school', kind: 'k', key: '1', refs: {}, since: NOW };
+const offered = (more: { left?: boolean; declinedAt?: number }) => ({
+  people: [{ person: { personId: READER }, left: false, ...more }],
+});
 const open = { state: 'active', vacant: false };
 const closed = (state: string) => ({
   state,
@@ -33,6 +37,28 @@ describe('слово задачи', () => {
       'никто не взял',
     ],
     ['исполнителя нет', open, 'никто не взял'],
+    ['предложена читателю', { ...open, ...offered({}) }, 'предложена тебе'],
+    [
+      'читатель отказался',
+      { ...open, ...offered({ declinedAt: NOW }) },
+      'никто не взял',
+    ],
+    ['он вышел', { ...open, ...offered({ left: true }) }, 'никто не взял'],
+    [
+      'предложена другому',
+      { ...open, people: [{ person, left: false }] },
+      'никто не взял',
+    ],
+    [
+      'предлагали читателю, взял другой и ушёл',
+      { ...open, ...offered({}), vacant: true, assignee: by(person) },
+      'никто не взял',
+    ],
+    [
+      'предложена читателю, но ведёт агент',
+      { ...open, ...offered({}), agent: true as const },
+      'ведёт агент',
+    ],
     [
       'делает читатель',
       { ...open, assignee: by({ personId: READER, name: 'Ольга' }) },
@@ -56,13 +82,13 @@ describe('слово задачи', () => {
       'сделана',
     ],
   ])('%s', (_title, task, words) => {
-    expect(taskWords(task, READER)).toBe(words);
+    expect(taskWords({ ...BARE, ...task }, READER)).toBe(words);
   });
 
   it('читателя не узнали — имя исполнителя', () => {
-    expect(taskWords({ ...open, assignee: by(person) }, undefined)).toBe(
-      'делает Данияр',
-    );
+    expect(
+      taskWords({ ...BARE, ...open, assignee: by(person) }, undefined),
+    ).toBe('делает Данияр');
   });
 });
 

@@ -7,6 +7,7 @@ import {
 } from '@u7-dev/domain/projects/contract';
 import type { AppUser } from '@u7-dev/kernel';
 import {
+  CurrentDeedsScreenDef,
   DaySummariesScreenDef,
   GoalCardScreenDef,
   HaveTaskScreenDef,
@@ -104,6 +105,9 @@ export class ProjectCardScreenCode extends ScreenCode<Screen, AppUser> {
           ? ProjectListScreenDef.at(viewOf(params))
           : ProjectMoreScreenDef.at({ ...viewOf(params), projectId }),
     },
+    current: {
+      done: ({ params }) => CurrentDeedsScreenDef.at(viewOf(params)),
+    },
     list: { done: ({ params }) => ProjectListScreenDef.at(viewOf(params)) },
     start: { done: () => NewProjectScreenDef.at({}) },
     wantOrder: { done: () => HaveTaskScreenDef.at({}) },
@@ -114,6 +118,7 @@ export class ProjectCardScreenCode extends ScreenCode<Screen, AppUser> {
     more: shownIf(({ more }) => more === true),
     days: shownIf(({ project }) => project !== undefined),
     about: opened,
+    current: shownIf(({ current }) => current === true),
     list: opened,
     // На карточке проекта — только о нём: завести и заказать — в списке.
     start: shownIf(
@@ -151,6 +156,7 @@ export class ProjectCardScreenCode extends ScreenCode<Screen, AppUser> {
       ...seen,
       projectId,
       project: card(project, new Calendar(context, clock())),
+      ...(project.current ? { current: true as const } : {}),
       ...(project.state === 'open'
         ? await this.inside(read, project, {
             projectId,

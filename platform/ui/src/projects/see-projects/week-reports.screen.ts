@@ -5,6 +5,7 @@ import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { SummaryTimesScreenDef } from '../shared/summary-times.screen';
+import { CurrentDeedsScreenDef } from './current-deeds.screen';
 import { DaySummariesScreenDef } from './day-summaries.screen';
 import { Above, Inside } from './levels.fields';
 import { ReportPartsScreenDef } from './report-parts.screen';
@@ -140,6 +141,12 @@ export const WeekReportsScreenDef = ScreenDef.define({
       label: 'Выбрать цель',
       description: 'Цели этого итога: у каждой свой за ту же неделю.',
       to: (): readonly AnyScreenDef[] => [ReportPartsScreenDef],
+    },
+    current: {
+      label: 'Текущие',
+      description:
+        'Открытые дела вне проектов; только у итога компании, где о них сказано.',
+      to: (): readonly AnyScreenDef[] => [CurrentDeedsScreenDef],
     },
     company: {
       label: 'Итог компании',

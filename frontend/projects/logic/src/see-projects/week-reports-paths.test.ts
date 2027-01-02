@@ -11,6 +11,7 @@ import { CoreErrors, ok } from 'dmg-core';
 import { testUuid } from 'dmg-core/testing';
 import type { Address } from 'dmg-ui';
 import * as v from 'valibot';
+import { roadOf } from '../deeds-road.fixture';
 import { GOAL, POLIS_ID, PROJECT, PROJECT_ID } from '../projects-kit.fixture';
 import {
   COMPANY,
@@ -364,6 +365,37 @@ describe('чья неделя', () => {
     ]);
     expect((await weekAt(kit, { polisId: POLIS_ID })).names).toContain('times');
     expect((await weekAt(kit, { polisId })).names).not.toContain('times');
+  });
+});
+
+describe('«Текущие»', () => {
+  const report = reportOf({ deeds: { outside: { count: 1 } } });
+
+  it('есть в итоге компании — есть и кнопка; у полиса внутри её нет', async () => {
+    const { kit } = weeksWith([
+      owned(POLIS_ID, report),
+      owned(polisId, report),
+    ]);
+    const { data, names } = await weekAt(kit);
+    expect(data.week?.report?.deeds?.current).toBeDefined();
+    expect(names).toContain('current');
+    expect(
+      await roadOf(kit).go(
+        { screen: 'u7DevUi/projects/weekReports', params: {} },
+        'current',
+      ),
+    ).toEqual({ screen: 'u7DevUi/projects/currentDeeds', params: {} });
+    const inner = await weekAt(kit, { polisId });
+    expect(inner.data.week?.report?.deeds?.current).toBeDefined();
+    expect(inner.names).not.toContain('current');
+  });
+
+  it('в итоге их нет — кнопки нет', async () => {
+    const bare = reportOf({ deeds: { projects: [{ polis: OWN }] } });
+    const { kit } = weeksWith([owned(POLIS_ID, bare)]);
+    const { data, names } = await weekAt(kit);
+    expect(data.week?.report?.deeds?.projects).toHaveLength(1);
+    expect(names).not.toContain('current');
   });
 });
 

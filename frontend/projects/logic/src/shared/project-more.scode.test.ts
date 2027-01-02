@@ -95,6 +95,12 @@ describe('«Ещё о проекте»', () => {
     expect(await names(more)).not.toContain('goals');
   });
 
+  it('цель из «Текущих» — сказано, что цель', async () => {
+    expect((await open(more)).view().data).not.toHaveProperty('current');
+    kit.ucs.answer(GetProjectUcDef, ok({ ...PROJECT, current: true }));
+    expect((await open(more)).view().data).toMatchObject({ current: true });
+  });
+
   it('проект не прочитать — остаётся путь к нему и ко всем', async () => {
     kit.ucs.answer(GetProjectUcDef, SILENT);
     expect(await names(more)).toEqual(['toProject', 'all']);

@@ -19,13 +19,14 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 10 |
+| Действие экрана | 11 |
 
 ## Действие экрана
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
 | <a id="company"></a>Итог компании `u7DevUi/projects/daySummaries/company` | Итог компании за тот же день. |  | → Ведёт на экран: [Итоги дней](daySummaries.md) |
+| <a id="current"></a>Текущие `u7DevUi/projects/daySummaries/current` | Открытые дела вне проектов; только у итога компании, где о них сказано. |  | → Ведёт на экран: [Текущие](currentDeeds.md) |
 | <a id="department"></a>Итог подразделения `u7DevUi/projects/daySummaries/department` | Итог подразделения, где стоит цель, за тот же день. |  | → Ведёт на экран: [Итоги дней](daySummaries.md) |
 | <a id="earlier"></a>« Раньше `u7DevUi/projects/daySummaries/earlier` | Предыдущий день, за который есть итог. |  | → Ведёт на экран: [Итоги дней](daySummaries.md) |
 | <a id="goals"></a>Выбрать цель `u7DevUi/projects/daySummaries/goals` | Цели этого итога: у каждой свой за тот же день. |  | → Ведёт на экран: [Итоги внутри](reportParts.md) |

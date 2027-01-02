@@ -7,7 +7,7 @@ import { taskWords } from './task-words';
 type Reader = string | undefined;
 
 /** Номера целей и задач свои: по знаку видно, чей это номер. */
-const GOAL_MARK = '🎯 ';
+export const GOAL_MARK = '🎯 ';
 
 /** Цель строкой; номер — по плану, поэтому нужны и соседи. */
 export const goalRow = (
@@ -30,7 +30,11 @@ export const openTasks = (
 ): readonly ListedTask[] => tasks.filter(({ closed }) => closed === undefined);
 
 /** Открытая задача строкой; номер — среди открытых. */
-export const taskRow = (task: ListedTask, index: number, reader: Reader) => {
+export const taskRow = (
+  task: Omit<ListedTask, 'goal'>,
+  index: number,
+  reader: Reader,
+) => {
   const number = index + 1;
   const short = taskWords(task, reader, shortPerson);
   return {

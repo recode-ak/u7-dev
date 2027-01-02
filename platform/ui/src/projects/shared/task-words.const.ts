@@ -5,6 +5,7 @@
 export const TASK_TURN = {
   agent: 'ведёт агент',
   app: 'ведёт приложение',
+  offered: 'предложена тебе',
   nobody: 'никто не взял',
   reader: 'делаешь ты',
   person: (name: string | undefined) =>

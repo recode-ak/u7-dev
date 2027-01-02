@@ -15,9 +15,9 @@
 | Вид | Узлов |
 |---|---|
 | Сторис | 3 |
-| Экран | 16 |
+| Экран | 18 |
 | Уведомление | 2 |
-| Действие экрана | 89 |
+| Действие экрана | 103 |
 | Вклад | 2 |
 | Вариант вклада | 5 |
 
@@ -33,21 +33,23 @@
 
 | Узел | Описание | Свойства |
 |---|---|---|
+| [Текущие](currentDeeds.md) `currentDeeds` | Открытые цели и задачи компании вне проектов, давние первыми. | examples: several, nextPage, none, silent |
 | [Итоги дней](daySummaries.md) `daySummaries` | Итог одного дня — что сделано, кто, что мешает, срок и сколько принято; соседние дни листают. | examples: project, company, listed, twice, oldest, newest, first, quiet, unknownTime, silent, goalTasks, agentLeft, agentTopics, accepted, acceptedEarlier, goalTopics, yours, submitted, nested, ownCompany, currentLeft, unknownStep, companyDeeds, insideProject, insideGoal, insideDepartment, insideUpper, innerProjects, missing, noData |
 | [Что меняем?](editProject.md) `editProject` | Координатор или тот, кто ведёт проект, меняет в нём одно поле. | examples: ordered, own, lifted, closed, stranger, silent |
-| [Цель](goalCard.md) `goalCard` | Что обещали, что готово, какие цели и задачи внутри; принимающий принимает или возвращает. | examples: toDecide, own, seen, byAgent, byAgentUnknown, returned, withGoals, decideMany, lastPage, unread, inside, accepted, done, unfinished, none, silent |
-| [Все цели](goalList.md) `goalList` | Цели прямо внутри проекта или цели и что с каждой. | examples: several, nextPage, inGoal, hidden, none, silent |
+| [Цель](goalCard.md) `goalCard` | Что обещали, что готово, какие цели и задачи внутри; принимающий принимает или возвращает. | examples: toDecide, own, seen, byAgent, byAgentUnknown, returned, withGoals, decideMany, lastPage, unread, inside, inCurrent, accepted, done, unfinished, none, silent |
+| [Все цели](goalList.md) `goalList` | Цели прямо внутри проекта или цели и что с каждой. | examples: several, nextPage, inGoal, inCurrent, hidden, none, silent |
 | [Опции](goalOptions.md) `goalOptions` | В каком порядке показывать цели и видны ли закрытые. | examples: usual, changed |
 | [Новый проект](newProject.md) `newProject` | Координатор заводит проект и сам его ведёт. | primary: start; examples: coordinator, stranger, silent |
-| [Проект](projectCard.md) `projectCard` | Результат, заказчик, кто ведёт, срок, открытые цели и задачи со словом, чей ход. | examples: going, firstPage, nextPage, moved, fresh, allDone, completed, stopped, dueDropped, goalsSilent, tasksSilent, projectSilent, noProjects, noneForMember, firstToStart |
+| [Проект](projectCard.md) `projectCard` | Результат, заказчик, кто ведёт, срок, открытые цели и задачи со словом, чей ход. | examples: going, firstPage, nextPage, moved, fresh, outside, outsideDone, outsideStopped, allDone, completed, stopped, dueDropped, goalsSilent, tasksSilent, projectSilent, noProjects, noneForMember, firstToStart |
 | [История изменений](projectHistory.md) `projectHistory` | Записи проекта или цели: день, кто, что изменилось и почему. | examples: agreement, goal, byAgent, goalClosed, parts, wordy, silent |
-| [Дела](projectList.md) `projectList` | Проекты компании со счётом целей; закрытые — когда их включили или открытых нет. | examples: several, withClosed, nextPage, noProjects, seenByMember, projectsSilent |
-| [Ещё о проекте](projectMore.md) `projectMore` | Отсюда смотрят работы, историю и все цели, меняют проект. | examples: mine, others, silent |
+| [Дела](projectList.md) `projectList` | Кого ждут дела, что есть вне проектов и проекты компании со счётом целей; закрытые — когда их включили или открытых нет. | examples: several, awaited, oneAwaited, partly, placesSilent, withClosed, nextPage, noProjects, seenByMember, silent, projectsSilent |
+| [Ещё о проекте](projectMore.md) `projectMore` | Отсюда смотрят работы, историю и все цели, меняют проект. | examples: mine, others, outside, silent |
 | [Опции](projectOptions.md) `projectOptions` | В каком порядке показывать проекты и видны ли закрытые. | examples: usual, changed |
 | [Работы по датам](projectWork.md) `projectWork` | Сделанное по темам, помехи и время людей и агентов. | examples: chosenDays, busyWeek, manyTopics, namedAsGoal, quietWeek, noRecords, pastMidnight, freshToday, agentsOnly, workSilent |
 | [Итоги внутри](reportParts.md) `reportParts` | Проекты или цели из открытого итога; за каждой строкой — её итог за тот же день или ту же неделю. | examples: projects, goals, week, none, silent |
 | [Когда собирают итоги](summaryTimes.md) `summaryTimes` | Во сколько собирают итог дня, в какой день и час — итог недели; организатор меняет их здесь. | examples: organizer, member, gathering, unknownRight, silent |
-| [Задача](taskCard.md) `taskCard` | Где стоит задача, кто её делает, кто и когда поставил. | examples: offered, mine, given, seen, deep, inProject, inCurrent, apart, closed, unread, gone, silent |
+| [Задача](taskCard.md) `taskCard` | Где стоит задача, кто её делает, кто и когда поставил. | examples: offered, mine, given, seen, deep, inProject, inCurrent, deepInCurrent, apart, closed, unread, gone, silent |
+| [Кого ждут дела](waitingDeeds.md) `waitingDeeds` | Сданные цели и ничьи задачи всей компании: что ждёт читателя, что никто не взял, что примут другие. | examples: several, nextPage, none, goalsSilent, tasksSilent, placesSilent, silent |
 | [Итоги недель](weekReports.md) `weekReports` | Итог одной недели — о компании, проекте или цели: что сделано, что стоит и что мешает; соседние недели листают. | examples: company, project, companyDeeds, projectDeeds, goalDeeds, quietDeeds, rowless, insideDepartment, insideUpper, innerProjects, missing, countOnly, waiting, gathering, quiet, noData, untold, recordsOnly, empty, silent |
 
 ## Уведомление

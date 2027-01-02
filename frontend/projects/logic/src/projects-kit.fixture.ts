@@ -2,8 +2,10 @@ import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
 import { GetProjectWorkUcDef } from '@u7-dev/domain/labor/contract';
 import { GetPolisUcDef, ListPolisesUcDef } from '@u7-dev/domain/polis/contract';
 import {
+  GetCurrentUcDef,
   GetProjectUcDef,
   GetTaskUcDef,
+  ListAwaitingGoalsUcDef,
   ListNestedGoalsUcDef,
   ListProjectsUcDef,
   ListTasksUcDef,
@@ -73,6 +75,25 @@ export const GOAL: NestedGoal = {
   acceptors: [{ personId: MANAGER, name: 'Нурлан' }],
 };
 
+/** Сданная цель прямо внутри `PROJECT`; `at` — когда сдали. */
+export const submittedGoal = (
+  name: string,
+  at: number,
+  more: Partial<NestedGoal> = {},
+): NestedGoal => ({
+  ...GOAL,
+  projectId: testUuid(name),
+  name,
+  step: 'submitted',
+  submission: {
+    at,
+    by: { personId: MANAGER, name: 'Нурлан' },
+    ready: { text: 'Готово', at },
+    where: { text: 'На сайте', at },
+  },
+  ...more,
+});
+
 /** Задача прямо в `PROJECT`: предложена Нурлану, её никто не взял. */
 export const TASK: Task = {
   taskId: testUuid('task'),
@@ -84,6 +105,15 @@ export const TASK: Task = {
   since: NOW,
   people: [{ person: { personId: MANAGER, name: 'Нурлан' }, left: false }],
   vacant: false,
+};
+
+/** Задача из «Текущих»: ни в проекте, ни в цели, её никто не взял. */
+export const currentTask = (
+  text: string,
+  more: Partial<Task> = {},
+): Omit<Task, 'goal'> => {
+  const { goal: _, ...task } = { ...TASK, people: [], ...more };
+  return { ...task, taskId: testUuid(text), text };
 };
 
 type Polis = OutputOf<typeof ListPolisesUcDef>[number];
@@ -129,6 +159,8 @@ export const projectsKit = () => {
   kit.ucs.answer(GetProjectUcDef, ok(PROJECT));
   kit.ucs.answer(ListNestedGoalsUcDef, ok([GOAL]));
   kit.ucs.answer(ListTasksUcDef, ok([]));
+  kit.ucs.answer(ListAwaitingGoalsUcDef, ok([]));
+  kit.ucs.answer(GetCurrentUcDef, ok({ goals: [], tasks: [] }));
   kit.ucs.answer(GetTaskUcDef, ok(TASK));
   kit.ucs.answer(GetPolisUcDef, ok({ ...POLIS, members: [], inside: [] }));
   kit.ucs.answer(ListPolisesUcDef, ok([POLIS]));

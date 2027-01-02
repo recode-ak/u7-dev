@@ -28,7 +28,7 @@ import {
 import { answered } from './answered';
 import { byAgent } from './by-agent';
 import { Calendar } from './calendar';
-import { aboveOf } from './deed-above';
+import { aboveIsGoal, aboveIsProject, aboveOf, readTop } from './deed-above';
 import { deedPath } from './deed-path';
 import type { NestedGoal } from './goal.types';
 import { goalCount } from './goal-count';
@@ -66,6 +66,13 @@ const to = (params: Params, projectId?: string) =>
   GoalCardScreenDef.at(
     projectId === undefined ? listOf(params) : { ...listOf(params), projectId },
   );
+
+/** Проект или цель из «Текущих»: их открывает одна карточка. */
+const topOf = ({ params, data: { above } }: Place) =>
+  ProjectCardScreenDef.at({
+    ...projectsView(params),
+    projectId: above?.projectId ?? params.goalId,
+  });
 
 const REFUSED: Record<string, () => ReturnType<typeof decided.with>> = {
   [ProjectErrors.CLOSED.code]: () => goalClosed.with(),
@@ -188,19 +195,15 @@ export class GoalCardScreenCode extends ScreenCode<Screen, AppUser> {
     more: { done: (place) => this.turn(place, (place.data.page ?? 1) + 1) },
     list: { done: ({ params }) => GoalListScreenDef.at(listOf(params)) },
     toGoal: {
-      done: ({ params, data: { above } }) =>
-        to(
-          { ...params, goalId: above?.goalId ?? params.goalId },
-          above?.projectId,
-        ),
+      done: (place) => {
+        const { params, data } = place;
+        const { goalId, projectId } = data.above ?? {};
+        return goalId === undefined
+          ? topOf(place)
+          : to({ ...params, goalId }, projectId);
+      },
     },
-    toProject: {
-      done: ({ params, data: { above } }) =>
-        ProjectCardScreenDef.at({
-          ...projectsView(params),
-          projectId: above?.projectId ?? params.goalId,
-        }),
-    },
+    toProject: { done: topOf },
     all: {
       done: ({ params }) => ProjectListScreenDef.at(projectsView(params)),
     },
@@ -217,10 +220,8 @@ export class GoalCardScreenCode extends ScreenCode<Screen, AppUser> {
     first: shownIf(({ page = 1 }) => page > 1),
     more: shownIf(({ more }) => more === true),
     list: shownIf(({ total = 0 }) => total > 0),
-    toGoal: shownIf(({ above }) => above?.goalId !== undefined),
-    toProject: shownIf(
-      ({ above }) => above !== undefined && above.goalId === undefined,
-    ),
+    toGoal: shownIf(aboveIsGoal),
+    toProject: shownIf(aboveIsProject),
     history: shownIf(({ goal }) => goal !== undefined),
   };
 
@@ -261,7 +262,7 @@ export class GoalCardScreenCode extends ScreenCode<Screen, AppUser> {
       return ok({ canAccept: false, ordered: false, total: 0 });
     }
     const { projectId } = shown;
-    const [rights, tasks, nested] = await Promise.all([
+    const [rights, tasks, nested, top] = await Promise.all([
       // Право спрашиваем, только когда есть о чём решать.
       waits(shown)
         ? read(GetProjectRightsUcDef, { companyId, projectId })
@@ -270,6 +271,7 @@ export class GoalCardScreenCode extends ScreenCode<Screen, AppUser> {
       shown.goals === undefined
         ? ok([])
         : read(ListNestedGoalsUcDef, { goalId: projectId }),
+      readTop(this.source, read, shown.within),
     ]);
     const canAccept =
       rights !== undefined &&
@@ -287,8 +289,8 @@ export class GoalCardScreenCode extends ScreenCode<Screen, AppUser> {
         ),
         ...(waitsFor(shown, reader) ? { yours: true as const } : {}),
       },
-      path: deedPath(shown.within),
-      ...aboveOf(shown.within),
+      path: deedPath(shown.within, top),
+      ...aboveOf(shown.within, top),
       ...goalInside(
         answered(this.source, 'цели внутри', nested),
         answered(this.source, 'задачи цели', tasks),

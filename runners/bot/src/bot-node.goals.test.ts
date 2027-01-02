@@ -439,11 +439,66 @@ describe('задачи цели', () => {
     await leader.press('По приоритету');
     expect(leader.last().text).toContain('1. 📁 u7-dev');
     expect(leader.labels()).toEqual([
+      'Кого ждут дела · 3',
       '1. u7-dev',
       'Завести проект',
       'Опции',
       'Назад',
     ]);
+  });
+
+  it('«Дела» → «Кого ждут дела» → задача → «К цели» → «Все дела» → «Текущие» → задача → «К «Текущим»»', async () => {
+    const login = testUuid('login');
+    await addGoals(PROJECT, [{ ...goal(login, 'Вход'), step: 'started' }]);
+    await addTask(login, 'Проверить вход');
+    await elsewhere(
+      CreateTaskUcDef.command({
+        polisId: POLIS_ID,
+        text: 'Заказать стулья',
+        personIds: [testUuid('nurbolat')],
+      }),
+    );
+    await say('/start');
+    const leader = world.person('nurbolat');
+    await leader.press('Дела');
+    expect(leader.last().text).toContain('Ждут приёмки или исполнителя: 4\n');
+    expect(leader.last().text).toContain('Текущие — мелкое вне проектов: 1\n');
+    expect(leader.labels().slice(0, 3)).toEqual([
+      'Кого ждут дела · 4',
+      'Текущие · 1',
+      '1. u7-dev',
+    ]);
+
+    await leader.press('Кого ждут дела · 4');
+    expect(leader.last().text).toContain('Ждёт тебя\n1. ');
+    expect(leader.last().text).toContain('u7-dev › Вход');
+    const label = leader.labels().find((one) => one.includes('Проверить вход'));
+    await leader.press(label ?? 'Проверить вход');
+    expect(leader.last().text).toContain('📁 u7-dev ›\n🎯 Вход ›\nПроверить');
+    await leader.press('К цели');
+    expect(leader.last().text).toContain('🎯 3. Вход');
+
+    await leader.press('Все дела');
+    await leader.press('Текущие · 1');
+    expect(leader.last().text).toContain('Задачи\n1. Заказать стулья · ');
+    await pressRow(leader, '1. Заказать стулья');
+    expect(leader.last().text).toStartWith('Заказать стулья\n');
+    await leader.press('К «Текущим»');
+    expect(leader.last().text).toStartWith('Текущие\n');
+  });
+
+  it('приняли цель — из «Кого ждут дела» и из числа она ушла', async () => {
+    await say('/start');
+    const leader = world.person('nurbolat');
+    await leader.press('Дела');
+    await leader.press('Кого ждут дела · 2');
+    const first = leader.labels()[0] ?? '';
+    await leader.press(first);
+    await acceptUsual();
+    await leader.press('Все дела');
+    await leader.press('Кого ждут дела · 1');
+    const name = first.replace(/^1\. 🎯 /, '');
+    expect(leader.last().text).not.toContain(name);
   });
 
   it('проект → цель → задача и назад → «Ещё о проекте» → «История»', async () => {

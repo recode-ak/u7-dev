@@ -320,6 +320,17 @@ describe('кнопки карточки', () => {
     expect(moved).toHaveProperty('address.params', view);
   });
 
+  it('цель из «Текущих» — вверх к ним, в том же порядке; у проекта так не зовём', async () => {
+    expect(await names()).not.toContain('current');
+    kit.ucs.answer(GetProjectUcDef, ok({ ...PROJECT, current: true }));
+    const from = at({ order: 'due', closed: true, page: 2 });
+    expect(await names(from)).toContain('current');
+    expect(await act('current', {}, from)).toHaveProperty('address', {
+      screen: 'u7DevUi/projects/currentDeeds',
+      params: { order: 'due', closed: true },
+    });
+  });
+
   it('координатору на карточке проекта «Завести проект» не предлагаем', async () => {
     kit.ucs.answer(
       GetProjectRightsUcDef,
@@ -461,6 +472,12 @@ describe('прежние адреса', () => {
       'goalCard',
       { goalId, order: 'due', closed: false },
       { goal: { name: 'Оплата' } },
+    ],
+    ['taskCard', { taskId: TASK.taskId }, { task: { text: TASK.text } }],
+    [
+      'taskCard',
+      { taskId: TASK.taskId, projectsOrder: 'due', projectsClosed: true },
+      { task: { text: TASK.text } },
     ],
     ['projectWork', { projectId, period: 'week' }, named],
     ['daySummaries', { projectId }, named],

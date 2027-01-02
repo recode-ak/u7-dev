@@ -25,6 +25,10 @@ export const ProjectMoreScreenDef = ScreenDef.define({
       v.optional(v.string()),
       v.description('Имя проекта; нет — проекта не прочитать'),
     ),
+    current: v.pipe(
+      v.optional(v.literal(true)),
+      v.description('Это цель из «Текущих»; нет — проект'),
+    ),
     hasGoals: v.pipe(
       v.boolean(),
       v.description('Заводили ли цели, хотя бы и закрытые'),
@@ -79,6 +83,17 @@ export const ProjectMoreScreenDef = ScreenDef.define({
       description: 'Проект только завели.',
       params: { projectId: ID },
       data: { name: 'Сайт пекарни', hasGoals: false, canEdit: false },
+    },
+    outside: {
+      label: 'Цель из «Текущих»',
+      description: 'Ни во что не вложена: это цель, а не проект.',
+      params: { projectId: ID },
+      data: {
+        name: 'Навести порядок в витрине',
+        current: true,
+        hasGoals: false,
+        canEdit: false,
+      },
     },
     silent: {
       label: 'Проект не прочитать',

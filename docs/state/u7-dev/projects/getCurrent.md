@@ -10,6 +10,7 @@
 
 - → Отказывает ошибкой: [Полиса нет](../polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль)
 - → Работает с агрегатом: [Проект](project.md) (внешний модуль)
+- ← Читает UC: [Текущие](../../u7DevUi/projects/currentDeeds.md), [Дела](../../u7DevUi/projects/projectList.md)
 
 ## Свойства
 

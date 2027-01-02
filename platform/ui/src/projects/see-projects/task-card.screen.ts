@@ -12,6 +12,7 @@ import { GoalCardScreenDef } from '../shared/goal-card.screen';
 import { ProjectCardScreenDef } from '../shared/project-card.screen';
 import { ProjectListScreenDef } from '../shared/project-list.screen';
 import { ProjectsView } from '../shared/projects-place';
+import { CurrentDeedsScreenDef } from './current-deeds.screen';
 
 const TaskId = F.uuid('задачи');
 
@@ -77,7 +78,9 @@ export const TaskCardScreenDef = ScreenDef.define({
     ),
     above: v.pipe(
       v.optional(DeedAbove),
-      v.description('Куда вверх; нет — некуда или не прочитать'),
+      v.description(
+        'Цель или проект выше; нет — задача вне целей или не прочитать',
+      ),
     ),
     actions: v.pipe(
       v.picklist(['some', 'none', 'unread']),
@@ -105,6 +108,11 @@ export const TaskCardScreenDef = ScreenDef.define({
       description: 'Карточка проекта, в котором стоит задача.',
       to: (): readonly AnyScreenDef[] => [ProjectCardScreenDef],
     },
+    current: {
+      label: 'К «Текущим»',
+      description: 'Дела вне проектов: эта задача среди них.',
+      to: (): readonly AnyScreenDef[] => [CurrentDeedsScreenDef],
+    },
     all: {
       label: 'Все дела',
       description: 'К списку того, чем занята компания.',
@@ -119,7 +127,7 @@ export const TaskCardScreenDef = ScreenDef.define({
       data: {
         ...INSIDE,
         actions: 'some',
-        task: { ...CHECK, due: '15 января' },
+        task: { ...CHECK, words: 'предложена тебе', due: '15 января' },
       },
     },
     mine: {
@@ -184,9 +192,22 @@ export const TaskCardScreenDef = ScreenDef.define({
         task: CHECK,
       },
     },
+    deepInCurrent: {
+      label: 'В цели внутри цели из «Текущих»',
+      description: 'Верхняя ступень — цель, не проект.',
+      params,
+      data: {
+        ...INSIDE,
+        path: [
+          { kind: 'goal', name: 'Навести порядок в витрине' },
+          { kind: 'goal', name: 'Форма заказа' },
+        ],
+        task: CHECK,
+      },
+    },
     apart: {
       label: 'Вне целей',
-      description: 'Вверх идти некуда.',
+      description: 'Вверх — к «Текущим».',
       params,
       data: { actions: 'none', task: CHECK },
     },

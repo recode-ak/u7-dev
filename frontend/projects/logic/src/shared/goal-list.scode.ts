@@ -17,7 +17,7 @@ import {
   ScreenCode,
 } from 'dmg-ui';
 import { answered } from './answered';
-import { aboveOf } from './deed-above';
+import { aboveIsGoal, aboveIsProject, aboveOf, readTop } from './deed-above';
 import { goalLine } from './goal-words';
 import { goalsInOrder } from './goals-in-order';
 import { pageOf } from './page-of';
@@ -36,6 +36,13 @@ const settingsOf = ({ page, ...settings }: ParamsOf<Screen>) => settings;
 
 const turn = ({ params }: Place, page: number) =>
   GoalListScreenDef.at({ ...params, page });
+
+/** Проект или цель из «Текущих»: их открывает одна карточка. */
+const topOf = ({ params }: Pick<Place, 'params'>) =>
+  ProjectCardScreenDef.at({
+    ...projectsView(params),
+    projectId: params.goalId,
+  });
 
 /** Код «Всех целей»: номер — по плану, место — по выбранному порядку. */
 export class GoalListScreenCode extends ScreenCode<Screen, AppUser> {
@@ -57,16 +64,18 @@ export class GoalListScreenCode extends ScreenCode<Screen, AppUser> {
       done: ({ params }) => GoalOptionsScreenDef.at(settingsOf(params)),
     },
     toGoal: {
-      done: ({ params, data: { above } }) =>
-        GoalCardScreenDef.at({ ...settingsOf(params), ...above }),
+      done: (place) => {
+        const { goalId, projectId } = place.data.above ?? {};
+        return goalId === undefined
+          ? topOf(place)
+          : GoalCardScreenDef.at({
+              ...settingsOf(place.params),
+              goalId,
+              projectId,
+            });
+      },
     },
-    toProject: {
-      done: ({ params }) =>
-        ProjectCardScreenDef.at({
-          ...projectsView(params),
-          projectId: params.goalId,
-        }),
-    },
+    toProject: { done: topOf },
     all: {
       done: ({ params }) => ProjectListScreenDef.at(projectsView(params)),
     },
@@ -78,10 +87,8 @@ export class GoalListScreenCode extends ScreenCode<Screen, AppUser> {
     options: shownIf(
       ({ goals = [], hidden = 0 }: DataOf<Screen>) => goals.length + hidden > 0,
     ),
-    toGoal: shownIf(({ above }) => above?.goalId !== undefined),
-    toProject: shownIf(
-      ({ above }) => above !== undefined && above.goalId === undefined,
-    ),
+    toGoal: shownIf(aboveIsGoal),
+    toProject: shownIf(aboveIsProject),
   };
 
   override async load({
@@ -104,7 +111,7 @@ export class GoalListScreenCode extends ScreenCode<Screen, AppUser> {
     const { items, place } = pageOf(goalsInOrder(seen, order), { page });
     return ok({
       ...(within === undefined ? {} : { within }),
-      ...aboveOf(path),
+      ...aboveOf(path, await readTop(this.source, read, path)),
       goals: items.map((goal) => ({
         projectId: goal.projectId,
         line: goalLine(goals.indexOf(goal) + 1, goal, subject?.uuid),

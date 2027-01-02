@@ -7,6 +7,7 @@ import {
 } from '@u7-dev/domain/projects/contract';
 import type { AppUser } from '@u7-dev/kernel';
 import {
+  CurrentDeedsScreenDef,
   GoalCardScreenDef,
   ProjectCardScreenDef,
   ProjectListScreenDef,
@@ -24,6 +25,7 @@ import {
 import { OwnTasks, TaskScreenDef, taskActions } from 'open-polis/tasks-ui';
 import { answered } from '../shared/answered';
 import { Calendar } from '../shared/calendar';
+import { readTop, type TopKind } from '../shared/deed-above';
 import { deedPath } from '../shared/deed-path';
 import type { ProjectsSource } from '../shared/projects-source.types';
 import { carried, projectsView } from '../shared/projects-view';
@@ -41,16 +43,11 @@ type Project = OutputOf<typeof GetProjectUcDef>;
  * Задача стоит в проекте прямо — или в цели, и тогда над ней вся лестница. Цель
  * из «Текущих» ни во что не вложена: её, как и проект, открывает его карточка.
  */
-const placeOf = ({
-  projectId,
-  name,
-  nested,
-  current,
-}: Project): Pick<Data, 'path' | 'above'> => ({
-  path: deedPath(
-    [...(nested?.within ?? []), { projectId, name }],
-    nested === undefined && current ? 'goal' : 'project',
-  ),
+const placeOf = (
+  { projectId, name, nested }: Project,
+  top: TopKind,
+): Pick<Data, 'path' | 'above'> => ({
+  path: deedPath([...(nested?.within ?? []), { projectId, name }], top),
   above:
     nested === undefined ? { projectId } : { goalId: nested.goalId, projectId },
 });
@@ -86,6 +83,9 @@ export class TaskCardScreenCode extends ScreenCode<Screen, AppUser> {
       },
     },
     toProject: { done: projectOf },
+    current: {
+      done: ({ params }) => CurrentDeedsScreenDef.at(projectsView(params)),
+    },
     all: {
       done: ({ params }) => ProjectListScreenDef.at(projectsView(params)),
     },
@@ -95,6 +95,10 @@ export class TaskCardScreenCode extends ScreenCode<Screen, AppUser> {
     act: shownIf(({ actions }: Data) => actions === 'some'),
     toGoal: shownIf((data: Data) => standsIn(data) === 'goal'),
     toProject: shownIf((data: Data) => standsIn(data) === 'project'),
+    current: shownIf(
+      ({ task, path, pathUnread }: Data) =>
+        task !== undefined && path === undefined && !pathUnread,
+    ),
   };
 
   override async load({
@@ -138,7 +142,17 @@ export class TaskCardScreenCode extends ScreenCode<Screen, AppUser> {
       'путь задачи',
       await read(GetProjectUcDef, { projectId: goal.projectId }),
     );
-    return project === undefined ? { pathUnread: true } : placeOf(project);
+    if (project === undefined) return { pathUnread: true };
+    return placeOf(project, await this.topOf(project, read));
+  }
+
+  /** Цель внутри чего-то верхней ступени не знает — спрашиваем саму ступень. */
+  private async topOf(
+    { nested, current }: Project,
+    read: Read,
+  ): Promise<TopKind> {
+    if (nested !== undefined) return readTop(this.source, read, nested.within);
+    return current ? 'goal' : 'project';
   }
 
   /** Чужую задачу экран open-polis покажет как несуществующую: туда не зовём. */

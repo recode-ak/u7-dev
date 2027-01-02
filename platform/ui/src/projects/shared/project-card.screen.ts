@@ -10,6 +10,7 @@ import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { HaveTaskScreenDef } from '../../reception/shared/have-task.screen';
 import { NewProjectScreenDef } from '../run-projects/new-project.screen';
+import { CurrentDeedsScreenDef } from '../see-projects/current-deeds.screen';
 import { DaySummariesScreenDef } from '../see-projects/day-summaries.screen';
 import { TaskCardScreenDef } from '../see-projects/task-card.screen';
 import { CanStart } from './can-start';
@@ -167,6 +168,10 @@ export const ProjectCardScreenDef = ScreenDef.define({
       ),
       v.description('Проект; нет — сейчас не прочитать'),
     ),
+    current: v.pipe(
+      v.optional(v.literal(true)),
+      v.description('Это цель из «Текущих»; нет — проект'),
+    ),
     deeds: v.pipe(
       v.optional(v.array(Deed)),
       v.description(
@@ -227,6 +232,11 @@ export const ProjectCardScreenDef = ScreenDef.define({
       label: 'Ещё о проекте',
       description: 'Работы, история, все цели и правка.',
       to: (): readonly AnyScreenDef[] => [ProjectMoreScreenDef],
+    },
+    current: {
+      label: 'К «Текущим»',
+      description: 'Дела вне проектов: эта цель среди них.',
+      to: (): readonly AnyScreenDef[] => [CurrentDeedsScreenDef],
     },
     list: {
       label: 'Все дела',
@@ -313,6 +323,51 @@ export const ProjectCardScreenDef = ScreenDef.define({
         'Проект для себя: ни целей, ни задач, ни срока, имени не прочитать.',
       params: { projectId: BOT },
       data: { ...SEEN, projectId: BOT, project: OWN },
+    },
+    outside: {
+      label: 'Цель из «Текущих»',
+      description: 'Ни во что не вложена: вверх — к «Текущим».',
+      params: { projectId: BOT },
+      data: {
+        ...SEEN,
+        projectId: BOT,
+        project: { ...OWN, name: 'Навести порядок в витрине' },
+        current: true,
+        deeds: [...TASKS],
+      },
+    },
+    outsideDone: {
+      label: 'Цель из «Текущих» выполнена',
+      description: 'Слова о цели, не о проекте.',
+      params: { projectId: BOT },
+      data: {
+        ...SEEN,
+        projectId: BOT,
+        project: {
+          ...OWN,
+          name: 'Навести порядок в витрине',
+          state: 'completed',
+          closed: '20 мая',
+        },
+        current: true,
+      },
+    },
+    outsideStopped: {
+      label: 'Цель из «Текущих» остановлена',
+      description: 'Причина названа.',
+      params: { projectId: BOT },
+      data: {
+        ...SEEN,
+        projectId: BOT,
+        project: {
+          ...OWN,
+          name: 'Навести порядок в витрине',
+          state: 'stopped',
+          closed: '20 мая',
+          reason: 'Витрину убрали.',
+        },
+        current: true,
+      },
     },
     allDone: {
       label: 'Открытых дел нет',
