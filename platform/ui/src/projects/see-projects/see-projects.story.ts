@@ -1,4 +1,5 @@
 import { StoryDef } from 'dmg-ui';
+import { HandleTaskStoryDef } from 'open-polis/tasks-ui';
 import { DiscussOrderStoryDef } from '../../reception/discuss-order/discuss-order.story';
 import { RunProjectsStoryDef } from '../run-projects/run-projects.story';
 import { GoalCardScreenDef } from '../shared/goal-card.screen';
@@ -12,6 +13,7 @@ import { DaySummariesScreenDef } from './day-summaries.screen';
 import { ProjectHistoryScreenDef } from './project-history.screen';
 import { ProjectWorkScreenDef } from './project-work.screen';
 import { ReportPartsScreenDef } from './report-parts.screen';
+import { TaskCardScreenDef } from './task-card.screen';
 import { WeekReportsScreenDef } from './week-reports.screen';
 // gen:imports
 
@@ -24,7 +26,7 @@ export const SeeProjectsStoryDef = StoryDef.define({
   name: 'seeProjects',
   label: 'Проекты компании',
   description:
-    'Человек смотрит проекты компании, цели внутри них, что сделано за неделю и за день и что меняли.',
+    'Человек смотрит проекты компании, цели и задачи внутри них, что сделано за неделю и за день и что меняли.',
   callers: ['user'],
   goal: 'чтобы видеть, где проект, и никого об этом не расспрашивать',
   start: ProjectCardScreenDef,
@@ -41,8 +43,9 @@ export const SeeProjectsStoryDef = StoryDef.define({
     GoalListScreenDef,
     GoalOptionsScreenDef,
     ProjectOptionsScreenDef,
+    TaskCardScreenDef,
     // gen:screens
   ],
-  leads: () => [DiscussOrderStoryDef, RunProjectsStoryDef],
+  leads: () => [DiscussOrderStoryDef, RunProjectsStoryDef, HandleTaskStoryDef],
   outcomes: {},
 });

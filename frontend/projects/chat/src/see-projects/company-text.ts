@@ -1,10 +1,10 @@
 import { fact } from '@u7-dev/chat-kit';
 import { type Deeds, GOAL_STEPS } from '@u7-dev/ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
+import { capital } from '../shared/capital';
 import { cut } from '../shared/cut';
 import { EVER, goalFacts } from '../shared/goal-count';
 import {
-  capital,
   closedBefore,
   details,
   HERE_RECORDS,

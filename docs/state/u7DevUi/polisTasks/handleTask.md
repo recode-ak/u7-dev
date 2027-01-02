@@ -15,12 +15,13 @@
 - Действие [Открыть](authoredTasks.md#open) на экране [Я поручил](authoredTasks.md) → [Поручение](task.md)
 - Действие [Открыть](myTasks.md#open) на экране [На мне](myTasks.md) → [Поручение](task.md)
 - Действие [Поставить](newTask.md#give) на экране [Поставить задачу](newTask.md) → [Поручение](task.md)
+- Действие [Действия](../projects/taskCard.md#act) на экране [Задача](../projects/taskCard.md) → [Поручение](task.md)
 
 ## Связи
 
 - → Включает: [Поручение](task.md)
 - ← Включает: [Бот компании u7-dev](../../index.md#u7DevBot)
-- ← Ведёт в сторис: [Поставить задачу](giveTask.md), [Я поручил](viewAuthoredTasks.md), [На мне](viewMyTasks.md)
+- ← Ведёт в сторис: [Поставить задачу](giveTask.md), [Я поручил](viewAuthoredTasks.md), [На мне](viewMyTasks.md), [Проекты компании](../projects/seeProjects.md)
 
 ## Свойства
 

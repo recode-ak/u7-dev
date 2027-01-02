@@ -11,7 +11,7 @@
 - → Перехватывает ошибку: `dmg-core/ACCESS_DENIED`, `dmg-core/REQUEST_CONFLICT`, `dmg-core/SERVICE_UNAVAILABLE` (form: true), [Полиса нет](../../u7-dev/polis/errors.md#polis/POLIS_NOT_FOUND) (внешний модуль), [Полис ведёт другое приложение](../../u7-dev/polis/errors.md#polis/POLIS_OWNER_APP_OTHER) (внешний модуль), [Это делает человек](../../u7-dev/projects/errors.md#project/PROJECT_BY_PERSON_ONLY) (внешний модуль), [От задачи уже отказался](../../u7-dev/projects/errors.md#task/TASK_ALREADY_DECLINED) (внешний модуль), [Задача закрыта](../../u7-dev/projects/errors.md#task/TASK_CLOSED) (внешний модуль), [Ничего не изменилось](../../u7-dev/projects/errors.md#task/TASK_NOTHING_CHANGED) (внешний модуль), [Задача не выполнена человеком](../../u7-dev/projects/errors.md#task/TASK_NOT_DONE) (внешний модуль), [Задачи нет](../../u7-dev/projects/errors.md#task/TASK_NOT_FOUND) (внешний модуль), [Задача приложения](../../u7-dev/projects/errors.md#task/TASK_OF_APP) (внешний модуль), [Задачу уже делают](../../u7-dev/projects/errors.md#task/TASK_TAKEN) (внешний модуль)
 - → Читает UC: [Список полисов](../../u7-dev/polis/listPolises.md) (внешний модуль), [Задача](../../u7-dev/projects/getTask.md) (внешний модуль)
 - ← Включает: [Поручение](handleTask.md)
-- ← Ведёт на экран: [Открыть](authoredTasks.md#open), [Открыть](myTasks.md#open), [Поставить](newTask.md#give)
+- ← Ведёт на экран: [Открыть](authoredTasks.md#open), [Открыть](myTasks.md#open), [Поставить](newTask.md#give), [Действия](../projects/taskCard.md#act)
 - ← Ведёт на экран: [Новая задача](taskOpened.md), [Отказ от поручения](taskRefused.md), [Поручение закрыто](taskSettled.md)
 
 ## Состав

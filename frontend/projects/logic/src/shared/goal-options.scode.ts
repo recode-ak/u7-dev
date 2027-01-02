@@ -1,4 +1,4 @@
-import { GoalCardScreenDef, type GoalOptionsScreenDef } from '@u7-dev/ui';
+import { GoalListScreenDef, type GoalOptionsScreenDef } from '@u7-dev/ui';
 import { ok } from 'dmg-core';
 import {
   type ActionSteps,
@@ -14,16 +14,18 @@ type Screen = typeof GoalOptionsScreenDef;
 type Place = { readonly params: ParamsOf<Screen> };
 type Seen = { readonly data: DataOf<Screen> };
 
-/** Порядок сменили — листаем заново, с первой. */
+/** Цель из прежнего адреса списку не нужна. */
+const listOf = ({ projectId, ...list }: Place['params']) => list;
+
 const inOrder =
   (order: DataOf<Screen>['order']) =>
-  ({ params: { projectId: _, ...place } }: Place) =>
-    GoalCardScreenDef.at({ ...place, order });
+  ({ params }: Place) =>
+    GoalListScreenDef.at({ ...listOf(params), order });
 
 const withClosed =
   (closed: boolean) =>
   ({ params }: Place) =>
-    GoalCardScreenDef.at({ ...params, closed });
+    GoalListScreenDef.at({ ...listOf(params), closed });
 
 /** Выбранное сейчас названо в тексте, кнопка ему не нужна. */
 const unless =
@@ -31,7 +33,7 @@ const unless =
   ({ data }: Seen) =>
     chosen(data) ? Availability.hidden() : Availability.yes();
 
-/** Код «Опций»: настройки живут в адресе карточки, отдельно не хранятся. */
+/** Код «Опций»: настройки живут в адресе списка, отдельно не хранятся. */
 export class GoalOptionsScreenCode extends ScreenCode<Screen> {
   override readonly actions: Partial<ActionSteps<Screen>> = {
     priority: { done: inOrder('priority') },
@@ -50,7 +52,7 @@ export class GoalOptionsScreenCode extends ScreenCode<Screen> {
   };
 
   override async load({
-    params: { order = 'priority', closed = false },
+    params: { order = 'priority', closed = true },
   }: LoadContext<Screen>) {
     return ok({ order, closed });
   }

@@ -5,13 +5,16 @@ import {
 } from '@u7-dev/domain/company/contract';
 import {
   ListNestedGoalsUcDef,
+  ListTasksUcDef,
   ProjectErrors,
 } from '@u7-dev/domain/projects/contract';
 import { CoreErrors, F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ProjectHistoryScreenDef } from '../see-projects/project-history.screen';
+import { TaskCardScreenDef } from '../see-projects/task-card.screen';
 import { ByAgent } from './by-agent';
+import { DeedAbove, DeedPath } from './deed-path';
 import { GoalCount } from './goal-count';
 import {
   ACCEPT_FIELDS,
@@ -19,8 +22,8 @@ import {
   GIVE_BACK_FIELDS,
 } from './goal-decision.fields';
 import { GoalListScreenDef } from './goal-list.screen';
-import { GoalOptionsScreenDef } from './goal-options.screen';
 import { GoalPlace } from './goal-place';
+import { ProjectCardScreenDef } from './project-card.screen';
 import { ProjectListScreenDef } from './project-list.screen';
 
 const CARD = (): readonly AnyScreenDef[] => [GoalCardScreenDef];
@@ -46,6 +49,10 @@ const Goal = v.object({
   state: v.pipe(
     v.picklist(['open', 'completed', 'stopped']),
     v.description('Открыта, выполнена или остановлена'),
+  ),
+  yours: v.pipe(
+    v.optional(v.literal(true)),
+    v.description('Сдана и ждёт решения того, кто смотрит; нет — не его'),
   ),
   step: v.pipe(
     v.picklist(['next', 'started', 'submitted', 'accepted', 'done']),
@@ -74,10 +81,21 @@ const Goal = v.object({
   ),
 });
 
-const Outer = v.object({
-  goalId: F.uuid('цели или проекта, внутри которого стоит внешняя'),
-  projectId: F.uuid('внешней цели'),
-  name: v.pipe(v.string(), v.description('Имя внешней цели')),
+const DeedId = F.uuid('цели или задачи');
+/** Цели внутри и задачи — одним списком: у строк общий счёт и общие страницы. */
+const Deed = v.object({
+  id: DeedId,
+  group: v.pipe(
+    v.picklist(['goals', 'tasks', 'closedGoals']),
+    v.description('Открытая цель внутри, открытая задача или закрытая цель'),
+  ),
+  number: v.pipe(
+    v.number(),
+    v.description('Цель — которая по плану, задача — которая среди открытых'),
+  ),
+  name: v.pipe(v.string(), v.description('Имя цели или что сделать')),
+  words: v.pipe(v.string(), v.description('Чей ход или что с целью')),
+  line: v.pipe(v.string(), v.description('То же одной короткой строкой')),
 });
 
 const BAKERY = 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b';
@@ -99,20 +117,71 @@ const SUBMITTED = {
   ready: 'Платят картой.',
   where: 'На сайте, в корзине.',
 } as const;
-const SEEN = { canAccept: false, ordered: true, total: 3 } as const;
+const PROJECT = { kind: 'project', name: 'Сайт пекарни' } as const;
+const SEEN = {
+  canAccept: false,
+  ordered: true,
+  total: 3,
+  path: [PROJECT],
+  above: { projectId: BAKERY },
+} as const;
+const TAKEN = {
+  id: '4d7e2b90-61c8-4f35-a9b2-5c0e8f1d7a64',
+  group: 'tasks',
+  number: 2,
+  name: 'Разобрать письма пекарни',
+  words: 'ведёт агент',
+  line: '2. Разобрать письма пекарни — ведёт агент',
+} as const;
+const DEED_IDS = [
+  '6513270e-269e-4d37-b2a7-4de452e6b438',
+  'd23f0824-128b-4f33-8c5c-7fd0a6a3a450',
+  '9531985d-5d9d-49f8-9818-e811892f902b',
+  '36f675cc-81e7-4ef5-a8e2-5d940ed90475',
+  '6b0d549b-6f03-475a-9600-a35a099950d8',
+  '8d116ece-1738-47d9-bd9c-172411e20b8f',
+  '90c192cf-d3ac-44af-8f21-ddb66cad4a26',
+  'a170b338-3926-4059-b28c-105d1fb17c23',
+];
+const DEEDS = [
+  {
+    id: RECEIPT,
+    group: 'goals',
+    number: 2,
+    name: 'Чек',
+    words: 'ждёт твоей приёмки',
+    line: '2. 🎯 Чек — ждёт твоей приёмки',
+  },
+  {
+    id: 'a1f6c3d7-5e28-4b90-8c14-92d0e7b3f586',
+    group: 'tasks',
+    number: 1,
+    name: 'Проверить заказ с телефона на настоящих iPhone и Android',
+    words: 'никто не взял',
+    line: '1. Проверить заказ с телефона на настоящих iPho… — никто не взял',
+  },
+  TAKEN,
+  {
+    id: DELIVERY,
+    group: 'closedGoals',
+    number: 1,
+    name: 'Корзина',
+    words: 'принята',
+    line: '1. 🎯 Корзина — принята',
+  },
+] as const;
 
 /**
- * Цель внутри проекта или другой цели: что обещали, что готово и решение о ней.
- * Без `projectId` — первая по порядку: раздел открывается сразу карточкой, а
- * список — кнопкой.
+ * Цель внутри проекта или другой цели: что обещали, что готово, решение о ней и
+ * дела внутри. Без `projectId` — первая по порядку: так открывают цели проекта.
  */
 export const GoalCardScreenDef = ScreenDef.define({
   name: 'goalCard',
   label: 'Цель',
   description:
-    'Что обещали, что готово и где посмотреть; принимающий принимает или возвращает.',
+    'Что обещали, что готово, какие цели и задачи внутри; принимающий принимает или возвращает.',
   params: v.strictObject(GoalPlace),
-  reads: [ListNestedGoalsUcDef, GetProjectRightsUcDef],
+  reads: [ListNestedGoalsUcDef, GetProjectRightsUcDef, ListTasksUcDef],
   data: v.object({
     canAccept: v.pipe(
       v.boolean(),
@@ -132,17 +201,35 @@ export const GoalCardScreenDef = ScreenDef.define({
       v.optional(Goal),
       v.description('Цель; нет — показывать нечего'),
     ),
-    outer: v.pipe(
-      v.optional(Outer),
-      v.description('Внешняя цель; нет — эта стоит прямо в проекте'),
+    path: v.pipe(
+      v.optional(DeedPath),
+      v.description('Где стоит; нет — показывать нечего'),
     ),
-    previous: v.pipe(
-      v.optional(F.uuid('цели')),
-      v.description('Цель перед этой; нет — эта первая'),
+    above: v.pipe(
+      v.optional(DeedAbove),
+      v.description('Куда вверх; нет — показывать нечего'),
     ),
-    next: v.pipe(
-      v.optional(F.uuid('цели')),
-      v.description('Цель после этой; нет — эта последняя'),
+    deeds: v.pipe(
+      v.optional(v.array(Deed)),
+      v.description('Страница целей и открытых задач внутри; нет — их нет'),
+    ),
+    page: v.pipe(
+      v.optional(v.number()),
+      v.description('Какая это страница, с единицы; нет — первая'),
+    ),
+    more: v.pipe(
+      v.optional(v.literal(true)),
+      v.description('Есть и следующая страница'),
+    ),
+    tasks: v.pipe(
+      v.optional(v.object({ done: v.number(), total: v.number() })),
+      v.description(
+        'Сколько задач сделано и сколько их с открытыми; нет — их не было или не прочитать',
+      ),
+    ),
+    unread: v.pipe(
+      v.optional(v.array(v.picklist(['goals', 'tasks']))),
+      v.description('Что внутри сейчас не прочитать; нет — прочитано всё'),
     ),
     waiting: v.pipe(
       v.optional(F.uuid('цели')),
@@ -174,32 +261,47 @@ export const GoalCardScreenDef = ScreenDef.define({
       fields: GIVE_BACK_FIELDS,
       to: DECIDED,
     },
-    previous: { label: '« Пред.', description: 'Предыдущая цель.', to: CARD },
-    next: { label: 'След. »', description: 'Следующая цель.', to: CARD },
+    open: {
+      label: 'Открыть дело',
+      description: 'Карточка цели или задачи из строки списка.',
+      input: v.object({ id: DeedId }),
+      row: { list: 'deeds', key: 'id', label: 'line' },
+      to: (): readonly AnyScreenDef[] => [GoalCardScreenDef, TaskCardScreenDef],
+    },
+    first: {
+      label: 'К началу списка',
+      description: 'Первая страница дел внутри цели.',
+      to: CARD,
+    },
+    more: {
+      label: 'Ещё дела',
+      description: 'Следующая страница дел внутри цели.',
+      to: CARD,
+    },
     list: {
       label: 'Все цели',
       description: 'Список, и закрытые тоже.',
       to: (): readonly AnyScreenDef[] => [GoalListScreenDef],
     },
-    options: {
-      label: 'Опции',
-      description: 'Порядок и показ закрытых.',
-      to: (): readonly AnyScreenDef[] => [GoalOptionsScreenDef],
-    },
-    inside: {
-      label: 'Цели внутри',
-      description: 'Карточки целей внутри этой, первой — та, что ждёт приёмки.',
-      to: CARD,
-    },
-    outer: {
-      label: 'К внешней цели',
-      description: 'Карточка цели, внутри которой стоит эта.',
-      to: CARD,
-    },
     history: {
       label: 'История',
       description: 'Что меняли в цели, когда сдавали и возвращали.',
       to: (): readonly AnyScreenDef[] => [ProjectHistoryScreenDef],
+    },
+    toGoal: {
+      label: 'К цели',
+      description: 'Карточка цели, внутри которой стоит эта.',
+      to: CARD,
+    },
+    toProject: {
+      label: 'К проекту',
+      description: 'Карточка проекта, в котором стоит цель.',
+      to: (): readonly AnyScreenDef[] => [ProjectCardScreenDef],
+    },
+    all: {
+      label: 'Все дела',
+      description: 'К списку того, чем занята компания.',
+      to: (): readonly AnyScreenDef[] => [ProjectListScreenDef],
     },
   },
   catches: [
@@ -266,7 +368,11 @@ export const GoalCardScreenDef = ScreenDef.define({
       label: 'Ждёт приёмки, смотрит принимающий',
       description: 'Можно принять или вернуть.',
       params: { goalId: BAKERY },
-      data: { ...SEEN, canAccept: true, goal: SUBMITTED, next: DELIVERY },
+      data: {
+        ...SEEN,
+        canAccept: true,
+        goal: { ...SUBMITTED, yours: true },
+      },
     },
     own: {
       label: 'Ждёт приёмки, проект для себя',
@@ -278,7 +384,7 @@ export const GoalCardScreenDef = ScreenDef.define({
       label: 'Ждёт приёмки, смотрит посторонний',
       description: 'Решать ему не предлагают.',
       params: { goalId: BAKERY },
-      data: { ...SEEN, goal: SUBMITTED, next: DELIVERY },
+      data: { ...SEEN, goal: SUBMITTED },
     },
     byAgent: {
       label: 'Сдал агент',
@@ -314,8 +420,6 @@ export const GoalCardScreenDef = ScreenDef.define({
           managerLeft: true,
           remark: 'Чек не приходит.',
         },
-        previous: RECEIPT,
-        next: DELIVERY,
       },
     },
     withGoals: {
@@ -332,21 +436,60 @@ export const GoalCardScreenDef = ScreenDef.define({
           step: 'started',
           result: 'Покупатель заказывает хлеб с телефона.',
           managerLeft: false,
-          goals: { accepted: 1, done: 1, submitted: 1, started: 0, total: 4 },
+          goals: { accepted: 1, done: 0, submitted: 1, started: 0, total: 2 },
         },
-        next: PAYMENT,
+        deeds: [...DEEDS],
+        tasks: { done: 3, total: 5 },
       },
+    },
+    decideMany: {
+      label: 'Ждёт приёмки, внутри девять дел',
+      description: 'Первая страница; решает тот, кто смотрит.',
+      params: { goalId: BAKERY, projectId: PAYMENT },
+      data: {
+        ...SEEN,
+        canAccept: true,
+        goal: { ...SUBMITTED, yours: true },
+        deeds: DEED_IDS.map((id, index) => ({
+          ...TAKEN,
+          id,
+          number: index + 1,
+          line: `${index + 1}. ${TAKEN.line.slice(3)}`,
+        })),
+        page: 1,
+        more: true,
+        tasks: { done: 0, total: 9 },
+      },
+    },
+    lastPage: {
+      label: 'Последняя страница дел',
+      description: 'Дел внутри больше восьми; можно вернуться к первым.',
+      params: { goalId: BAKERY, projectId: PAYMENT, page: 2 },
+      data: {
+        ...SEEN,
+        goal: SUBMITTED,
+        deeds: [{ ...TAKEN, number: 9, line: `9. ${TAKEN.line.slice(3)}` }],
+        page: 2,
+        tasks: { done: 0, total: 9 },
+      },
+    },
+    unread: {
+      label: 'Внутрь не заглянуть',
+      description: 'Сама цель прочиталась, а цели и задачи в ней — нет.',
+      params: { goalId: BAKERY },
+      data: { ...SEEN, goal: SUBMITTED, unread: ['goals', 'tasks'] },
     },
     inside: {
       label: 'Цель внутри цели',
-      description: 'Названа внешняя, к ней можно вернуться.',
+      description: 'Путь из двух ступеней, вверх — к внешней цели.',
       params: { goalId: ORDER },
       data: {
         ...SEEN,
         canAccept: true,
         total: 1,
         goal: { ...SUBMITTED, projectId: RECEIPT, number: 1, name: 'Чек' },
-        outer: { goalId: BAKERY, projectId: ORDER, name: 'Форма заказа' },
+        path: [PROJECT, { kind: 'goal', name: 'Форма заказа' }],
+        above: { goalId: BAKERY, projectId: ORDER },
       },
     },
     accepted: {
@@ -362,7 +505,6 @@ export const GoalCardScreenDef = ScreenDef.define({
           words: 'Оплатили булку картой.',
           acceptedFor: 'Пекарня',
         },
-        previous: DELIVERY,
       },
     },
     done: {
@@ -401,7 +543,7 @@ export const GoalCardScreenDef = ScreenDef.define({
       label: 'Целей нет',
       description: 'Внутри ничего не заводили.',
       params: { goalId: BAKERY },
-      data: { ...SEEN, total: 0 },
+      data: { canAccept: false, ordered: false, total: 0 },
     },
     silent: {
       label: 'Не прочитать',

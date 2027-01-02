@@ -12,7 +12,7 @@
 
 - → Читает UC: [Права на проекты](../../u7-dev/company/getProjectRights.md), [Проекты компании](../../u7-dev/projects/listProjects.md) (внешний модуль)
 - ← Включает: [Ведение проектов](runProjects.md), [Проекты компании](seeProjects.md)
-- ← Ведёт на экран: [Заказчик](editProject.md#customer), [Срок](editProject.md#due), [Срок](editProject.md#dueAgain), [Срок](editProject.md#firstDue), [Имя](editProject.md#name), [Результат](editProject.md#result), [Принять](goalCard.md#accept), [Принять](goalCard.md#acceptOrdered), [Вернуть](goalCard.md#giveBack), [Начать](newProject.md#start), [Все проекты](projectCard.md#list)
+- ← Ведёт на экран: [Заказчик](editProject.md#customer), [Срок](editProject.md#due), [Срок](editProject.md#dueAgain), [Срок](editProject.md#firstDue), [Имя](editProject.md#name), [Результат](editProject.md#result), [Принять](goalCard.md#accept), [Принять](goalCard.md#acceptOrdered), [Все дела](goalCard.md#all), [Вернуть](goalCard.md#giveBack), [Начать](newProject.md#start), [Все проекты](projectCard.md#list), [Все дела](taskCard.md#all)
 
 ## Состав
 

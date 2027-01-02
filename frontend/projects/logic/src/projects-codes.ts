@@ -16,6 +16,7 @@ import {
   ReportPartsScreenDef,
   ReworkGoalPlugDef,
   SummaryTimesScreenDef,
+  TaskCardScreenDef,
   WeekReportNotificationDef,
   WeekReportsScreenDef,
 } from '@u7-dev/ui';
@@ -137,6 +138,13 @@ export const projectsCodes = (source: ProjectsSource): CodeLoaders =>
         new (
           await import('./shared/project-options.scode')
         ).ProjectOptionsScreenCode(),
+    ),
+    CodeLoader.screen(
+      TaskCardScreenDef,
+      async () =>
+        new (await import('./see-projects/task-card.scode')).TaskCardScreenCode(
+          source,
+        ),
     ),
     CodeLoader.plug(
       AcceptGoalPlugDef,

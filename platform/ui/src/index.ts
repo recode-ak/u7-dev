@@ -18,6 +18,7 @@ export {
 export { ReportPartsScreenDef } from './projects/see-projects/report-parts.screen';
 export { SeeProjectsStoryDef } from './projects/see-projects/see-projects.story';
 export type { SummaryBlockers } from './projects/see-projects/summary-blockers.fields';
+export { TaskCardScreenDef } from './projects/see-projects/task-card.screen';
 export type {
   WeekReport,
   WeekRow,
@@ -34,11 +35,17 @@ export {
   SPANS,
   type SpanName,
   WEEK_WORDS,
+  YOURS_TO_ACCEPT,
 } from './projects/shared/goal-steps.const';
 export { ProjectCardScreenDef } from './projects/shared/project-card.screen';
 export { ProjectListScreenDef } from './projects/shared/project-list.screen';
 export { ProjectOptionsScreenDef } from './projects/shared/project-options.screen';
 export { SummaryTimesScreenDef } from './projects/shared/summary-times.screen';
+export {
+  TASK_CLOSED,
+  TASK_ENDS,
+  TASK_TURN,
+} from './projects/shared/task-words.const';
 export { parseHour, parseWeekTime } from './projects/shared/week-time-text';
 export { DiscussOrderStoryDef } from './reception/discuss-order/discuss-order.story';
 export { CompanyRecordScreenDef } from './reception/edit-texts/company-record.screen';

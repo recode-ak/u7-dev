@@ -1,9 +1,12 @@
 import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
 import { GetProjectWorkUcDef } from '@u7-dev/domain/labor/contract';
+import { ListPolisesUcDef } from '@u7-dev/domain/polis/contract';
 import {
   GetProjectUcDef,
+  GetTaskUcDef,
   ListNestedGoalsUcDef,
   ListProjectsUcDef,
+  ListTasksUcDef,
 } from '@u7-dev/domain/projects/contract';
 import { ReceptionUiModuleDef, U7DevUiSetDef } from '@u7-dev/ui';
 import { type OutputOf, ok } from 'dmg-core';
@@ -14,6 +17,7 @@ import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { ReportsUiModuleDef, TasksUiModuleDef } from 'open-polis/tasks-ui';
 import { projectsCodes } from './projects-codes';
 import type { NestedGoal } from './shared/goal.types';
+import type { Task } from './shared/task.types';
 
 export const POLIS_ID = testUuid('u7-dev');
 export const PROJECT_ID = testUuid('bakery');
@@ -69,6 +73,34 @@ export const GOAL: NestedGoal = {
   acceptors: [{ personId: MANAGER, name: 'Нурлан' }],
 };
 
+/** Задача прямо в `PROJECT`: предложена Нурлану, её никто не взял. */
+export const TASK: Task = {
+  taskId: testUuid('task'),
+  polis: PROJECT.polis,
+  goal: { projectId: PROJECT_ID, name: 'Сайт пекарни' },
+  text: 'Проверить заказ с телефона',
+  author: { personId: testUuid('daniyar'), name: 'Данияр' },
+  state: 'waiting',
+  since: NOW,
+  people: [{ person: { personId: MANAGER, name: 'Нурлан' }, left: false }],
+  vacant: false,
+};
+
+type Polis = OutputOf<typeof ListPolisesUcDef>[number];
+
+/** Полис компании: хозяин поручений в нём — наш бот. */
+export const POLIS: Polis = {
+  polisId: POLIS_ID,
+  name: 'u7-dev',
+  ownerApp: 'u7-dev',
+  kind: 'company',
+  enrollmentOpen: false,
+  since: NOW,
+  leader: { personId: MANAGER, name: 'Нурлан' },
+  withVoice: 1,
+  withoutVoice: 0,
+};
+
 export const WORK: OutputOf<typeof GetProjectWorkUcDef> = {
   running: false,
   topics: [],
@@ -96,6 +128,9 @@ export const projectsKit = () => {
   kit.ucs.answer(ListProjectsUcDef, ok([SUMMARY]));
   kit.ucs.answer(GetProjectUcDef, ok(PROJECT));
   kit.ucs.answer(ListNestedGoalsUcDef, ok([GOAL]));
+  kit.ucs.answer(ListTasksUcDef, ok([]));
+  kit.ucs.answer(GetTaskUcDef, ok(TASK));
+  kit.ucs.answer(ListPolisesUcDef, ok([POLIS]));
   kit.ucs.answer(GetProjectWorkUcDef, ok(WORK));
   return { kit, logger };
 };

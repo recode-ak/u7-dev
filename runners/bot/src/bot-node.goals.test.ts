@@ -3,6 +3,7 @@ import {
   AcceptGoalUcDef,
   AssignManagerUcDef,
   CompleteProjectUcDef,
+  CreateTaskUcDef,
   ListNestedGoalsUcDef,
   ProjectsModuleDef,
   StopProjectUcDef,
@@ -190,7 +191,8 @@ describe('приёмка целей', () => {
     const shown = leader
       .lines()
       .map(({ text }) => text)
-      .join('\n');
+      // Делят текст по пробелу: он и пропадает на границе сообщений.
+      .join(' ');
     expect(shown).toContain('4. Длинная');
     expect(long.filter((one) => !shown.includes(one))).toEqual([]);
   });
@@ -299,26 +301,29 @@ describe('цель внутри цели', () => {
     await leader.press('Все цели');
     const label = leader.labels().find((one) => one.startsWith('3. Оплата'));
     await leader.press(label ?? '3. Оплата');
-    await leader.press('Цели внутри');
-    await leader.press('Цели внутри');
+    for (const name of ['1. 🎯 Договор', '1. 🎯 Подпись']) {
+      const inner = leader.labels().find((one) => one.startsWith(name));
+      await leader.press(inner ?? name);
+    }
     return leader;
   };
 
   it('войти до дна, принять и вернуться к внешней', async () => {
     const leader = await inside();
     expect(leader.last().text).toContain('1. Подпись');
-    expect(leader.last().text).toContain('Внутри цели: Договор');
-    expect(leader.labels()).not.toContain('Цели внутри');
+    expect(leader.last().text).toContain(
+      '📁 u7-dev ›\n🎯 Оплата ›\n🎯 Договор ›\n🎯 1. Подпись',
+    );
 
     await acceptUsual();
     expect(leader.last().text).toContain('цель «Подпись» принята');
 
-    await leader.press('К внешней цели');
+    await leader.press('К цели');
     expect(leader.last().text).toContain('1. Договор');
     expect(leader.last().text).toContain('Принято целей: 1 из 1');
-    await leader.press('К внешней цели');
+    await leader.press('К цели');
     expect(leader.last().text).toContain('3. Оплата');
-    expect(leader.labels()).not.toContain('К внешней цели');
+    expect(leader.labels()).not.toContain('К цели');
     await leader.press('Назад');
     expect(leader.last().text).toContain('Бот компании.');
   });
@@ -330,8 +335,44 @@ describe('цель внутри цели', () => {
     const leader = await inside();
     expect(leader.last().text).toContain('Остановлена, сдана, но не принята');
     expect(leader.labels()).not.toContain('Принять');
-    await leader.press('К внешней цели');
+    await leader.press('К цели');
     expect(leader.last().text).toContain('Остановлена, не закончена');
+  });
+});
+
+describe('задачи цели', () => {
+  const addTask = (goalId: string, text: string) =>
+    elsewhere(
+      CreateTaskUcDef.command({
+        polisId: POLIS_ID,
+        goalId,
+        text,
+        personIds: [testUuid('nurbolat')],
+      }),
+    );
+
+  it('цель → задача → к цели → все дела', async () => {
+    const login = testUuid('login');
+    await addGoals(PROJECT, [{ ...goal(login, 'Вход'), step: 'started' }]);
+    await addTask(login, 'Проверить вход');
+    await addTask(login, 'Ответить на письма');
+    const leader = await opened();
+    await leader.press('Все цели');
+    await leader.press('3. Вход — в работе');
+    expect(leader.last().text).toContain('Сделано задач: 0 из 2');
+    expect(leader.last().text).toContain('Ответить на письма · ');
+
+    const label = leader.labels().find((one) => one.includes('Проверить вход'));
+    await leader.press(label ?? 'Проверить вход');
+    expect(leader.last().text).toContain(
+      '📁 u7-dev ›\n🎯 Вход ›\nПроверить вход',
+    );
+    expect(leader.labels()).toContain('Действия');
+
+    await leader.press('К цели');
+    expect(leader.last().text).toContain('3. Вход');
+    await leader.press('Все дела');
+    expect(leader.last().text).toContain('Вот чем мы заняты.');
   });
 });
 

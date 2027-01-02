@@ -6,10 +6,10 @@ import {
   type WeekReport,
 } from '@u7-dev/ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
+import { capital } from '../shared/capital';
 import { cut } from '../shared/cut';
 import { blockerText } from './blocker-text';
 import { FULL, type Size } from './company-text';
-import { capital } from './deed-words';
 import { deedsText, section } from './deeds-text';
 
 // Неделя из дел под своим заголовком: одно для экрана и для сообщения.

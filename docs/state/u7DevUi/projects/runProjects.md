@@ -12,6 +12,10 @@
 
 - Старт: [Новый проект](newProject.md)
 - Действие [Когда собирают](daySummaries.md#times) на экране [Итоги дней](daySummaries.md) → [Когда собирают итоги](summaryTimes.md)
+- Действие [Все дела](taskCard.md#all) на экране [Задача](taskCard.md) → [Проекты](projectList.md)
+- Действие [К цели](taskCard.md#toGoal) на экране [Задача](taskCard.md) → [Цель](goalCard.md)
+- Действие [К цели](taskCard.md#toGoal) на экране [Задача](taskCard.md) → [Проект](projectCard.md)
+- Действие [К проекту](taskCard.md#toProject) на экране [Задача](taskCard.md) → [Проект](projectCard.md)
 - Действие [Когда собирают](weekReports.md#times) на экране [Итоги недель](weekReports.md) → [Когда собирают итоги](summaryTimes.md)
 - Действие [Проекты](../reception/aboutCompany.md#projects) на экране [О компании](../reception/aboutCompany.md) → [Проект](projectCard.md)
 - Действие [Проекты](../reception/haveTask.md#projects) на экране [Хочу заказать](../reception/haveTask.md) → [Проект](projectCard.md)
@@ -24,9 +28,9 @@
 ## Переходы
 
 - [Что меняем?](editProject.md) → [Проект](projectCard.md) (Заказчик, Срок, Имя, Результат), [Проекты](projectList.md) (Заказчик, Срок, Имя, Результат)
-- [Цель](goalCard.md) → [Цель](goalCard.md) (Принять, Вернуть, Цели внутри, След. », К внешней цели, « Пред.), [Все цели](goalList.md) (Все цели), [Опции](goalOptions.md) (Опции), [История изменений](projectHistory.md) (История), [Проекты](projectList.md) (Принять, Вернуть)
-- [Все цели](goalList.md) → [Цель](goalCard.md) (Открыть цель)
-- [Опции](goalOptions.md) → [Цель](goalCard.md) (По сроку, Скрыть закрытые, По плану, По приоритету, Показать закрытые)
+- [Цель](goalCard.md) → [Цель](goalCard.md) (Принять, К началу списка, Вернуть, Ещё дела, Открыть дело, К цели), [Все цели](goalList.md) (Все цели), [Проект](projectCard.md) (К проекту), [История изменений](projectHistory.md) (История), [Проекты](projectList.md) (Принять, Все дела, Вернуть), [Задача](taskCard.md) (Открыть дело)
+- [Все цели](goalList.md) → [Цель](goalCard.md) (Открыть цель), [Все цели](goalList.md) (К началу списка, Ещё целей), [Опции](goalOptions.md) (Опции)
+- [Опции](goalOptions.md) → [Все цели](goalList.md) (По сроку, Скрыть закрытые, По плану, По приоритету, Показать закрытые)
 - [Новый проект](newProject.md) → [Проект](projectCard.md) (Начать), [Проекты](projectList.md) (Начать)
 - [Проект](projectCard.md) → [Итоги дней](daySummaries.md) (Итоги дней), [Что меняем?](editProject.md) (Изменить), [Цель](goalCard.md) (Цели), [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (След. », « Пред.), [История изменений](projectHistory.md) (История), [Проекты](projectList.md) (Все проекты), [Опции](projectOptions.md) (Опции), [Работы по датам](projectWork.md) (Работы), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)
 - [Проекты](projectList.md) → [Новый проект](newProject.md) (Завести проект), [Проект](projectCard.md) (Открыть проект), [Хочу заказать](../reception/haveTask.md) (Хочу заказать)

@@ -17,6 +17,7 @@ import { CoreErrors, ErrorDef, err, ok } from 'dmg-core';
 import { Trace } from 'dmg-core/app';
 import { testUuid } from 'dmg-core/testing';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
+import * as v from 'valibot';
 import {
   GOAL,
   MANAGER,
@@ -85,36 +86,27 @@ beforeEach(() => {
 });
 
 describe('карточка цели', () => {
-  it('первой — та, что ждёт приёмки; закрытые не листаются', async () => {
+  it('цели в адресе нет — та, что ждёт приёмки; другая ждущая известна', async () => {
     expect(await data(at())).toMatchObject({
       goal: { projectId: id(3), number: 3 },
-      next: id(4),
       waiting: id(4),
       total: 4,
     });
-    const second = await data(at({ projectId: id(2) }));
-    expect(second).toMatchObject({ previous: id(4) });
-    expect(second).not.toHaveProperty('next');
   });
 
-  it('закрытые включили — листаются и они', async () => {
-    expect(await data(at({ projectId: id(2), closed: true }))).toMatchObject({
-      previous: id(4),
-      next: id(1),
-    });
-  });
-
-  it('порядок выбрали — листаем в нём', async () => {
+  it('порядок из старого адреса — первая в нём', async () => {
     expect(await data(at({ order: 'plan' }))).toMatchObject({
       goal: { projectId: id(2) },
-      next: id(3),
+    });
+    expect(await data(at({ order: 'plan', closed: true }))).toMatchObject({
+      goal: { projectId: id(1) },
     });
   });
 
-  it('закрытую открыли из списка — видна, листают от неё к первой', async () => {
-    const seen = await data(at({ projectId: id(1) }));
-    expect(seen).toMatchObject({ goal: { projectId: id(1) }, next: id(3) });
-    expect(seen).not.toHaveProperty('previous');
+  it('закрытую открыли из списка — видна', async () => {
+    expect(await data(at({ projectId: id(1) }))).toMatchObject({
+      goal: { projectId: id(1) },
+    });
   });
 
   it('цели из адреса здесь нет — первая', async () => {
@@ -123,12 +115,11 @@ describe('карточка цели', () => {
     });
   });
 
-  it('открытых не осталось — листаем закрытые, недоделанные первыми', async () => {
+  it('открытых не осталось — закрытая, недоделанные первыми', async () => {
     plan([goal(1, 'accepted'), goal(2, 'submitted', { state: 'stopped' })]);
     const seen = await data(at());
     expect(seen).toMatchObject({
       goal: { projectId: id(2), state: 'stopped', step: 'submitted' },
-      next: id(1),
     });
     expect(seen).not.toHaveProperty('waiting');
   });
@@ -149,7 +140,7 @@ describe('карточка цели', () => {
       ),
     );
     expect(await data(at())).toEqual({ canAccept: false, ordered: false });
-    expect(await available(at())).toEqual([]);
+    expect(await available(at())).toEqual(['open', 'all']);
   });
 
   const words = (text: string) => ({ text, at: NOW });
@@ -244,38 +235,19 @@ describe('карточка цели', () => {
   });
 });
 
-describe('цель внутри цели', () => {
-  const count = {
-    accepted: 0,
-    done: 0,
-    submitted: 1,
-    started: 0,
-    total: 1,
-    stopped: 0,
-  };
-  const DEEP = goal(5, 'submitted', {
-    goalId: id(2),
-    within: [
-      { projectId: PROJECT_ID, name: 'Сайт пекарни' },
-      { projectId: id(2), name: 'Цель 2' },
-    ],
-  });
-
-  it('внутри есть свои — войти; порядок цел', async () => {
-    plan([goal(2, 'started', { goals: count })]);
-    expect(await available(at())).toContain('inside');
-    expect(await available(at())).not.toContain('outer');
-    expect(await act(at({ order: 'due' }), 'inside')).toMatchObject({
-      address: { params: { goalId: id(2), order: 'due' } },
+describe('куда с карточки', () => {
+  it('вверх к внешней цели — порядок цел', async () => {
+    const deep = goal(5, 'submitted', {
+      goalId: id(2),
+      within: [
+        { projectId: PROJECT_ID, name: 'Сайт пекарни' },
+        { projectId: id(2), name: 'Цель 2' },
+      ],
     });
-  });
-
-  it('с глубины — к внешней, а не к первой рядом с ней', async () => {
-    plan([DEEP]);
-    const deep = at({ goalId: id(2), order: 'due' });
-    expect(await data(deep)).toMatchObject({ outer: { name: 'Цель 2' } });
-    expect(await available(deep)).not.toContain('inside');
-    expect(await act(deep, 'outer')).toMatchObject({
+    plan([deep]);
+    expect(
+      await act(at({ goalId: id(2), order: 'due' }), 'toGoal'),
+    ).toMatchObject({
       address: {
         params: { goalId: PROJECT_ID, projectId: id(2), order: 'due' },
       },
@@ -408,7 +380,7 @@ describe('«Все цели» и «Опции»', () => {
         { projectId: id(3), line: '3. Цель 3 — ждёт приёмки' },
         { projectId: id(4), line: '4. Цель 4 — ждёт приёмки' },
         { projectId: id(2), line: '2. Цель 2 — в работе' },
-        { projectId: id(6), line: '6. Цель 6 — не закончена' },
+        { projectId: id(6), line: '6. Цель 6 — остановлена' },
         { projectId: id(1), line: '1. Цель 1 — принята' },
         { projectId: id(5), line: '5. Цель 5 — сделана' },
       ],
@@ -432,16 +404,123 @@ describe('«Все цели» и «Опции»', () => {
     });
   });
 
-  it('порядок сменили — с первой; показ закрытых — на той же цели', async () => {
-    const options = GoalOptionsScreenDef.at({
-      goalId: PROJECT_ID,
-      projectId: id(2),
+  it('закрытые скрыли — их нет, но сколько их, известно; номера по плану', async () => {
+    expect(await data(list({ closed: false }))).toMatchObject({
+      goals: [
+        { line: '3. Цель 3 — ждёт приёмки' },
+        { line: '4. Цель 4 — ждёт приёмки' },
+        { line: '2. Цель 2 — в работе' },
+      ],
+      hidden: 1,
     });
-    expect(await act(options, 'plan')).toMatchObject({
+    expect(await data(list())).not.toHaveProperty('hidden');
+  });
+
+  it('«Опции» — со списка, где есть что настраивать', async () => {
+    expect(await act(list({ order: 'due' }), 'options')).toMatchObject({
+      address: {
+        screen: 'u7DevUi/projects/goalOptions',
+        params: { goalId: PROJECT_ID, order: 'due' },
+      },
+    });
+    plan([goal(1, 'accepted')]);
+    expect(await available(list({ closed: false }))).toContain('options');
+    plan([]);
+    expect(await available(list())).not.toContain('options');
+  });
+
+  it('выбрали — на тот же список, второй выбор цел', async () => {
+    const options = (more: object) =>
+      GoalOptionsScreenDef.at({ goalId: PROJECT_ID, ...more });
+    expect(await act(options({ closed: false }), 'plan')).toMatchObject({
+      address: {
+        screen: 'u7DevUi/projects/goalList',
+        params: { goalId: PROJECT_ID, order: 'plan', closed: false },
+      },
+    });
+    expect(await act(options({ order: 'due' }), 'hideClosed')).toMatchObject({
+      address: {
+        screen: 'u7DevUi/projects/goalList',
+        params: { goalId: PROJECT_ID, order: 'due', closed: false },
+      },
+    });
+  });
+
+  it('«Опции» из прежнего сообщения, с целью в адресе, открываются', async () => {
+    const restored = await kit.runtime.restore(
+      {
+        address: {
+          screen: 'u7DevUi/projects/goalOptions',
+          params: { goalId: PROJECT_ID, projectId: id(3), order: 'due' },
+        },
+        revision: 0,
+      },
+      RuntimeKit.options({}),
+    );
+    if (!restored.ok) throw new Error(JSON.stringify(restored.error));
+    const screen = restored.value;
+    const moved = await screen.act({
+      action: 'plan',
+      input: {},
+      revision: screen.view().revision,
+      confirmed: true,
+      trace: Trace.fromRequest({ requestId: 'r-1' }),
+    });
+    expect(moved).toMatchObject({
       address: { params: { goalId: PROJECT_ID, order: 'plan' } },
     });
-    expect(await act(options, 'showClosed')).toMatchObject({
-      address: { params: { projectId: id(2), closed: true } },
+    expect(moved).not.toHaveProperty('address.params.projectId');
+  });
+
+  describe('девять целей', () => {
+    beforeEach(() =>
+      plan(Array.from({ length: 9 }, (_, no) => goal(no + 1, 'started'))),
+    );
+
+    it('восемь и ещё одна; дальше и к началу', async () => {
+      const first = v.parse(GoalListScreenDef.data, await data(list()));
+      expect(first.goals).toHaveLength(8);
+      expect(first).toMatchObject({ more: true });
+      expect(await available(list())).not.toContain('first');
+      expect(await act(list({ order: 'plan' }), 'more')).toMatchObject({
+        address: { params: { goalId: PROJECT_ID, order: 'plan', page: 2 } },
+      });
+
+      const second = list({ page: 2 });
+      expect(await data(second)).toMatchObject({
+        page: 2,
+        goals: [{ line: '9. Цель 9 — в работе' }],
+      });
+      expect(await available(second)).not.toContain('more');
+      expect(await act(second, 'first')).toMatchObject({
+        address: { params: { page: 1 } },
+      });
     });
+
+    it('страницы из адреса уже нет — последняя', async () => {
+      expect(await data(list({ page: 7 }))).toMatchObject({
+        page: 2,
+        goals: [{ projectId: id(9) }],
+      });
+    });
+
+    it('страница — этого списка: на карточку и в «Опции» не едет', async () => {
+      const second = list({ page: 2 });
+      for (const moved of [
+        await act(second, 'open', { projectId: id(9) }),
+        await act(second, 'options'),
+      ]) {
+        expect(moved).toMatchObject({
+          address: { params: { goalId: PROJECT_ID } },
+        });
+        expect(moved).not.toHaveProperty('address.params.page');
+      }
+    });
+  });
+
+  it('список показывает закрытые — «Опции» говорят то же', async () => {
+    const options = GoalOptionsScreenDef.at({ goalId: PROJECT_ID });
+    expect(await data(options)).toEqual({ order: 'priority', closed: true });
+    expect(await available(options)).not.toContain('showClosed');
   });
 });

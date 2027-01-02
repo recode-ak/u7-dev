@@ -231,7 +231,7 @@ describe('«На мне»', () => {
     await leader.press('Цели');
     expect(leader.last().text).not.toContain('агент');
     await leader.press('Все цели');
-    await leader.press('3. Форма — ждёт приёмки');
+    await leader.press('3. Форма — ждёт твоей приёмки');
     expect(leader.last().text).toContain(mark);
     await leader.press('История');
     expect(leader.last().text.match(/Нурболат — записал агент/g)).toHaveLength(

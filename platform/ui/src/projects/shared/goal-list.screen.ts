@@ -3,17 +3,19 @@ import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { GoalCardScreenDef } from './goal-card.screen';
-import { GoalsPlace } from './goal-place';
+import { GoalOptionsScreenDef } from './goal-options.screen';
+import { GoalsPlace, pageNumber } from './goal-place';
 
 const ID = 'e95a3c18-7f46-42d0-b8e1-03c7d6fa492b';
 const GoalId = F.uuid('цели');
+const LIST = (): readonly AnyScreenDef[] => [GoalListScreenDef];
 
-/** «Все цели»: и закрытые; порядок тот же, что в листании. */
+/** «Все цели»: и закрытые, пока их не скрыли; порядок выбирают в «Опциях». */
 export const GoalListScreenDef = ScreenDef.define({
   name: 'goalList',
   label: 'Все цели',
   description: 'Цели прямо внутри проекта или цели и что с каждой.',
-  params: v.strictObject(GoalsPlace),
+  params: v.strictObject({ ...GoalsPlace, page: pageNumber('целей') }),
   reads: [ListNestedGoalsUcDef],
   data: v.object({
     within: v.pipe(
@@ -30,8 +32,20 @@ export const GoalListScreenDef = ScreenDef.define({
         ),
       ),
       v.description(
-        'Цели по порядку; пусто — их не заводили; нет — сейчас не прочитать',
+        'Страница целей по порядку; пусто — их не заводили или все скрыты; нет — сейчас не прочитать',
       ),
+    ),
+    hidden: v.pipe(
+      v.optional(v.number()),
+      v.description('Сколько закрытых целей скрыто; нет — ни одной'),
+    ),
+    page: v.pipe(
+      v.optional(v.number()),
+      v.description('Какая это страница, с единицы; нет — она одна'),
+    ),
+    more: v.pipe(
+      v.optional(v.literal(true)),
+      v.description('Есть и следующая страница'),
     ),
   }),
   actions: {
@@ -41,6 +55,21 @@ export const GoalListScreenDef = ScreenDef.define({
       input: v.object({ projectId: GoalId }),
       row: { list: 'goals', key: 'projectId', label: 'line' },
       to: (): readonly AnyScreenDef[] => [GoalCardScreenDef],
+    },
+    first: {
+      label: 'К началу списка',
+      description: 'Первая страница целей.',
+      to: LIST,
+    },
+    more: {
+      label: 'Ещё целей',
+      description: 'Следующая страница целей.',
+      to: LIST,
+    },
+    options: {
+      label: 'Опции',
+      description: 'Порядок и показ закрытых.',
+      to: (): readonly AnyScreenDef[] => [GoalOptionsScreenDef],
     },
   },
   examples: {
@@ -65,6 +94,29 @@ export const GoalListScreenDef = ScreenDef.define({
           },
         ],
       },
+    },
+    nextPage: {
+      label: 'Вторая страница из трёх',
+      description:
+        'Можно дальше и к первой; для краткости в примере одна строка.',
+      params: { goalId: ID, page: 2 },
+      data: {
+        within: 'Сайт пекарни',
+        goals: [
+          {
+            projectId: '9e4f1b76-2a8d-4c6e-b135-7d0c2f8e5a32',
+            line: '9. Доставка — впереди',
+          },
+        ],
+        page: 2,
+        more: true,
+      },
+    },
+    hidden: {
+      label: 'Открытых нет, закрытые скрыты',
+      description: 'Показать их можно в «Опциях».',
+      params: { goalId: ID, closed: false },
+      data: { within: 'Сайт пекарни', goals: [], hidden: 2 },
     },
     none: {
       label: 'Целей нет',

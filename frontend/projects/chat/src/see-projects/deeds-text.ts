@@ -4,14 +4,16 @@ import {
   GOAL_STEPS,
   SPANS,
   type SpanName,
+  TASK_TURN,
   type WeekReport,
+  YOURS_TO_ACCEPT,
 } from '@u7-dev/ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
+import { capital } from '../shared/capital';
 import { cut } from '../shared/cut';
 import { EVER, facts, goalFacts } from '../shared/goal-count';
 import { FULL, type How, projectsText, type Size } from './company-text';
 import {
-  capital,
   closedBefore,
   counted,
   details,
@@ -74,7 +76,7 @@ const standing = (
     return;
   }
   const { step, yours, people } = state;
-  const words = yours ? 'ждёт твоей приёмки' : stepWords(state, span);
+  const words = yours ? YOURS_TO_ACCEPT : stepWords(state, span);
   text.line().text(capital(words) + (due === undefined ? '' : `, срок ${due}`));
   const label = step === undefined ? undefined : PEOPLE[step];
   if (label !== undefined && people !== undefined && !yours) {
@@ -91,11 +93,8 @@ const closedBy = ({ by, name }: Task): string | undefined => {
 };
 
 const ledBy = ({ by, name }: Task): string | undefined => {
-  if (by === 'person')
-    return name === undefined ? 'в работе' : `делает ${name}`;
-  if (by === 'nobody') return 'никто не взял';
-  if (by === 'agent') return 'ведёт агент';
-  return by === 'app' ? 'ведёт приложение' : undefined;
+  if (by === undefined) return undefined;
+  return by === 'person' ? TASK_TURN.person(name) : TASK_TURN[by];
 };
 
 const tasks = (
@@ -117,7 +116,7 @@ const tasks = (
   const more = left - open.length;
   // О непоместившихся не известно, кто их ведёт: «агент» — только когда видны все.
   if (more === 0 && open.every(({ by }) => by === 'agent')) {
-    text.text(', ведёт агент');
+    text.text(`, ${TASK_TURN.agent}`);
     return;
   }
   for (const task of open) {

@@ -1,6 +1,7 @@
 import { fact } from '@u7-dev/chat-kit';
 import { type Deeds, GOAL_STEPS, type SPANS, type SpanName } from '@u7-dev/ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
+import { capital } from '../shared/capital';
 
 // Слова о цели: одни и те же на её экране, у проекта и у компании.
 
@@ -23,9 +24,6 @@ export const counted = (
   const form = RULES.select(count);
   return `${count} ${form === 'one' ? one : form === 'few' ? few : many}`;
 };
-
-export const capital = (words: string) =>
-  words.charAt(0).toUpperCase() + words.slice(1);
 
 /** Счёт задач и срок, без них — записи; нечего сказать — `undefined`. */
 export const details = (

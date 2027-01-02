@@ -10,6 +10,7 @@ import { ProjectHistoryScreenDef } from './see-projects/project-history.screen';
 import { ProjectWorkScreenDef } from './see-projects/project-work.screen';
 import { ReportPartsScreenDef } from './see-projects/report-parts.screen';
 import { SeeProjectsStoryDef } from './see-projects/see-projects.story';
+import { TaskCardScreenDef } from './see-projects/task-card.screen';
 import { WeekReportNotificationDef } from './see-projects/week-report.notification';
 import { WeekReportsScreenDef } from './see-projects/week-reports.screen';
 import { GoalCardScreenDef } from './shared/goal-card.screen';
@@ -42,6 +43,7 @@ export const ProjectsUiModuleDef = UiModuleDef.define({
     GoalListScreenDef,
     GoalOptionsScreenDef,
     ProjectOptionsScreenDef,
+    TaskCardScreenDef,
     // gen:screens
   ],
   stories: [

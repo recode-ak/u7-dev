@@ -2,7 +2,8 @@ import { fact, NOTE_ROOM, whole } from '@u7-dev/chat-kit';
 import { GoalCardScreenDef } from '@u7-dev/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
-import { countGoals } from './goal-count';
+import { goalInside } from './goal-inside';
+import { GOAL_SIGN, pathLines } from './path-lines';
 
 type Data = DataOf<typeof GoalCardScreenDef>;
 type Goal = NonNullable<Data['goal']>;
@@ -26,15 +27,17 @@ const LEFT = {
   submitted: 'Остановлена, сдана, но не принята',
 } as const;
 
-const about = (goal: Goal, outer: Data['outer']) => {
-  const { state, step, due, manager, managerLeft, goals } = goal;
+/** Ждёт решения читателя — так и сказано. */
+const YOURS = 'Сдана, ждёт твоей приёмки';
+
+const about = (goal: Goal, data: Data) => {
+  const { state, step, due, manager, managerLeft, yours } = goal;
   const agentFor =
     goal.agentFor ?? (goal.agentForUnknown && 'имя не открывается');
-  const text = new TextBuilder()
-    .bold(`${goal.number}. ${goal.name}`)
+  const text = pathLines(new TextBuilder(), data.path)
+    .bold(`${GOAL_SIGN} ${goal.number}. ${goal.name}`)
     .line()
-    .text((state === 'stopped' ? LEFT : STEPS)[step]);
-  if (outer !== undefined) fact(text.line(), 'Внутри цели', outer.name);
+    .text(yours ? YOURS : (state === 'stopped' ? LEFT : STEPS)[step]);
   if (due !== undefined && state === 'open') fact(text.line(), 'Срок', due);
   if (manager !== undefined) {
     const left = managerLeft ? ', уже не в компании' : '';
@@ -43,6 +46,7 @@ const about = (goal: Goal, outer: Data['outer']) => {
   if (agentFor !== undefined) {
     fact(text.line(), 'Сдал', `агент по поручению — ${agentFor}`);
   }
+  goalInside(text, data);
   const said = (label: string, what: string | undefined) => {
     if (what !== undefined) text.paragraph().bold(label).line().text(what);
   };
@@ -58,7 +62,6 @@ const about = (goal: Goal, outer: Data['outer']) => {
   }
   said('Чем кончилось', goal.outcome);
   said('Почему остановили', goal.reason);
-  if (goals !== undefined) countGoals(text, goals);
   return text.build();
 };
 
@@ -67,11 +70,11 @@ export const GoalCardView = ScreenPresenter.of(GoalCardScreenDef, {
   render: ({ data }, kit) => {
     const { options } = ViewRows.of(kit.options)
       .join('decide', ['accept', 'acceptOrdered', 'giveBack'])
-      .join('turn', ['previous', 'next'])
-      .join('more', ['list', 'options'])
-      .join('depth', ['inside', 'outer']);
-    if (data?.total === undefined) return kit.message(SILENT);
-    if (data.goal === undefined) return kit.message(NONE);
-    return whole(kit, about(data.goal, data.outer), options, NOTE_ROOM);
+      .join('pages', ['first', 'more'])
+      .join('about', ['list', 'history'])
+      .join('up', ['toGoal', 'toProject', 'all']);
+    if (data?.total === undefined) return kit.message(SILENT, options);
+    if (data.goal === undefined) return kit.message(NONE, options);
+    return whole(kit, about(data.goal, data), options, NOTE_ROOM);
   },
 });

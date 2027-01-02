@@ -1,20 +1,22 @@
 import { GetProjectRightsUcDef } from '@u7-dev/domain/company/contract';
 import {
   ListNestedGoalsUcDef,
+  ListTasksUcDef,
   ProjectErrors,
 } from '@u7-dev/domain/projects/contract';
+import type { AppUser } from '@u7-dev/kernel';
 import {
   GoalCardScreenDef,
   GoalListScreenDef,
-  GoalOptionsScreenDef,
+  ProjectCardScreenDef,
   ProjectHistoryScreenDef,
   ProjectListScreenDef,
+  TaskCardScreenDef,
   USUAL_WORDS,
 } from '@u7-dev/ui';
 import { CoreErrors, type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
-  Availability,
   type AvailabilityFns,
   type DataOf,
   type FieldChoices,
@@ -26,10 +28,14 @@ import {
 import { answered } from './answered';
 import { byAgent } from './by-agent';
 import { Calendar } from './calendar';
+import { deedPath } from './deed-path';
 import type { NestedGoal } from './goal.types';
 import { goalCount } from './goal-count';
+import { goalInside } from './goal-deeds';
+import { waits, waitsFor } from './goal-words';
 import { goalsInOrder } from './goals-in-order';
 import type { ProjectsSource } from './projects-source.types';
+import { shownIf } from './shown-if';
 import { asksWhoChecked, WHO_CHECKED } from './who-checked.const';
 
 type Screen = typeof GoalCardScreenDef;
@@ -50,10 +56,13 @@ const {
   decisionUnknown,
 } = GoalCardScreenDef.notes;
 
-/** Цель рядом, с тем же порядком и видимостью; без номера — первая. */
-const to = ({ projectId: _, ...place }: Params, projectId?: string) =>
+/** Настройки списка без самой цели и её страницы. */
+const listOf = ({ projectId, page, ...place }: Params) => place;
+
+/** Цель рядом, с теми же настройками; без номера — первая. */
+const to = (params: Params, projectId?: string) =>
   GoalCardScreenDef.at(
-    projectId === undefined ? place : { ...place, projectId },
+    projectId === undefined ? listOf(params) : { ...listOf(params), projectId },
   );
 
 const REFUSED: Record<string, () => ReturnType<typeof decided.with>> = {
@@ -83,14 +92,6 @@ const acceptDone = (place: Place) => ({
   to: after(place),
   note: accepted.with({ name: place.data.goal?.name ?? '' }),
 });
-
-const shownIf =
-  (seen: (data: Data) => boolean) =>
-  ({ data }: { readonly data: Data }) =>
-    seen(data) ? Availability.yes() : Availability.hidden();
-
-const waits = (goal: Pick<NestedGoal, 'state' | 'step'> | undefined) =>
-  goal?.state === 'open' && goal.step === 'submitted';
 
 const decidable = ({ canAccept, goal }: Data) => canAccept && waits(goal);
 
@@ -132,21 +133,27 @@ const card = (goal: NestedGoal, number: number, calendar: Calendar) => {
   };
 };
 
-/** Прямая внешняя стоит внутри ещё одной — к ней есть куда вернуться. */
-const outerOf = (within: NestedGoal['within']): Pick<Data, 'outer'> => {
-  const [above, direct] = within.slice(-2);
-  if (above === undefined || direct === undefined) return {};
-  const { projectId, name } = direct;
-  return { outer: { goalId: above.projectId, projectId, name } };
+/** Прямая внешняя сама стоит внутри чего-то — значит, она цель, а не проект. */
+const aboveOf = (within: NestedGoal['within']): Pick<Data, 'above'> => {
+  const direct = within.at(-1);
+  if (direct === undefined) return {};
+  const { projectId } = direct;
+  const outer = within.at(-2);
+  return {
+    above:
+      outer === undefined
+        ? { projectId }
+        : { goalId: outer.projectId, projectId },
+  };
 };
 
-/** Код карточки цели: сама цель, соседи по порядку и решение о ней. */
-export class GoalCardScreenCode extends ScreenCode<Screen> {
+/** Код карточки цели: сама цель, дела внутри и решение о ней. */
+export class GoalCardScreenCode extends ScreenCode<Screen, AppUser> {
   constructor(private readonly source: ProjectsSource) {
     super();
   }
 
-  override readonly actions: Partial<ActionSteps<Screen>> = {
+  override readonly actions: Partial<ActionSteps<Screen, AppUser>> = {
     accept: {
       command: ({ params, data, input: { words } }) => ({
         ...this.whose(params, data),
@@ -176,46 +183,45 @@ export class GoalCardScreenCode extends ScreenCode<Screen> {
       }),
       caught,
     },
-    previous: { done: ({ params, data }) => to(params, data.previous) },
-    next: { done: ({ params, data }) => to(params, data.next) },
-    list: {
-      done: ({ params: { projectId: _, ...place } }) =>
-        GoalListScreenDef.at(place),
+    open: {
+      done: ({ params, data: { goal, deeds }, input: { id } }) =>
+        goal === undefined ||
+        deeds?.find((deed) => deed.id === id)?.group === 'tasks'
+          ? TaskCardScreenDef.at({ taskId: id })
+          : to({ ...params, goalId: goal.projectId }, id),
     },
-    options: {
-      done: ({ params, data: { goal } }) =>
-        GoalOptionsScreenDef.at(
-          goal === undefined
-            ? params
-            : { ...params, projectId: goal.projectId },
+    first: { done: (place) => this.turn(place, 1) },
+    more: { done: (place) => this.turn(place, (place.data.page ?? 1) + 1) },
+    list: { done: ({ params }) => GoalListScreenDef.at(listOf(params)) },
+    toGoal: {
+      done: ({ params, data: { above } }) =>
+        to(
+          { ...params, goalId: above?.goalId ?? params.goalId },
+          above?.projectId,
         ),
     },
-    inside: {
-      done: ({ params, data: { goal } }) =>
-        to(goal === undefined ? params : { ...params, goalId: goal.projectId }),
+    toProject: {
+      done: ({ params: { goalId }, data: { above } }) =>
+        ProjectCardScreenDef.at({ projectId: above?.projectId ?? goalId }),
     },
-    outer: {
-      done: ({ params, data: { outer } }) =>
-        outer === undefined
-          ? to(params)
-          : to({ ...params, goalId: outer.goalId }, outer.projectId),
-    },
+    all: { done: () => ProjectListScreenDef.at({}) },
     history: {
       done: ({ params: { goalId }, data: { goal } }) =>
         ProjectHistoryScreenDef.at({ projectId: goal?.projectId ?? goalId }),
     },
   };
 
-  override readonly availability: Partial<AvailabilityFns<Screen>> = {
+  override readonly availability: Partial<AvailabilityFns<Screen, AppUser>> = {
     accept: shownIf((data) => decidable(data) && !data.ordered),
     acceptOrdered: shownIf((data) => decidable(data) && data.ordered),
     giveBack: shownIf(decidable),
-    previous: shownIf(({ previous }) => previous !== undefined),
-    next: shownIf(({ next }) => next !== undefined),
+    first: shownIf(({ page = 1 }) => page > 1),
+    more: shownIf(({ more }) => more === true),
     list: shownIf(({ total = 0 }) => total > 0),
-    options: shownIf(({ total = 0 }) => total > 0),
-    inside: shownIf(({ goal }) => goal?.goals !== undefined),
-    outer: shownIf(({ outer }) => outer !== undefined),
+    toGoal: shownIf(({ above }) => above?.goalId !== undefined),
+    toProject: shownIf(
+      ({ above }) => above !== undefined && above.goalId === undefined,
+    ),
     history: shownIf(({ goal }) => goal !== undefined),
   };
 
@@ -235,9 +241,10 @@ export class GoalCardScreenCode extends ScreenCode<Screen> {
     params,
     read,
     context,
-  }: LoadContext<Screen>): Promise<Result<Data, DomainError>> {
+  }: LoadContext<Screen, AppUser>): Promise<Result<Data, DomainError>> {
     const { goalId } = params;
     const { polisId: companyId, clock } = this.source;
+    const reader = context.subject?.uuid;
     const goals = answered(
       this.source,
       'цели',
@@ -246,42 +253,58 @@ export class GoalCardScreenCode extends ScreenCode<Screen> {
     if (goals === undefined) return ok({ canAccept: false, ordered: false });
     const all = goalsInOrder(goals, params.order);
     const open = all.filter(({ state }) => state === 'open');
-    // Открытых нет — листаем закрытые: пустая карточка соврала бы.
-    const turned = params.closed || open.length === 0 ? all : open;
+    // Открытых нет — первая из закрытых: пустая карточка соврала бы.
+    const [first] = params.closed || open.length === 0 ? all : open;
     // Цели из адреса может уже не быть здесь — тогда первая.
     const shown =
-      goals.find(({ projectId }) => projectId === params.projectId) ??
-      turned[0];
+      goals.find(({ projectId }) => projectId === params.projectId) ?? first;
     if (shown === undefined) {
       return ok({ canAccept: false, ordered: false, total: 0 });
     }
     const { projectId } = shown;
-    // Право спрашиваем, только когда есть о чём решать.
-    const rights = waits(shown)
-      ? answered(
-          this.source,
-          'права на цель',
-          await read(GetProjectRightsUcDef, { companyId, projectId }),
-        )
-      : undefined;
-    // Скрытой в листании нет: от неё — к первой.
-    const index = turned.indexOf(shown);
-    const previous = turned[index - 1]?.projectId;
-    const next = turned[index + 1]?.projectId;
+    const [rights, tasks, nested] = await Promise.all([
+      // Право спрашиваем, только когда есть о чём решать.
+      waits(shown)
+        ? read(GetProjectRightsUcDef, { companyId, projectId })
+        : undefined,
+      read(ListTasksUcDef, { polisId: companyId, goalId: projectId }),
+      shown.goals === undefined
+        ? ok([])
+        : read(ListNestedGoalsUcDef, { goalId: projectId }),
+    ]);
+    const canAccept =
+      rights !== undefined &&
+      answered(this.source, 'права на цель', rights)?.canAccept === true;
     const waiting = all.find((one) => waits(one) && one !== shown)?.projectId;
     return ok({
-      canAccept: rights?.canAccept ?? false,
+      canAccept,
       ordered: asksWhoChecked(shown),
       total: goals.length,
-      goal: card(
-        shown,
-        goals.indexOf(shown) + 1,
-        new Calendar(context, clock()),
+      goal: {
+        ...card(
+          shown,
+          goals.indexOf(shown) + 1,
+          new Calendar(context, clock()),
+        ),
+        ...(waitsFor(shown, reader) ? { yours: true as const } : {}),
+      },
+      path: deedPath(shown.within),
+      ...aboveOf(shown.within),
+      ...goalInside(
+        answered(this.source, 'цели внутри', nested),
+        answered(this.source, 'задачи цели', tasks),
+        { page: params.page, reader },
       ),
-      ...outerOf(shown.within),
-      ...(previous === undefined ? {} : { previous }),
-      ...(next === undefined ? {} : { next }),
       ...(waiting === undefined ? {} : { waiting }),
+    });
+  }
+
+  /** Та же цель, другая страница дел внутри. */
+  private turn({ params, data: { goal } }: Place, page: number) {
+    return GoalCardScreenDef.at({
+      ...params,
+      ...(goal === undefined ? {} : { projectId: goal.projectId }),
+      page,
     });
   }
 
